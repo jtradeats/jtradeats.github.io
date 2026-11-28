@@ -2,6 +2,11 @@ name = "market-dashboard"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
 
+# Keep Text variables that are set by hand in the Cloudflare dashboard (CPU_PROBE, and any others such as BLS_CONTACT or TV_OVERLAY)
+# when a deploy runs from this file. Without this line a deploy deletes dashboard variables that are not listed under [vars].
+# Secrets are never touched either way. Added for the CPU probe runs (28 Nov); remove it afterwards if you want the file to be the only source of variables.
+keep_vars = true
+
 [[kv_namespaces]]
 binding = "MARKET_KV"
 id = "101bd0442c804018a9880d7d4685621d"
