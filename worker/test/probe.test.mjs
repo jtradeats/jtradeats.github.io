@@ -29,7 +29,7 @@ test('several modes joined with +, in any case and with spaces', () => {
 });
 
 test('every documented mode is accepted, nothing else', () => {
-  assert.deepEqual(PROBE_MODES, ['minute0', 'lean', 'nopush', 'quiet0', 'quiet1']);
+  assert.deepEqual(PROBE_MODES, ['minute0', 'lean', 'nopush', 'quiet0', 'quiet1', 'legacy', 'heavy0', 'heavy1']);
   for (const m of PROBE_MODES) assert.deepEqual(probeModes({ CPU_PROBE: m + '@' + at(1) }, NOW), [m]);
   const bad = parseProbe('lean+turbo@' + at(1), NOW);
   assert.equal(bad.active, false);
@@ -74,4 +74,11 @@ test('reading the probe has no side effects on the environment', () => {
   const env = Object.freeze({ CPU_PROBE: 'quiet1@' + at(1) });
   assert.deepEqual(probeModes(env, NOW), ['quiet1']);
   assert.deepEqual(probeModes(env, NOW), ['quiet1']);
+});
+
+test('the trim\'s modes combine with the older ones and are named in the header', () => {
+  assert.deepEqual(probeModes({ CPU_PROBE: 'legacy+quiet1@' + at(1) }, NOW), ['legacy', 'quiet1']);   // the pre-trim tick, measured as before
+  assert.deepEqual(probeModes({ CPU_PROBE: 'heavy0@' + at(3) }, NOW), ['heavy0']);                     // 3 hours is allowed (the tick runs 6 times an hour)
+  assert.deepEqual(probeModes({ CPU_PROBE: 'heavy1+nopush@' + at(3) }, NOW), ['heavy1', 'nopush']);
+  assert.match(parseProbe('heavy2@' + at(1), NOW).error, /unknown mode: heavy2/);
 });
