@@ -36,10 +36,12 @@ test('chainPrevious: a genuine revision, an official previous or a typed one is 
   const none = ev('c', '2026-12-02'); chainPrevious([ev('d', '2026-11-25', { ac: '1.109M' }), none]); assert.equal(none.pv, '1.109M');   // the old behaviour: no previous at all
 });
 
-test('Finviz previous is not padded to the row\'s decimals (1.11M stays 1.11M)', () => {
-  const rows = [{ id: 1, t: Date.parse('2026-12-02T15:30:00Z'), title: 'Crude Oil Inventories', per: null, ac: null, fc: '-', pv: '1.11M' }];
-  const out = normFv(rows, IND);
-  assert.equal(out[0].pv, '1.11M');
+test('chainPrevious: Finviz\'s padded previous (1.11M shown as 1.110M) is compared without the padding digit', () => {
+  const mk = (pv, src) => { const a = ev('a', '2026-11-25', { ac: '1.109M' }), b = ev('b', '2026-12-02', { pv, sr: { pv: src } }); chainPrevious([a, b]); return b.pv; };
+  assert.equal(mk('1.110M', 'Finviz'), '1.109M');
+  assert.equal(mk('1.110M', 'Fair Economy'), '1.110M', 'Fair Economy does not pad: 1.110M would be a real three-decimal figure, left alone');
+  const c = ev('c', '2026-11-25', { ac: '3.380M' }), d = ev('d', '2026-12-02', { pv: '3.380M', sr: { pv: 'Finviz' } }); chainPrevious([c, d]); assert.equal(d.pv, '3.380M');
+  const e1 = ev('e', '2026-11-25', { ac: '1.109M' }), f = ev('f', '2026-12-02', { pv: '1.150M', sr: { pv: 'Finviz' } }); chainPrevious([e1, f]); assert.equal(f.pv, '1.150M', 'a real revision stays');
 });
 
 test('end to end: Finviz 1.11M then Fair Economy 1.1M over the schedule, then the chain: 1.109M, as the release said', () => {
