@@ -538,7 +538,14 @@ const CAL_NEAR = [3 * 60000, 90 * 60000];   // a release is "near" from 3 minute
 // The trim (plan P8.47, 29 Nov). The probe runs of 28-29 Nov (plan §4.2) showed where the two ticks spend their CPU; the rules live in trim.js, this is the glue. The probe mode `legacy` switches all of it off.
 //   minute tick: poll with pollFeedsBg (no combined JSON); build the alert list for pushNew only when the wire changed since this isolate last did (a new or hot-flagged post, or this poll found one), and on every 5th minute
 //   quiet */2 tick: if a stored wake time says nothing is due (no release within the near window or the longest reminder, policy facts fresh), return right after loadSync
-const pushSt = { sig: null };   // the wire windows' signature at the last pushNew of this isolate; null on a cold isolate, which builds once
+const pushSt = { sig: null, db: null };   // the wire windows' signature, and D1's newest post ids, at the last pushNew of this isolate; null on a cold isolate, which builds once
+// The newest post id per channel as D1 holds it: one indexed row read per channel. A read that fails returns a value that never repeats, so the caller builds the list (fail open).
+async function dbNewest(env) {
+  try {
+    const rs = await Promise.all(Object.keys(CHANNELS).map(n => env.DB.prepare('SELECT MAX(id) AS m FROM tg_posts WHERE ch = ?1').bind(n).first()));
+    return rs.map(r => (r && r.m) || 0).join('|');
+  } catch (e) { return 'err:' + Date.now(); }
+}
 async function pollFeeds(env, ctx, at) {
   const probe = probeModes(env);   // CPU probe (P8.47): [] unless CPU_PROBE is set, valid and unexpired
   if (probe.includes('minute0')) return;   // probe: the floor cost of a tick
@@ -553,13 +560,14 @@ async function pollFeeds(env, ctx, at) {
   }
   if (min % 60 === 0) await Promise.all(Object.keys(CHANNELS).map(n => prunePosts(env, n)));
   if (probe.includes('nopush')) return;   // probe: without pushNew and the alert list it builds
-  let sig = null;
+  let sig = null, dbMax;
   if (!legacy) {
     sig = wireSig(await Promise.all(Object.keys(CHANNELS).map(async n => ({ name: n, posts: (await feedWindow(env, ctx, n, false)).posts }))));   // read the windows as they are: no poll, no I/O once seeded
-    if (!pushDue({ legacy, fresh, sig, last: pushSt.sig, min })) return;   // nothing new since this isolate last built the list
+    dbMax = await dbNewest(env);   // read BEFORE the list is built: a post that lands during the build is seen on the next tick
+    if (!pushDue({ legacy, fresh, sig, last: pushSt.sig, min, db: dbMax, lastDb: pushSt.db })) return;   // nothing new since this isolate last built the list, in its own window or in D1
   }
   await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { cal: false })).list, await loadSettings(env)), now);   // phone alerts for the new posts (nothing happens when nobody is subscribed); the control center's master switch applies first
-  if (!legacy) pushSt.sig = sig;   // only after pushNew returned: a failure leaves the old signature, so the next minute tries again
+  if (!legacy) { pushSt.sig = sig; pushSt.db = dbMax; }   // only after pushNew returned: a failure leaves the old signature, so the next minute tries again
 }
 // The stored wake time of the quiet */2 ticks: one KV key { sig, day, until } (sig: the sync record's time, day: the New York date, as in schedule()), written by the full ticks when it changes (a few times a day).
 // While it holds, no event is inside its window (the release-near window or the longest reminder) and policyDaily has nothing to do, so a quiet tick has nothing to do either.

@@ -19,10 +19,14 @@ export function wireSig(windows) {
   }).join('|');
 }
 
-// true = run pushNew (and build the alert list it needs). False only when this isolate has already handled exactly this state, this poll found nothing new or changed, and it is not a refresh minute.
-export function pushDue({ legacy, fresh, sig, last, min }) {
+// true = run pushNew (and build the alert list it needs). False only when this isolate has already handled exactly this state, this poll found nothing new or changed, D1 holds nothing newer than
+// what this isolate last handled, and it is not a refresh minute.
+// db / lastDb: the newest post id per channel as D1 holds it now / when this isolate last handled the wire (dbNewest in index.js). A post written to D1 by another isolate, or by anything other than this
+// isolate's own poll, moves db but not sig. Both undefined (an older caller) means the check is not used.
+export function pushDue({ legacy, fresh, sig, last, min, db, lastDb }) {
   if (legacy) return true;
   if (last == null || sig !== last) return true;     // a cold isolate (nothing handled yet) or a new / hot-flagged post
+  if (db !== lastDb) return true;                    // D1 has a newer post than this isolate has handled (or the D1 read failed: it returns a value that never repeats)
   if (fresh > 0) return true;                        // this poll itself found a new or changed post
   return min % PUSH_REFRESH_MIN === 0;
 }
