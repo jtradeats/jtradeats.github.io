@@ -394,6 +394,8 @@ export function sameFigureRounded(pv, ac) {
   const a = numParts(pv), b = numParts(ac);
   return !!a && !!b && a.u === b.u && b.d > a.d && Number(b.n.toFixed(a.d)) === a.n;
 }
+// fvcal.js pads Finviz's "1.11M" to the row's three decimals ("1.110M"): the padding digit is not Finviz's, so it is taken off before the comparison.
+const unpad = s => { const m = /^(-?\d+\.\d+)0([A-Za-z%]*)$/.exec(String(s).trim()); return m ? m[1] + m[2] : s; };
 const ROUNDED_FEEDS = new Set(['Fair Economy', 'Finviz']);   // providers that round the previous (crude as 1.1M or 1.11M, where the release has 1.109M)
 
 // "previous" with nothing better: the actual of the release before it (not revised, so labelled as carried over).
@@ -404,7 +406,7 @@ export function chainPrevious(events) {
     if (e.hol || e.src === 'feed') continue;
     const key = e.k + '|' + e.r, prev = last.get(key);
     if (e.pv == null && prev && prev.ac != null) { e.pv = prev.ac; (e.sr = e.sr || {}).pv = 'last release'; }
-    else if (e.pv != null && prev && prev.ac != null && e.sr && ROUNDED_FEEDS.has(e.sr.pv) && sameFigureRounded(e.pv, prev.ac)) { e.pv = prev.ac; e.sr.pv = 'last release'; }
+    else if (e.pv != null && prev && prev.ac != null && e.sr && ROUNDED_FEEDS.has(e.sr.pv) && sameFigureRounded(e.sr.pv === 'Finviz' ? unpad(e.pv) : e.pv, prev.ac)) { e.pv = prev.ac; e.sr.pv = 'last release'; }
     last.set(key, e);
   }
 }
