@@ -114,3 +114,13 @@ test('a week of quiet ticks: a Monday release wakes the Worker on time and not b
   assert.equal(wakeUntil({ ...W, at: monday - 5 * H, events }), monday - 65 * MIN);   // 5 hours before: the next wake is the reminder lead
   assert.equal(wakeUntil({ ...W, at: monday - 65 * MIN, events }), null);     // at the lead the tick works as before
 });
+
+test('pushDue: D1 holds a newer post than this isolate handled (another isolate wrote it): build, even with an unchanged window on a quiet minute', () => {
+  const s = 'FinancialJuice:100:0', st = { legacy: false, fresh: 0, sig: s, last: s, min: 7 };
+  assert.equal(pushDue({ ...st, db: '100', lastDb: '100' }), false);       // D1 unchanged: the skip still holds
+  assert.equal(pushDue({ ...st, db: '101', lastDb: '100' }), true);        // a newer post in D1
+  assert.equal(pushDue({ ...st, db: 'err:2', lastDb: 'err:1' }), true);    // a failed D1 read never repeats: build
+  assert.equal(pushDue({ ...st, last: null, db: '100', lastDb: null }), true);   // cold isolate
+  assert.equal(pushDue({ ...st, legacy: true, db: '100', lastDb: '100' }), true);
+  assert.equal(pushDue(st), false);                                        // a caller without db / lastDb behaves as before
+});
