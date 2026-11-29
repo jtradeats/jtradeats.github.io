@@ -33,7 +33,7 @@ crons = ["20 9 * * *", "30 9 * * *", "40 9 * * *", "* * * * *", "*/2 * * * *"]
 # It enables actual/forecast/previous from Financial Modeling Prep. Without it the calendar still works (schedule + results.json).
 
 # CPU probe (plan P8.47, 28 Nov): an optional Text variable, CPU_PROBE, set by hand in Settings > Variables and Secrets and removed when the measurement is done. Not stored here.
-#   value: <mode>[+<mode>...]@<UTC expiry>, e.g. lean@2026-11-29T01:00:00Z. Modes: minute0, lean, nopush, quiet0, quiet1 (src/probe.js says what each switches off).
+#   value: <mode>[+<mode>...]@<UTC expiry>, e.g. lean@2026-11-29T01:00:00Z. Modes: minute0, lean, nopush, quiet0, quiet1, legacy, heavy0, heavy1 (src/probe.js says what each switches off; legacy switches the 29 Nov CPU trim, src/trim.js, off for an A/B hour).
 #   It stops by itself at the expiry; a value without an expiry, or one more than 24 hours away, is ignored, and /health "probe" says why.
 
 # Workers Logs (added 22 Nov): every invocation, page request or cron, gets a log line that carries its CPU time and wall time, so Workers > market-dashboard > Observability
