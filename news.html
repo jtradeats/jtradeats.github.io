@@ -169,16 +169,16 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmli{display:flex;justify-content:space-between;gap:6px;padding:4px 9px;font-size:var(--fsm);cursor:pointer;font-variant-numeric:tabular-nums}.hmli:hover{background:var(--s2)}
 .hmli b{font-weight:500;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hms{flex:none;padding:5px 12px;font-size:var(--fsm);color:var(--t2);border-top:.5px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hms:empty{display:none}
-.hmf{flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(210px,330px) minmax(max-content,1fr);align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
-.hmn{justify-self:start;white-space:nowrap}.hmg{justify-self:center;display:flex;width:100%}.hmst{justify-self:end;font-size:var(--fsm)}
+.hmf{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
+.hmn{flex:none;white-space:nowrap}.hmg{flex:0 1 330px;min-width:210px;display:flex}.hmst{flex:none;font-size:var(--fsm)}   /* space-between: the gap left of the legend always equals the gap right of it (the legend is not necessarily centred in the card) */
 .hmf .hmst{flex-wrap:nowrap;white-space:nowrap;align-items:center}   /* the counts never break across two lines */
 .hmg i{flex:1;font-style:normal;text-align:center;font-size:var(--fxs);font-weight:600;padding:3px 0}.hmg i:first-child{border-radius:3px 0 0 3px}.hmg i:last-child{border-radius:0 3px 3px 0}
-/* footer (29 Nov): one row, '1-day \u00B7 3:34 PM' | legend | 'cap-weighted +x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the left and right items become two short lines each (1-day / 3:34 PM, and cap-weighted / counts) and the legend stays between them, centred in both directions.\n   Under 500 px (.nr2, a phone) the legend no longer fits between them: it goes on its own row on top, the two stacks under it. */
+/* footer (29 Nov): one row, '1-day \u00B7 3:34 PM' | legend | 'cap-weighted +x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the left and right items become two short lines each (1-day / 3:34 PM, and cap-weighted / counts) and the legend stays between them with equal space on both sides, centred top to bottom.\n   Under 500 px (.nr2, a phone) the legend no longer fits between them: it goes on its own row on top, the two stacks under it. */
 .hm.nr .hmn{display:flex;flex-direction:column;gap:1px;line-height:1.35}
 .hm.nr .hmsp{display:none}
 .hm.nr .hmst{flex-direction:column;align-items:flex-end;gap:2px}
-.hm.nr2 .hmf{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
-.hm.nr2 .hmg{grid-area:g;justify-self:center;width:min(100%,330px)}
+.hm.nr2 .hmf{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
+.hm.nr2 .hmg{grid-area:g;justify-self:center;width:min(100%,330px);min-width:0}
 .hm.nr2 .hmn{grid-area:n}.hm.nr2 .hmst{grid-area:s}
 .hmtip{position:absolute;z-index:5;pointer-events:none;min-width:230px;max-width:340px;background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:8px 10px;font-size:var(--fsm)}
 .hmtip[hidden]{display:none}
@@ -1109,8 +1109,8 @@ const hmDark=()=>typeof dark==='function'?dark():true;
 const HM_PAL={
   dark:{stops:[[-3,[246,53,56]],[-2,[191,64,69]],[-1,[139,68,78]],[0,[65,69,84]],[1,[53,118,78]],[2,[47,158,79]],[3,[48,204,90]]],nil:[42,45,54],
     bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff'},
-  light:{stops:[[-3,[172,36,46]],[-2,[204,66,72]],[-1,[236,150,148]],[0,[236,232,218]],[1,[150,206,168]],[2,[84,170,112]],[3,[26,124,66]]],nil:[226,221,206],
-    bg:'#d6ceb8',h0:'#e4ddc8',h0t:'#3a372d',h1:'#ece6d4',h1t:'#6b6753',line:'#d6ceb8',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
+  light:{stops:[[-3,[172,36,46]],[-2,[204,66,72]],[-1,[236,150,148]],[0,[234,236,239]],[1,[150,206,168]],[2,[84,170,112]],[3,[26,124,66]]],nil:[224,226,230],
+    bg:'#bec3ca',h0:'#e0e3e7',h0t:'#2f333a',h1:'#eaeced',h1t:'#5f646c',line:'#bec3ca',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
 const hmPal=()=>HM_PAL[hmDark()?'dark':'light'];
 function hmRGB(p){
   const P=hmPal(),s=P.stops;if(p==null)return P.nil;
