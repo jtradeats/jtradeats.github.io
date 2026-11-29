@@ -151,8 +151,8 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 /* advancers / decliners / flat: three columns that scroll on their own, filtered together by ONE search strip above them; they open upward from the footer that holds the counts */
 .hmlst{position:absolute;left:0;right:0;bottom:0;z-index:6;height:min(74%,430px);display:flex;flex-direction:column;background:var(--surface);border-top:.5px solid var(--bdm);box-shadow:0 -10px 26px rgba(0,0,0,.28)}
 .hmlg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.hmlsb{flex:none;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 6px;border-bottom:.5px solid var(--bd)}
-.hmlsh{font-size:var(--fxs);color:var(--t3);cursor:pointer}
+.hmlsb{flex:none;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 6px;border-bottom:.5px solid var(--bd);cursor:text}.hmlsb:hover{background:var(--s2)}   /* the whole strip is the search: a click anywhere on it opens it, and so does typing while the lists are open */
+.hmlsh{flex:1;font-size:var(--fxs);color:var(--t3);cursor:text}
 .hmlst[hidden]{display:none}
 .hmlc{display:flex;flex-direction:column;min-height:0;border-left:.5px solid var(--bd)}.hmlc:first-child{border-left:0}
 .hmlh{flex:none;display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;padding:5px 6px 5px 9px;font-size:var(--fxs);font-weight:600;border-bottom:.5px solid var(--bd)}
@@ -169,17 +169,18 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmli{display:flex;justify-content:space-between;gap:6px;padding:4px 9px;font-size:var(--fsm);cursor:pointer;font-variant-numeric:tabular-nums}.hmli:hover{background:var(--s2)}
 .hmli b{font-weight:500;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hms{flex:none;padding:5px 12px;font-size:var(--fsm);color:var(--t2);border-top:.5px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hms:empty{display:none}
-.hmf{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
-.hmn{flex:none;white-space:nowrap}.hmg{flex:0 1 330px;min-width:210px;display:flex}.hmst{flex:none;font-size:var(--fsm)}   /* space-between: the gap left of the legend always equals the gap right of it (the legend is not necessarily centred in the card) */
+.hmf{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
+.hmn{white-space:nowrap;justify-self:center;text-align:center}.hmg{display:flex;justify-self:start;width:min(100%,330px);min-width:180px}.hmst{justify-self:end;font-size:var(--fsm)}   /* three columns (29 Nov): legend left, '1-day · time' centred on the card, move and counts right */
 .hmf .hmst{flex-wrap:nowrap;white-space:nowrap;align-items:center}   /* the counts never break across two lines */
 .hmg i{flex:1;font-style:normal;text-align:center;font-size:var(--fxs);font-weight:600;padding:3px 0}.hmg i:first-child{border-radius:3px 0 0 3px}.hmg i:last-child{border-radius:0 3px 3px 0}
-/* footer (29 Nov): one row, '1-day \u00B7 3:34 PM' | legend | 'cap-weighted +x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the left and right items become two short lines each (1-day / 3:34 PM, and cap-weighted / counts) and the legend stays between them with equal space on both sides, centred top to bottom.\n   Under 500 px (.nr2, a phone) the legend no longer fits between them: it goes on its own row on top, the two stacks under it. */
-.hm.nr .hmn{display:flex;flex-direction:column;gap:1px;line-height:1.35}
+/* footer (29 Nov): one row, legend | '1-day \u00B7 3:34 PM' (centred) | '+x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the centre and right items become two short lines each (1-day / 3:34 PM, and the move / counts).
+   Under 500 px (.nr2, a phone) the legend no longer fits beside them: it goes on its own row on top, the two stacks under it. */
+.hm.nr .hmn{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.35}.hm.nr .hmg{min-width:0}
 .hm.nr .hmsp{display:none}
 .hm.nr .hmst{flex-direction:column;align-items:flex-end;gap:2px}
 .hm.nr2 .hmf{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
 .hm.nr2 .hmg{grid-area:g;justify-self:center;width:min(100%,330px);min-width:0}
-.hm.nr2 .hmn{grid-area:n}.hm.nr2 .hmst{grid-area:s}
+.hm.nr2 .hmn{grid-area:n;justify-self:start;align-items:flex-start;text-align:left}.hm.nr2 .hmst{grid-area:s}
 .hmtip{position:absolute;z-index:5;pointer-events:none;min-width:230px;max-width:340px;background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:8px 10px;font-size:var(--fsm)}
 .hmtip[hidden]{display:none}
 .hmth{color:var(--t2);font-weight:600;padding-bottom:5px;border-bottom:.5px solid var(--bd);margin-bottom:5px}
@@ -187,6 +188,8 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmts{color:var(--t3);margin:1px 0 6px}
 .hmtl>div{display:grid;grid-template-columns:1fr auto 56px;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}.hmtl .c{color:var(--t3)}.hmtl span:last-child{text-align:right}.hmtl .me{font-weight:700;background:var(--s2);margin:0 -4px;padding:2px 4px;border-radius:4px}
 .hmtl.nc>div{grid-template-columns:1fr 56px}.hmtl.nc .c{display:none}
+.hmtr{display:inline-flex;align-items:baseline;gap:10px}.hmpx{font-size:var(--fsm);font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums}
+.hmtl.hp>div{grid-template-columns:1fr auto auto 56px}.hmtl .px{color:var(--t2);text-align:right}
 .card.fit{height:auto;align-self:stretch}
 .note{padding:16px;color:var(--t3);font-size:var(--fsm);line-height:1.5}
 .card.closed{height:auto}.card.closed .body,.card.closed .tb{display:none}.card.closed .ch{border-bottom:none}
@@ -1104,16 +1107,40 @@ const gex=n=>el=>embed(el,'https://zerogex.io/embed/'+n+'?theme='+(dark()?'dark'
    Light and dark have their own palettes (light follows the page's soft greens and reds). */
 const HEAT_URL=WORKER_URL.replace(/\/market$/,'/heat');
 const HM={names:{all:'All stocks',sec:'S&P 500',ndx:'Nasdaq 100',futures:'Futures',themes:'Themes'},base:{},perf:{},err:null,busy:false,POLL:60000,path:[],map:'all',sel:null,selTile:null,rects:null,z:{s:1,tx:0,ty:0},lq:'',lqo:false};
+HM.px=new Map();HM.PXTTL=60000;
+/* Prices for the hover (29 Nov): stock maps only. The map data carries no prices, so the hovered ticker and the names listed in its pop-out are asked from the Worker in one small request,
+   /heat?part=px&s=TXN,AVGO -> {"px":{"TXN":281.81}}; answers are kept 60 s. Nothing is shown (and nothing is asked again for 5 minutes) while the Worker has no such route. */
+const hmPrice=v=>v.toLocaleString('en-US',{minimumFractionDigits:v<1?4:2,maximumFractionDigits:v<1?4:2});
+const hmPxGet=sym=>{const e=HM.px.get(sym);return e&&e.v!=null?e.v:null};
+function hmPxNeed(list){
+  const now=Date.now();if(HM.pxOff&&now<HM.pxOff)return;
+  for(const sym of list){const e=HM.px.get(sym);if((!e||now-e.at>HM.PXTTL)&&!(HM.pxBusy&&HM.pxBusy.has(sym)))(HM.pxQ||(HM.pxQ=new Set())).add(sym)}
+  if(!HM.pxQ||!HM.pxQ.size)return;
+  clearTimeout(HM.pxT);HM.pxT=setTimeout(hmPxRun,140);   /* a sweep of the mouse across the map asks once, for where it stops */
+}
+async function hmPxRun(){
+  if(!HM.pxQ||!HM.pxQ.size)return;
+  const syms=[...HM.pxQ].slice(0,12),busy=HM.pxBusy||(HM.pxBusy=new Set());HM.pxQ.clear();syms.forEach(x=>busy.add(x));
+  try{
+    const d=await fj(HEAT_URL+'?part=px&s='+encodeURIComponent(syms.join(',')),6000),m=d&&d.px;
+    if(!m||typeof m!=='object')throw new Error('bad payload');
+    const now=Date.now();for(const x of syms){const v=m[x];HM.px.set(x,{v:typeof v==='number'&&isFinite(v)&&v>0?v:null,at:now})}
+    HM.pxOff=0;
+  }catch(e){HM.pxOff=Date.now()+300000}
+  syms.forEach(x=>busy.delete(x));
+  if(HM.lastPt&&hmRoot())hmHover(HM.lastPt);   /* redraw the pop-out that is open, now with its prices */
+}
 const hmStock=m=>m==='all'||m==='sec'||m==='ndx';
 const hmDark=()=>typeof dark==='function'?dark():true;
 const HM_PAL={
   dark:{stops:[[-3,[246,53,56]],[-2,[191,64,69]],[-1,[139,68,78]],[0,[65,69,84]],[1,[53,118,78]],[2,[47,158,79]],[3,[48,204,90]]],nil:[42,45,54],
     bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff'},
-  light:{stops:[[-3,[172,36,46]],[-2,[204,66,72]],[-1,[236,150,148]],[0,[234,236,239]],[1,[150,206,168]],[2,[84,170,112]],[3,[26,124,66]]],nil:[224,226,230],
-    bg:'#bec3ca',h0:'#e0e3e7',h0t:'#2f333a',h1:'#eaeced',h1t:'#5f646c',line:'#bec3ca',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
+  light:{stops:[[-3,[160,44,48]],[-2,[205,84,88]],[-1,[231,131,131]],[0,[201,201,201]],[1,[103,187,132]],[2,[68,151,87]],[3,[44,100,59]]],nil:[224,224,224],dead:.4,full:.8,
+    bg:null,h0:null,h1:null,h0t:'#1c1c1a',h1t:'#4a4e55',line:null,hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};   /* light (29 Nov, TradingView look): the gaps between tiles, the group outlines and the title strips are all the card's own surface (white), so groups are separated by clean white lines and titles are plain text on white; colours are TradingView's own: grey for a flat tile, light / mid / dark green and red */
 const hmPal=()=>HM_PAL[hmDark()?'dark':'light'];
 function hmRGB(p){
   const P=hmPal(),s=P.stops;if(p==null)return P.nil;
+  if(P.dead!=null){const a=Math.abs(p),sg=p<0?-1:1;p=a<P.dead?0:a<P.full?sg*(a-P.dead)/(P.full-P.dead):sg*(1+(a-P.full)*2/(3-P.full))}   /* light (TradingView look): a clean grey up to 0.4 %, the first green / red by 0.8 %, then the usual scale: no muddy half-grey tints */
   if(p<=s[0][0])return s[0][1];if(p>=s[6][0])return s[6][1];
   let i=1;while(p>s[i][0])i++;const a=s[i-1],b=s[i],f=(p-a[0])/(b[0]-a[0]);
   return a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*f));
@@ -1272,7 +1299,7 @@ const hmSign=v=>v==null?'':v>=0?'hmu':'hmd';
 function hmStats(n,stock,btn){
   const a=hmAvg(n);if(a==null)return'';
   const c=(cls,txt,l)=>btn?'<button class="hmcn '+cls+(HM.lstOpen?' on':'')+'" data-l="'+l+'" aria-label="List the tickers">'+txt+'</button>':'<i class="'+cls+'">'+txt+'</i>';
-  return'<span class="hma">'+(stock?'cap-weighted ':'average ')+'<b class="'+hmSign(a)+'">'+hmPct(a)+'</b></span><span class="hmx">'+c('hmu','\u25B2 '+n.up,'up')+c('hmd','\u25BC '+n.dn,'dn')+(n.fl?c('hmz','\u25A0 '+n.fl,'fl'):'')+'</span>';
+  return'<span class="hma">'+(btn?'':stock?'cap-weighted ':'average ')+'<b class="'+hmSign(a)+'">'+hmPct(a)+'</b></span><span class="hmx">'+c('hmu','\u25B2 '+n.up,'up')+c('hmd','\u25BC '+n.dn,'dn')+(n.fl?c('hmz','\u25A0 '+n.fl,'fl'):'')+'</span>';
 }
 /* the leaves under a node, the ticker index for search, and the three-column advancer / decliner / flat lists */
 function hmLeaves(n,out){out=out||[];if(n.kids)for(const k of n.kids)hmLeaves(k,out);else out.push(n);return out}
@@ -1340,6 +1367,14 @@ function hmFill(pn,i,top){
   more();while(box._more&&box.scrollHeight<(top||0)+box.clientHeight+100)more();box.scrollTop=top||0;
 }
 function hmFillAll(pn,tops){HM.lcols.forEach((c,i)=>hmFill(pn,i,tops?tops[i]:0))}   /* the one search filters all three columns */
+/* typing while the three lists are open starts the shared search with that character (not when a field already has the focus, and not with Ctrl / Cmd / Alt) */
+function hmType(e){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||!/\S/.test(e.key))return;
+  if(!HM.lstOpen||!hmVisible())return;
+  const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  const pn=$('.hmlst',hmRoot());if(!pn||pn.hidden||!$('.hmlqi',pn))return;
+  e.preventDefault();HM.lq=(HM.lqo?HM.lq:'')+e.key;$('.hmlqi',pn).value=HM.lq;hmListSearch(pn,true);hmFillAll(pn);
+}
 function hmListSearch(pn,open){HM.lqo=open;$('.hmlqx',pn).hidden=!open;$('.hmlsh',pn).hidden=open;const i=$('.hmlqi',pn);
   if(open)i.focus();else if(HM.lq){HM.lq='';i.value='';hmFillAll(pn)}}
 /* find a ticker on the map: open its group, then ring it and show its pop-out (the ring blinks three times, so a one-pixel tile is still found) */
@@ -1389,7 +1424,7 @@ function hmPaint(lite){
   const lk=map+'|'+HM.path.join('>')+'|'+w+'x'+h+'|'+z.s.toFixed(3)+'|'+p.at+'|'+(hmDark()?'d':'l');
   const L=HM.lay&&HM.lay.key===lk?HM.lay.L:(HM.lay={key:lk,L:hmLayout(node,W,H,HM.path)}).L;HM.rects=L;   /* laid out at the zoomed size, so title strips stay 14 px and tiles gain room for labels */
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-  g.fillStyle=P.bg||getComputedStyle(document.documentElement).getPropertyValue('--surface')||'#1b1b1e';g.fillRect(0,0,w,h);
+  const bgc=String(P.bg||getComputedStyle(document.documentElement).getPropertyValue('--surface')||'#1b1b1e').trim();g.fillStyle=bgc;g.fillRect(0,0,w,h);
   g.setTransform(dpr,0,0,dpr,z.tx*dpr,z.ty*dpr);
   const vx0=-z.tx,vy0=-z.ty,vx1=vx0+w,vy1=vy0+h,seen=r=>r.x<vx1&&r.y<vy1&&r.x+r.w>vx0&&r.y+r.h>vy0;   /* only what is on screen is drawn */
   g.textBaseline='middle';const ff=getComputedStyle(document.body).fontFamily;
@@ -1409,10 +1444,10 @@ function hmPaint(lite){
   }
   for(const q of L.groups){ /* outline, and the title strip (name left, average move right) where there is room */
     if(!seen(q))continue;
-    g.strokeStyle=P.line;g.lineWidth=q.d?1:2;g.strokeRect(q.x+.5,q.y+.5,q.w-1,q.h-1);
+    g.strokeStyle=P.line||bgc;g.lineWidth=q.d?1:2;g.strokeRect(q.x+.5,q.y+.5,q.w-1,q.h-1);
     if(q.head){
       const top=q.d===0,fs=top?9.5:8,a=hmAvg(q.n),pc=a==null?'':hmPct(a);
-      g.fillStyle=top?P.h0:P.h1;g.fillRect(q.x+1,q.y+1,q.w-2,q.head-1);g.textBaseline='middle';
+      g.fillStyle=(top?P.h0:P.h1)||bgc;g.fillRect(q.x+1,q.y+1,q.w-2,q.head-1);g.textBaseline='middle';
       const up=!top,nf='500 '+fs+'px '+ff,pf='400 '+fs+'px '+ff,ty=q.y+q.head/2+.5;
       const xa=Math.max(q.x,vx0),xb=Math.min(q.x+q.w,vx1),rm=xb-xa-8;   /* a title stays readable while its group is partly off screen */
       let nmS=null,usePct=false,pw=0;
@@ -1438,7 +1473,7 @@ const hmIn=(q,x,y)=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h;
 function hmHover(pt){
   const root=hmRoot();if(!root)return;
   const ov=$('.hmo',root),tip=$('.hmtip',root),g=ov.getContext('2d'),dpr=window.devicePixelRatio||1,P=hmPal(),z=HM.z;
-  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,ov.width,ov.height);g.setTransform(dpr,0,0,dpr,z.tx*dpr,z.ty*dpr);
+  HM.lastPt=pt;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,ov.width,ov.height);g.setTransform(dpr,0,0,dpr,z.tx*dpr,z.ty*dpr);
   const mp=HM.map,stock=hmStock(mp),themes=mp==='themes',colr=p=>p==null?'var(--t3)':p>=0?P.up:P.dn,lab=k=>hmLabel(k,mp);
   const place=()=>{const W=ov.clientWidth,H=ov.clientHeight,tw=tip.offsetWidth,th=tip.offsetHeight;
     tip.style.left=Math.max(4,Math.min(W-tw-4,pt.x+16>W-tw-4?pt.x-tw-16:pt.x+16))+'px';tip.style.top=Math.max(4,Math.min(H-th-4,pt.y+16))+'px'};
@@ -1457,10 +1492,12 @@ function hmHover(pt){
   g.strokeStyle=P.hovt;g.lineWidth=1.5;g.strokeRect(t.x+.5,t.y+.5,t.w-1,t.h-1);
   const n=t.n,rows=(inner?inner.n.kids.filter(k=>!k.kids).slice().sort((a,b)=>stock?b.v-a.v:Math.abs(b.p||0)-Math.abs(a.p||0)).slice(0,8):[n]);   /* stocks: the biggest names; futures: the biggest movers (their sizes are fixed weights) */
   const title=top&&inner&&top!==inner?top.n.name+' \u2013 '+inner.n.name:(inner?inner.n.name:'');
+  if(stock)hmPxNeed([n.name].concat(rows.map(k=>k.name)));
+  const pv=k=>stock?hmPxGet(k.name):null,pn=pv(n),anyPx=stock&&rows.some(k=>pv(k)!=null);
   tip.innerHTML='<div class="hmth">'+esc(title)+'</div>'
-    +'<div class="hmtm"><b>'+esc(lab(n))+'</b><span style="color:'+colr(n.p)+'">'+hmPct(n.p)+'</span></div>'
+    +'<div class="hmtm"><b>'+esc(lab(n))+'</b><span class="hmtr">'+(pn!=null?'<span class="hmpx">'+hmPrice(pn)+'</span>':'')+'<span style="color:'+colr(n.p)+'">'+hmPct(n.p)+'</span></span></div>'
     +'<div class="hmts">'+esc(stock?(n.desc||''):themes?(n.desc||''):n.name)+(stock?' \u00B7 cap '+hmCap(n.v):'')+(themes&&n.mem?' \u00B7 '+esc(n.mem.split(',').slice(0,10).join(' ')):'')+'</div>'
-    +(themes?'':'<div class="hmtl'+(stock?'':' nc')+'">'+rows.map(k=>'<div'+(k===n?' class="me"':'')+'><span>'+esc(stock?k.name:lab(k))+'</span><span class="c">'+(stock?hmCap(k.v):'')+'</span><span style="color:'+colr(k.p)+'">'+hmPct(k.p)+'</span></div>').join('')+'</div>');
+    +(themes?'':'<div class="hmtl'+(stock?'':' nc')+(anyPx?' hp':'')+'">'+rows.map(k=>'<div'+(k===n?' class="me"':'')+'><span>'+esc(stock?k.name:lab(k))+'</span>'+(anyPx?'<span class="px">'+(pv(k)!=null?hmPrice(pv(k)):'')+'</span>':'')+'<span class="c">'+(stock?hmCap(k.v):'')+'</span><span style="color:'+colr(k.p)+'">'+hmPct(k.p)+'</span></div>').join('')+'</div>');
   tip.hidden=false;place();HM.hov=t;
 }
 function hmHome(){HM.path=[];HM.sel=null;HM.selTile=null;hmZoomReset()}   /* the quick exit: clicking a map's name in the card header goes back to the overview, and un-zooms */
@@ -1490,14 +1527,16 @@ function hmInitHead(){
 function hmOwn(el,map){
   if(HM.map!==map){HM.path=[];HM.sel=null;HM.selTile=null;HM.lstOpen=false;HM.lstFull=null;hmZoomReset();HM.map=map}
   HM.srOpen=false;HM.lstFull=null;HM.el=el;hmInitHead();hmSearchClose();
-  el.innerHTML='<div class="hm"><div class="hmb" hidden><span class="hmcr"></span></div><div class="hmw"><canvas></canvas><canvas class="hmo"></canvas><div class="hmlst" hidden></div><div class="hmzc" hidden></div><div class="hmtip" hidden></div></div><div class="hms"></div><div class="hmf"><span class="hmn"></span><span class="hmg">'+hmLegend()+'</span><span class="hmst"></span></div></div>';
+  el.innerHTML='<div class="hm"><div class="hmb" hidden><span class="hmcr"></span></div><div class="hmw"><canvas></canvas><canvas class="hmo"></canvas><div class="hmlst" hidden></div><div class="hmzc" hidden></div><div class="hmtip" hidden></div></div><div class="hms"></div><div class="hmf"><span class="hmg">'+hmLegend()+'</span><span class="hmn"></span><span class="hmst"></span></div></div>';
   const root=$('.hm',el),cv=$('canvas',root),wrap=$('.hmw',root);
   root.addEventListener('click',e=>{
     const t=e.target,cb=t.closest('[data-c]');
     if(cb){HM.path=HM.path.slice(0,+cb.dataset.c+1);HM.sel=null;HM.selTile=null;hmZoomReset();hmPaint();return}
     if(t.closest('.hmcn')){HM.lstOpen=!HM.lstOpen;hmPaint();return}
-    const lq=t.closest('.hmlq,.hmlsh,.hmlqc');
-    if(lq){hmListSearch($('.hmlst',root),lq.classList.contains('hmlqc')?false:lq.classList.contains('hmlsh')?true:!HM.lqo);return}   /* magnifier toggles, the hint opens, the cross closes */
+    const sb=t.closest('.hmlsb');
+    if(sb){const pn=$('.hmlst',root);
+      if(t.closest('.hmlqc')||(HM.lqo&&t.closest('.hmlq'))){hmListSearch(pn,false);return}   /* the cross closes; the magnifier toggles */
+      if(!t.closest('.hmlqx'))hmListSearch(pn,true);return}                                   /* anywhere else on the strip opens it (a click inside the open box just types) */
     const li=t.closest('.hmli');if(li)hmLocate(li.dataset.n);
   });
   root.addEventListener('input',e=>{const i=e.target.closest('.hmlqi');if(i){HM.lq=i.value;hmFillAll($('.hmlst',root))}});
@@ -1556,7 +1595,8 @@ function hmOwn(el,map){
   });
   /* Esc: the search first, then a list search, then the lists, then the zoom, then one level up */
   if(!HM.keyed){HM.keyed=true;window.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||!hmRoot())return;
+    if(e.key!=='Escape'){hmType(e);return}
+    if(!hmRoot())return;
     if(HM.srOpen){hmSearchClose();return}
     if(HM.lstOpen){HM.lstOpen=false;hmPaint();return}
     if(HM.z.s>1){hmZoomReset();hmPaint();return}
@@ -2197,8 +2237,13 @@ function erPaint(){
 }
 $('#eln').addEventListener('scroll',erFade,{passive:true});
 $('#eln').addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest('.elg'))return;const s=document.createElement('span'),t=i.dataset.s||'?';s.textContent=t.charAt(0);s.style.background='hsl('+erHue(t)+',42%,42%)';i.replaceWith(s)},true); /* no logo: a coloured letter */
-$('#ern').addEventListener('click',e=>{if(e.target.closest('[data-all]'))$('.tab.t-earn').click()});
-$('#ern').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-all]')){e.preventDefault();$('.tab.t-earn').click()}});
+/* "all reports" (29 Nov): opens the earnings tab and brings its calendar to the top of the screen. Switching tabs swaps the page under the reader, and the browser then clamps the scroll position, which threw the reader back to the very top of the page instead of at the calendar. */
+function erOpenAll(){
+  $('.tab.t-earn').click();
+  requestAnimationFrame(()=>{try{PAGES.earn.scrollIntoView({block:'start',behavior:reduceMo.matches?'auto':'smooth'})}catch(_){}});
+}
+$('#ern').addEventListener('click',e=>{if(e.target.closest('[data-all]')){e.preventDefault();erOpenAll()}});
+$('#ern').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-all]')){e.preventDefault();erOpenAll()}});
 erRefresh();
 setInterval(()=>{if(!document.hidden)erRefresh()},60000); /* re-decides the windows every minute from copies it already holds; the network is used only when a copy is older than 9 min (today) or 50 min */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)erRefresh()});
