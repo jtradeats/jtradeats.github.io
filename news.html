@@ -169,16 +169,17 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmli{display:flex;justify-content:space-between;gap:6px;padding:4px 9px;font-size:var(--fsm);cursor:pointer;font-variant-numeric:tabular-nums}.hmli:hover{background:var(--s2)}
 .hmli b{font-weight:500;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hms{flex:none;padding:5px 12px;font-size:var(--fsm);color:var(--t2);border-top:.5px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hms:empty{display:none}
-.hmf{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
-.hmn{justify-self:start}.hmg{justify-self:center;display:flex;width:330px;max-width:100%}.hmst{justify-self:end;font-size:var(--fsm)}
+.hmf{flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(210px,330px) minmax(max-content,1fr);align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
+.hmn{justify-self:start;white-space:nowrap}.hmg{justify-self:center;display:flex;width:100%}.hmst{justify-self:end;font-size:var(--fsm)}
 .hmf .hmst{flex-wrap:nowrap;white-space:nowrap;align-items:center}   /* the counts never break across two lines */
 .hmg i{flex:1;font-style:normal;text-align:center;font-size:var(--fxs);font-weight:600;padding:3px 0}.hmg i:first-child{border-radius:3px 0 0 3px}.hmg i:last-child{border-radius:0 3px 3px 0}
-/* footer: note | legend | counts on one row while the card is wide enough; hmPaint sets .nr (under 980 px: legend on its own row, then note left and counts right) and .nr2 (under 520 px, a phone: legend, counts, note) from the card's own width */
-.hm.nr .hmf{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
-.hm.nr .hmg{grid-area:g;justify-self:center;width:min(100%,330px)}
-.hm.nr .hmn{grid-area:n;justify-self:start}
-.hm.nr .hmst{grid-area:s;justify-self:end}
-.hm.nr2 .hmf{grid-template-columns:minmax(0,1fr);grid-template-areas:"g" "s" "n"}
+/* footer (29 Nov): one row, '1-day \u00B7 3:34 PM' | legend | 'cap-weighted +x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the left and right items become two short lines each (1-day / 3:34 PM, and cap-weighted / counts) and the legend stays between them, centred in both directions.\n   Under 500 px (.nr2, a phone) the legend no longer fits between them: it goes on its own row on top, the two stacks under it. */
+.hm.nr .hmn{display:flex;flex-direction:column;gap:1px;line-height:1.35}
+.hm.nr .hmsp{display:none}
+.hm.nr .hmst{flex-direction:column;align-items:flex-end;gap:2px}
+.hm.nr2 .hmf{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
+.hm.nr2 .hmg{grid-area:g;justify-self:center;width:min(100%,330px)}
+.hm.nr2 .hmn{grid-area:n}.hm.nr2 .hmst{grid-area:s}
 .hmtip{position:absolute;z-index:5;pointer-events:none;min-width:230px;max-width:340px;background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:8px 10px;font-size:var(--fsm)}
 .hmtip[hidden]{display:none}
 .hmth{color:var(--t2);font-weight:600;padding-bottom:5px;border-bottom:.5px solid var(--bd);margin-bottom:5px}
@@ -426,6 +427,16 @@ html.mobile .card.stretch .stk{position:static;height:100%}
 .mkcol{display:flex;flex-direction:column;gap:10px;min-width:0}
 .mkcol .card{flex:0 0 auto}
 html.mobile .mkcol{gap:8px}
+/* narrow window in desktop mode (29 Nov): the top row follows its own width (data-lay is set by the small script at the end of the page). 3 = three across, as before; 2 = sessions + fear & greed | countdown, with the earnings card full width under them;
+   1 = everything stacked. The countdown never wraps: in 2 and 1 its tiles shrink to the phone size. The earnings list is a scrolling layer, so when it is on a row of its own it gets a fixed height. */
+html:not(.mobile) .mk3[data-lay="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:not(.mobile) .mk3[data-lay="2"] #ern{grid-column:1/-1}
+html:not(.mobile) .mk3[data-lay="1"]{grid-template-columns:minmax(0,1fr)}
+html:not(.mobile) .mk3[data-lay="2"] #ern,html:not(.mobile) .mk3[data-lay="1"] #ern{height:340px}
+html:not(.mobile) .mk3[data-lay="1"] .nwrap{flex:1 1 auto;position:static}
+html:not(.mobile) .mk3[data-lay="1"] .nwrap>.nbody{position:static;overflow:visible}
+html:not(.mobile) .mk3[data-lay="2"] .tu,html:not(.mobile) .mk3[data-lay="1"] .tu{min-width:52px;padding:5px 5px 4px}
+html:not(.mobile) .mk3[data-lay="2"] .tu b,html:not(.mobile) .mk3[data-lay="1"] .tu b{font-size:22px}
 html:not(.mobile) #clk .cbody{gap:4px;padding:6px 8px}
 html:not(.mobile) #clk .sx{min-height:36px;padding:5px 9px 7px;column-gap:8px}
 html:not(.mobile) #clk .si{width:22px;height:22px}
@@ -1098,8 +1109,8 @@ const hmDark=()=>typeof dark==='function'?dark():true;
 const HM_PAL={
   dark:{stops:[[-3,[246,53,56]],[-2,[191,64,69]],[-1,[139,68,78]],[0,[65,69,84]],[1,[53,118,78]],[2,[47,158,79]],[3,[48,204,90]]],nil:[42,45,54],
     bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff'},
-  light:{stops:[[-3,[178,34,44]],[-2,[206,68,74]],[-1,[240,164,164]],[0,[222,224,228]],[1,[160,212,178]],[2,[86,172,114]],[3,[28,128,68]]],nil:[218,219,222],
-    bg:'#ffffff',h0:'#ecebe6',h0t:'#4a4945',h1:'#f3f2ee',h1t:'#76746d',line:'#ffffff',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
+  light:{stops:[[-3,[172,36,46]],[-2,[204,66,72]],[-1,[236,150,148]],[0,[236,232,218]],[1,[150,206,168]],[2,[84,170,112]],[3,[26,124,66]]],nil:[226,221,206],
+    bg:'#d6ceb8',h0:'#e4ddc8',h0t:'#3a372d',h1:'#ece6d4',h1t:'#6b6753',line:'#d6ceb8',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
 const hmPal=()=>HM_PAL[hmDark()?'dark':'light'];
 function hmRGB(p){
   const P=hmPal(),s=P.stops;if(p==null)return P.nil;
@@ -1261,7 +1272,7 @@ const hmSign=v=>v==null?'':v>=0?'hmu':'hmd';
 function hmStats(n,stock,btn){
   const a=hmAvg(n);if(a==null)return'';
   const c=(cls,txt,l)=>btn?'<button class="hmcn '+cls+(HM.lstOpen?' on':'')+'" data-l="'+l+'" aria-label="List the tickers">'+txt+'</button>':'<i class="'+cls+'">'+txt+'</i>';
-  return(stock?'cap-weighted ':'average ')+'<b class="'+hmSign(a)+'">'+hmPct(a)+'</b><span class="hmx">'+c('hmu','\u25B2 '+n.up,'up')+c('hmd','\u25BC '+n.dn,'dn')+(n.fl?c('hmz','\u25A0 '+n.fl,'fl'):'')+'</span>';
+  return'<span class="hma">'+(stock?'cap-weighted ':'average ')+'<b class="'+hmSign(a)+'">'+hmPct(a)+'</b></span><span class="hmx">'+c('hmu','\u25B2 '+n.up,'up')+c('hmd','\u25BC '+n.dn,'dn')+(n.fl?c('hmz','\u25A0 '+n.fl,'fl'):'')+'</span>';
 }
 /* the leaves under a node, the ticker index for search, and the three-column advancer / decliner / flat lists */
 function hmLeaves(n,out){out=out||[];if(n.kids)for(const k of n.kids)hmLeaves(k,out);else out.push(n);return out}
@@ -1358,8 +1369,7 @@ function hmResults(H){
     return'<div class="hmsh'+(k===HM.si?' on':'')+'" data-i="'+k+'"><b>'+esc(hmLabel(n,mp))+'</b><span>'+esc(sub)+'</span><i class="'+hmSign(n.p)+'">'+hmPct(n.p)+'</i></div>'}).join('');
   box.hidden=false;
 }
-const hmFoot=(p)=>'1-day performance \u00B7 updated '+new Date(p.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(Date.now()-p.at>=120000?' ('+AGO(Date.now()-p.at)+' old)':'')
-  ;
+const hmFoot=(p)=>'<span>1-day</span><span class="hmsp"> \u00B7 </span><span>'+new Date(p.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(Date.now()-p.at>=120000?' ('+AGO(Date.now()-p.at)+' old)':'')+'</span>';
 /* lite = a zoom or pan frame: only the map is redrawn (the crumb, counts, lists and header text cannot have changed) */
 function hmPaint(lite){
   const root=hmRoot();if(!root)return;
@@ -1369,7 +1379,7 @@ function hmPaint(lite){
   if(!m.ok){st.textContent='The map layout and the colours do not match ('+m.hit+' of '+m.leaves+' tickers). Try another source.';return}
   let node=m.root;for(const nm of HM.path){const c=node.kids&&node.kids.find(k=>k.name===nm);if(!c||!c.kids){HM.path=[];node=m.root;break}node=c}
   const wrap=cv.parentNode,w=wrap.clientWidth,h=wrap.clientHeight;if(w<20||h<20)return;
-  root.classList.toggle('nr',w<980);root.classList.toggle('nr2',w<520);   /* footer layout follows the card's own width */
+  root.classList.toggle('nr',w<680);root.classList.toggle('nr2',w<500);   /* footer layout follows the card's own width */
   if(z.s<=1.001){z.s=1;z.tx=0;z.ty=0}
   const W=w*z.s,H=h*z.s;z.tx=Math.min(0,Math.max(w-W,z.tx));z.ty=Math.min(0,Math.max(h-H,z.ty));
   const dpr=window.devicePixelRatio||1,cw=Math.round(w*dpr),ch=Math.round(h*dpr);
@@ -1412,7 +1422,7 @@ function hmPaint(lite){
       g.font=nf;g.textAlign='left';g.fillStyle=top?P.h0t:P.h1t;g.fillText(nmS,xa+4,ty);
     }
   }
-  $('.hmn',root).textContent=hmFoot(p);const zc=$('.hmzc',root);zc.hidden=z.s<=1;if(z.s>1)zc.textContent=z.s.toFixed(1)+'\u00D7 \u00B7 '+(HM.fine?'Esc resets':'tap a map name to reset');
+  {const fn=$('.hmn',root);fn.innerHTML=hmFoot(p);fn.title='1-day performance, updated '+new Date(p.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}const zc=$('.hmzc',root);zc.hidden=z.s<=1;if(z.s>1)zc.textContent=z.s.toFixed(1)+'\u00D7 \u00B7 '+(HM.fine?'Esc resets':'tap a map name to reset');
   if(lite)return;
   const crumb=HM.path.length?['<button class="hmc" data-c="-1">'+HM.names[map]+'</button>'].concat(HM.path.map((nm,i)=>'<button class="hmc" data-c="'+i+'">'+esc(nm)+'</button>')).join(' \u203A '):'';
   $('.hmb',root).hidden=!HM.path.length;$('.hmcr',root).innerHTML=crumb;$('.hmst',root).innerHTML=hmStats(node,stock,true);
@@ -3150,6 +3160,10 @@ relBox.addEventListener('click',e=>{if(e.target===relBox)closeRel()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!relBox.hidden)closeRel();else acClose()}); /* Esc closes the release card first, then the alert panel */
 
 paintTheme();applyLayout();paintCached();showPage(tab);for(const k in C)paintCard(k);loadMarket();nxtLoad();nxtPaint();clkPaint();lclkPaint();paintRem();paintMaster();paintFreeze();
+</script>
+<script>
+/* top row (29 Nov): in desktop mode on a narrow window, sessions / countdown / earnings follow their own width: data-lay 3 = three across, 2 = two across with earnings under them, 1 = stacked (CSS: html:not(.mobile) .mk3[data-lay]). The mobile layout stacks it by itself. */
+(function(){var g=document.querySelector('.mk3');if(!g)return;var set=function(){var w=g.clientWidth;if(w)g.setAttribute('data-lay',w>=900?'3':w>=600?'2':'1')};set();if(window.ResizeObserver)new ResizeObserver(set).observe(g);else addEventListener('resize',set)})();
 </script>
 </body>
 </html>
