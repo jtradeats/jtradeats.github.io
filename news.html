@@ -169,18 +169,17 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmli{display:flex;justify-content:space-between;gap:6px;padding:4px 9px;font-size:var(--fsm);cursor:pointer;font-variant-numeric:tabular-nums}.hmli:hover{background:var(--s2)}
 .hmli b{font-weight:500;color:var(--t);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hms{flex:none;padding:5px 12px;font-size:var(--fsm);color:var(--t2);border-top:.5px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hms:empty{display:none}
-.hmf{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
-.hmn{white-space:nowrap;justify-self:center;text-align:center}.hmg{display:flex;justify-self:start;width:min(100%,330px);min-width:180px}.hmst{justify-self:end;font-size:var(--fsm)}   /* three columns (29 Nov): legend left, '1-day · time' centred on the card, move and counts right */
+.hmf{flex:none;display:flex;justify-content:space-between;align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
+.hmn{flex:none;white-space:nowrap}.hmg{flex:0 1 330px;min-width:180px;display:flex}.hmst{flex:none;font-size:var(--fsm)}   /* space-between: the gap left of '1-day · time' always equals the gap right of it (legend | time | move and counts) */
 .hmf .hmst{flex-wrap:nowrap;white-space:nowrap;align-items:center}   /* the counts never break across two lines */
 .hmg i{flex:1;font-style:normal;text-align:center;font-size:var(--fxs);font-weight:600;padding:3px 0}.hmg i:first-child{border-radius:3px 0 0 3px}.hmg i:last-child{border-radius:0 3px 3px 0}
-/* footer (29 Nov): one row, legend | '1-day \u00B7 3:34 PM' (centred) | '+x %  \u25B2 \u25BC \u25A0'. hmPaint sets .nr when the card is under 680 px: the centre and right items become two short lines each (1-day / 3:34 PM, and the move / counts).
-   Under 500 px (.nr2, a phone) the legend no longer fits beside them: it goes on its own row on top, the two stacks under it. */
-.hm.nr .hmn{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.35}.hm.nr .hmg{min-width:0}
-.hm.nr .hmsp{display:none}
-.hm.nr .hmst{flex-direction:column;align-items:flex-end;gap:2px}
-.hm.nr2 .hmf{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
-.hm.nr2 .hmg{grid-area:g;justify-self:center;width:min(100%,330px);min-width:0}
-.hm.nr2 .hmn{grid-area:n;justify-self:start;align-items:flex-start;text-align:left}.hm.nr2 .hmst{grid-area:s}
+/* footer (29 Nov): one row, legend | '1-day \u00B7 3:34 PM' | '+x %  \u25B2 \u25BC \u25A0', equal space either side of the time. hmPaint sets .nr when the card is under 640 px (a phone, or a narrow window), where one row no longer fits:
+   the legend becomes a thin colour bar (no numbers) across the top of the footer, and under it '1-day \u00B7 time' sits left and the move and counts right, in one row. */
+.hm.nr .hmf{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"g g" "n s";gap:7px 10px}
+.hm.nr .hmg{grid-area:g;width:100%;min-width:0;height:5px;border-radius:3px;overflow:hidden}
+.hm.nr .hmg i{font-size:0;line-height:0;padding:0;height:5px;border-radius:0}
+.hm.nr .hmn{grid-area:n}.hm.nr .hmst{grid-area:s;justify-self:end}
+@media (max-width:420px){.hm.nr .hmst{font-size:var(--fxs);gap:4px}}
 .hmtip{position:absolute;z-index:5;pointer-events:none;min-width:230px;max-width:340px;background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:8px 10px;font-size:var(--fsm)}
 .hmtip[hidden]{display:none}
 .hmth{color:var(--t2);font-weight:600;padding-bottom:5px;border-bottom:.5px solid var(--bd);margin-bottom:5px}
@@ -485,8 +484,11 @@ html:not(.mobile) #fng .fbody{padding:8px 14px 9px}
 .eq small{color:var(--t3);font-size:var(--fxs)}
 /* earnings header (27 Nov): "all reports" sits top right; the count of small names is shown only while the header is hovered or focused */
 #ern .ch{gap:8px}
-.einfo{font-size:var(--fxs);color:var(--t3);white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+.einfo{font-size:var(--fxs);color:var(--t3);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s;pointer-events:none}
 #ern .ch:hover .einfo,#ern .ch:focus-within .einfo{opacity:1}
+/* "next earnings" is a button: it scrolls the list back to the top. The arrow shows only while the list is scrolled down; its space is always kept, so nothing shifts */
+.etop{background:none;border:0;padding:4px 0;font-family:inherit;line-height:inherit;cursor:pointer}.etop:hover,.etop:focus-visible,#ern.down .etop{color:var(--t)}.etop:hover,.etop:focus-visible{text-decoration:underline;outline:none}
+.etop i{display:inline-block;font-style:normal;margin-left:4px;visibility:hidden}#ern.down .etop i{visibility:visible}
 .edel{font-size:var(--fxs);color:#C98A2E;white-space:nowrap}.edel[hidden]{display:none}
 .eall{font-size:var(--fxs);color:var(--t2);cursor:pointer;white-space:nowrap}.eall:hover,.eall:focus-visible{color:var(--t);text-decoration:underline;outline:none}
 .ex{padding:6px 14px 8px;font-size:var(--fxs);color:var(--t3);border-top:.5px solid var(--bd)}
@@ -647,7 +649,7 @@ html.mobile .tu b{font-size:22px}
       <div class="nwrap"><div class="nbody" id="nbody"></div></div>
     </section>
     <section class="card" id="ern">
-      <div class="ch"><span class="plbl">next earnings</span><span class="edel" id="edel" hidden>delayed</span><span class="einfo" id="einfo"></span><a class="eall" role="button" tabindex="0" data-all>all reports &#8250;</a></div>
+      <div class="ch"><button type="button" class="plbl etop" id="etop" aria-controls="eln" aria-label="next earnings: back to the top of the list" title="back to the next earnings">next earnings<i aria-hidden="true">↑</i></button><span class="edel" id="edel" hidden>delayed</span><span class="einfo" id="einfo"></span><a class="eall" role="button" tabindex="0" data-all>all reports &#8250;</a></div>
       <div class="ebody"><div class="eln" id="eln"><p class="note">loading…</p></div></div>
     </section>
   </div>
@@ -1134,9 +1136,9 @@ const hmStock=m=>m==='all'||m==='sec'||m==='ndx';
 const hmDark=()=>typeof dark==='function'?dark():true;
 const HM_PAL={
   dark:{stops:[[-3,[246,53,56]],[-2,[191,64,69]],[-1,[139,68,78]],[0,[65,69,84]],[1,[53,118,78]],[2,[47,158,79]],[3,[48,204,90]]],nil:[42,45,54],
-    bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff'},
+    bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff',div:'rgba(236,230,212,.2)'},
   light:{stops:[[-3,[160,44,48]],[-2,[205,84,88]],[-1,[231,131,131]],[0,[201,201,201]],[1,[103,187,132]],[2,[68,151,87]],[3,[44,100,59]]],nil:[224,224,224],dead:.4,full:.8,
-    bg:null,h0:null,h1:null,h0t:'#1c1c1a',h1t:'#4a4e55',line:null,hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};   /* light (29 Nov, TradingView look): the gaps between tiles, the group outlines and the title strips are all the card's own surface (white), so groups are separated by clean white lines and titles are plain text on white; colours are TradingView's own: grey for a flat tile, light / mid / dark green and red */
+    bg:null,h0:null,h1:null,h0t:'#1c1c1a',h1t:'#4a4e55',line:null,hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a',div:'#e8e3d4'}};   /* light (29 Nov, TradingView look): the gaps between tiles, the group outlines and the title strips are all the card's own surface (white), so groups are separated by clean white lines and titles are plain text on white; colours are TradingView's own: grey for a flat tile, light / mid / dark green and red */
 const hmPal=()=>HM_PAL[hmDark()?'dark':'light'];
 function hmRGB(p){
   const P=hmPal(),s=P.stops;if(p==null)return P.nil;
@@ -1414,7 +1416,7 @@ function hmPaint(lite){
   if(!m.ok){st.textContent='The map layout and the colours do not match ('+m.hit+' of '+m.leaves+' tickers). Try another source.';return}
   let node=m.root;for(const nm of HM.path){const c=node.kids&&node.kids.find(k=>k.name===nm);if(!c||!c.kids){HM.path=[];node=m.root;break}node=c}
   const wrap=cv.parentNode,w=wrap.clientWidth,h=wrap.clientHeight;if(w<20||h<20)return;
-  root.classList.toggle('nr',w<680);root.classList.toggle('nr2',w<500);   /* footer layout follows the card's own width */
+  root.classList.toggle('nr',w<640);   /* footer layout follows the card's own width */
   if(z.s<=1.001){z.s=1;z.tx=0;z.ty=0}
   const W=w*z.s,H=h*z.s;z.tx=Math.min(0,Math.max(w-W,z.tx));z.ty=Math.min(0,Math.max(h-H,z.ty));
   const dpr=window.devicePixelRatio||1,cw=Math.round(w*dpr),ch=Math.round(h*dpr);
@@ -1447,7 +1449,8 @@ function hmPaint(lite){
     g.strokeStyle=P.line||bgc;g.lineWidth=q.d?1:2;g.strokeRect(q.x+.5,q.y+.5,q.w-1,q.h-1);
     if(q.head){
       const top=q.d===0,fs=top?9.5:8,a=hmAvg(q.n),pc=a==null?'':hmPct(a);
-      g.fillStyle=(top?P.h0:P.h1)||bgc;g.fillRect(q.x+1,q.y+1,q.w-2,q.head-1);g.textBaseline='middle';
+      g.fillStyle=(top?P.h0:P.h1)||bgc;g.fillRect(q.x+1,q.y+1,q.w-2,q.head-1);
+      if(top&&P.div){g.fillStyle=P.div;g.fillRect(q.x+1,q.y+q.head,q.w-2,1)}   /* a thin pale cream line between a sector's title and the sub-categories under it */g.textBaseline='middle';
       const up=!top,nf='500 '+fs+'px '+ff,pf='400 '+fs+'px '+ff,ty=q.y+q.head/2+.5;
       const xa=Math.max(q.x,vx0),xb=Math.min(q.x+q.w,vx1),rm=xb-xa-8;   /* a title stays readable while its group is partly off screen */
       let nmS=null,usePct=false,pw=0;
@@ -2219,7 +2222,7 @@ function erSec(x){
   return '<div class="esh '+x.k.toLowerCase()+'">'+ER_IC[x.k]+'<span>'+esc(dLbl(x.day,{weekday:'short',month:'short',day:'numeric'}))+' \u00b7 '+(x.k==='BMO'?'pre-market':'after close')+'</span><i>'+n+'</i></div>'
     +x.L.top.map(erRow).join('')+(more>0?'<div class="ex">+'+more+' more above '+ER_FS+' \u00b7 <a role="button" tabindex="0" data-all>all reports</a></div>':'');
 }
-function erFade(){const el=$('#eln');if(el&&el.parentNode)el.parentNode.classList.toggle('more',el.scrollHeight-el.scrollTop-el.clientHeight>6)}
+function erFade(){const el=$('#eln');if(el&&el.parentNode){el.parentNode.classList.toggle('more',el.scrollHeight-el.scrollTop-el.clientHeight>6);$('#ern').classList.toggle('down',el.scrollTop>6)}}
 function erPaint(){
   const el=$('#eln'),inf=$('#einfo'),dl=$('#edel');if(!el)return;
   const secs=ER.secs;
@@ -2236,6 +2239,7 @@ function erPaint(){
   erFade();
 }
 $('#eln').addEventListener('scroll',erFade,{passive:true});
+$('#etop').addEventListener('click',()=>$('#eln').scrollTo({top:0,behavior:reduceMo.matches?'auto':'smooth'})); /* "next earnings": back to the top of the list, no reload */
 $('#eln').addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest('.elg'))return;const s=document.createElement('span'),t=i.dataset.s||'?';s.textContent=t.charAt(0);s.style.background='hsl('+erHue(t)+',42%,42%)';i.replaceWith(s)},true); /* no logo: a coloured letter */
 /* "all reports" (29 Nov): opens the earnings tab and brings its calendar to the top of the screen. Switching tabs swaps the page under the reader, and the browser then clamps the scroll position, which threw the reader back to the very top of the page instead of at the calendar. */
 function erOpenAll(){
