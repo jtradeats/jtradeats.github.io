@@ -1,4 +1,4 @@
-// probe.js: the CPU probe (plan P8.47, 28 Nov). A switch for finding where the two cron ticks spend their CPU, read from one variable and always OFF unless it is set, valid and unexpired.
+// probe.js: the CPU probe (plan P8.47, 28 Nov; modes legacy, heavy0 and heavy1 added 29 Nov with the trim). A switch for finding where the two cron ticks spend their CPU, read from one variable and always OFF unless it is set, valid and unexpired.
 // Why it exists: the minute tick (* * * * *) and the */2 tick are over 10 ms in 56% and 67% of their runs and make up 81% of the slow runs (§1.4 #7), but a stopwatch inside the Worker cannot
 // say which step costs what (Workers' clock does not move during CPU work). The fair measure is Observability's CPU time per trigger, so the probe switches one step off (or swaps it for the lean
 // version that already exists in feed.js) for 30 to 60 minutes and the step whose removal drops the median is the cost.
@@ -12,9 +12,15 @@
 //   nopush   minute tick: skip pushNew (and the alert list it builds). Phone alerts for the wire pause.
 //   quiet0   */2 tick, on a quiet minute (not a multiple of 10): return right after loadSync. Reminders and the policy daily run pause.
 //   quiet1   */2 tick, on a quiet minute: return after the schedule and release-near scan. Reminders and the policy daily run pause.
+// Added with the trim (src/trim.js, plan P8.47 items (a) to (c) and (e)):
+//   legacy   both ticks: the pre-trim behaviour (getFeeds + JSON.parse and pushNew on every minute; the full schedule scan and policy check on every quiet */2 tick). Nothing pauses. Use it for an A/B hour
+//            against the trimmed Worker; combine it with the other modes to measure them without the trim (e.g. legacy+quiet1).
+//   heavy0   */2 tick, on a tick that would build the calendar (minutes 0, 10, 20... and any release or reminder tick): return just before getCalendar. Release alerts, reminders and the
+//            calendar's stored actuals pause: run it only while the markets are closed, and for 3 hours (that tick runs 6 times an hour).
+//   heavy1   */2 tick, same ticks: build the calendar but skip pushNew and the alert list after it. Same warning. heavy1 minus heavy0 is the calendar build; the untouched tick minus heavy1 is the alerts.
 // Run it while the markets are closed (a probe that skips a tick can delay a reminder or an alert).
 
-export const PROBE_MODES = ['minute0', 'lean', 'nopush', 'quiet0', 'quiet1'];
+export const PROBE_MODES = ['minute0', 'lean', 'nopush', 'quiet0', 'quiet1', 'legacy', 'heavy0', 'heavy1'];
 export const PROBE_MAX_MS = 24 * 3600 * 1000;   // an expiry further away than this is refused
 
 // -> { modes: string[], until: ms | null, active: boolean, error: string | null }. modes is empty whenever active is false.

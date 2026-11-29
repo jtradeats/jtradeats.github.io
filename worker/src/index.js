@@ -21,6 +21,7 @@ import { POLICY_KV, SERIES_U, SERIES_L, decisionList, computeFacts, parseVotes, 
 import { SPEC as OFF_SPEC, SERIES as OFF_SERIES, parseFredCsv, parseFredJson, fredApiUrl, eiaApiUrl, parseEiaJson, applyOfficial, markPending, VINTAGE_SERIES, fredVintageUrl, parseFredVintage, fredAsOfUrl, histNumbers, HIST_MIN_AGE } from './official.js';
 import { SYNC_KEY, runBls, runFred, runTreasury, runProvider, mergeSchedule, diffSchedules, syncIssues, syncSummary, dueSources } from './schedule_sync.js';   // nightly schedule sync (plan P2, P3)
 import { getFeed, getFeeds, pollFeedsBg, feedHealth, feedWindow, CHANNELS } from './feed.js';   // the FinancialJuice wire via the Telegram mirror (plan 1.5; Walter Bloomberg was retired on 24 Nov)
+import { wireSig, pushDue, remHorizonMs, policyIdleUntil, wakeUntil, wakeValid } from './trim.js';   // the CPU trim of the two cron ticks (plan P8.47, 29 Nov): when pushNew and the schedule scan can be skipped
 import { probeModes, probeHealth } from './probe.js';   // the CPU probe (plan P8.47): off unless CPU_PROBE is set, valid and unexpired
 import { WIRE_KV, WIRE_KEYS, applyWire, newMemo, recordConfirms, wireSummary, unmatchedUsNames } from './wire.js';   // FinancialJuice actuals (plan P8.19 stage 2)
 import { makeSectors } from './sectors.js';   // /sectors (plan P4)
@@ -523,8 +524,8 @@ const KINDS_PUBLIC = Object.fromEntries(Object.entries(INDICATORS.kinds).map(([k
 // Lazy safety net (D77): a source that is overdue (never run, or not refreshed for 36 h) is started in the background by the next /calendar request, one source at a time.
 // GET /sync shows the state (read only; no way to start a run from outside).
 async function pollerHealth(env) {
-  const [b, p] = await Promise.all([beats(env), postsSummary(env)]), now = Date.now(), age = k => (b && b[k] ? Math.round((now - b[k]) / 1000) : null);
-  return { d1: !!(env && env.DB), feeds_run_age_s: age('feeds_run'), feeds_ok_age_s: age('feeds_ok'), calendar_age_s: age('cal'), calendar_near_age_s: age('cal_near'), policy_ok_age_s: age('policy_ok'), official_ok_age_s: age('off_ok'), feed_429_age_s: age('ff_429'), feed_err_age_s: age('ff_err'), posts: p, error: postsError() };
+  const [b, p, wk] = await Promise.all([beats(env), postsSummary(env), wakeRead(env)]), now = Date.now(), age = k => (b && b[k] ? Math.round((now - b[k]) / 1000) : null);
+  return { d1: !!(env && env.DB), feeds_run_age_s: age('feeds_run'), feeds_ok_age_s: age('feeds_ok'), calendar_age_s: age('cal'), calendar_near_age_s: age('cal_near'), policy_ok_age_s: age('policy_ok'), official_ok_age_s: age('off_ok'), feed_429_age_s: age('ff_429'), feed_err_age_s: age('ff_err'), posts: p, wake_ahead_s: wk && wk.until > now ? Math.round((wk.until - now) / 1000) : null, error: postsError() };   // wake_ahead_s: how long quiet */2 ticks may return early (the trim, plan P8.47); null when they do their normal work
 }
 const SYNC_CRONS = { '20 9 * * *': 'bls', '30 9 * * *': 'treasury', '40 9 * * *': 'provider' };
 // The background pollers (plan P8.32): nothing may depend on a page being open. Two more triggers, each its own invocation and so its own 10 ms CPU budget.
@@ -534,12 +535,17 @@ const SYNC_CRONS = { '20 9 * * *': 'bls', '30 9 * * *': 'treasury', '40 9 * * *'
 // The strings must match wrangler.toml.
 const POLL_FEEDS = '* * * * *', POLL_CAL = '*/2 * * * *';
 const CAL_NEAR = [3 * 60000, 90 * 60000];   // a release is "near" from 3 minutes before to 90 minutes after (the official series' own fast tier is 2 to 90)
+// The trim (plan P8.47, 29 Nov). The probe runs of 28-29 Nov (plan §4.2) showed where the two ticks spend their CPU; the rules live in trim.js, this is the glue. The probe mode `legacy` switches all of it off.
+//   minute tick: poll with pollFeedsBg (no combined JSON); build the alert list for pushNew only when the wire changed since this isolate last did (a new or hot-flagged post, or this poll found one), and on every 5th minute
+//   quiet */2 tick: if a stored wake time says nothing is due (no release within the near window or the longest reminder, policy facts fresh), return right after loadSync
+const pushSt = { sig: null };   // the wire windows' signature at the last pushNew of this isolate; null on a cold isolate, which builds once
 async function pollFeeds(env, ctx, at) {
   const probe = probeModes(env);   // CPU probe (P8.47): [] unless CPU_PROBE is set, valid and unexpired
   if (probe.includes('minute0')) return;   // probe: the floor cost of a tick
-  let ok;
-  if (probe.includes('lean')) ok = (await pollFeedsBg(env, ctx)).status.some(s => s === 'ok');   // probe: the lean poll that feed.js already has (no combined JSON, a full parse at most every 10 minutes while nothing is new)
-  else { const body = JSON.parse(await getFeeds(env, ctx, {})); ok = [body, body.fj].some(v => v && v.status === 'ok'); }
+  const legacy = probe.includes('legacy');   // probe: the pre-trim tick, for an A/B hour
+  let ok, fresh = 0;
+  if (legacy && !probe.includes('lean')) { const body = JSON.parse(await getFeeds(env, ctx, {})); ok = [body, body.fj].some(v => v && v.status === 'ok'); }   // the pre-trim read
+  else { const r = await pollFeedsBg(env, ctx); ok = r.status.some(s => s === 'ok'); fresh = r.fresh; }   // feed.js's lean poll (no combined JSON, a full parse at most every 10 minutes while the newest post id is unchanged)
   const now = Date.now(), min = Math.floor(at / 60000);
   if (min % 5 === 0) {   // a heartbeat every 5 minutes: 288 rows a day for each of the two, not 1,440
     await beat(env, 'feeds_run', now);
@@ -547,20 +553,65 @@ async function pollFeeds(env, ctx, at) {
   }
   if (min % 60 === 0) await Promise.all(Object.keys(CHANNELS).map(n => prunePosts(env, n)));
   if (probe.includes('nopush')) return;   // probe: without pushNew and the alert list it builds
+  let sig = null;
+  if (!legacy) {
+    sig = wireSig(await Promise.all(Object.keys(CHANNELS).map(async n => ({ name: n, posts: (await feedWindow(env, ctx, n, false)).posts }))));   // read the windows as they are: no poll, no I/O once seeded
+    if (!pushDue({ legacy, fresh, sig, last: pushSt.sig, min })) return;   // nothing new since this isolate last built the list
+  }
   await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { cal: false })).list, await loadSettings(env)), now);   // phone alerts for the new posts (nothing happens when nobody is subscribed); the control center's master switch applies first
+  if (!legacy) pushSt.sig = sig;   // only after pushNew returned: a failure leaves the old signature, so the next minute tries again
+}
+// The stored wake time of the quiet */2 ticks: one KV key { sig, day, until } (sig: the sync record's time, day: the New York date, as in schedule()), written by the full ticks when it changes (a few times a day).
+// While it holds, no event is inside its window (the release-near window or the longest reminder) and policyDaily has nothing to do, so a quiet tick has nothing to do either.
+const WAKE_KV = 'cal_wake';
+const wakeSt = { rec: null };
+async function wakeRead(env) {
+  try { return env && env.MARKET_KV ? await env.MARKET_KV.get(WAKE_KV, 'json') : null; } catch (_) { return null; }   // unreadable: no wake time, so the tick works as before
+}
+async function wakeHolds(env, at) {
+  const sig = syncState.rec ? syncState.rec.at : 0, day = nyDate(at);
+  if (wakeValid(wakeSt.rec, sig, day, at)) return true;
+  wakeSt.rec = await wakeRead(env);
+  return wakeValid(wakeSt.rec, sig, day, at);
+}
+async function wakeRefresh(env, sch, at) {   // after a full tick or a quiet tick that did its work: recompute, store when it changed, and cancel a stored one that no longer holds
+  const sig = syncState.rec ? syncState.rec.at : 0, day = nyDate(at);
+  let pu = Infinity;
+  if (env && env.FRED_KEY) {   // policyDaily's own early returns (trim.js policyIdleUntil)
+    await policySeed(env);
+    const f = policySt.facts, d = f && f.decision, vt = policySt.vote;
+    pu = policyIdleUntil({ hasKey: true, running: policySt.running, facts: f, retry: policyRetry(at), pending: !!(f && policyPending(sch, at)), daily: POLICY_DAILY,
+      retryAt: d && d.reflected && vt && vt.d === d.d && vt.v == null && vt.tries < 4 ? vt.at + 6 * 3600e3 : Infinity });
+  }
+  const until = wakeUntil({ events: sch.events, at, nearBefore: CAL_NEAR[0], nearAfter: CAL_NEAR[1], remMs: remHorizonMs(REMIND_MINS), policyUntil: pu });
+  const cur = (wakeSt.rec && wakeValid(wakeSt.rec, sig, day, at)) ? wakeSt.rec : await wakeRead(env);
+  try {
+    if (until == null) {   // something is due or may be: a stored record that still holds would make other isolates skip it, so cancel it (until 0 never holds)
+      wakeSt.rec = null;
+      if (wakeValid(cur, sig, day, at) && env && env.MARKET_KV) await env.MARKET_KV.put(WAKE_KV, JSON.stringify({ sig, day, until: 0 }));
+      return;
+    }
+    wakeSt.rec = { sig, day, until };
+    if (cur && cur.sig === sig && cur.day === day && cur.until === until) return;   // unchanged: no KV write
+    if (env && env.MARKET_KV) await env.MARKET_KV.put(WAKE_KV, JSON.stringify(wakeSt.rec));
+  } catch (_) { /* KV unavailable: carry on, the quiet ticks work as before */ }
 }
 async function pollCalendar(env, ctx, at) {
   await loadSync(env);
-  const probe = probeModes(env), min = Math.floor(at / 60000);   // CPU probe (P8.47): the two quiet-tick modes apply on minutes that are not a multiple of 10
-  if (probe.includes('quiet0') && min % 10 !== 0) return;   // probe: the floor of a quiet tick
+  const probe = probeModes(env), min = Math.floor(at / 60000), quiet = min % 10 !== 0, legacy = probe.includes('legacy');   // CPU probe (P8.47): the quiet-tick modes apply on minutes that are not a multiple of 10
+  if (probe.includes('quiet0') && quiet) return;   // probe: the floor of a quiet tick
+  if (!legacy && quiet && await wakeHolds(env, at)) return;   // trim: nothing is due before the stored wake time (no release near, no reminder, policy facts fresh)
   const sch = schedule(at);
   const near = sch.events.some(e => e && !e.hol && e.src !== 'feed' && Number.isFinite(e.t) && e.t <= at + CAL_NEAR[0] && e.t >= at - CAL_NEAR[1]);
-  if (probe.includes('quiet1') && min % 10 !== 0) return;   // probe: through the schedule and the release-near scan only
+  if (probe.includes('quiet1') && quiet) return;   // probe: through the schedule and the release-near scan only
   // a ticked reminder (any of the times in alerts.js REM_MENU) that has not been pushed yet makes a quiet tick build the calendar, because the reminder quotes the forecast
-  const due = !near && min % 10 !== 0 && (await loadPrefs(env)).kinds.remind && remindWanted(await loadSettings(env)) ? reminderIdsDue(sch.events, at, wantedMins(await loadSettings(env))) : [];   // reminders switched off for the phone (stage 4): nothing to wait for
-  if (!near && min % 10 !== 0 && !(due.length && await anyUnsent(env, due))) { await policyDaily(env, sch, at); return; }   // a quiet tick: the policy facts' daily run uses its own CPU
+  const due = !near && quiet && (await loadPrefs(env)).kinds.remind && remindWanted(await loadSettings(env)) ? reminderIdsDue(sch.events, at, wantedMins(await loadSettings(env))) : [];   // reminders switched off for the phone (stage 4): nothing to wait for
+  if (!near && quiet && !(due.length && await anyUnsent(env, due))) { await policyDaily(env, sch, at); if (!legacy) await wakeRefresh(env, sch, at); return; }   // a quiet tick: the policy facts' daily run uses its own CPU; then the wake time is refreshed
+  if (!legacy && !near) await wakeRefresh(env, sch, at);   // a full tick outside a release's window (minutes 0, 10, 20...): keeps the stored wake time current (and cancels it when something is due)
+  if (probe.includes('heavy0')) return;   // probe: the full tick without the calendar build
   await getCalendar(env, ctx, {});
   await beat(env, near ? 'cal_near' : 'cal', Date.now());
+  if (probe.includes('heavy1')) return;   // probe: the calendar build without pushNew and the alert list
   await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { wire: false })).list, await loadSettings(env)), Date.now());   // reminders, release alerts and corrections; the control center's master switch and reminder choices apply first
 }
 const SYNC_RELOAD = 5 * 60000, LAZY_GAP = 10 * 60000, LAZY_GAP_NEVER = 60000, SYNC_TIMEOUT = 8000;
@@ -835,10 +886,12 @@ function policyLazy(env, ctx, sch, now) {
   const p = runPolicy(env).finally(() => { policySt.running = false; });
   if (ctx) ctx.waitUntil(p);
 }
+// the statement could not be read last time: ask again, 6 hours apart (the expression policyDaily held inline until 29 Nov; the trim's wake check in wakeRefresh needs the same answer)
+const policyRetry = at => { const vt = policySt.vote; return !!(policySt.facts && policySt.facts.decision && policySt.facts.decision.reflected && (!vt || vt.d !== policySt.facts.decision.d || (vt.v == null && vt.tries < 4 && at - vt.at > 6 * 3600e3))); };
 async function policyDaily(env, sch, at) {
   if (!(env && env.FRED_KEY) || policySt.running) return;
   await policySeed(env);
-  const vt = policySt.vote, retry = !!(policySt.facts && policySt.facts.decision && policySt.facts.decision.reflected && (!vt || vt.d !== policySt.facts.decision.d || (vt.v == null && vt.tries < 4 && at - vt.at > 6 * 3600e3)));   // the statement could not be read last time: ask again, 6 hours apart, 4 times at most
+  const retry = policyRetry(at);
   if (policySt.facts && at - policySt.facts.at < POLICY_DAILY && !policyPending(sch, at) && !retry) return;
   const b = await beats(env);
   if (b && b.policy_try && Date.now() - b.policy_try < POLICY_GAP) return;   // another isolate tried a moment ago
