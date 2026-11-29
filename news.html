@@ -133,10 +133,10 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 /* search: a bare mauve magnifier before the map names (a box only appears once it is open); the bar opens over the header, results drop below it */
 .hmsb{flex:none;width:26px;height:26px;display:grid;place-items:center;padding:0;margin:0 -4px 0 -5px;border:0;background:none;color:var(--tabB);cursor:pointer;border-radius:7px;opacity:.85}
 .hmsb:hover{opacity:1;background:var(--tabBbg)}
-.hmsx{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);z-index:9;display:flex;align-items:center;gap:8px;min-width:0;height:32px;padding:0 4px 0 10px;border-radius:9px;border:.5px solid var(--tabBbd);background:linear-gradient(var(--tabBbg),var(--tabBbg)),var(--surface);color:var(--tabB)}
+.hmsx{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);z-index:9;display:flex;align-items:center;gap:8px;min-width:0;height:30px;padding:0 4px 0 10px;border-radius:9px;border:.5px solid var(--tabBbd);background:linear-gradient(var(--tabBbg),var(--tabBbg)),var(--surface);color:var(--tabB)}
 .hmsx[hidden]{display:none}
-.hmsx input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--t);font:inherit;font-size:13px;caret-color:var(--tabB)}
-@media (pointer:coarse){.hmsx input{font-size:16px}}
+.hmsx input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--t);font:inherit;font-size:var(--fsm);caret-color:var(--tabB)}
+@media (pointer:coarse){html:not(.mobile) .hmsx input{font-size:16px}}
 .hmsx input::placeholder{color:var(--tabB);opacity:.7}
 .hmsc{flex:none;width:26px;height:26px;border:0;background:none;color:var(--tabB);font-size:20px;line-height:1;cursor:pointer;border-radius:6px}.hmsc:hover{background:var(--tabBbg)}
 .hmsr{position:absolute;left:8px;right:8px;top:calc(100% + 2px);z-index:10;max-height:min(55vh,320px);overflow:auto;background:var(--surface);border:.5px solid var(--tabBbd);border-radius:9px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
@@ -148,8 +148,11 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hmsa{margin:0 10px 9px;border:.5px solid var(--tabBbd);background:var(--tabBbg);color:var(--tabB);border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}
 .hmw{flex:1;min-height:0;position:relative;overflow:hidden}.hmw canvas{display:block;position:absolute;left:0;top:0;cursor:pointer;touch-action:pan-y}.hmw .hmo{pointer-events:none}
 .hmzc{position:absolute;top:8px;right:8px;z-index:4;pointer-events:none;padding:3px 9px;border-radius:999px;font-size:var(--fxs);color:var(--t2);background:var(--surface);border:.5px solid var(--bdm);opacity:.92}.hmzc[hidden]{display:none}
-/* advancers / decliners / flat: three columns that scroll on their own, each with its own search; they open upward from the footer that holds the counts */
-.hmlst{position:absolute;left:0;right:0;bottom:0;z-index:6;height:min(74%,430px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);background:var(--surface);border-top:.5px solid var(--bdm);box-shadow:0 -10px 26px rgba(0,0,0,.28)}
+/* advancers / decliners / flat: three columns that scroll on their own, filtered together by ONE search strip above them; they open upward from the footer that holds the counts */
+.hmlst{position:absolute;left:0;right:0;bottom:0;z-index:6;height:min(74%,430px);display:flex;flex-direction:column;background:var(--surface);border-top:.5px solid var(--bdm);box-shadow:0 -10px 26px rgba(0,0,0,.28)}
+.hmlg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.hmlsb{flex:none;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 6px;border-bottom:.5px solid var(--bd)}
+.hmlsh{font-size:var(--fxs);color:var(--t3);cursor:pointer}
 .hmlst[hidden]{display:none}
 .hmlc{display:flex;flex-direction:column;min-height:0;border-left:.5px solid var(--bd)}.hmlc:first-child{border-left:0}
 .hmlh{flex:none;display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;padding:5px 6px 5px 9px;font-size:var(--fxs);font-weight:600;border-bottom:.5px solid var(--bd)}
@@ -157,10 +160,10 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 @media (max-width:700px){.hmll{display:none}.hmls{display:inline}}
 .hmlq,.hmlqc{flex:none;width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--tabB);cursor:pointer;border-radius:6px;opacity:.85}.hmlq:hover,.hmlqc:hover{opacity:1;background:var(--tabBbg)}
 .hmlqc{font-size:17px;line-height:1}
-.hmlqx{flex:none;display:flex;align-items:center;gap:4px;margin:5px 6px;padding:0 2px 0 8px;height:26px;border-radius:7px;border:.5px solid var(--tabBbd);background:var(--tabBbg)}
+.hmlqx{flex:1;min-width:0;display:flex;align-items:center;gap:4px;margin:0;padding:0 2px 0 8px;height:24px;border-radius:7px;border:.5px solid var(--tabBbd);background:var(--tabBbg)}
 .hmlqx[hidden]{display:none}
 .hmlqx input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--t);font:inherit;font-size:var(--fsm);caret-color:var(--tabB)}
-@media (pointer:coarse){.hmlqx input{font-size:16px}}
+@media (pointer:coarse){html:not(.mobile) .hmlqx input{font-size:16px}}   /* the mobile layout already sets maximum-scale=1 (applyLayout), which stops the iOS zoom on focus; only the forced desktop layout needs 16 px */
 .hmlqx input::placeholder{color:var(--tabB);opacity:.7}
 .hml{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .hmli{display:flex;justify-content:space-between;gap:6px;padding:4px 9px;font-size:var(--fsm);cursor:pointer;font-variant-numeric:tabular-nums}.hmli:hover{background:var(--s2)}
@@ -168,8 +171,14 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .hms{flex:none;padding:5px 12px;font-size:var(--fsm);color:var(--t2);border-top:.5px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hms:empty{display:none}
 .hmf{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 14px;padding:6px 12px 8px;border-top:.5px solid var(--bd);font-size:var(--fxs);color:var(--t3)}
 .hmn{justify-self:start}.hmg{justify-self:center;display:flex;width:330px;max-width:100%}.hmst{justify-self:end;font-size:var(--fsm)}
+.hmf .hmst{flex-wrap:nowrap;white-space:nowrap;align-items:center}   /* the counts never break across two lines */
 .hmg i{flex:1;font-style:normal;text-align:center;font-size:var(--fxs);font-weight:600;padding:3px 0}.hmg i:first-child{border-radius:3px 0 0 3px}.hmg i:last-child{border-radius:0 3px 3px 0}
-@media (max-width:700px){.hmf{grid-template-columns:1fr}.hmg{order:-1;justify-self:center;width:min(100%,330px)}.hmst{order:0;justify-self:end}.hmn{order:1;justify-self:start}}
+/* footer: note | legend | counts on one row while the card is wide enough; hmPaint sets .nr (under 980 px: legend on its own row, then note left and counts right) and .nr2 (under 520 px, a phone: legend, counts, note) from the card's own width */
+.hm.nr .hmf{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"g g" "n s"}
+.hm.nr .hmg{grid-area:g;justify-self:center;width:min(100%,330px)}
+.hm.nr .hmn{grid-area:n;justify-self:start}
+.hm.nr .hmst{grid-area:s;justify-self:end}
+.hm.nr2 .hmf{grid-template-columns:minmax(0,1fr);grid-template-areas:"g" "s" "n"}
 .hmtip{position:absolute;z-index:5;pointer-events:none;min-width:230px;max-width:340px;background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 6px 24px rgba(0,0,0,.28);padding:8px 10px;font-size:var(--fsm)}
 .hmtip[hidden]{display:none}
 .hmth{color:var(--t2);font-weight:600;padding-bottom:5px;border-bottom:.5px solid var(--bd);margin-bottom:5px}
@@ -1083,14 +1092,14 @@ const gex=n=>el=>embed(el,'https://zerogex.io/embed/'+n+'?theme='+(dark()?'dark'
    Colours refresh every 60 s while the card is on screen; the layout is read once per map and kept for the session. A failed read keeps the last map and says so.
    Light and dark have their own palettes (light follows the page's soft greens and reds). */
 const HEAT_URL=WORKER_URL.replace(/\/market$/,'/heat');
-const HM={names:{all:'All stocks',sec:'S&P 500',ndx:'Nasdaq 100',futures:'Futures',themes:'Themes'},base:{},perf:{},err:null,busy:false,POLL:60000,path:[],map:'all',sel:null,selTile:null,rects:null,z:{s:1,tx:0,ty:0},lq:['','',''],lqo:[false,false,false]};
+const HM={names:{all:'All stocks',sec:'S&P 500',ndx:'Nasdaq 100',futures:'Futures',themes:'Themes'},base:{},perf:{},err:null,busy:false,POLL:60000,path:[],map:'all',sel:null,selTile:null,rects:null,z:{s:1,tx:0,ty:0},lq:'',lqo:false};
 const hmStock=m=>m==='all'||m==='sec'||m==='ndx';
 const hmDark=()=>typeof dark==='function'?dark():true;
 const HM_PAL={
   dark:{stops:[[-3,[246,53,56]],[-2,[191,64,69]],[-1,[139,68,78]],[0,[65,69,84]],[1,[53,118,78]],[2,[47,158,79]],[3,[48,204,90]]],nil:[42,45,54],
     bg:null,h0:'rgba(18,18,20,.82)',h0t:'#d8d8d4',h1:'rgba(18,18,20,.62)',h1t:'#c9c9c3',line:'rgba(0,0,0,.55)',hov:'#f5d94a',hovt:'#fff',up:'#5fbf86',dn:'#e08080',ink:'#fff'},
-  light:{stops:[[-3,[194,87,87]],[-2,[213,133,133]],[-1,[230,184,184]],[0,[231,230,225]],[1,[185,216,195]],[2,[130,188,154]],[3,[78,146,105]]],nil:[233,232,228],
-    bg:'#ffffff',h0:'#ecebe6',h0t:'#4a4945',h1:'#f3f2ee',h1t:'#76746d',line:'#ffffff',hov:'#c28a12',hovt:'#1c1c1a',up:'#3f7d58',dn:'#b05555',ink:'#1c1c1a'}};
+  light:{stops:[[-3,[178,34,44]],[-2,[206,68,74]],[-1,[240,164,164]],[0,[222,224,228]],[1,[160,212,178]],[2,[86,172,114]],[3,[28,128,68]]],nil:[218,219,222],
+    bg:'#ffffff',h0:'#ecebe6',h0t:'#4a4945',h1:'#f3f2ee',h1t:'#76746d',line:'#ffffff',hov:'#c28a12',hovt:'#1c1c1a',up:'#1c7a45',dn:'#b3303a',ink:'#1c1c1a'}};
 const hmPal=()=>HM_PAL[hmDark()?'dark':'light'];
 function hmRGB(p){
   const P=hmPal(),s=P.stops;if(p==null)return P.nil;
@@ -1098,7 +1107,11 @@ function hmRGB(p){
   let i=1;while(p>s[i][0])i++;const a=s[i-1],b=s[i],f=(p-a[0])/(b[0]-a[0]);
   return a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*f));
 }
-const hmInk=c=>.299*c[0]+.587*c[1]+.114*c[2]>150?'#1c1c1a':'#fff';   /* dark text on a light tile, white on a dark one */
+const hmInk=c=>{
+  if(hmDark())return .299*c[0]+.587*c[1]+.114*c[2]>150?'#1c1c1a':'#fff';   /* dark theme: dark text on a light tile, white on a dark one */
+  const f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)},y=.2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])+.05;
+  return 1.05/y>y/.0611?'#fff':'#1c1c1a';   /* light theme: whichever of white / dark ink has the higher contrast on that tile (4:1 or better across the whole scale) */
+};
 /* layout and colours -> one tree, with each group's weighted sum, so a title can show its average move. A group whose name is only digits (the themes map's "1") is not a level,
    and a root with one child group is skipped. eq = weight every leaf 1 (futures, themes: their sizes are display weights, not caps). */
 function hmMerge(base,perf,eq){
@@ -1293,26 +1306,31 @@ function hmList(root,node){
   const p=HM.perf[HM.map],key=HM.map+'|'+HM.path.join('>'),full=key+'|'+(p?p.at:0);
   pn.hidden=false;if(HM.lstFull===full)return;
   const keep=HM.lstKey===key?[...pn.querySelectorAll('.hml')].map(b=>b.scrollTop):[0,0,0];   /* a refresh of the same view keeps each column where it was */
-  if(HM.lstKey!==key){HM.lq=['','',''];HM.lqo=[false,false,false]}                            /* another view starts with clean searches */
+  if(HM.lstKey!==key){HM.lq='';HM.lqo=false}                            /* another view starts with a clean search */
   HM.lstKey=key;HM.lstFull=full;
   const lv=hmLeaves(node),ok=x=>x.p!=null;
   HM.lcols=[['hmu','\u25B2 Advancing',lv.filter(x=>ok(x)&&x.p>=.005).sort((a,b)=>b.p-a.p),'\u25B2 Up'],['hmd','\u25BC Declining',lv.filter(x=>ok(x)&&x.p<=-.005).sort((a,b)=>a.p-b.p),'\u25BC Down'],['hmz','\u25A0 Flat',lv.filter(x=>ok(x)&&Math.abs(x.p)<.005).sort((a,b)=>b.v-a.v),'\u25A0 Flat']];   /* c[3] = the short title for a phone */
-  pn.innerHTML=HM.lcols.map((c,i)=>'<div class="hmlc"><div class="hmlh '+c[0]+'"><span class="hmlt"><span class="hmll">'+c[1]+'</span><span class="hmls">'+c[3]+'</span></span><span class="hmln"></span><button class="hmlq" data-k="'+i+'" aria-label="Search this list">'+HM_SEARCH_SVG+'</button></div>'
-    +'<div class="hmlqx"'+(HM.lqo[i]?'':' hidden')+'><input class="hmlqi" data-k="'+i+'" value="'+esc(HM.lq[i])+'" placeholder="Search" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="hmlqc" data-k="'+i+'" aria-label="Close search">\u00D7</button></div>'
+  if(!$('.hmlsb',pn))pn.innerHTML='<div class="hmlsb"><button class="hmlq" aria-label="Search all three lists" title="Search all three lists">'+HM_SEARCH_SVG+'</button><span class="hmlsh">Search all three lists</span>'
+    +'<div class="hmlqx" hidden><input class="hmlqi" placeholder="Search all three lists" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="hmlqc" aria-label="Close search">\u00D7</button></div></div><div class="hmlg"></div>';   /* one search strip for the three columns; built once, so a refresh never steals the cursor */
+  const qi=$('.hmlqi',pn);$('.hmlqx',pn).hidden=!HM.lqo;$('.hmlsh',pn).hidden=HM.lqo;if(document.activeElement!==qi)qi.value=HM.lq;
+  $('.hmlg',pn).innerHTML=HM.lcols.map((c,i)=>'<div class="hmlc"><div class="hmlh '+c[0]+'"><span class="hmlt"><span class="hmll">'+c[1]+'</span><span class="hmls">'+c[3]+'</span></span><span class="hmln"></span></div>'
     +'<div class="hml" data-k="'+i+'"></div></div>').join('');
   HM.lcols.forEach((c,i)=>{const box=$('.hml[data-k="'+i+'"]',pn);box.addEventListener('scroll',()=>{if(box._more&&box.scrollTop+box.clientHeight>box.scrollHeight-80)box._more()});hmFill(pn,i,keep[i])});
 }
-/* (re)fill one column, filtered by its own search; 150 rows at a time because All stocks has 3,000+ per column */
+/* (re)fill one column, filtered by the shared search; 150 rows at a time because All stocks has 3,000+ per column */
 function hmFill(pn,i,top){
-  const c=HM.lcols[i],box=$('.hml[data-k="'+i+'"]',pn),q=(HM.lq[i]||'').trim().toLowerCase(),mp=HM.map;
+  const c=HM.lcols[i],box=$('.hml[data-k="'+i+'"]',pn),q=(HM.lq||'').trim().toLowerCase(),mp=HM.map;
   const rows=q?c[2].filter(x=>x.name.toLowerCase().includes(q)||hmLabel(x,mp).toLowerCase().includes(q)||(x.desc||'').toLowerCase().includes(q)):c[2];
-  pn.children[i].querySelector('.hmln').textContent=q?rows.length+'/'+c[2].length:c[2].length;
+  $('.hmln',box.parentNode).textContent=q?rows.length+'/'+c[2].length:c[2].length;
   box.innerHTML='';let at=0;
   const more=()=>{const seg=rows.slice(at,at+150);at+=seg.length;box.insertAdjacentHTML('beforeend',seg.map(x=>'<div class="hmli" data-n="'+esc(x.name)+'"><b>'+esc(hmLabel(x,mp))+'</b><span class="'+c[0]+'">'+hmPct(x.p)+'</span></div>').join(''));if(at>=rows.length)box._more=null};
   box._more=rows.length?more:null;
   if(!rows.length){box.innerHTML='<div class="hmse">No match</div>';return}
   more();while(box._more&&box.scrollHeight<(top||0)+box.clientHeight+100)more();box.scrollTop=top||0;
 }
+function hmFillAll(pn,tops){HM.lcols.forEach((c,i)=>hmFill(pn,i,tops?tops[i]:0))}   /* the one search filters all three columns */
+function hmListSearch(pn,open){HM.lqo=open;$('.hmlqx',pn).hidden=!open;$('.hmlsh',pn).hidden=open;const i=$('.hmlqi',pn);
+  if(open)i.focus();else if(HM.lq){HM.lq='';i.value='';hmFillAll(pn)}}
 /* find a ticker on the map: open its group, then ring it and show its pop-out (the ring blinks three times, so a one-pixel tile is still found) */
 function hmLocate(name){
   const it=hmIndex().find(x=>x.n.name===name);if(!it)return;
@@ -1340,7 +1358,7 @@ function hmResults(H){
     return'<div class="hmsh'+(k===HM.si?' on':'')+'" data-i="'+k+'"><b>'+esc(hmLabel(n,mp))+'</b><span>'+esc(sub)+'</span><i class="'+hmSign(n.p)+'">'+hmPct(n.p)+'</i></div>'}).join('');
   box.hidden=false;
 }
-const hmFoot=(p)=>'1-day performance \u00B7 updated '+new Date(p.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(Date.now()-p.at>=120000?' ('+AGO(Date.now()-p.at)+' old)':'')+' \u00B7 data: Finviz'
+const hmFoot=(p)=>'1-day performance \u00B7 updated '+new Date(p.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(Date.now()-p.at>=120000?' ('+AGO(Date.now()-p.at)+' old)':'')
   ;
 /* lite = a zoom or pan frame: only the map is redrawn (the crumb, counts, lists and header text cannot have changed) */
 function hmPaint(lite){
@@ -1351,6 +1369,7 @@ function hmPaint(lite){
   if(!m.ok){st.textContent='The map layout and the colours do not match ('+m.hit+' of '+m.leaves+' tickers). Try another source.';return}
   let node=m.root;for(const nm of HM.path){const c=node.kids&&node.kids.find(k=>k.name===nm);if(!c||!c.kids){HM.path=[];node=m.root;break}node=c}
   const wrap=cv.parentNode,w=wrap.clientWidth,h=wrap.clientHeight;if(w<20||h<20)return;
+  root.classList.toggle('nr',w<980);root.classList.toggle('nr2',w<520);   /* footer layout follows the card's own width */
   if(z.s<=1.001){z.s=1;z.tx=0;z.ty=0}
   const W=w*z.s,H=h*z.s;z.tx=Math.min(0,Math.max(w-W,z.tx));z.ty=Math.min(0,Math.max(h-H,z.ty));
   const dpr=window.devicePixelRatio||1,cw=Math.round(w*dpr),ch=Math.round(h*dpr);
@@ -1467,22 +1486,19 @@ function hmOwn(el,map){
     const t=e.target,cb=t.closest('[data-c]');
     if(cb){HM.path=HM.path.slice(0,+cb.dataset.c+1);HM.sel=null;HM.selTile=null;hmZoomReset();hmPaint();return}
     if(t.closest('.hmcn')){HM.lstOpen=!HM.lstOpen;hmPaint();return}
-    const lq=t.closest('.hmlq,.hmlqc');
-    if(lq){const k=+lq.dataset.k,pn=$('.hmlst',root),bx=pn.children[k].querySelector('.hmlqx'),open=lq.classList.contains('hmlq')?!HM.lqo[k]:false;
-      HM.lqo[k]=open;bx.hidden=!open;const i=bx.querySelector('input');
-      if(open)i.focus();else if(HM.lq[k]){HM.lq[k]='';i.value='';hmFill(pn,k,0)}
-      return}
+    const lq=t.closest('.hmlq,.hmlsh,.hmlqc');
+    if(lq){hmListSearch($('.hmlst',root),lq.classList.contains('hmlqc')?false:lq.classList.contains('hmlsh')?true:!HM.lqo);return}   /* magnifier toggles, the hint opens, the cross closes */
     const li=t.closest('.hmli');if(li)hmLocate(li.dataset.n);
   });
-  root.addEventListener('input',e=>{const i=e.target.closest('.hmlqi');if(i){const k=+i.dataset.k;HM.lq[k]=i.value;hmFill($('.hmlst',root),k,0)}});
-  root.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('.hmlqi');if(i&&e.key==='Escape'){const k=+i.dataset.k,pn=$('.hmlst',root);HM.lqo[k]=false;pn.children[k].querySelector('.hmlqx').hidden=true;if(HM.lq[k]){HM.lq[k]='';i.value='';hmFill(pn,k,0)}e.stopPropagation()}});
+  root.addEventListener('input',e=>{const i=e.target.closest('.hmlqi');if(i){HM.lq=i.value;hmFillAll($('.hmlst',root))}});
+  root.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('.hmlqi');if(i&&e.key==='Escape'){hmListSearch($('.hmlst',root),false);e.stopPropagation()}});
   /* gestures: two fingers pinch, one finger or the mouse drags a zoomed map, the wheel / touchpad pinch zooms around the pointer, a double tap zooms in on touch screens */
   const pts=new Map(),rel=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};let pin=null;
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
     pts.set(e.pointerId,rel(e));
-    if(pts.size===1){HM.moved=false;HM.drag={x:e.clientX,y:e.clientY,tx:HM.z.tx,ty:HM.z.ty}}
-    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:HM.z.s,mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:HM.z.tx,ty:HM.z.ty};HM.moved=true;hmHover(null)}
+    if(pts.size===1){HM.moved=false;HM.drag={id:e.pointerId,x:e.clientX,y:e.clientY,tx:HM.z.tx,ty:HM.z.ty}}
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:HM.z.s,mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:HM.z.tx,ty:HM.z.ty};HM.moved=true;HM.drag=null;hmHover(null)}   /* a pinch is not a drag: drop the one-finger origin, or it would snap the map back to where the first finger landed */
     try{cv.setPointerCapture(e.pointerId)}catch(_){}
   });
   cv.addEventListener('pointermove',e=>{
@@ -1492,13 +1508,19 @@ function hmOwn(el,map){
       const s2=Math.max(1,Math.min(14,pin.s*d/pin.d)),fx=(pin.mid.x-pin.tx)/(w*pin.s),fy=(pin.mid.y-pin.ty)/(h*pin.s);
       z.s=s2;z.tx=mid.x-fx*w*s2;z.ty=mid.y-fy*h*s2;hmSchedule();return;
     }
-    if(pts.size===1&&HM.drag&&HM.z.s>1&&(e.buttons&1||e.pointerType!=='mouse')){
+    if(pts.size===1&&HM.drag&&HM.drag.id===e.pointerId&&HM.z.s>1&&(e.buttons&1||e.pointerType!=='mouse')){
       const dx=e.clientX-HM.drag.x,dy=e.clientY-HM.drag.y;if(Math.abs(dx)+Math.abs(dy)>5)HM.moved=true;
       if(HM.moved){HM.z.tx=HM.drag.tx+dx;HM.z.ty=HM.drag.ty+dy;hmSchedule();return}
     }
     if(e.pointerType==='mouse'&&!(e.buttons&1))hmHover(p);
   });
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)HM.drag=null};
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;
+    if(!pts.size)HM.drag=null;
+    else if(pts.size===1){   /* one finger left after a pinch: it pans from where it is now, not from where the gesture began (that was the jump back to the top left) */
+      const[id,p]=[...pts.entries()][0],b=cv.getBoundingClientRect(),z=HM.z,w=wrap.clientWidth,h=wrap.clientHeight;
+      z.tx=Math.min(0,Math.max(w-w*z.s,z.tx));z.ty=Math.min(0,Math.max(h-h*z.s,z.ty));
+      HM.drag={id,x:p.x+b.left,y:p.y+b.top,tx:z.tx,ty:z.ty};HM.moved=true}
+  };
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',()=>hmHover(null));
   wrap.addEventListener('wheel',e=>{
