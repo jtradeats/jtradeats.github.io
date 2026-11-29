@@ -6,6 +6,8 @@
 // IGNORED by Finviz and silently return the S&P 500 (identical bytes in the probe), so they are mapped here, never passed on.
 // The Worker never JSON.parses: sec_all's layout is 367 kB and the free plan allows 10 ms CPU. It checks the first bytes,
 // caches the text and passes it on; the page merges the two (see heat_merge.js).
+// ?part=px (29 Nov) is the one exception to "text passed on": the hover pop-out's prices. Finviz's map data holds none, so up to 12 tickers are looked up in ONE
+// TradingView scanner call (price = 'close'), kept 45 s per ticker; the reply is a few hundred bytes, so parsing it costs next to nothing.
 const ORIGIN = 'https://finviz.com';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 export const MAPS = { sec: 'sec', ndx: 'sec_ndx', all: 'sec_all', futures: 'futures', themes: 'themes' };
@@ -35,11 +37,50 @@ async function pull(part, t, st, fresh, now) {
   }
 }
 
+// ---- prices for the hover (?part=px&s=TXN,AVGO,BRK-B  ->  {"px":{"TXN":281.81,...}}; a ticker with no price is left out) ----
+const PX_URL = 'https://scanner.tradingview.com/america/scan', PX_TTL = 45e3, PX_MAX = 12, PX_BACKOFF = 30e3;
+const pxMemo = new Map();   // ticker -> { at, v }  (v null = looked up, no price)
+let pxFailAt = 0;
+export function _resetPx() { pxMemo.clear(); pxFailAt = 0; }
+const tvName = s => s.replace(/-/g, '.');   // Finviz writes BRK-B, TradingView BRK.B
+export async function pxRoute(q, headers, now = Date.now(), doFetch = fetch) {
+  const bad = m => new Response(JSON.stringify({ error: m }), { status: 400, headers });
+  const syms = [...new Set((q.get('s') || '').toUpperCase().split(',').map(x => x.trim()).filter(Boolean))].slice(0, PX_MAX);
+  if (!syms.length) return bad('s= needs tickers, e.g. s=TXN,AVGO');
+  if (syms.some(x => !/^[A-Z0-9][A-Z0-9.\-]{0,9}$/.test(x))) return bad('bad ticker');
+  const px = {}, need = [];
+  for (const s of syms) {
+    const m = pxMemo.get(s);
+    if (m && now - m.at < PX_TTL) { if (m.v != null) px[s] = m.v; } else need.push(s);
+  }
+  if (need.length) {
+    if (pxFailAt && now - pxFailAt < PX_BACKOFF) throw new Error('prices: source failed a moment ago');   // not hammered while it is down
+    try {
+      const body = JSON.stringify({ markets: ['america'], options: { lang: 'en' }, columns: ['name', 'close', 'market_cap_basic'],
+        filter: [{ left: 'name', operation: 'in_range', right: need.map(tvName) }], sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, range: [0, 80] });
+      const r = await doFetch(PX_URL, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/json', Origin: 'https://www.tradingview.com', Referer: 'https://www.tradingview.com/' }, body, signal: AbortSignal.timeout(TIMEOUT) });
+      const text = await r.text();
+      if (!r.ok) throw new Error('prices: status ' + r.status);
+      const j = JSON.parse(text), best = new Map();
+      for (const row of (j && j.data) || []) { const d = row.d || []; if (!best.has(d[0])) best.set(d[0], d[1]); }   // biggest market cap first: the main listing wins over a same-named one elsewhere
+      for (const s of need) {
+        const v = best.get(tvName(s)), ok = typeof v === 'number' && isFinite(v) && v > 0;
+        pxMemo.set(s, { at: now, v: ok ? +v.toFixed(4) : null });
+        if (ok) px[s] = +v.toFixed(4);
+      }
+      pxFailAt = 0;
+      if (pxMemo.size > 2000) for (const [k, m] of pxMemo) if (now - m.at > PX_TTL) pxMemo.delete(k);
+    } catch (e) { pxFailAt = now; throw e; }
+  }
+  return new Response(JSON.stringify({ px }), { headers: { ...headers, 'Cache-Control': 'public, max-age=20' } });
+}
+
 // ?t=sec|ndx|all|futures|themes (default sec)  ?st=d1 (default; only d1 is verified)  ?part=perf|base (default perf)  ?fresh=1
 export async function heatRoute(req, headers, now = Date.now()) {
   const q = new URL(req.url).searchParams;
   const key = q.get('t') || 'sec', t = MAPS[key];
   const part = q.get('part') || 'perf', st = q.get('st') || 'd1';
+  if (part === 'px') return pxRoute(q, headers, now);
   const bad = m => new Response(JSON.stringify({ error: m, maps: Object.keys(MAPS) }), { status: 400, headers });
   if (!t) return bad('unknown map ' + key);
   if (part !== 'perf' && part !== 'base') return bad('part must be perf or base');
