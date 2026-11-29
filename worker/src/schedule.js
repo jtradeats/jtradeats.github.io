@@ -348,7 +348,7 @@ export function overlay(events, feeds, IND, nowMs) {
         if (v !== null) { ev[f] = v; (ev.sr = ev.sr || {})[f] = feed.name; }
       }
       const dt = Math.round((row.t - ev.t) / 60000);
-      if (dt !== 0 && Math.abs(dt) < 24 * 60 && !ev.ad && !feed.noTime && !(IND.kinds[ev.k].rows.find(x => x.id === ev.r) || {}).off) {
+      if (dt !== 0 && Math.abs(dt) < 24 * 60 && !ev.ad && !(IND.kinds[ev.k].rows.find(x => x.id === ev.r) || {}).off) {
         ev.flag = `${feed.name} says ${p.hm} ET, schedule says ${etParts(ev.t).hm} ET`;
         issues.push({ lvl: 'warn', code: 'feed_time', k: ev.k, d: ev.d, msg: `${ev.title} on ${ev.d}: ${feed.name} says ${p.hm} ET but the schedule says ${etParts(ev.t).hm} ET. Check the agency page.` });
       }
@@ -387,13 +387,24 @@ export function typedReplaced(events, RES) {
   return out;
 }
 
-// "previous" with nothing better: the actual of the release before it (not revised, so labelled as carried over)
+// A number split into value, decimals and unit ("1.109M" -> 1.109, 3, "M"); null when it is not a plain number with an optional unit.
+const numParts = s => { const m = /^(-?\d+(?:\.(\d+))?)\s*([A-Za-z%]*)$/.exec(String(s).trim()); return m ? { n: parseFloat(m[1]), d: (m[2] || '').length, u: m[3] } : null; };
+// true when `pv` is the same figure as `ac` written with fewer decimals: "1.1M" and "1.11M" are both 1.109M rounded. A figure that differs at its own precision (7.49M against 7.523M) is a revision, not a rounding.
+export function sameFigureRounded(pv, ac) {
+  const a = numParts(pv), b = numParts(ac);
+  return !!a && !!b && a.u === b.u && b.d > a.d && Number(b.n.toFixed(a.d)) === a.n;
+}
+const ROUNDED_FEEDS = new Set(['Fair Economy', 'Finviz']);   // providers that round the previous (crude as 1.1M or 1.11M, where the release has 1.109M)
+
+// "previous" with nothing better: the actual of the release before it (not revised, so labelled as carried over).
+// A previous that a provider only rounded (Fair Economy 1.1M, Finviz 1.11M) is replaced by the release before it, at the digits that release published (1.109M): the feed was right, only less exact.
 export function chainPrevious(events) {
   const last = new Map();
   for (const e of events) {
     if (e.hol || e.src === 'feed') continue;
     const key = e.k + '|' + e.r, prev = last.get(key);
     if (e.pv == null && prev && prev.ac != null) { e.pv = prev.ac; (e.sr = e.sr || {}).pv = 'last release'; }
+    else if (e.pv != null && prev && prev.ac != null && e.sr && ROUNDED_FEEDS.has(e.sr.pv) && sameFigureRounded(e.pv, prev.ac)) { e.pv = prev.ac; e.sr.pv = 'last release'; }
     last.set(key, e);
   }
 }

@@ -120,10 +120,11 @@ export function normFv(rows, IND) {
     const cands = candidates(IND, r.title).filter(x => !SKIP_KINDS.has(x.k));
     if (!cands.length) continue;
     const row = (IND.kinds[cands[0].k].rows || []).find(x => x.id === cands[0].r) || {}, u = row.u || '', dp = row.dp;
+    // pv is not padded either (29 Nov): Finviz's "1.11M" became "1.110M", and the overlay's keep-the-held-previous rule then kept that invented digit over the true 1.109M. chainPrevious (schedule.js) restores the release's own digits.
     // ac is never padded to the row's fixed decimals: Finviz shows crude as 1.11M where the release says 1.109M, and "1.110M" would be a digit nobody published.
     // acDp: how many decimals Finviz really gave on a millions row, so the second-opinion check compares at that precision.
     const acRaw = /\.(\d+)\s*M$/i.exec(String(r.ac || '').trim());
-    out.push({ t: r.t, title: r.title, imp: 1, per: r.per, fc: inUnit(fvToken(r.fc), u, dp, r.fc), pv: inUnit(fvToken(r.pv), u, dp, r.pv), ac: inUnit(fvToken(r.ac), u, null, r.ac),
+    out.push({ t: r.t, title: r.title, imp: 1, per: r.per, fc: inUnit(fvToken(r.fc), u, dp, r.fc), pv: inUnit(fvToken(r.pv), u, null, r.pv), ac: inUnit(fvToken(r.ac), u, null, r.ac),
       acDp: u === 'M' && acRaw && acRaw[1].length >= 2 ? acRaw[1].length : null });
   }
   return out.sort((a, b) => a.t - b.t);
