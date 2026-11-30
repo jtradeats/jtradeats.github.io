@@ -2326,12 +2326,13 @@ function wkoPaint(b,d,bad){
   const tile=it=>{
     const has=it.p!=null,f=has?fresh(it):{tag:'',dim:false,tip:[]};
     const ok=has&&!it.rolled&&it.open!=null&&it.c!=null,up=ok?(it.c>0?'up':it.c<0?'dn':''):'';
-    const tag=it.rolled?'rolled':it.flag?'check':f.tag;
+    const tag=it.rolled?'rolled':it.adj?('rolled '+f.tag).trim():it.flag?'check':f.tag;   /* adj: the Worker adjusted the week open for a contract change, so the change is like for like */
     const chg=ok?sg(it.c)+fmt(Math.abs(it.c),2)+' ('+sg(it.pc)+fmt(Math.abs(it.pc),2)+'%)':it.rolled?'n/a, contract changed':'\u00a0';
     const tip=[it.name,
       it.open!=null&&it.ot?'week open '+fmt(it.open,2)+' at '+new Date(it.ot).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'}):'',
       it.late?'reopened late':'',
       it.rolled?'contract changed this week'+(it.was?' (was '+it.was+')':''):'',
+      it.adj?'open adjusted for the contract change'+(it.adj>1?' '+ago(Date.now()-it.adj):'')+', so the change compares the same contract':'',
       it.flag?'check: '+it.flag:''].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'');
     return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+esc(tag)+'</span></div>'
