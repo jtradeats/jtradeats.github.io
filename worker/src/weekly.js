@@ -121,7 +121,7 @@ const merge = (a, b) => {   // a wins on conflicts
 };
 const prune = rec => Object.fromEntries(Object.keys(rec).sort().slice(-2).map(k => [k, rec[k]]));   // keys are 13-digit epoch ms, so text order is time order
 
-// marketRoll(tapeLabel) -> epoch ms when /market last saw that future's contract change (it keeps that for 24 h), or null
+// marketRoll(tapeLabel) -> epoch ms when /market last saw that future's contract change (index.js keeps it for 8 days as `rollSeen`, 24 h as `rolledAt`), or null
 export function makeWeekly({ items, marketRoll } = {}) {
   const SPECS = items.filter(i => i.set === 'weekly');
   const SPEC_BY = Object.fromEntries(SPECS.map(x => [x.label, x]));
@@ -154,7 +154,8 @@ export function makeWeekly({ items, marketRoll } = {}) {
         if (wk.c[it.label] !== it.contract) { wk.r[it.label] = now; dirty = true; notes.push(`${it.label} contract changed this week: ${wk.c[it.label]} -> ${it.contract}`); }
         else if (mr && mr >= it.ro) { wk.r[it.label] = mr; dirty = true; notes.push(`${it.label} contract rolled after the reopen (seen on the tape)`); }
       }
-      return wk.r[it.label] ? { ...it, rolled: true, was: wk.c[it.label], open: null, c: null, pc: null } : it;
+      // `was` only when the first-read name really differs from today's: when the week's first read came after the roll, both names are the new one and "was X" would be wrong (30 Nov: "was Gold Feb 27" on a Feb 27 tile)
+      return wk.r[it.label] ? { ...it, rolled: true, rollAt: wk.r[it.label], was: wk.c[it.label] !== it.contract ? wk.c[it.label] : undefined, open: null, c: null, pc: null } : it;
     });
     if (dirty) await saveBase(env, rec);
     const ros = out.map(i => i.ro).filter(Number.isFinite);

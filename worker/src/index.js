@@ -58,6 +58,7 @@ const MIN_FRESH = 5000;              // ?fresh=1 (a manual refresh on the page, 
 const isFresh = u => { const v = new URL(u).searchParams.get('fresh'); return v !== null && v !== '0' && v !== 'false'; };   // ?fresh=1, ?fresh and ?fresh=true all count; ?fresh=0 does not
 const KV_KEY = 'market:snapshot';
 const ROLL_MS = 24 * 3600e3;         // how long an item keeps its "rolled" flag
+const ROLL_SEEN_MS = 8 * 864e5;       // how long the time of the last contract change is remembered for /weekly (a whole week plus a day), after the 24 h tag has gone
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 async function get(url, headers = {}, timeout = SRC_TIMEOUT) {
@@ -243,7 +244,7 @@ function fixYield(q) {
 // ---- per-item cache: last good value + when it was fetched + how long it stays fresh ----
 const itemCache = new Map(); // label -> { val, at, ttl, failAt }
 const sectors = makeSectors(SYMBOLS.items);
-const weekly = makeWeekly({ items: SYMBOLS.items, marketRoll: label => ((itemCache.get(label) || {}).val || {}).rolledAt || null });   // a roll the tape saw after the Sunday reopen voids that future's week open (R54)
+const weekly = makeWeekly({ items: SYMBOLS.items, marketRoll: label => { const v = (itemCache.get(label) || {}).val || {}; return v.rollSeen || v.rolledAt || null; } });   // a roll the tape saw after the Sunday reopen voids that future's week open (R54)
 
 async function getItem(label, kind, chain, log, notes) {
   const c = itemCache.get(label) || {};
@@ -265,9 +266,12 @@ async function getItem(label, kind, chain, log, notes) {
       const prior = c.val;
       if (got.contract) {                                               // roll detection
         if (prior && prior.contract && prior.contract !== got.contract) {
-          got.rolledAt = Date.now();
+          got.rolledAt = got.rollSeen = Date.now();
           notes.push(`${label} contract changed: ${prior.contract} -> ${got.contract}`);
-        } else if (prior && prior.rolledAt && Date.now() - prior.rolledAt < ROLL_MS) got.rolledAt = prior.rolledAt;
+        } else {
+          if (prior && prior.rolledAt && Date.now() - prior.rolledAt < ROLL_MS) got.rolledAt = prior.rolledAt;
+          if (prior && prior.rollSeen && Date.now() - prior.rollSeen < ROLL_SEEN_MS) got.rollSeen = prior.rollSeen;   // the week-open card must still know about a roll that happened more than 24 h ago
+        }
       }
       // a cash-market quote frozen at the close is reused for 5 min instead of 30 s; futures, FX and DXY (they trade around the clock) and the 15-minute sources keep their own times
       const base = TTL_BY_SRC[src], ttl = src === 'yahoo' || src === 'cboe' ? backoffTtl({ kind, label }, got.t, Date.now(), base) : base;

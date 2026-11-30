@@ -125,21 +125,36 @@ export function tvOverlay(it, tv, now, quote) {
 }
 
 // Lays the pushed price and the pushed week open over the /weekly card. `body` is the route's JSON string; `map` is weekly label -> tape label
-// (from symbols.json "roll"). An item is replaced only when: the push is fresh and not delayed, both numbers are present, and the
-// Yahoo side did not flag a contract change this week (rolled). Anything else is left exactly as weekly.js produced it.
+// (from symbols.json "roll"). The push is used only when it is fresh and not delayed. Per item:
+//  - price and week open both pushed: both replace weekly.js's. The pushed week open is back-adjusted for contract changes (ticker.modify in
+//    tv_push.pine, plan P8.21), so the open and the price are the same contract even after a mid-week roll. That is why a roll that the Yahoo
+//    side flagged (`rolled`) no longer blocks the overlay (30 Nov: GC stayed on Yahoo, delayed, "n/a, contract changed", all week after its roll);
+//    the tile is marked `adj` (the roll time in ms, or true) so the page can say the open was adjusted. weekly.js's own open, from Yahoo's
+//    unadjusted bars, stays void for a rolled future: it is only ever used when this push is missing.
+//  - price pushed, week open not, and the Yahoo side flagged a roll: the tile takes the live price and keeps "n/a" for the change (it used to
+//    keep a delayed Yahoo price as well).
+//  - anything else is left exactly as weekly.js produced it.
 export function tvWeekly(body, tv, now, map) {
-  if (!tv || !tv.q || !tv.w || now - tv.f > TV_STALE_MS || tv.lag > TV_MAX_LAG_MS) return body;
+  if (!tv || !tv.q || now - tv.f > TV_STALE_MS || tv.lag > TV_MAX_LAG_MS) return body;
   let j;
   try { j = JSON.parse(body); } catch (e) { return body; }
   if (!j || !Array.isArray(j.items)) return body;
   let hit = 0;
   j.items = j.items.map(it => {
-    const tl = map[it.label], q = tl && tv.q[tl], w = tl && tv.w[tl];
-    if (!q || !w || it.rolled) return it;
-    const { late, flag, was, stale, unv, why, ...base } = it;
+    const tl = map[it.label], q = tl && tv.q[tl], w = tl && tv.w && tv.w[tl];
+    if (!q) return it;
+    if (!w) {
+      if (!it.rolled) return it;   // not rolled: weekly.js's open and the Yahoo price belong together, leave the tile alone
+      const { late, flag, stale, unv, why, ...base } = it;
+      hit++;
+      return { ...base, p: +q[0].toFixed(4), t: tv.ts, f: tv.f, src: 'tv', live: true, lag_ms: tv.lag };
+    }
+    const { late, flag, was, rolled, rollAt, stale, unv, why, ...base } = it;
     const c = +(q[0] - w[0]).toFixed(4), pc = +((q[0] - w[0]) / w[0] * 100).toFixed(3);
     hit++;
-    return { ...base, p: +q[0].toFixed(4), open: w[0], ot: w[1], c, pc, t: tv.ts, f: tv.f, src: 'tv', live: true, lag_ms: tv.lag };
+    const out = { ...base, p: +q[0].toFixed(4), open: w[0], ot: w[1], c, pc, t: tv.ts, f: tv.f, src: 'tv', live: true, lag_ms: tv.lag };
+    if (rolled) out.adj = rollAt || true;
+    return out;
   });
   return hit ? JSON.stringify(j) : body;
 }
