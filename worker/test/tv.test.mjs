@@ -92,9 +92,34 @@ await t('weekly: live price and week open, change recomputed, yahoo-only fields 
   assert.equal(o.items[2].p, 100);   // DOW had no pushed price: untouched
   assert.equal(o.updated, 1);        // the rest of the body survives
 });
-await t('weekly: a Yahoo roll flag keeps that item on weekly.js numbers', async () => {
-  const o = JSON.parse(tvWeekly(wbody([wi('NQ', { rolled: true })]), wtv(), NOW, map));
-  assert.equal(o.items[0].p, 100); assert.equal(o.items[0].live, undefined);
+await t('weekly: a Yahoo roll flag no longer blocks the pushed, back-adjusted week open (30 Nov: GC)', async () => {
+  const o = JSON.parse(tvWeekly(wbody([wi('NQ', { rolled: true, was: 'Dec', rollAt: 555 })]), wtv(), NOW, map));
+  const nq = o.items[0];
+  assert.equal(nq.p, 21000); assert.equal(nq.open, 20800); assert.equal(nq.c, 200); assert.equal(nq.pc, 0.962);
+  assert.equal(nq.live, true); assert.equal(nq.src, 'tv');
+  assert.equal(nq.rolled, undefined); assert.equal(nq.was, undefined); assert.equal(nq.rollAt, undefined);
+  assert.equal(nq.adj, 555);   // the page marks the open as adjusted for the contract change
+  const bare = JSON.parse(tvWeekly(wbody([wi('NQ', { rolled: true })]), wtv(), NOW, map)).items[0];
+  assert.equal(bare.adj, true);   // an older weekly.js answer without the roll time
+  assert.equal(JSON.parse(tvWeekly(wbody([wi('NQ')]), wtv(), NOW, map)).items[0].adj, undefined);   // not rolled: no adj
+});
+await t('weekly: a rolled item with a pushed price but no pushed week open goes live and keeps n/a', async () => {
+  const tv = wtv(); delete tv.w['NQ1!'];
+  const o = JSON.parse(tvWeekly(wbody([wi('NQ', { rolled: true, open: null, c: null, pc: null }), wi('ES')]), tv, NOW, map));
+  const nq = o.items[0];
+  assert.equal(nq.p, 21000); assert.equal(nq.live, true); assert.equal(nq.src, 'tv'); assert.equal(nq.t, NOW - 31000);
+  assert.equal(nq.rolled, true); assert.equal(nq.open, null); assert.equal(nq.c, null); assert.equal(nq.pc, null);
+  assert.equal(nq.stale, undefined); assert.equal(nq.late, undefined); assert.equal(nq.flag, undefined);
+  assert.equal(o.items[1].open, 5950);   // the other item still takes its pushed open
+});
+await t('weekly: a not-rolled item without a pushed week open stays on weekly.js numbers', async () => {
+  const tv = wtv(); delete tv.w['NQ1!'];
+  const o = JSON.parse(tvWeekly(wbody([wi('NQ')]), tv, NOW, map));
+  assert.equal(o.items[0].p, 100); assert.equal(o.items[0].live, undefined); assert.equal(o.items[0].open, 99);
+});
+await t('weekly: a rolled item the push does not cover stays as weekly.js made it', async () => {
+  const o = JSON.parse(tvWeekly(wbody([wi('DOW', { rolled: true, open: null, c: null })]), wtv(), NOW, map));
+  assert.equal(o.items[0].p, 100); assert.equal(o.items[0].live, undefined); assert.equal(o.items[0].rolled, true);
 });
 await t('weekly: stale, delayed, no w, no push, bad json -> body returned as is', async () => {
   const b = wbody([wi('NQ')]);

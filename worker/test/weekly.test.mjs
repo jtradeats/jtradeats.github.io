@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeWeekly, lastReopen } from './weekly.js';
-import { tvWeekly } from './tv.js';
+import { makeWeekly, lastReopen } from '../src/weekly.js';
+import { tvWeekly } from '../src/tv.js';
 
-const SYMBOLS = JSON.parse(readFileSync(new URL('./symbols.json', import.meta.url), 'utf8'));
+const SYMBOLS = JSON.parse(readFileSync(new URL('../config/symbols.json', import.meta.url), 'utf8'));
 const GC = SYMBOLS.items.filter(i => i.label === 'GC');
 const NOW0 = Date.UTC(2026, 10, 30, 2, 34, 0);          // Mon 30 Nov 2026 02:34 UTC, the moment of the screenshot
 const realNow = Date.now, realFetch = globalThis.fetch;
