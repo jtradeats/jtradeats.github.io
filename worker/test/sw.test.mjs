@@ -68,6 +68,14 @@ test('the Worker cannot be reached or answers with an error: a generic notificat
   world.status = 0; await s.push(); assert.deepEqual(s.shown.slice(2).map(n => n.tag), ['m1'], 'recovered: the alert that was missed is shown');
 });
 
+test('a baseline taken while /alerts cannot be read saves nothing: the next push still shows only what is new, not the backlog (30 Nov)', { skip }, async () => {
+  const world = { fetched: [], down: true, alerts: Array.from({ length: 8 }, (_, i) => al('old' + i, now - (60 - i) * 60e3)) }, s = scope(world);
+  await s.message({ type: 'baseline' });   // the phone has no signal at the moment it subscribes
+  world.down = false; world.alerts.push(al('new', now - 5e3));
+  await s.push();
+  assert.deepEqual(s.shown.map(n => n.tag), ['new'], 'the old alerts are not shown, and no digest of them either');
+});
+
 test('a tap on a notification closes it and opens or focuses the dashboard page', { skip }, async () => {
   const focused = [], told = []; const world = { fetched: [], alerts: [], clients: [{ url: 'https://jtradeats.github.io/index.html', focus: async () => focused.push('journal'), postMessage: m => told.push(['journal', m]) }, { url: 'https://jtradeats.github.io/news.html', focus: async () => focused.push('news'), postMessage: m => told.push(['news', m]) }] }, s = scope(world);
   await s.click(); assert.deepEqual(focused, ['news'], 'the dashboard window, not the journal'); assert.ok(s.closed.includes('clicked'));
