@@ -1,0 +1,51 @@
+// favicon.js: GET /favicon.ico on the Worker (30 Nov). Browsers ask every site for /favicon.ico; the Worker used to answer 404, so its JSON pages
+// (/health, /calendar?debug=1, ...) showed the browser's blank icon. This is the same red money bag with a gold 福 as the site's /favicon.ico
+// (repo root), 16, 32 and 48 px. test/favicon.test.mjs checks the two copies stay identical: change both together.
+const B64 =
+  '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';
+
+export const FAVICON = Uint8Array.from(atob(B64), c => c.charCodeAt(0));   // decoded once per isolate, not per request
+
+export function faviconResponse() {
+  return new Response(FAVICON, { headers: { 'Content-Type': 'image/x-icon', 'Cache-Control': 'public, max-age=86400' } });
+}

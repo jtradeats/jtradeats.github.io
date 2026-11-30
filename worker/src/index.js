@@ -36,6 +36,7 @@ import { heatProbe } from './heat_probe.js';   // GET /heat-test: read-only look
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
 import { backoffTtl } from './route.js';   // closed-market back-off (shared with /sectors)
 import { rulesFrom, rangeFail, checkJump } from './validate.js';   // price validation: V1 range, V2 jump (plan P8.16)
+import { faviconResponse } from './favicon.js';   // GET /favicon.ico: the site's money-bag icon, so the Worker's own pages are not blank in a tab (30 Nov)
 
 const ALLOWED = [
   'https://jtradeats.github.io',
@@ -1192,6 +1193,7 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const { pathname } = new URL(req.url);
+    if (pathname === '/favicon.ico') return faviconResponse();   // no CORS headers needed: the browser asks for it itself, never a page script
     const json = { ...cors, 'Content-Type': 'application/json; charset=utf-8' };   // charset so a browser's raw JSON view does not show UTF-8 text as â€™ and ðŸ”¸
     if (pathname === '/health') {
       // P8.36: every block reads stored state (KV or D1), not just this isolate's memory, so a cold read shows what the pollers hold (the same as /calendar?debug=1)
