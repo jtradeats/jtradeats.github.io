@@ -3,7 +3,7 @@
    It has no fetch handler, caches no pages and is registered only for /news.html, so it cannot touch the dashboard's loading or the journal pages.
    The state it keeps (which alert ids it has already shown) lives in the Cache API under /__state, which only this worker reads. */
 'use strict';
-const VER = '2026-11-26 payload 2';   // shown in the dashboard's Phone alerts panel, so a stale worker is easy to spot
+const VER = '2026-11-30 baseline fix';   // shown in the dashboard's Phone alerts panel, so a stale worker is easy to spot
 const API = 'https://market-dashboard.jtradeats.workers.dev';
 const PAGE = '/news.html', ICON = '/icons/icon-192.png';
 const CACHE = 'phone-alerts-v1', STATE = '/__state', MAX_IDS = 300, MAX_SHOWN = 4, FETCH_MS = 8000, BASELINE_MS = 3 * 60e3;
@@ -76,11 +76,13 @@ async function onPush(e) {
   return run();
 }
 self.addEventListener('push', e => e.waitUntil(onPush(e)));
-// the page tells the worker right after subscribing: everything that exists now counts as already seen
+// the page tells the worker right after subscribing: everything that exists now counts as already seen.
+// 30 Nov: if /alerts cannot be read at that moment, nothing is saved. Saving an empty list marked the baseline as done, so the next push showed the whole backlog
+// as new. With nothing saved, the first push falls back to the 3-minute rule in run().
 self.addEventListener('message', e => {
   if (e.data && e.data.type === 'ver') { const m = { type: 'ver', v: VER }; try { if (e.ports && e.ports[0]) e.ports[0].postMessage(m); else e.source.postMessage(m); } catch (x) { /* no page to answer */ } return; }   // the page's reply port first: it works whatever the page's message queue is doing
   if (!e.data || e.data.type !== 'baseline') return;
-  e.waitUntil((async () => { const all = await fetchAlerts(); await saveState({ init: true, ids: (all || []).map(a => a.id).slice(-MAX_IDS) }); })());
+  e.waitUntil((async () => { const all = await fetchAlerts(); if (all) await saveState({ init: true, ids: all.map(a => a.id).slice(-MAX_IDS) }); })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
