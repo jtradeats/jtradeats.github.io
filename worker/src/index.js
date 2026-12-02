@@ -31,6 +31,7 @@ import { tvIngest, loadTv, tvOverlay, tvWeekly, tvMarket, tvHealth } from './tv.
 import { finvizProbe, getFinviz } from './finviz.js';   // GET /finviz (Finviz news for the card) and GET /finviz-test (diagnostic probe)
 import { fvCalProbe } from './fvcal_probe.js';   // GET /fvcal-test: one read-only look at Finviz's economic calendar page (remove with the route)
 import { earningsProbe } from './earnings_probe.js';   // GET /earnings-test: read-only look at Finviz's earnings calendar (remove with the route)
+import { officialProbe } from './official_probe.js';   // GET /official-probe: read-only look at Census advance durable goods and Treasury Fiscal Data auctions (remove with the route)
 import { getEarnings } from './earnings.js';   // GET /earnings: one US trading day of the Finviz earnings calendar for the earnings card (27 Nov)
 import { heatProbe } from './heat_probe.js';   // GET /heat-test: read-only look at where Finviz's interactive map gets its layout (plan P8.45; remove with the route)
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
@@ -633,14 +634,18 @@ const syncState = { rec: null, at: 0, running: false, tried: {}, last: null };
 const etD = ms => { const q = etParts(ms); return q.iso + ' ' + q.hm; };   // 'YYYY-MM-DD HH:MM' in New York, for the debug lists
 const nyDate = ms => etParts(ms).iso;   // YYYY-MM-DD in New York (date arithmetic, P8.15: toLocaleDateString built a new Intl formatter on every call)
 
+let syncLoad = null;   // the KV read under way, if any (2 Dec: a request that arrived during a cold start's read used to skip it and build with no synced schedule: 319 releases instead of 351)
 async function loadSync(env, force) {
+  if (syncLoad) return syncLoad;   // wait for the read already under way
   const now = Date.now();
   if (!force && syncState.at && now - syncState.at < SYNC_RELOAD) return syncState.rec;
   syncState.at = now;
-  if (env && env.MARKET_KV) {
-    try { const r = await env.MARKET_KV.get(SYNC_KEY, 'json'); if (r && r.src && (!syncState.rec || r.at >= syncState.rec.at)) syncState.rec = r; } catch (e) { /* KV unavailable: carry on with what is in memory */ }
-  }
-  return syncState.rec;
+  if (!(env && env.MARKET_KV)) return syncState.rec;
+  syncLoad = (async () => {
+    try { const r = await env.MARKET_KV.get(SYNC_KEY, 'json'); if (r && r.src && (!syncState.rec || r.at >= syncState.rec.at)) syncState.rec = r; } catch (e) { syncState.at = 0; /* KV unavailable: carry on with what is in memory, and read again on the next request */ }
+    return syncState.rec;
+  })().finally(() => { syncLoad = null; });
+  return syncLoad;
 }
 
 // Fair Economy (two weeks). A provider that fails is reported, never thrown. (FMP was a second provider until 24 Nov, plan P8.14.)
@@ -960,19 +965,26 @@ function lagDetect(events, live, now) {
   return out;
 }
 
+// The once-per-isolate KV reads (first prints, ledger, policy facts, official download, Forex Factory copy, Finviz copy, wire memo). Each of those functions marks itself
+// seeded BEFORE its read finishes, so a second request that arrived during a cold start's reads skipped them and built from empty state (2 Dec: Finviz and forecasts
+// missing on the first open, complete after a refresh). Everyone now waits for the same promise.
+let seedP = null;
+const seedOnce = env => seedP || (seedP = (async () => {
+  await Promise.all([firstSeed(env), ledgerSeed(env), policySeed(env), offSeed(env), wireSeed(env), fvSeed(env),
+    feedState.kvSeeded ? null : (feedState.kvSeeded = true, feedFromKv(env))]);
+})().catch(() => {}));
 let calMemo = null;   // { at, debug, body }: the page asks every 15-20 s around a release, so keep the answer for 10 s
 async function getCalendar(env, ctx, opts = {}) {
   const now = Date.now(), debug = !!opts.debug;
   if (calMemo && calMemo.debug === debug && now - calMemo.at < (opts.fresh ? 3000 : 10000)) return calMemo.body;   // ?fresh=1 (manual refresh) skips the 10 s reuse, at most every 3 s; the feeds, official source and KV writes keep their own throttles
-  await Promise.all([loadSync(env), firstSeed(env), ledgerSeed(env), policySeed(env), offSeed(env)]);
+  await Promise.all([loadSync(env), seedOnce(env)]);
   const sch = schedule(now);
   syncLazy(env, ctx, now);
   policyLazy(env, ctx, sch, now);   // facts never built, or a decision the series does not show yet   // an overdue sync source starts in the background (D77)
   const pw = wireSeed(env).then(() => feedWindow(env, ctx, 'FinancialJuice', wireHot(sch.events, now)))
     .catch(e => { wireSt.err = String(e.message).slice(0, 120); return { posts: [], status: 'broken' }; });   // polls Telegram only around a covered release
   const ffFast = ffHot(sch.events, now);   // a scheduled release is about to happen or just happened
-  if (!feedState.kvSeeded) { feedState.kvSeeded = true; await feedFromKv(env); }   // a warm isolate that had no Forex Factory copy yet laid nothing over the schedule on its first build (25 Nov debug: matched 0 with a 9 h old copy held)
-  await fvSeed(env);
+  /* the Forex Factory copy (25 Nov: a warm isolate laid nothing over the schedule on its first build) and the Finviz copy are read in seedOnce above */
   const p = Promise.all([feedRefresh(env, ctx, ffFast), offRefresh(env, ctx, sch), fvRefresh(env, ctx, INDICATORS, sch.events, now)]);
   if (!feedState.events && !offState.M) await Promise.race([p, new Promise(r => setTimeout(r, CAL_WAIT))]);   // cold start: give the providers a moment, never longer
 
@@ -1400,6 +1412,10 @@ export default {
     }
     if (pathname === '/earnings-test') {   // TEST ONLY, read only: one request to a fixed Finviz earnings page at most every 60 s; remove once /earnings replaces it
       try { return new Response(await earningsProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
+      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
+    }
+    if (pathname === '/official-probe') {   // TEST ONLY, read only: asks Census (durable goods) and Treasury Fiscal Data (auctions) from the Worker, at most every 60 s; remove once the decision is made
+      try { return new Response(await officialProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
     if (pathname === '/heat-test') {   // TEST ONLY, read only: finds the data requests behind Finviz's interactive map; one run per 20 s; remove once the real heatmap route replaces it
