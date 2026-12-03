@@ -574,6 +574,9 @@ html.mobile #ern{height:340px}
 #nstrip .nsn{font-size:var(--fbase);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
 #nstrip .nsb{position:absolute;left:0;right:0;bottom:0;height:2px}
 #nstrip .nsb i{display:block;height:100%;width:0;background:var(--ac);opacity:.8}
+#nstrip{flex-wrap:wrap}#nstrip [hidden]{display:none}.nsmw{display:contents}
+#nstrip .nspill.mw[data-s="1"]{--ac:var(--pc2)}#nstrip .nspill.mw[data-s="2"]{--ac:var(--pc3)}#nstrip .mw .nsev{cursor:default}
+.mwr{display:block;padding:3px 0;font-size:13px}.mwr input{margin-right:7px}
 #nstrip[data-st=live] .nsb{display:none}
 @supports (background:color-mix(in srgb,red 10%,transparent)){#nxt{border-color:color-mix(in srgb,var(--pc2) 34%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--pc1) 12%,transparent),color-mix(in srgb,var(--pc2) 6%,transparent))}}
 .nev .more{font-weight:400;color:var(--t3);font-size:var(--fxs)}
@@ -721,7 +724,7 @@ html.mobile .tu b{font-size:22px}
       <div class="ebody"><div class="eln" id="eln"><p class="note">loading…</p></div></div>
     </section>
   </div>
-  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div class="nspill"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div></div>
+  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div class="nspill" id="nsep"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div><div class="nsmw" id="nsmw"></div></div>
   <div class="grid" id="p-news"></div>
   <div class="grid" id="p-tech" hidden></div>
   <div class="grid" id="p-earn" hidden></div>
@@ -1084,7 +1087,7 @@ function paintStamp(msg){
   el.textContent=s;
   el.title=(lastData.updated?'data built '+hhmm(new Date(lastData.updated))+'\n':'')+(lastData.notes||[]).concat(lastData.errors||[]).join('\n');
 }
-function renderMarket(d){
+function renderMarket(d){mwFeed(d);
   haveData=true;lastData=d;
   paintTape(d.items||[]);
   paintStamp();
@@ -2121,13 +2124,52 @@ const ssFmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+p2(s%60
 function stripPastNow(){ /* true once 75 % of the economic calendar card has scrolled above the top of the screen; also true while that card is not on screen (another tab), so a warning is never hidden */
   try{const c=C.econ&&C.econ.el;if(!c||!c.isConnected||c.offsetParent===null)return true;const r=c.getBoundingClientRect();return r.top+r.height*STRIP_AT<=0}catch(_){return true}
 }
+/* ---- market warnings (4 Dec): pills in the top bar while a condition holds. Levels are the MW_LV table (id, rule, label, threshold, severity 1 amber / 2 red, direction 1 above / -1 below / 0 either way, short words);
+   each has a switch in the Alerts panel (this browser). Data: the tape (VIX, VXN), fear & greed, and the Worker's /weekly (% from the week open, NQ ES DOW RTY). Stale, unverified, rolled or too-old data never warns. A pill clears a little past its level (MW_HY) so it does not flicker. ---- */
+const MW_LS=KEY+'mw_off',MW_HY={VIX:.5,VXN:.5,FG:1,WK:.2};
+const MW_LV=[['vix20','VIX','VIX above 20',20,1,1,'above 20'],['vix30','VIX','VIX above 30',30,2,1,'above 30'],['vxn25','VXN','VXN above 25',25,1,1,'above 25'],['vxn40','VXN','VXN above 40',40,2,1,'above 40'],
+  ['fgl','FG','Fear & greed below 25',25,2,-1,'below 25 \u00b7 extreme fear'],['fgh','FG','Fear & greed above 75',75,2,1,'above 75 \u00b7 extreme greed'],
+  ['wk2','WK','Indices 2% from the week open',2,1,0,'2% level'],['wk3','WK','Indices 3% from the week open',3,2,0,'3% level'],['wk5','WK','Indices 5% from the week open',5,2,0,'5% level']];
+let mwOff={};try{mwOff=JSON.parse(LS.g(MW_LS,'{}'))||{}}catch(_){}
+const MW={mk:null,mkAt:0,wk:null,wkAt:0,act:{}};
+function mwFeed(d){MW.mk=d;MW.mkAt=d&&d.__cached?0:Date.now()}
+const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="phs">'+MW_LV.map(l=>'<label class="mwr"><input type="checkbox" data-mw="'+l[0]+'"'+(mwOff[l[0]]?'':' checked')+'>'+esc(l[2])+'</label>').join('')+'<div class="phm">Shown while the condition holds. Phone push for these is not built yet.</div></div>';
+function mwChips(){
+  const ok=t=>t&&Date.now()-t<9e5,src=[],out=[];
+  if(ok(MW.mkAt)&&MW.mk){
+    for(const l of ['VIX','VXN']){const it=(MW.mk.items||[]).find(i=>i.label===l);if(it&&it.p!=null&&!it.stale&&!it.unv)src.push([l,l,l,it.p,v=>v.toFixed(2)])}
+    const g=MW.mk.fng&&MW.mk.fng.score;if(g!=null&&isFinite(+g))src.push(['FG','FG','Fear & greed',+g,v=>String(Math.round(v))]);
+  }
+  if(ok(MW.wkAt)&&MW.wk)for(const it of MW.wk.items||[])if(['NQ','ES','DOW','RTY'].includes(it.label)&&it.pc!=null&&!it.rolled&&!it.flag&&!it.stale)src.push([it.label,'WK',it.label,it.pc,v=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1)+'%']);
+  for(const [key,rule,name,v,f] of src){
+    let best=null;
+    for(const l of MW_LV){
+      if(l[1]!==rule||mwOff[l[0]])continue;
+      const x=l[5]===0?Math.abs(v):l[5]*v,t=l[5]===-1?-l[3]:l[3],ak=key+'|'+l[0];
+      if(x>=t||(MW.act[ak]&&x>=t-MW_HY[rule])){MW.act[ak]=1;if(!best||l[4]>=best[4])best=l}else delete MW.act[ak];
+    }
+    if(best)out.push({key,sev:best[4],t:rule==='WK'?name+' '+f(v)+' vs week open':name+' '+f(v)+' \u00b7 '+best[6]});
+  }
+  return out.sort((a,b)=>b.sev-a.sev);
+}
+function paintMW(c){
+  const b=$('#nsmw');if(!b)return;const k=c.map(x=>x.key+x.sev+x.t).join('|');if(b.dataset.k===k)return;b.dataset.k=k;
+  b.innerHTML=c.slice(0,4).map(x=>'<div class="nspill mw" data-s="'+x.sev+'"><span class="nsd"></span><span class="nsev">'+esc(x.t)+'</span></div>').join('')+(c.length>4?'<div class="nspill mw"><span class="nsev">+'+(c.length-4)+' more</span></div>':'');
+}
+async function mwWk(){
+  if(document.hidden||!MW_LV.some(l=>l[1]==='WK'&&!mwOff[l[0]]))return;
+  try{const r=await fetch(WKO_URL,{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&d.items){MW.wk=d;MW.wkAt=Date.now();stripPaint()}}catch(_){}
+}
+setInterval(mwWk,3e5);setTimeout(mwWk,4000);
 function stripPaint(){
   const el=$('#nstrip');if(!el)return;
-  const e=calData&&nxtEv,now=NOW();
-  const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),on=due&&stripPastNow();
+  const e=calData&&nxtEv,now=NOW(),chips=mwChips();
+  const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),on=(due||chips.length>0)&&stripPastNow();
   stripPast=on;
   el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true');
   if(!on)return;
+  $('#nsep').hidden=!due;paintMW(chips);
+  if(!due)return;
   const rel=e.t<=now,ms=Math.abs(e.t-now),st=rel?'live':ms<3e5?'hot':'soon',same=nxtSame.length?nxtSame:[e];
   el.dataset.st=st;
   const key=e.t+'|'+same.map(x=>x.id+'~'+(x.ac||'')+(x.title||'')).join('/');
@@ -3496,7 +3538,7 @@ function alertsPanel(msg,bad){ /* one panel: this page (mute), this phone (turn 
   const on=phoneOn(),saved=LS.g(PK,'');
   relShell('Alerts','<h4>This page</h4><div class="phs">'+(masterOn?'<b>On.</b> Toasts, reminders and release alerts appear while this page is open, and a browser notification shows if the tab is in the background. Each card has its own bell for what it alerts on.':'<b>Muted.</b> Nothing pops up on this page. Muted alerts are dropped, not queued.')+
     '<div><button class="phb'+(masterOn?'':' go')+'" id="amute">'+(masterOn?'Mute all':'Unmute')+'</button><button class="phb" id="arecent">Show recent alerts</button></div></div>'+
-    '<h4>This phone</h4><div class="phs">'+(on?'<b>On.</b> This phone gets the alerts chosen in the control center below. Delivery while the app is closed depends on the phone. The headline shows on the lock screen; press and hold the notification for the rest.':'<b>Off.</b> Turn on to receive dashboard alerts on this phone.')+
+    MW_PANEL()+'<h4>This phone</h4><div class="phs">'+(on?'<b>On.</b> This phone gets the alerts chosen in the control center below. Delivery while the app is closed depends on the phone. The headline shows on the lock screen; press and hold the notification for the rest.':'<b>Off.</b> Turn on to receive dashboard alerts on this phone.')+
     (on?'':'<input id="pkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Pairing key (PUSH_KEY)" value="'+esc(saved)+'">')+
     '<div>'+(on?'<button class="phb go" id="ptest">Send a test</button><button class="phb" id="ptest2">Test with text</button><button class="phb" id="poff">Turn off</button>':'<button class="phb go" id="pon">Turn on</button>'+(saved?'':'<button class="phb" id="pkeep">Save key only</button>'))+'</div>'+
     '<div class="phm'+(bad?' bad':'')+'" id="pmsg">'+esc(msg||'')+'</div></div>'+
@@ -3515,6 +3557,7 @@ function alertsPanel(msg,bad){ /* one panel: this page (mute), this phone (turn 
   if(bOff)bOff.onclick=()=>run(phoneDisable,'Turned off.');
   if(bT)bT.onclick=async()=>{say('Sending…');try{const j=await pushCall('/push/test',LS.g(PK,''));say(j.sent?'Sent to '+j.sent+' phone'+(j.sent>1?'s':'')+'. It should appear within a few seconds.':'The push service did not accept it: '+((j.results&&j.results[0]&&j.results[0].err)||j.error||'no subscription found')+'. Try Turn off, then Turn on.',!j.sent)}catch(e){say(String(e&&e.message||e),1)}};
   if(bT2)bT2.onclick=async()=>{say('Sending…');try{const j=await pushCall('/push/test',LS.g(PK,''),{text:true});say(j.withText?'Sent with its text to '+j.withText+' phone'+(j.withText>1?'s':'')+'. If it shows "Test alert", the text can travel inside the push.':(j.sent?'Sent, but this phone has not given its keys yet: open the dashboard from the Home Screen icon once, then try again.':'The push service did not accept it: '+((j.results&&j.results[0]&&j.results[0].err)||j.error||'no subscription found')),!j.withText)}catch(e){say(String(e&&e.message||e),1)}};
+  relBox.querySelectorAll('[data-mw]').forEach(i=>i.onchange=()=>{mwOff[i.dataset.mw]=!i.checked;LS.s(MW_LS,JSON.stringify(mwOff));stripPaint()});
   if(saved){pushCenter();pushDevices()}
 }
 paintPhone();
