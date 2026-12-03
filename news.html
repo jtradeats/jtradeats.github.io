@@ -510,6 +510,22 @@ html.mobile #ern{height:340px}
 .nbar{width:100%;max-width:260px;height:3px;border-radius:2px;background:var(--bd);overflow:hidden}
 .nbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .nbody[data-st=live] .nbar{display:none}
+/* thin countdown strip: fixed to the top once the trio (sessions, event countdown, earnings) has scrolled out of view; the same colours as the countdown card */
+#nstrip{--ac:var(--pc1);--ac2:var(--pc2);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;gap:10px;min-height:30px;padding:3px max(14px,env(safe-area-inset-right)) 3px max(14px,env(safe-area-inset-left));padding-top:max(3px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);font-size:var(--fxs);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+#nstrip[data-st=soon]{--ac:var(--pc2);--ac2:var(--pc3)}
+#nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
+#nstrip.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
+@supports (background:color-mix(in srgb,red 10%,transparent)){#nstrip{border-bottom-color:color-mix(in srgb,var(--pc2) 34%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--pc1) 12%,transparent),color-mix(in srgb,var(--pc2) 6%,transparent)),var(--surface)}}
+@media (prefers-reduced-motion:reduce){#nstrip,#nstrip.on{transition:none}}
+#nstrip .nsev{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fbase);font-weight:600;cursor:pointer}
+#nstrip .nsev span:hover{text-decoration:underline}
+#nstrip .nsa{flex:none;white-space:nowrap;color:var(--t3)}.nsa:empty{display:none}
+#nstrip .nsc{flex:none;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+#nstrip .nsw{color:var(--t3)}
+#nstrip .nsn{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#nstrip .nsb{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--bd)}
+#nstrip .nsb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#nstrip[data-st=live] .nsb{display:none}
 @supports (background:color-mix(in srgb,red 10%,transparent)){#nxt{border-color:color-mix(in srgb,var(--pc2) 34%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--pc1) 12%,transparent),color-mix(in srgb,var(--pc2) 6%,transparent))}}
 .nev .more{font-weight:400;color:var(--t3);font-size:var(--fxs)}
 #remb.on{color:var(--pc1)}
@@ -655,6 +671,7 @@ html.mobile .tu b{font-size:22px}
       <div class="ebody"><div class="eln" id="eln"><p class="note">loading…</p></div></div>
     </section>
   </div>
+  <div id="nstrip" role="region" aria-label="next high-impact event" aria-hidden="true"><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div>
   <div class="grid" id="p-news"></div>
   <div class="grid" id="p-tech" hidden></div>
   <div class="grid" id="p-earn" hidden></div>
@@ -1859,7 +1876,7 @@ function calTtl(){
 }
 function calRepaint(){if(CALP.fn&&CALP.el&&CALP.el.isConnected&&calData)CALP.fn(calData)}
 let calFailAt=0,calLastErr=null,calRetried=false;
-/* first /calendar answer after the Worker has been idle can be a partial build (no synced schedule overlay, Finviz copy stale). One quiet re-read ~5 s later asks for a new build; only once per page load (an exception to D151: timers never send fresh) */
+/* safety net behind the Worker's cold-start fix (2 Dec): if the first /calendar answer still looks partial, one plain re-read about 11 s later, once per page load */
 const calIncomplete=d=>!!((d.finviz&&d.finviz.status&&!['ok','none'].includes(d.finviz.status))||(!d.official||d.official.status!=='ok'));
 /* P8.38: the last good Worker calendar is kept on this device. When the Worker cannot be reached, the schedule file is still the base (it carries date changes), and the numbers
    the Worker last showed (forecast, previous, actual, with their sources) are laid on rows the file has none for. Saved at most every 10 min; ignored after 7 days. */
@@ -1891,7 +1908,7 @@ async function calGet(fresh){ /* fresh = a manual refresh: skip the page's copy 
     try{d=await calStatic();calLaySaved(d)}catch(_){calFailAt=Date.now();calLastErr=e;if(calData)return calData;throw e}
   }
   calFailAt=0;calData=d;calAt=Date.now();
-  if(!calRetried&&!fresh&&!d.offline&&calIncomplete(d)){calRetried=true;setTimeout(()=>{calFailAt=0;nxtLoad(true)},5000)}
+  if(!calRetried&&!fresh&&!d.offline&&calIncomplete(d)){calRetried=true;setTimeout(()=>{calFailAt=0;calAt=0;nxtLoad()},11000)} /* a plain read, never ?fresh=1 (D151): by then the Worker's 10 s reuse of its first answer is over, so it builds again from warm state */
   if(!d.offline)calSave(d);
   calRepaint();return d;
 }
@@ -2018,10 +2035,10 @@ function nxtPaint(){
   const b=$('#nbody');if(!b)return;
   if(!calData){
     nxtMsg(b,'m'+calFail+calErr,'<p class="note">'+(calFail?'schedule unavailable<br>Neither the Worker /calendar nor worker/config/schedule.json could be read ('+esc(calErr.slice(0,60))+').':'loading…')+'</p>');
-    return;
+    stripPaint();return;
   }
   const now=NOW(),all=calData.events.filter(x=>x.imp===3&&x.src!=='feed'),e=all.find(x=>x.t>now||now-x.t<nxtWin(x,all)),hi=e?all.filter(x=>x.t>=e.t):[]; /* official schedule only: the feed never drives the countdown. A release stays on the card for nxtWin() after its time, then the next one takes over */
-  if(!e){nxtMsg(b,'none','<p class="note">no high-impact USD event left in the schedule<br>refresh worker/config/schedule.json</p>');return}
+  if(!e){nxtEv=null;nxtSame=[];nxtMsg(b,'none','<p class="note">no high-impact USD event left in the schedule<br>refresh worker/config/schedule.json</p>');stripPaint();return}
   nxtEv=e;nxtSame=hi.filter(x=>x.t===e.t);
   const same=hi.filter(x=>x.t===e.t),rel=e.t<=now,ms=Math.abs(e.t-now),s=Math.floor(ms/1000);
   const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;
@@ -2035,7 +2052,32 @@ function nxtPaint(){
   const nums=b.querySelectorAll('.tu b');
   parts.forEach((x,i)=>{const v=p2(x[1]);if(nums[i]&&nums[i].textContent!==v)nums[i].textContent=v});
   const bar=b.querySelector('.nbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,100-ms/864e5*100))+'%'; /* fills over the last 24 h */
+  stripPaint();
 }
+/* ---- thin countdown strip (3 Dec): shown only while the trio (.mk3) is scrolled out of view above the screen; shows the event nxtPaint chose, so the two never disagree ---- */
+let stripPast=false;
+const stripFmt=ms=>{const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h '+p2(m)+'m':h?h+'h '+p2(m)+'m '+p2(s%60)+'s':m+'m '+p2(s%60)+'s'};
+function stripPaint(){
+  const el=$('#nstrip');if(!el)return;
+  const e=calData&&nxtEv,on=!!(e&&stripPast);
+  el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true');
+  if(!on)return;
+  const now=NOW(),rel=e.t<=now,ms=Math.abs(e.t-now),st=rel?'live':ms<36e5?'soon':'calm',same=nxtSame.length?nxtSame:[e];
+  el.dataset.st=st;
+  const key=e.t+'|'+same.map(x=>x.id+'~'+(x.ac||'')+(x.title||'')).join('/');
+  if(el.dataset.k!==key){
+    el.dataset.k=key;
+    $('#nsev').innerHTML=same.map((x,i)=>'<span data-i="'+i+'">'+esc(x.title)+'</span>').join(' / ');
+    const acs=same.filter(x=>x.ac);
+    $('#nsa').innerHTML=acs.length?'actual '+acs.map(x=>fjDot(x)+'<b class="'+acCls(x)+'">'+esc(x.ac)+'</b>').join(' \u00b7 '):'';
+  }
+  $('#nsw').textContent=rel?'released':'in';
+  $('#nsn').textContent=stripFmt(ms)+(rel?' ago':'');
+  const bar=el.querySelector('.nsb i');if(bar)bar.style.width=Math.max(0,Math.min(100,100-ms/864e5*100))+'%';
+}
+$('#nstrip').addEventListener('click',e=>{if(!e.target.closest('.nsev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)});
+$('#nstrip').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nsev')&&nxtEv){e.preventDefault();showRelease(nxtEv)}});
+try{const trio=$('.mk3');if(trio&&'IntersectionObserver' in window)new IntersectionObserver(en=>{const r=en[en.length-1];stripPast=!r.isIntersecting&&r.boundingClientRect.bottom<=0;stripPaint()}).observe(trio)}catch(_){}
 $('#nbody').addEventListener('click',e=>{if(!e.target.closest('.nev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)}); /* each title opens its own release */
 $('#nbody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nev')&&nxtEv){e.preventDefault();showRelease(nxtEv)}});
 const nxtLoad=fresh=>calGet(fresh).then(()=>{calFail=false;calErr='';nxtPaint();relCheck()}).catch(e=>{calFail=true;calErr=String(e.message);nxtPaint()});
