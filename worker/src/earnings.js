@@ -9,7 +9,7 @@
 // Written with indexOf, not a regex over the whole page: the free plan allows 10 ms CPU per invocation (plan section 3.2).
 // Answer: { day, page, updated, via, source, n, more?, rows: [{ s, n, t, c, e, a, u, rv, ra, ch }], stale?, error? }
 //   s ticker, n company, t "BMO" | "AMC" | "" (time not given), c market cap in dollars (0 if unreadable), e EPS estimate, a EPS actual, u EPS surprise,
-//   rv revenue estimate, ra revenue actual, ch 1-day change: all text exactly as Finviz prints it (null when Finviz shows a dash).
+//   rv revenue estimate, ra revenue actual, ge/ga GAAP EPS estimate/actual, ch 1-day change: all text exactly as Finviz prints it (null when Finviz shows a dash).
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const BASE = 'https://finviz.com/calendar/earnings';
@@ -61,7 +61,7 @@ export function parseEarnings(html) {
     const cap = text(cells[3]);
     rows.push({
       s, n: text(cells[1]), t: tm === 'BMO' || tm === 'AMC' ? tm : '', c: capNum(cap),
-      e: dash(text(cells[4])), a: dash(text(cells[5])), u: dash(text(cells[6])),
+      e: dash(text(cells[4])), a: dash(text(cells[5])), u: dash(text(cells[6])), ge: dash(text(cells[7])), ga: dash(text(cells[8])),
       rv: dash(text(cells[10])), ra: dash(text(cells[11])), ch: dash(text(cells[13] || '')),
     });
   }
@@ -87,7 +87,7 @@ const S = { memo: new Map(), inflight: new Map(), fail: new Map(), lastKv: new M
 const keyOf = (day, page) => day + '|' + page;
 const kvKey = (day, page) => `earnings:${day}:${page}`;
 const ttlFor = day => (day === todayEt() ? TTL_TODAY : TTL_OTHER);
-const sigOf = v => v.n + '|' + v.rows.map(r => r.s + r.t + (r.a || '') + (r.e || '')).join(',');
+const sigOf = v => v.n + '|' + v.rows.map(r => r.s + r.t + (r.a || '') + (r.e || '') + (r.ra || '')).join(',');
 
 async function build(day, page) {
   const url = `${BASE}?dateFrom=${day}${page > 1 ? '&page=' + page : ''}`;
