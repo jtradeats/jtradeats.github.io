@@ -30,7 +30,7 @@ test('capNum reads Finviz market caps', () => {
 test('parses a real row: ticker from the link, text cells, dashes become null', () => {
   const p = parseEarnings(page([row({ s: 'TRX', name: 'TRX Gold Corp', t: 'AMC', cap: '$241.32M' })]));
   assert.equal(p.rows.length, 1);
-  assert.deepEqual(p.rows[0], { s: 'TRX', n: 'TRX Gold Corp', t: 'AMC', c: 241320000, e: '$0.02', a: null, u: null, rv: '$33.54M', ra: null, ch: null });
+  assert.deepEqual(p.rows[0], { s: 'TRX', n: 'TRX Gold Corp', t: 'AMC', c: 241320000, e: '$0.02', a: null, u: null, ge: null, ga: null, rv: '$33.54M', ra: null, ch: null });
   assert.equal(p.more, false); assert.equal(p.bad, 0);
 });
 
