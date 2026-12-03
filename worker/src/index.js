@@ -1415,7 +1415,7 @@ export default {
       catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
     if (pathname === '/official-probe') {   // TEST ONLY, read only: asks Census (durable goods) and Treasury Fiscal Data (auctions) from the Worker, at most every 60 s; remove once the decision is made
-      try { return new Response(await officialProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
+      try { return new Response(await officialProbe(req.url, env), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
     if (pathname === '/heat-test') {   // TEST ONLY, read only: finds the data requests behind Finviz's interactive map; one run per 20 s; remove once the real heatmap route replaces it

@@ -3,6 +3,7 @@
 //   1. Census advance durable goods (api.census.gov, dataset eits/advm3, new orders), plus the latest advance report PDF's headers (Last-Modified says when it was posted)
 //   2. Treasury Fiscal Data auctions (auctions_query and upcoming_auctions): newest rows, to see the lag and whether result fields (high yield, bid-to-cover) are filled
 // ?url=<https URL on api.census.gov or api.fiscaldata.treasury.gov> adds one more look (to try a new endpoint name without a deploy). Nothing is written or stored.
+// With the secret CENSUS_KEY set (free key: api.census.gov/data/key_signup.html) the Census request carries it; the key is never printed.
 // One run at most every 60 s (the last answer is returned in between). Remove with the route once the decision is made.
 const TIMEOUT = 7000, GAP = 60000;
 const HOSTS = new Set(['api.census.gov', 'api.fiscaldata.treasury.gov']);
@@ -12,7 +13,8 @@ const CENSUS = 'https://api.census.gov/data/timeseries/eits/advm3?get=cell_value
 let last = null;
 
 async function look(name, url, opts = {}) {
-  const t0 = Date.now(), o = { name, url };
+  const t0 = Date.now(), o = { name, url: opts.hide ? url.replace(/&key=[^&]*/, '&key=(secret)') : url };
+  if (opts.keyed != null) o.key_set = opts.keyed;
   try {
     const r = await fetch(url, { method: opts.method || 'GET', headers: { 'User-Agent': UA, Accept: 'application/json,*/*' }, signal: AbortSignal.timeout(TIMEOUT), redirect: 'follow' });
     o.status = r.status; o.ms = Date.now() - t0;
@@ -27,7 +29,7 @@ async function look(name, url, opts = {}) {
 
 // Census EITS answers [header row, ...rows]. Summarise: which months it holds and the durable goods rows, not the whole table.
 function sumCensus(body) {
-  let j; try { j = JSON.parse(body); } catch (_) { return body.slice(0, 600); }
+  let j; try { j = JSON.parse(body); } catch (_) { const t = /<title>([^<]*)<\/title>/i.exec(body); return t ? 'not JSON; page title: ' + t[1] : body.slice(0, 600); }
   if (!Array.isArray(j) || !Array.isArray(j[0])) return JSON.stringify(j).slice(0, 600);
   const H = j[0], ix = n => H.indexOf(n), rows = j.slice(1);
   const iC = ix('category_code'), iT = ix('time_slot_date'), iV = ix('cell_value');
@@ -44,14 +46,14 @@ function sumFd(body) {
   return JSON.stringify({ count: j.meta && j.meta.count, rows: j.data.slice(0, 4) }).slice(0, 2500);
 }
 
-export async function officialProbe(reqUrl) {
+export async function officialProbe(reqUrl, env) {
   const now = Date.now();
   let extra = null;
   try { const u = new URL(new URL(reqUrl).searchParams.get('url') || ''); if (u.protocol === 'https:' && HOSTS.has(u.hostname)) extra = u.href; } catch (_) { /* none */ }
   if (!extra && last && now - last.at < GAP) return JSON.stringify({ ...last.out, cached: true, cached_age_s: Math.round((now - last.at) / 1000) }, null, 1);
   if (extra && last && now - last.at < 10000) return JSON.stringify({ error: 'wait 10 s between runs' });
   const jobs = [
-    look('census_advm3_new_orders', CENSUS, { sum: sumCensus }),
+    look('census_advm3_new_orders', CENSUS + (env && env.CENSUS_KEY ? '&key=' + encodeURIComponent(env.CENSUS_KEY) : ''), { sum: sumCensus, hide: env && env.CENSUS_KEY, keyed: !!(env && env.CENSUS_KEY) }),
     look('census_advance_report_pdf', 'https://www.census.gov/manufacturing/m3/adv/pdf/durgd.pdf', { method: 'HEAD' }),
     look('fiscal_auctions_newest', FD + 'auctions_query?sort=-auction_date&page[size]=4', { sum: sumFd }),
     look('fiscal_auctions_10y', FD + 'auctions_query?filter=security_term:eq:10-Year&sort=-auction_date&page[size]=3', { sum: sumFd }),
