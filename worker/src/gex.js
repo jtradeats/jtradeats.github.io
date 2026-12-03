@@ -8,7 +8,7 @@ export const GEX_TICKERS = ['QQQ', 'SPY', 'DIA', 'GLD'];
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
 const TIMEOUT_MS = 12000;   // the body is about 3 MB: allow for a slow read as well as a slow start
-const EDGE_TTL = 300;       // Cloudflare may reuse one upstream copy for 5 min (open interest only changes overnight); ?fresh=1 skips it
+const EDGE_TTL = 45;        // Cloudflare may reuse one upstream copy for 45 s, so one visitor's refresh serves the others but adds almost no lag to the site's own 10 min; ?fresh=1 skips it
 
 export async function gexRoute(req, { cors, json, fresh }) {
   const t = (new URL(req.url).searchParams.get('t') || '').toUpperCase();
@@ -20,7 +20,7 @@ export async function gexRoute(req, { cors, json, fresh }) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!up.ok) return new Response(JSON.stringify({ error: 'upstream ' + up.status }), { status: 502, headers: json });   // 403 or 503 here = a bot check; 404 = no page for that ticker
-    return new Response(up.body, { headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': fresh ? 'no-store' : 'public, max-age=120', 'X-Server-Time': String(Date.now()) } });
+    return new Response(up.body, { headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': fresh ? 'no-store' : 'public, max-age=30', 'X-Server-Time': String(Date.now()) } });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json });
   }
