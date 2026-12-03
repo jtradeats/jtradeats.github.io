@@ -123,7 +123,7 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 #gex .seg,#gexc .seg{margin-right:auto}
 .gq{position:absolute;inset:0;display:flex;flex-direction:column;min-width:0}
 .gq-top{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;padding:8px 12px 2px}
-.gq-k{min-width:0}.gq-k[data-tt]{cursor:default}
+.gq-k{min-width:0;text-align:center}.gq-k[data-tt]{cursor:default}
 .gq-k i{display:block;font-style:normal;font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gq-k b{display:block;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gq-g{color:var(--g)}.gq-r{color:var(--r)}
@@ -2717,11 +2717,12 @@ function cvExplain(){
    Today = the expiry of the current session: today's New York date until 4:15 pm there, then the next weekday (weekends roll to Monday); a ticker with no expiry that day
    (DIA: weekly) has no "today" chip. This week = from that session to its Friday. The rows are priced at the page's spot, but the spot drawn and used for the walls is the
    official last close from the Worker's /gexpx (the page's own is a few cents off). Open interest only changes overnight, so a slow refresh is enough.
-   Zero gamma: the site's own number when its data block carries one (all-expiry view), otherwise where the running sum of net GEX from the lowest strike crosses zero. */
+   Zero gamma: the site's own number when its data block carries one for the view, otherwise the site's own method re-run here (net gamma re-priced across spot, IV held constant), and only if the rows lack a volatility field a rough estimate drawn with a ≈. */
 const GEX_URL=WORKER_URL.replace(/\/market$/,'/gex');
 const GXPX_URL=WORKER_URL.replace(/\/market$/,'/gexpx'); /* the Worker's /gexpx: the four tickers' official last close (Yahoo's regular-session price), the page's own spot is a few cents off */
 const GXC={cache:{},busy:{},err:{},scope:(s=>s==='next'?'today':s)(LS.g(KEY+'gxc_scope','today')),range:LS.g(KEY+'gxc_range','near'),ro:null,hov:-1,pxm:null,pxb:0};
 const GXC_UP='#22c55e',GXC_DN='#ef4444',GXC_ZG='#f97316'; /* bar green and red (change here), zero-gamma line orange */
+const GXC_WB={dark:{up:'#86efac',dn:'#fbb6ce'},light:{up:'#14532d',dn:'#7f1d1d'}}; /* wall outlines: a lighter tint of the bar (light green, pink) in dark mode, a darker shade (deep green, maroon) in light mode */
 const GXC_LBL={dn:'1st wall \u2193',up:'1st wall \u2191'}; /* header names of the two first walls */
 const GXC_NEAR=.04,GXC_FIRST=.5; /* "near" = strikes within 4 % of spot; a first wall = the nearest strike on that side with at least half of the biggest net bar */
 const gxM=(v,dp)=>{const a=Math.abs(v),s=v<0?'\u2212':'';return s+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(dp==null?1:dp)+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a))};
@@ -2747,24 +2748,83 @@ function gxcParse(txt){
   const j=JSON.parse(txt.slice(s,e)),p=j.props||{},d=(p.pageProps&&p.pageProps.initialData?p.pageProps:p).initialData;
   if(!d||!Array.isArray(d.options)||!(d.spot>0))throw new Error('unexpected data shape');
   const S=d.spot,k=S*S*.01*100,ex={};
+  const o0=d.options.find(o=>o.gamma>0&&o.openInterest>0)||{},ivKey=Object.keys(o0).find(q=>/(^|[^a-z])iv$|implied.?vol|^volatility$/i.test(q)&&!/volume/i.test(q));
+  const R={k:[],g:[],oi:[],sg:[],iv:[],e:[]};
+  if(!ivKey&&!GXC.ivlog){GXC.ivlog=1;console.warn('[gex] no implied-volatility field in the option rows, so zero gamma cannot be re-priced here. Fields:',Object.keys(o0).join(', '))}
   for(const o of d.options){
     if(!(o.gamma>0)||!(o.openInterest>0))continue;
+    if(ivKey&&Number(o[ivKey])>0){R.k.push(o.strike);R.g.push(o.gamma);R.oi.push(o.openInterest);R.sg.push(o.cp==='C'?1:-1);R.iv.push(Number(o[ivKey]));R.e.push(o.expireYear*10000+o.expireMonth*100+o.expireDay)}
     const id=o.expireYear*10000+o.expireMonth*100+o.expireDay,E=ex[id]||(ex[id]={}),r=E[o.strike]||(E[o.strike]={k:o.strike,c:0,p:0,co:0,po:0}),g=o.gamma*o.openInterest*k;
     if(o.cp==='C'){r.c+=g;r.co+=o.openInterest}else{r.p+=g;r.po+=o.openInterest}
   }
-  let zg=gxFind(d,/zero.?gamma|gamma.?flip|flip/i,0);if(!(zg>S*.85&&zg<S*1.15))zg=null;
-  return{S,ts:d.timestamp,src:d.spotSource,oi:d.oiSessionDate,stale:!!d.isStale,ex,zg};
+  const zg=gxZgFind(d,S);
+  if(zg.keys.length&&!GXC.zlog){GXC.zlog=1;console.info('[gex] zero-gamma fields found in the data block:',zg.keys.join(', '))}
+  if(R.iv.length){const m=R.iv.slice().sort((a,b)=>a-b)[R.iv.length>>1];if(m>3)R.iv=R.iv.map(x=>x/100)} /* percent -> fraction */
+  return{S,ts:d.timestamp,src:d.spotSource,oi:d.oiSessionDate,stale:!!d.isStale,ex,zg:zg.all,zgEx:zg.ex,opt:R.iv.length?R:null,zc:{}};
 }
-function gxFind(o,re,depth){ /* a number under a key like zeroGamma / gammaFlip, at most one object down; null when the block has none */
-  if(!o||typeof o!=='object'||Array.isArray(o))return null;
-  for(const q in o){const x=o[q];if(re.test(q)&&x!==null&&typeof x!=='object'&&Number(x)>0)return Number(x)}
-  if(!depth)for(const q in o){const x=o[q];if(x&&typeof x==='object'&&!Array.isArray(x)){const r=gxFind(x,re,1);if(r)return r}}
-  return null;
+/* The site's own zero-gamma numbers, looked for under any key named like zeroGamma / zero_gamma / gammaFlip, at any depth (the option rows are skipped).
+   One found on an object that also names an expiry belongs to that expiry; any other one is the all-expiry level. */
+function gxZgFind(d,S){
+  const re=/zero.?gamma|gamma.?flip/i,out={all:null,ex:{},keys:[]},ok=x=>x>S*.85&&x<S*1.15;
+  const dateOf=o=>{
+    if(o.expireYear>0&&o.expireMonth>0&&o.expireDay>0)return o.expireYear*10000+o.expireMonth*100+o.expireDay;
+    for(const q in o){const x=o[q];if(/expir|date/i.test(q)&&typeof x==='string'){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(x);if(m)return+m[1]*10000+ +m[2]*100+ +m[3]}}
+    return 0;
+  };
+  const walk=(o,path,depth)=>{
+    if(!o||typeof o!=='object'||depth>5)return;
+    if(Array.isArray(o)){if(o.length<=400)o.forEach(x=>walk(x,path+'[]',depth+1));return}
+    const id=dateOf(o);
+    for(const q in o){
+      const x=o[q];
+      if(q==='options')continue;
+      if(re.test(q)&&x!==null&&typeof x!=='object'&&ok(Number(x))){
+        out.keys.push(path+'.'+q+(id?' ('+id+')':''));
+        if(id)out.ex[id]=Number(x);else if(out.all==null)out.all=Number(x);
+      }else if(x&&typeof x==='object')walk(x,path+'.'+q,depth+1);
+    }
+  };
+  walk(d,'initialData',0);
+  return out;
 }
 /* the spot drawn: the official last close from /gexpx when it is there and within 3 % of the page's (a wrong or stale answer is ignored), else the page's own */
 const gxcSpot=(t,d)=>{const m=GXC.pxm&&GXC.pxm.d&&GXC.pxm.d[t],p=m&&+m.p;return p>0&&Math.abs(p/d.S-1)<.03?p:d.S};
 /* the session the card is about (see the note above) */
 function gxSession(et){let s=et.min>=975?gxAdd(et.id,1):et.id;while(gxDow(s)===0||gxDow(s)===6)s=gxAdd(s,1);return s}
+/* Zero gamma the way the site draws it (its "Gamma Price Profile": net gamma at other spot prices, implied volatility held constant): every option of the chosen expiries
+   is re-priced at a grid of spots, net GEX = sum of sign x OI x gamma x spot^2 x 1 %, and the sign change nearest to spot is found. Each expiry's time to expiry is
+   fitted (a scan, not a formula: 0DTE gamma is too steep for a one-step fit) so that the Black-Scholes gamma at the page's spot reproduces the page's own gamma column, so no time convention is assumed; if the fit does not agree
+   (the volatility field is not what it seems) nothing is returned and the caller falls back to the estimate. */
+function gxSweep(d,ids,S){
+  const o=d.opt;if(!o||!ids.length)return null;
+  const key=ids.join(',')+'|'+gxPx(S);if(d.zc[key]!==undefined)return d.zc[key];
+  const set=new Set(ids),by={};
+  for(let i=0;i<o.k.length;i++)if(set.has(o.e[i])&&Math.abs(o.k[i]/d.S-1)<.3)(by[o.e[i]]||(by[o.e[i]]=[])).push(i);
+  const phi=x=>Math.exp(-.5*x*x)/2.5066282746,med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+  const gam=(i,t)=>{const v=Math.max(1e-4,o.iv[i]*Math.sqrt(t));return phi(Math.log(d.S/o.k[i])/v+v/2)/(d.S*v)};
+  const rows=[];let fit=true;
+  for(const e in by){
+    const all=by[e],near=all.filter(i=>Math.abs(Math.log(o.k[i]/d.S))<.02),use=near.length?near:all;
+    const loss=t=>med(use.map(i=>Math.abs(Math.log(Math.max(1e-300,gam(i,t))/o.g[i]))));
+    let t=1e-6,lb=Infinity;
+    for(let n=0;n<=160;n++){const q=1e-6*Math.pow(5e6,n/160),l=loss(q);if(l<lb){lb=l;t=q}} /* coarse scan over 30 s to 5 years */
+    const c=t;for(let n=-20;n<=20;n++){const q=c*Math.pow(5e6,n/20/160),l=loss(q);if(l<lb){lb=l;t=q}}
+    if(lb>.1)fit=false;
+    for(const i of all)rows.push([o.k[i],Math.max(1e-4,o.iv[i]*Math.sqrt(t)),o.sg[i]*o.oi[i]]);
+  }
+  let res=null;
+  if(fit&&rows.length){
+    const net=x=>{let s=0;for(const r of rows){const v=r[1];s+=r[2]*phi(Math.log(x/r[0])/v+v/2)/v*x}return s}; /* x^2 x gamma = x x phi(d1) / (sigma sqrt t) */
+    const lo=S*.92,st=S*.0025,N=64;let px=lo,pn=net(lo),best=null,bd=Infinity;
+    for(let n=1;n<=N;n++){
+      const x=lo+n*st,v=net(x);
+      if(pn*v<0){let a=px,b=x,fa=pn;for(let q=0;q<14;q++){const m=(a+b)/2,fm=net(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}const z=(a+b)/2;if(Math.abs(z-S)<bd){bd=Math.abs(z-S);best=z}}
+      px=x;pn=v;
+    }
+    res={zg:best};
+  }
+  return d.zc[key]=res;
+}
 /* where the running sum of net GEX (lowest strike up) changes sign, nearest to spot, interpolated between the two strikes; null when it never does */
 function gxZero(rows,S){
   let c=rows[0].n,best=null,bd=Infinity;
@@ -2789,9 +2849,10 @@ function gxcView(d,scope,S){
   const tag=(r,s)=>{if(r)mk.set(r.k,(mk.get(r.k)||[]).concat(s))};
   tag(cw,'call wall');tag(pw,'put wall');tag(up,'first wall \u2191');tag(dn,'first wall \u2193');
   const vis=GXC.range==='all'?rows:rows.filter(r=>Math.abs(r.k/S-1)<=GXC_NEAR);
-  const zp=sc==='all'&&d.zg>0,zg=zp?d.zg:gxZero(rows,S);
+  let zg=sc==='all'?d.zg:sc==='today'?d.zgEx[ses]:null,zgSrc='page'; /* the site's own number when its data carries one for the view */
+  if(!(zg>0)){const sw=gxSweep(d,sets[sc],S);if(sw){zg=sw.zg;zgSrc='sweep'}else{zg=gxZero(rows,S);zgSrc='est'}} /* else the site's method re-run on its option rows, else a rough estimate drawn with a ≈ */
   const wk=sets.week;
-  return{S,rows,vis,C,P,cw,pw,up,dn,mk,zg,zgSrc:zp?'page':'est',scope:sc,range:GXC.range,ses,hasToday:sets.today.length>0,hasWeek:wk.length>0,wkA:wk[0],wkB:wk[wk.length-1]};
+  return{S,rows,vis,C,P,cw,pw,up,dn,mk,zg,zgSrc,scope:sc,range:GXC.range,ses,hasToday:sets.today.length>0,hasWeek:wk.length>0,wkA:wk[0],wkB:wk[wk.length-1]};
 }
 /* fractional slot of a price on the strike axis (one slot per strike, not a price scale): between the two strikes it sits between */
 const gxPos=(rows,x)=>{const n=rows.length;if(x>=rows[n-1].k)return n;if(x<=rows[0].k)return 0;let i=0;while(i<n-1&&rows[i+1].k<=x)i++;return i+.5+(x-rows[i].k)/(rows[i+1].k-rows[i].k)};
@@ -2802,7 +2863,7 @@ function gxcDraw(cv,v,hov){
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const cs=getComputedStyle(document.documentElement),c=n=>cs.getPropertyValue(n).trim(),ff=getComputedStyle(document.body).fontFamily;
   const ct=c('--t'),c3=c('--t3'),bd=c('--bd'),bm=c('--bdm'),ca=c('--a1');
-  const rows=v.vis,n=rows.length,L=50,R=10,T=16,B=22,W=w-L-R,H=h-T-B,bw=W/n;
+  const rows=v.vis,n=rows.length,L=50,R=10,T=16,B=34,W=w-L-R,H=h-T-B,bw=W/n;
   let hi=0,lo=0;for(const r of rows){if(r.n>hi)hi=r.n;if(r.n<lo)lo=r.n}
   if(hi===0&&lo===0){hi=1;lo=-1}
   const sp=hi-lo;if(hi>0)hi+=sp*.14;if(lo<0)lo-=sp*.14;
@@ -2816,19 +2877,22 @@ function gxcDraw(cv,v,hov){
   rows.forEach((r,i)=>{ /* no words on the chart: a solid outline is the call or put wall, a dashed one a first wall (the hover names them) */
     const m=v.mk.get(r.k);if(!m)return;
     const x=L+i*bw+(bw-bwid)/2,y=ys(r.n),big=m.some(s=>s.indexOf('first')<0);
-    g.strokeStyle=ct;g.lineWidth=big?1.6:1.2;g.setLineDash(big?[]:[3,2]);g.strokeRect(x+.5,Math.min(y,y0)+.5,Math.max(1,bwid-1),Math.max(1,Math.abs(y-y0)-1));g.setLineDash([]);
+    g.strokeStyle=GXC_WB[dark()?'dark':'light'][r.n>=0?'up':'dn'];g.lineWidth=big?1.8:1.3;g.setLineDash(big?[]:[3,2]);g.strokeRect(x+.5,Math.min(y,y0)+.5,Math.max(1,bwid-1),Math.max(1,Math.abs(y-y0)-1));g.setLineDash([]);
   });
   /* zero gamma: orange dotted, only when it falls inside the strikes drawn */
   let zx=null;
   if(v.zg!=null&&v.zg>=rows[0].k&&v.zg<=rows[n-1].k){
     zx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.zg)*bw));
     g.save();g.strokeStyle=GXC_ZG;g.lineWidth=1.8;g.lineCap='round';g.setLineDash([.1,4.5]);g.beginPath();g.moveTo(zx,T-4);g.lineTo(zx,T+H);g.stroke();g.restore();
+    g.font='600 10px '+ff;g.textBaseline='middle';g.textAlign='center';g.fillStyle=GXC_ZG;
+    const zt=(v.zgSrc==='est'?'\u2248':'')+'zero gamma $'+gxPx(v.zg),zw=g.measureText(zt).width/2+2;
+    g.fillText(zt,Math.max(L+zw,Math.min(w-R-zw,zx)),T+H+9); /* the label hangs under its line, as spot's sits on top of its own */
   }
   const sx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.S)*bw));
   g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(sx,T-4);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]);
   g.font='600 10px '+ff;g.textBaseline='middle';g.fillStyle=ca;g.textAlign='center';g.fillText('spot $'+gxPx(v.S),Math.max(L+36,Math.min(w-R-36,sx)),7);
   const every=Math.max(1,Math.ceil(40/bw));g.font='11px '+ff;g.fillStyle=c3;g.textAlign='center';g.textBaseline='top';
-  for(let i=0;i<n;i+=every){const x=L+(i+.5)*bw;if(x>w-R-10)break;g.fillText(gxK(rows[i].k),x,h-B+6)}
+  for(let i=0;i<n;i+=every){const x=L+(i+.5)*bw;if(x>w-R-10)break;g.fillText(gxK(rows[i].k),x,h-B+18)}
   cv._g={L,bw,n,sx,zx};
 }
 function gxcPlace(tip,wrap,e){
@@ -2850,7 +2914,7 @@ function gxcLineTip(tip,wrap,v,which,e){
   const z=which==='z',val=z?v.zg:v.S;
   tip.innerHTML='<div class="gq-th" style="color:'+(z?GXC_ZG:'var(--a1)')+'">'+(z?'Zero gamma':'Spot')+'</div>'
     +'<div class="gq-ts"><b>$'+gxPx(val)+'</b><span>'+(z?gxP(val,v.S)+' from spot':(cashOpen()?'live':'last close'))+'</span></div>'
-    +(z?'<div class="gq-tg"><span>'+(v.zgSrc==='page'?'the site\u2019s own level':'estimated from the strikes shown')+'</span></div>':'');
+    +(z?'<div class="gq-tg"><span>'+(v.zgSrc==='page'?'the site\u2019s own level':v.zgSrc==='sweep'?'the site\u2019s method, re-run on its option rows':'rough estimate from the strikes shown')+'</span></div>':'');
   gxcPlace(tip,wrap,e);
 }
 function gxcStop(){if(GXC.ro){GXC.ro.disconnect();GXC.ro=null}}
@@ -2904,7 +2968,7 @@ async function gxcLoad(fresh){
   const t=gxcTicker();if(!t)return;
   const e=GXC.cache[t]||(GXC.cache[t]={d:null,at:0});
   if(GXC.busy[t]||Date.now()-e.at<5000)return;
-  if(!fresh&&e.d&&!GXC.err[t]&&Date.now()-e.at<(cashOpen()?600000:3600000))return; /* a copy is reused for 10 min while the market is open, 1 hour otherwise */
+  if(!fresh&&e.d&&!GXC.err[t]&&Date.now()-e.at<(cashOpen()?60000:900000))return; /* a copy is reused for 1 min while the market is open (the 60 s tick below drives it), 15 min otherwise: the page itself is already 10 min behind, so nothing more is added */
   if(!fresh&&GXC.err[t]&&Date.now()-e.at<300000)return; /* after a failure wait 5 min, so a blocked site is not asked every minute */
   GXC.busy[t]=1;
   try{
