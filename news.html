@@ -118,6 +118,7 @@ h1{font-size:var(--fh1);font-weight:600;letter-spacing:-.5px}
 html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .gx iframe{flex:none;height:var(--ifh,330px)}
 .gx .pw{min-height:36px}
+.emb.gx{border:0;margin:0;padding:0;background:none;border-radius:0} /* the left gamma card: the embed fills the card edge to edge (the explainer panel's frame, also called .gx, is not wanted here) */
 /* gamma by strike (card gexc), the left gamma card's header, and the ticker lookup's side-by-side layout on desktop */
 #gex .plbl,#gexc .plbl{display:none}
 #gex .seg,#gexc .seg{margin-right:auto}
@@ -2722,7 +2723,7 @@ const GEX_URL=WORKER_URL.replace(/\/market$/,'/gex');
 const GXPX_URL=WORKER_URL.replace(/\/market$/,'/gexpx'); /* the Worker's /gexpx: the four tickers' official last close (Yahoo's regular-session price), the page's own spot is a few cents off */
 const GXC={cache:{},busy:{},err:{},scope:(s=>s==='next'?'today':s)(LS.g(KEY+'gxc_scope','today')),range:LS.g(KEY+'gxc_range','near'),ro:null,hov:-1,pxm:null,pxb:0};
 const GXC_UP='#22c55e',GXC_DN='#ef4444',GXC_ZG='#f97316'; /* bar green and red (change here), zero-gamma line orange */
-const GXC_WB={dark:{up:'#86efac',dn:'#fbb6ce'},light:{up:'#14532d',dn:'#7f1d1d'}}; /* wall outlines: a lighter tint of the bar (light green, pink) in dark mode, a darker shade (deep green, maroon) in light mode */
+const GXC_WB={dark:{up:'#86efac',dn:'#fca5a5'},light:{up:'#15803d',dn:'#b91c1c'}},GXC_WA={dark:1,light:.8}; /* wall outlines: a lighter tint of the bar (light green, light red) in dark mode, a darker shade (green, red) at 80 % in light mode */
 const GXC_LBL={dn:'1st wall \u2193',up:'1st wall \u2191'}; /* header names of the two first walls */
 const GXC_NEAR=.04,GXC_FIRST=.5; /* "near" = strikes within 4 % of spot; a first wall = the nearest strike on that side with at least half of the biggest net bar */
 const gxM=(v,dp)=>{const a=Math.abs(v),s=v<0?'\u2212':'';return s+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(dp==null?1:dp)+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a))};
@@ -2877,20 +2878,20 @@ function gxcDraw(cv,v,hov){
   rows.forEach((r,i)=>{ /* no words on the chart: a solid outline is the call or put wall, a dashed one a first wall (the hover names them) */
     const m=v.mk.get(r.k);if(!m)return;
     const x=L+i*bw+(bw-bwid)/2,y=ys(r.n),big=m.some(s=>s.indexOf('first')<0);
-    g.strokeStyle=GXC_WB[dark()?'dark':'light'][r.n>=0?'up':'dn'];g.lineWidth=big?1.8:1.3;g.setLineDash(big?[]:[3,2]);g.strokeRect(x+.5,Math.min(y,y0)+.5,Math.max(1,bwid-1),Math.max(1,Math.abs(y-y0)-1));g.setLineDash([]);
+    const th=dark()?'dark':'light';g.globalAlpha=GXC_WA[th];g.strokeStyle=GXC_WB[th][r.n>=0?'up':'dn'];g.lineWidth=big?1.7:1.2;g.setLineDash(big?[]:[3,2]);g.strokeRect(x+.5,Math.min(y,y0)+.5,Math.max(1,bwid-1),Math.max(1,Math.abs(y-y0)-1));g.setLineDash([]);g.globalAlpha=1;
   });
   /* zero gamma: orange dotted, only when it falls inside the strikes drawn */
   let zx=null;
   if(v.zg!=null&&v.zg>=rows[0].k&&v.zg<=rows[n-1].k){
     zx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.zg)*bw));
-    g.save();g.strokeStyle=GXC_ZG;g.lineWidth=1.8;g.lineCap='round';g.setLineDash([.1,4.5]);g.beginPath();g.moveTo(zx,T-4);g.lineTo(zx,T+H);g.stroke();g.restore();
+    g.save();g.strokeStyle=GXC_ZG;g.lineWidth=1.8;g.lineCap='round';g.setLineDash([.1,4.5]);g.beginPath();g.moveTo(zx,T);g.lineTo(zx,T+H);g.stroke();g.restore();
     g.font='600 10px '+ff;g.textBaseline='middle';g.textAlign='center';g.fillStyle=GXC_ZG;
     const zt=(v.zgSrc==='est'?'\u2248':'')+'zero gamma $'+gxPx(v.zg),zw=g.measureText(zt).width/2+2;
     g.fillText(zt,Math.max(L+zw,Math.min(w-R-zw,zx)),T+H+9); /* the label hangs under its line, as spot's sits on top of its own */
   }
   const sx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.S)*bw));
-  g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(sx,T-4);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]);
-  g.font='600 10px '+ff;g.textBaseline='middle';g.fillStyle=ca;g.textAlign='center';g.fillText('spot $'+gxPx(v.S),Math.max(L+36,Math.min(w-R-36,sx)),7);
+  g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(sx,T);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]);
+  g.font='600 10px '+ff;g.textBaseline='middle';g.fillStyle=ca;g.textAlign='center';g.fillText('spot $'+gxPx(v.S),Math.max(L+36,Math.min(w-R-36,sx)),T-9);
   const every=Math.max(1,Math.ceil(40/bw));g.font='11px '+ff;g.fillStyle=c3;g.textAlign='center';g.textBaseline='top';
   for(let i=0;i<n;i+=every){const x=L+(i+.5)*bw;if(x>w-R-10)break;g.fillText(gxK(rows[i].k),x,h-B+18)}
   cv._g={L,bw,n,sx,zx};
