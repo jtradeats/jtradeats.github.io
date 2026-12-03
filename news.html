@@ -116,6 +116,38 @@ h1{font-size:var(--fh1);font-weight:600;letter-spacing:-.5px}
 html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .gx iframe{flex:none;height:var(--ifh,330px)}
 .gx .pw{min-height:36px}
+/* gamma by strike (card gexc), the left gamma card's header, and the ticker lookup's side-by-side layout on desktop */
+#gex .plbl{display:none}
+#gex .seg{margin-right:auto}
+.gq{position:absolute;inset:0;display:flex;flex-direction:column;min-width:0}
+.gq-top{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;padding:8px 12px 2px}
+.gq-k{min-width:0}
+.gq-k i{display:block;font-style:normal;font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gq-k b{display:block;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gq-k small{display:block;font-size:var(--fxs);color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.gq-g{color:var(--g)}.gq-r{color:var(--r)}
+.gq-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 12px 2px}
+.gq-sp{flex:1}
+.gq-c{padding:3px 9px;border-radius:calc(var(--rad) - 1px);font-size:var(--fsm);font-weight:300;font-family:var(--sans);cursor:pointer;border:.5px solid transparent;color:var(--t2);background:transparent;transition:all .15s}
+.gq-c.on{background:var(--pbselbg);color:var(--pbsel);border-color:var(--pbselbd);font-weight:600}
+.gq-c:hover:not(.on){color:var(--t)}
+.gq-cv{position:relative;flex:1;min-height:190px;touch-action:pan-y}
+.gq-cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gq-tip{position:absolute;z-index:3;pointer-events:none;min-width:176px;padding:8px 10px;background:var(--surface);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:var(--fsm);line-height:1.35}
+.gq-th{font-weight:600;margin-bottom:4px}
+.gq-ts{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:5px;border-bottom:.5px solid var(--bd)}
+.gq-ts b{font-size:15px}.gq-ts span{color:var(--t3)}
+.gq-tg{display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
+.gq-tg span{font-size:var(--fxs);padding:1px 6px;border-radius:6px;background:var(--s2);border:.5px solid var(--bdm);color:var(--t)}
+.gq-tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding-top:6px}
+.gq-tr i{display:block;font-style:normal;font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+.gq-tr b{font-weight:600;font-variant-numeric:tabular-nums}
+.gq-ft{flex:none;padding:2px 12px 7px;font-size:var(--fxs);color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mobile .gq-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.mobile .gq-ft{white-space:normal}
+html:not(.mobile) .stk{flex-direction:row}
+html:not(.mobile) .stk .s1,html:not(.mobile) .stk .s1.ta{flex:0 0 36%;height:auto;border-bottom:0;border-right:.5px solid var(--bd)}
+html:not(.mobile) .stk .s2{min-height:0}
 .xw{flex:1;min-height:0;overflow:auto}
 /* own heatmap (plan P8.45): map names + mauve search in the card header, crumb (only when zoomed into a group), canvas with hover overlay, pop-out and the advancer lists, status line, footer (note, centred legend, average move and counts) */
 #heat .plbl{display:none}
@@ -2676,7 +2708,169 @@ function cvExplain(){
     +'<h4>The words</h4><p><b>Steepening</b> means the gap between long and short yields widened; <b>compressing</b> (also called flattening) means it narrowed; <b>flat</b> means it moved less than 5 bp over the month. <b>Bull</b> and <b>bear</b> describe bond prices: a bull move is yields falling (prices up), a bear move is yields rising (prices down). So <b>bear flattening</b> is yields rising with the short end rising faster. <b>Inversion</b> means a shorter yield is above a longer one, a negative spread.</p>'
     +'<p class="relf">This read is built from rules and hand-written text, not AI. The 5 bp over one month threshold, and the 10 bp “close to flat” band, are this dashboard’s own rules, not industry standards. Spreads are computed from the Treasury close and checked against FRED’s T10Y2Y. Not financial advice.</p>');
 }
-const LIVE={sect:liveCard('sect',SEC_URL,secPaint),wko:liveCard('wko',WKO_URL,wkoPaint),curve:{render(){cvShow();cvLoad(false)},load:cvLoad,show:cvShow}};
+/* ---- gamma by strike (card gexc): net GEX per strike for QQQ, SPY, DIA and GLD, today's expiry or all of them ----
+   The Worker's /gex passes InsiderFinance's gamma page through as text. The page keeps its option rows (strike, expiry, gamma, open interest) in the
+   __NEXT_DATA__ block, so the sums are done here: GEX = gamma x open interest x 100 x spot^2 x 1 %, calls positive, puts negative (the page's own convention).
+   Today = the first expiry on or after today's New York date (after 4:15 pm there, the next one). The rows are priced at the page's spot (the last close until the
+   open), and open interest only changes overnight, so a slow refresh is enough. Strikes close to the money can differ from the live site: use the levels, not the decimals. */
+const GEX_URL=WORKER_URL.replace(/\/market$/,'/gex');
+const GXC={cache:{},busy:{},err:{},scope:LS.g(KEY+'gxc_scope','next'),range:LS.g(KEY+'gxc_range','near'),ro:null,hov:-1};
+const GXC_NEAR=.04,GXC_FIRST=.5; /* "near spot" = strikes within 4 % of spot; a first wall = the nearest strike on that side with at least half of the biggest net bar */
+const gxM=(v,dp)=>{const a=Math.abs(v),s=v<0?'\u2212':'';return s+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(dp==null?1:dp)+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a))};
+const gxS=v=>(v>0?'+':'')+gxM(v);
+const gxK=k=>String(+k.toFixed(2));
+const gxPx=v=>(Math.round((v+1e-9)*100)/100).toFixed(2); /* 669.665 reads $669.67, as on the site (toFixed alone gives 669.66) */
+const gxP=(k,S)=>{const p=(k/S-1)*100;return(p<0?'\u2212':'+')+Math.abs(p).toFixed(1)+'%'};
+const gxId=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return t.getUTCFullYear()*10000+(t.getUTCMonth()+1)*100+t.getUTCDate()};
+const gxDay=id=>new Date(Date.UTC(Math.floor(id/10000),Math.floor(id/100)%100-1,id%100)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+const gxNice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<1.5?1:f<3?2:f<7?5:10)*e};
+function gxEt(){ /* today's New York date as yyyymmdd, and the minute of the day there */
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(NOW()));
+  const g=k=>+p.find(x=>x.type===k).value;
+  return{id:gxId(g('year'),g('month'),g('day')),min:g('hour')*60+g('minute')};
+}
+/* The page text -> per expiry, per strike sums. The 2.5 MB of rows is dropped as soon as it has been added up. */
+function gxcParse(txt){
+  const a=txt.indexOf('id="__NEXT_DATA__"');if(a<0)throw new Error('data block not found');
+  const s=txt.indexOf('>',a)+1,e=txt.indexOf('<\/script>',s);if(s<=0||e<0)throw new Error('data block cut off');
+  const j=JSON.parse(txt.slice(s,e)),p=j.props||{},d=(p.pageProps&&p.pageProps.initialData?p.pageProps:p).initialData;
+  if(!d||!Array.isArray(d.options)||!(d.spot>0))throw new Error('unexpected data shape');
+  const S=d.spot,k=S*S*.01*100,ex={};
+  for(const o of d.options){
+    if(!(o.gamma>0)||!(o.openInterest>0))continue;
+    const id=o.expireYear*10000+o.expireMonth*100+o.expireDay,E=ex[id]||(ex[id]={}),r=E[o.strike]||(E[o.strike]={k:o.strike,c:0,p:0,co:0,po:0}),g=o.gamma*o.openInterest*k;
+    if(o.cp==='C'){r.c+=g;r.co+=o.openInterest}else{r.p+=g;r.po+=o.openInterest}
+  }
+  return{S,ts:d.timestamp,src:d.spotSource,oi:d.oiSessionDate,stale:!!d.isStale,ex};
+}
+/* Sums for the chosen scope: every strike with its call, put, net and total GEX, the walls, and the strikes to draw. */
+function gxcView(d,scope){
+  const ids=Object.keys(d.ex).map(Number).sort((a,b)=>a-b);if(!ids.length)return null;
+  const et=gxEt(),after=et.min>=975,from=after?gxId(Math.floor(et.id/10000),Math.floor(et.id/100)%100,et.id%100+1):et.id;
+  const first=ids.find(i=>i>=from)||ids[ids.length-1],m=new Map();
+  for(const id of scope==='all'?ids:[first])for(const q in d.ex[id]){const r=d.ex[id][q],t=m.get(r.k)||{k:r.k,c:0,p:0,co:0,po:0};t.c+=r.c;t.p+=r.p;t.co+=r.co;t.po+=r.po;m.set(r.k,t)}
+  const rows=[...m.values()].sort((a,b)=>a.k-b.k),S=d.S;if(!rows.length)return null;
+  let C=0,P=0,cw=null,pw=null,mp=0,mn=0;
+  for(const r of rows){r.n=r.c-r.p;r.t=r.c+r.p;C+=r.c;P+=r.p;if(r.n>mp){mp=r.n;cw=r}if(r.n<mn){mn=r.n;pw=r}}
+  const up=rows.find(r=>r.k>=S&&r.n>0&&r.n>=GXC_FIRST*mp),dn=[...rows].reverse().find(r=>r.k<=S&&r.n<0&&-r.n>=-GXC_FIRST*mn),mk=new Map();
+  const tag=(r,s)=>{if(r)mk.set(r.k,(mk.get(r.k)||[]).concat(s))};
+  tag(cw,'call wall');tag(pw,'put wall');tag(up,'first wall \u2191');tag(dn,'first wall \u2193');
+  const vis=GXC.range==='all'?rows:rows.filter(r=>Math.abs(r.k/S-1)<=GXC_NEAR);
+  return{S,rows,vis,C,P,cw,pw,up,dn,mk,exp:first,zero:first===et.id&&!after};
+}
+function gxcDraw(cv,v,hov){
+  const w=cv.clientWidth,h=cv.clientHeight;if(w<60||h<60)return;
+  const dpr=window.devicePixelRatio||1,pxw=Math.round(w*dpr),pxh=Math.round(h*dpr);
+  if(cv.width!==pxw||cv.height!==pxh){cv.width=pxw;cv.height=pxh}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.documentElement),c=n=>cs.getPropertyValue(n).trim(),ff=getComputedStyle(document.body).fontFamily;
+  const cg=c('--g'),cr=c('--r'),ct=c('--t'),c3=c('--t3'),bd=c('--bd'),bm=c('--bdm'),ca=c('--a1');
+  const rows=v.vis,n=rows.length,L=50,R=10,T=16,B=22,W=w-L-R,H=h-T-B,bw=W/n;
+  cv._g={L,bw,n};
+  let hi=0,lo=0;for(const r of rows){if(r.n>hi)hi=r.n;if(r.n<lo)lo=r.n}
+  if(hi===0&&lo===0){hi=1;lo=-1}
+  const sp=hi-lo;if(hi>0)hi+=sp*.14;if(lo<0)lo-=sp*.14;
+  const ys=x=>T+(hi-x)/(hi-lo)*H,y0=ys(0),step=gxNice((hi-lo)/4);
+  g.font='11px '+ff;g.textAlign='right';g.textBaseline='middle';g.lineWidth=1;
+  for(let q=Math.ceil(lo/step);q<=Math.floor(hi/step);q++){const t=q*step,y=Math.round(ys(t))+.5;g.strokeStyle=t===0?bm:bd;g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillStyle=c3;g.fillText(gxM(t,0),L-6,y)}
+  if(hov>=0){g.fillStyle=bd;g.fillRect(L+hov*bw,T,bw,H)}
+  const bwid=Math.max(1,bw*.76);
+  rows.forEach((r,i)=>{const x=L+i*bw+(bw-bwid)/2,y=ys(r.n);g.globalAlpha=hov>=0&&hov!==i?.7:.92;g.fillStyle=r.n>=0?cg:cr;g.fillRect(x,Math.min(y,y0),bwid,Math.max(1,Math.abs(y-y0)))});
+  g.globalAlpha=1;
+  const lab=[];
+  rows.forEach((r,i)=>{ /* walls are outlined (solid), first walls dashed, like the site outlines its walls */
+    const m=v.mk.get(r.k);if(!m)return;
+    const x=L+i*bw+(bw-bwid)/2,y=ys(r.n),big=m.some(s=>s.indexOf('first')<0);
+    g.strokeStyle=ct;g.lineWidth=big?1.6:1.2;g.setLineDash(big?[]:[3,2]);g.strokeRect(x+.5,Math.min(y,y0)+.5,Math.max(1,bwid-1),Math.max(1,Math.abs(y-y0)-1));g.setLineDash([]);
+    lab.push({i,r,t:m.map(s=>s.replace('first wall','1st')).join(' \u00b7 ')});
+  });
+  /* spot: between the two strikes it sits between (the axis is one slot per strike, not a price scale) */
+  let fi=0;
+  if(v.S>=rows[n-1].k)fi=n;else if(v.S>rows[0].k){let i=0;while(i<n-1&&rows[i+1].k<=v.S)i++;fi=i+.5+(v.S-rows[i].k)/(rows[i+1].k-rows[i].k)}
+  const sx=Math.max(L,Math.min(w-R,L+fi*bw));
+  g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(sx,T-4);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]);
+  g.font='600 10px '+ff;g.textBaseline='middle';
+  const boxes=[],put=(t,cx,y,col)=>{ /* a label sits above a positive bar and below a negative one; it steps away from labels already placed */
+    const tw=g.measureText(t).width,x=Math.max(L+tw/2,Math.min(w-R-tw/2,cx));
+    for(let k=0;k<4;k++){const b={x:x-tw/2-2,y:y-6,w:tw+4,h:12};if(!boxes.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y)){boxes.push(b);break}y+=col===cg?-13:13}
+    g.fillStyle=col;g.textAlign='center';g.fillText(t,x,Math.max(7,Math.min(h-B-5,y)));
+  };
+  g.fillStyle=ca;g.textAlign='center';g.fillText('spot $'+gxPx(v.S),Math.max(L+36,Math.min(w-R-36,sx)),7);boxes.push({x:Math.max(L+36,Math.min(w-R-36,sx))-38,y:1,w:76,h:12});
+  for(const o of lab)put(o.t,L+(o.i+.5)*bw,o.r.n>=0?ys(o.r.n)-9:ys(o.r.n)+9,o.r.n>=0?cg:cr);
+  const every=Math.max(1,Math.ceil(40/bw));g.font='11px '+ff;g.fillStyle=c3;g.textAlign='center';g.textBaseline='top';
+  for(let i=0;i<n;i+=every){const x=L+(i+.5)*bw;if(x>w-R-10)break;g.fillText(gxK(rows[i].k),x,h-B+6)}
+}
+function gxcTip(tip,wrap,v,i,e){
+  const r=v.vis[i],cls=r.n>=0?'gq-g':'gq-r',tg=(v.mk.get(r.k)||[]).map(x=>'<span>'+x+'</span>').join('');
+  const kv=(k,val,c)=>'<div><i>'+k+'</i><b class="'+(c||'')+'">'+val+'</b></div>';
+  tip.innerHTML='<div class="gq-th '+cls+'">'+(r.n>=0?'Positive gamma: moves slow here':'Negative gamma: moves speed up here')+'</div>'
+    +'<div class="gq-ts"><b>$'+gxK(r.k)+'</b><span>'+gxP(r.k,v.S)+'</span></div>'+(tg?'<div class="gq-tg">'+tg+'</div>':'')
+    +'<div class="gq-tr">'+kv('net gex',gxS(r.n),cls)+kv('total',gxM(r.t))+kv('call',gxM(r.c),'gq-g')+kv('put',gxM(-r.p),'gq-r')+kv('call oi',r.co.toLocaleString('en-US'))+kv('put oi',r.po.toLocaleString('en-US'))+'</div>';
+  tip.hidden=false;
+  const wr=wrap.getBoundingClientRect(),x=e.clientX-wr.left,y=e.clientY-wr.top,tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(4,Math.min(wr.width-tw-4,x+14+tw>wr.width?x-tw-14:x+14))+'px';
+  tip.style.top=Math.max(4,Math.min(wr.height-th-4,y-th/2))+'px';
+}
+function gxcStop(){if(GXC.ro){GXC.ro.disconnect();GXC.ro=null}}
+function gxcPaint(b,t,d,bad){
+  gxcStop();
+  const v=gxcView(d,GXC.scope);
+  if(!v||!v.vis.length){note(b,'No open interest found for '+esc(t)+' in this view.');return}
+  const S=v.S,cell=(k,val,sub,c)=>'<div class="gq-k"><i>'+k+'</i><b class="'+(c||'')+'">'+val+'</b><small>'+sub+'</small></div>';
+  const lv=(r,k)=>r?cell(k,'$'+gxK(r.k),gxP(r.k,S)+' \u00b7 '+gxS(r.n),r.n>=0?'gq-g':'gq-r'):cell(k,'\u2014','none on this side','');
+  const net=v.C-v.P,chip=(g,val,l)=>'<button type="button" class="gq-c'+(GXC[g]===val?' on':'')+'" data-g="'+g+'" data-v="'+val+'">'+l+'</button>';
+  const ts=d.ts?new Date(String(d.ts).replace(/(\.\d{3})\d+/,'$1')):null,oid=d.oi?+String(d.oi).replace(/-/g,''):0; /* Safari rejects more than 3 fraction digits */
+  const foot=(ts&&!isNaN(ts)?'snapshot '+ts.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'snapshot time unknown')
+    +(oid?' \u00b7 open interest as of '+gxDay(oid):'')+' \u00b7 spot = '+(d.src==='close'?'last close':'live')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed, showing the last copy':'');
+  b.innerHTML='<div class="gq"><div class="gq-top">'
+    +cell('spot','$'+gxPx(S),d.src==='close'?'last close':'live','')
+    +cell('net gex',gxS(net),'call '+gxM(v.C)+' \u00b7 put '+gxM(-v.P),net>=0?'gq-g':'gq-r')
+    +lv(v.pw,'put wall')+lv(v.dn,'first wall \u2193')+lv(v.up,'first wall \u2191')+lv(v.cw,'call wall')
+    +'</div><div class="gq-bar">'+chip('scope','next',(v.zero?'0DTE':'next expiry')+' \u00b7 '+gxDay(v.exp))+chip('scope','all','all expirations')
+    +'<span class="gq-sp"></span>'+chip('range','near','near spot')+chip('range','all','all strikes')
+    +'</div><div class="gq-cv"><canvas role="img" aria-label="Net gamma exposure by strike for '+esc(t)+'"></canvas><div class="gq-tip" hidden></div></div><div class="gq-ft">'+esc(foot)+'</div></div>';
+  const cv=$('canvas',b),tip=$('.gq-tip',b),wrap=cv.parentNode,redraw=()=>gxcDraw(cv,v,GXC.hov);
+  GXC.hov=-1;
+  $('.gq-bar',b).addEventListener('click',e=>{const x=e.target.closest('[data-g]');if(!x)return;GXC[x.dataset.g]=x.dataset.v;LS.s(KEY+'gxc_'+x.dataset.g,x.dataset.v);gxcPaint(b,t,d,bad)});
+  const move=e=>{
+    const r=cv.getBoundingClientRect(),g=cv._g,i=g?Math.floor((e.clientX-r.left-g.L)/g.bw):-1,ok=g&&i>=0&&i<g.n;
+    if(!ok){tip.hidden=true;if(GXC.hov!==-1){GXC.hov=-1;redraw()}return}
+    if(i!==GXC.hov){GXC.hov=i;redraw()}
+    gxcTip(tip,wrap,v,i,e);
+  };
+  cv.addEventListener('pointermove',move);cv.addEventListener('pointerdown',move);
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;tip.hidden=true;GXC.hov=-1;redraw()}); /* on a phone the tip stays until the next tap */
+  if(window.ResizeObserver){GXC.ro=new ResizeObserver(redraw);GXC.ro.observe(wrap)}
+  redraw();
+}
+const gxcTicker=()=>{const c=C.gexc;return c&&c.src[c.cur]&&c.src[c.cur].t};
+function gxcShow(){
+  const c=C.gexc,b=c&&c.el&&$('.body',c.el),t=gxcTicker();if(!b||!t)return;
+  const e=GXC.cache[t];
+  try{
+    if(e&&e.d)gxcPaint(b,t,e.d,!!GXC.err[t]);
+    else{gxcStop();note(b,GXC.err[t]?'No data for '+esc(t)+' ('+esc(GXC.err[t])+'). The card tries again every 5 minutes, or press refresh.':'Loading\u2026')}
+  }catch(x){gxcStop();note(b,'This card failed to draw.')}
+}
+async function gxcLoad(fresh){
+  const t=gxcTicker();if(!t)return;
+  const e=GXC.cache[t]||(GXC.cache[t]={d:null,at:0});
+  if(GXC.busy[t]||Date.now()-e.at<5000)return;
+  if(!fresh&&e.d&&!GXC.err[t]&&Date.now()-e.at<(cashOpen()?600000:3600000))return; /* a copy is reused for 10 min while the market is open, 1 hour otherwise */
+  if(!fresh&&GXC.err[t]&&Date.now()-e.at<300000)return; /* after a failure wait 5 min, so a blocked site is not asked every minute */
+  GXC.busy[t]=1;
+  try{
+    const r=await fetch(GEX_URL+'?t='+t+(fresh?'&fresh=1':''),{cache:'no-store'});
+    if(!r.ok){let m=r.status;try{m=(await r.json()).error||m}catch(x){}throw new Error(m)}
+    e.d=gxcParse(await r.text());delete GXC.err[t];
+  }catch(x){GXC.err[t]=String(x.message||x)}
+  finally{GXC.busy[t]=0;e.at=Date.now();gxcShow()}
+}
+const GXC_LIVE={render(){gxcShow();gxcLoad(false)},load:gxcLoad,show:gxcShow,reset(){GXC.cache={};GXC.busy={};GXC.err={}}};
+/* left gamma card: ZeroGEX's weekly levels, one iframe whose height follows the ticker */
+const GXH={NQ:[326,326]};
+const gexL=n=>el=>{const h=GXH[n]||[310,286],s=C.gex.el.style;s.setProperty('--ifh',h[0]+'px');s.setProperty('--ifhm',h[1]+'px');gex(n)(el)};
+const LIVE={sect:liveCard('sect',SEC_URL,secPaint),wko:liveCard('wko',WKO_URL,wkoPaint),curve:{render(){cvShow();cvLoad(false)},load:cvLoad,show:cvShow},gexc:GXC_LIVE};
 function liveKick(){for(const k in LIVE)if(C[k]&&C[k].el&&!C[k].el.classList.contains('closed'))LIVE[k].load(false)}
 setInterval(()=>{if(!document.hidden&&tab==='tech')liveKick()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='tech')liveKick()});
@@ -2687,10 +2881,10 @@ const C={
     s:{l:'Sectors',r:()=>LIVE.sect.render()}}},
   wko:{page:'tech',t:'week open',sp:12,fit:true,noexp:true,noopen:true,src:{
     w:{l:'Week open',r:()=>LIVE.wko.render()}}},
-  gex:{page:'tech',t:'nq gamma levels',col:'gx',sp:4,fit:true,noexp:true,ifh:326,ifhm:326,src:{
-    zg:{l:'ZeroGEX',r:gex('NQ')}}},
-  gexq:{page:'tech',t:'qqq gamma levels',col:'gx',sp:4,fit:true,noexp:true,ifh:310,ifhm:286,src:{
-    zg:{l:'ZeroGEX',r:gex('QQQ')}}},
+  gex:{page:'tech',t:'gamma levels',col:'gx',sp:4,fit:true,noexp:true,ifh:326,ifhm:326,src:{
+    nq:{l:'NQ',r:gexL('NQ')},qq:{l:'QQQ',r:gexL('QQQ')},sp:{l:'SPY',r:gexL('SPY')},di:{l:'DIA',r:gexL('DIA')},gl:{l:'GLD',r:gexL('GLD')}}},
+  gexc:{page:'tech',t:'gamma by strike',sp:8,h:360,hm:560,noexp:true,stretch:true,src:{
+    q:{l:'QQQ',t:'QQQ',r:()=>LIVE.gexc.render()},s:{l:'SPY',t:'SPY',r:()=>LIVE.gexc.render()},d:{l:'DIA',t:'DIA',r:()=>LIVE.gexc.render()},g:{l:'GLD',t:'GLD',r:()=>LIVE.gexc.render()}}},
   econ:{page:'news',t:'economic calendar',alert:'cal',noexp:true,sp:7,h:640,hm:460,full:1100,fullm:1000,src:{
     cal:{l:'Calendar',r:cal}}},
   news:{page:'news',col:true,t:'news',alert:'news',sp:5,h:500,hm:460,full:1100,fullm:1000,src:{
@@ -2700,7 +2894,7 @@ const C={
     fv:{l:'Finviz',r:fvnews}}},
   earn:{page:'earn',t:'earnings calendar',sp:12,h:640,hm:520,full:1150,fullm:1900,src:{
     eh:{l:'Earnings Hub',r:el=>frame(el,'https://earningshub.com/embed/calendar?theme='+(dark()?'dark':'light')+'&calendarView=week&filter=popular','Earnings Hub calendar')}}},
-  look:{page:'tech',t:'ticker lookup',sp:8,h:460,hm:780,full:600,fullm:900,tb:true,stretch:true,noexp:true,src:{
+  look:{page:'tech',t:'ticker lookup',sp:12,h:530,hm:780,full:600,fullm:900,tb:true,noexp:true,src:{
     ov:{l:'Overview',r:overview},
     ta:{l:'Technicals',r:technicals}}},
   curve:{page:'tech',t:'yield curve',sp:12,fit:true,noexp:true,noopen:true,src:{
