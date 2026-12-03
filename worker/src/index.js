@@ -37,6 +37,7 @@ import { heatProbe } from './heat_probe.js';   // GET /heat-test: read-only look
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
 import { backoffTtl } from './route.js';   // closed-market back-off (shared with /sectors)
 import { rulesFrom, rangeFail, checkJump } from './validate.js';   // price validation: V1 range, V2 jump (plan P8.16)
+import { gexRoute } from './gex.js';   // GET /gex?t=QQQ: InsiderFinance's gamma page passed through as text, for the gamma-by-strike card (src/gex.js)
 import { faviconResponse } from './favicon.js';   // GET /favicon.ico: the site's money-bag icon, so the Worker's own pages are not blank in a tab (30 Nov)
 
 const ALLOWED = [
@@ -1272,6 +1273,7 @@ export default {
         return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json });
       }
     }
+    if (pathname === '/gex') return gexRoute(req, { cors, json, fresh: isFresh(req.url) });
     const keyGate = () => {   // the pairing key (the secret PUSH_KEY) in the X-Push-Key header: null when it is right, otherwise the refusal to return
       if (!(env && env.PUSH_KEY)) return new Response(JSON.stringify({ error: 'PUSH_KEY is not set: add it as a secret in Cloudflare (Worker, Settings, Variables and Secrets)' }), { status: 503, headers: json });
       if (!checkKey(env, req.headers.get('X-Push-Key'))) return new Response(JSON.stringify({ error: 'wrong pairing key' }), { status: 401, headers: json });
