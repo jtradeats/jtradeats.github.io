@@ -9,7 +9,7 @@ const TIMEOUT = 7000, GAP = 60000;
 const HOSTS = new Set(['api.census.gov', 'api.fiscaldata.treasury.gov']);
 const UA = 'market-dashboard-probe/1 (personal dashboard; read-only)';
 const FD = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/';
-const CENSUS = 'https://api.census.gov/data/timeseries/eits/advm3?get=cell_value,data_type_code,category_code,seasonally_adj,time_slot_date,error_data&for=us:*&data_type_code=NO&seasonally_adj=yes&time=from+2026-06';
+const CENSUS = 'https://api.census.gov/data/timeseries/eits/advm3?get=cell_value,data_type_code,category_code,seasonally_adj,time_slot_id,time_slot_date,error_data&for=us:*&data_type_code=NO&seasonally_adj=yes&time_slot_id=0&time=from+2026-06';
 let last = null;
 
 async function look(name, url, opts = {}) {
