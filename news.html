@@ -146,9 +146,11 @@ html[data-theme="dark"] .inv{filter:invert(.9) hue-rotate(180deg)}
 .gq-tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding-top:6px}
 .gq-tr i{display:block;font-style:normal;font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
 .gq-tr b{font-weight:600;font-variant-numeric:tabular-nums}
-html.mobile .gq-bar{justify-content:space-between}html.mobile .gq-st{order:3;flex:1 0 100%} /* phone: both chip groups on one row, the stamp under them */
+html.mobile .gq-bar{justify-content:space-between}
+@media(max-width:440px){html.mobile .gq-st{order:3;flex:1 0 100%}} /* the time / OI stamp sits between the two chip groups, and only drops to a row of its own where the three do not fit (a narrow phone) */
 html.mobile .gq-top{grid-template-columns:repeat(6,minmax(0,1fr))}
-html.mobile .gq-k:nth-child(-n+3){grid-column:span 2}html.mobile .gq-k:nth-child(n+4){grid-column:span 3} /* 3 + 2 cells fill both rows */
+html.mobile .gq-k{grid-column:span 2}html.mobile .gq-k:nth-child(3),html.mobile .gq-k:nth-child(4){grid-column:span 3} /* 3 + 2 cells fill both rows */
+html.mobile .gq-k:nth-child(1){order:1}html.mobile .gq-k:nth-child(2){order:2}html.mobile .gq-k:nth-child(5){order:3}html.mobile .gq-k:nth-child(3){order:4}html.mobile .gq-k:nth-child(4){order:5} /* DOM order is net, put wall, 1st wall down, 1st wall up, call wall: on a phone the three main levels go on top, the two first walls below */
 html:not(.mobile) .stk{flex-direction:row}
 html:not(.mobile) .stk .s1,html:not(.mobile) .stk .s1.ta{flex:0 0 36%;height:auto;border-bottom:0;border-right:.5px solid var(--bd)}
 html:not(.mobile) .stk .s2{min-height:0}
@@ -2884,13 +2886,13 @@ function gxcDraw(cv,v,hov){
   let zx=null;
   if(v.zg!=null&&v.zg>=rows[0].k&&v.zg<=rows[n-1].k){
     zx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.zg)*bw));
-    g.save();g.strokeStyle=GXC_ZG;g.lineWidth=1.8;g.lineCap='round';g.setLineDash([.1,4.5]);g.beginPath();g.moveTo(zx,T);g.lineTo(zx,T+H);g.stroke();g.restore();
+    const zn=Math.max(1,Math.round(H/4.6));g.save();g.strokeStyle=GXC_ZG;g.lineWidth=1.8;g.lineCap='round';g.setLineDash([.1,H/zn-.1]);g.beginPath();g.moveTo(zx,T);g.lineTo(zx,T+H);g.stroke();g.beginPath();g.moveTo(zx,T+H);g.lineTo(zx,T+H);g.stroke();g.restore(); /* dots every ~4.6 px, the last one exactly on the bottom end */
     g.font='600 10px '+ff;g.textBaseline='middle';g.textAlign='center';g.fillStyle=GXC_ZG;
     const zt=(v.zgSrc==='est'?'\u2248':'')+'zero gamma $'+gxPx(v.zg),zw=g.measureText(zt).width/2+2;
     g.fillText(zt,Math.max(L+zw,Math.min(w-R-zw,zx)),T+H+9); /* the label hangs under its line, as spot's sits on top of its own */
   }
   const sx=Math.max(L,Math.min(w-R,L+gxPos(rows,v.S)*bw));
-  g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(sx,T);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]);
+  const sn=Math.max(1,Math.round((H-4)/7));g.strokeStyle=ca;g.lineWidth=1;g.setLineDash([4,(H-4)/sn-4]);g.beginPath();g.moveTo(sx,T);g.lineTo(sx,T+H);g.stroke();g.setLineDash([]); /* dashes every ~7 px, the last one ending exactly on the bottom end */
   g.font='600 10px '+ff;g.textBaseline='middle';g.fillStyle=ca;g.textAlign='center';g.fillText('spot $'+gxPx(v.S),Math.max(L+36,Math.min(w-R-36,sx)),T-9);
   const every=Math.max(1,Math.ceil(40/bw));g.font='11px '+ff;g.fillStyle=c3;g.textAlign='center';g.textBaseline='top';
   for(let i=0;i<n;i+=every){const x=L+(i+.5)*bw;if(x>w-R-10)break;g.fillText(gxK(rows[i].k),x,h-B+18)}
@@ -2993,7 +2995,22 @@ async function gxcPx(fresh){
 const GXC_LIVE={render(){gxcShow();gxcLoad(false);gxcPx(false)},load:f=>Promise.all([gxcPx(f),gxcLoad(f)]),show:gxcShow,reset(){GXC.cache={};GXC.busy={};GXC.err={};GXC.pxm=null}};
 /* left gamma card: ZeroGEX's weekly levels, one iframe whose height follows the ticker */
 const GXH={NQ:[326,326]};
-const gexL=n=>el=>{const h=GXH[n]||[310,286],s=C.gex.el.style;s.setProperty('--ifh',h[0]+'px');s.setProperty('--ifhm',h[1]+'px');gex(n)(el)};
+/* The embed is a cross-origin iframe, so its content height cannot be read. Two things stand in: (1) if the embed posts its own height to the page, that height is used; (2) otherwise
+   the height follows the layout the embed picks by its width: narrow (2 x 2 tiles, the per-ticker heights above) or wide (4 tiles in one row, GXW_H, about 3 lines shorter). */
+const GXW_BP=560,GXW_H=172; /* width (px) from which the embed switches to its one-row layout, and that layout's height: tune these two if the card shows a gap or clips */
+const GXS={n:'',msg:0};
+function gxHeight(){
+  const c=C.gex&&C.gex.el;if(!c)return;
+  const f=$('iframe',c),w=f?f.clientWidth:0,h=GXH[GXS.n]||[310,286];
+  const v=GXS.msg||(w>=GXW_BP?GXW_H:null);
+  c.style.setProperty('--ifh',(v||h[0])+'px');c.style.setProperty('--ifhm',(v||h[1])+'px');
+}
+window.addEventListener('message',e=>{
+  const c=C.gex&&C.gex.el,f=c&&$('iframe',c);if(!f||e.source!==f.contentWindow)return;
+  const d=e.data,x=d&&typeof d==='object'?(d.height||d.h||d.scrollHeight||(d.payload&&d.payload.height)):+d;
+  if(x>80&&x<1200){GXS.msg=Math.ceil(x);gxHeight()}
+});
+const gexL=n=>el=>{GXS.n=n;GXS.msg=0;gex(n)(el);gxHeight();if(window.ResizeObserver&&!GXS.ro){GXS.ro=new ResizeObserver(gxHeight);GXS.ro.observe(C.gex.el)}};
 const LIVE={sect:liveCard('sect',SEC_URL,secPaint),wko:liveCard('wko',WKO_URL,wkoPaint),curve:{render(){cvShow();cvLoad(false)},load:cvLoad,show:cvShow},gexc:GXC_LIVE};
 function liveKick(){for(const k in LIVE)if(C[k]&&C[k].el&&!C[k].el.classList.contains('closed'))LIVE[k].load(false)}
 setInterval(()=>{if(!document.hidden&&tab==='tech')liveKick()},60000);
