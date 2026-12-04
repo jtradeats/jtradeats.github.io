@@ -6,6 +6,9 @@
 // v3 (plan P8.28): the push also carries the non-futures tape items TradingView streams in real time (yields, DXY, MOVE, USDJPY, bond and sector ETFs).
 // A future trades round the clock and the alert's own lag tells whether its feed is delayed; the others go quiet when their market shuts, so each of
 // those travels with its own last bar time (third value) and is used only while that bar is recent. A late one is listed in `late`, never shown as live.
+// v4 (4 Dec): a second alert (tv_push2.pine, "id": 2 in its message) carries what no longer fits the first script's 40 calls: QQQ, SPY, DIA and GLD for the gamma card's
+// spot, and VXN. Each script keeps its own D1 row (id 1 and id 2) and its own freshness, so one going quiet never voids the other. VXN is delayed on TradingView:
+// symbols.json "tvDelay" (minutes) lets such an item through while its bar is within that age, as a DELAYED price (never live), used only when it is newer than Yahoo's.
 
 export const TV_SCHEMA = 'CREATE TABLE IF NOT EXISTS tv_latest (id INTEGER PRIMARY KEY, body TEXT NOT NULL, f INTEGER NOT NULL)';
 export const TV_STALE_MS = 150000;     // no push for 2.5 min (the alert fires every 60 s, so two missed): fall back to Yahoo
@@ -30,7 +33,8 @@ const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : null;
 // POST /ingest. Returns { status, out }; never throws.
 // labels: a Set of tape-future labels (v1/v2 callers), or a Map of label -> kind ('fut', 'idx', 'fx', 'yield', 'etf'). Any kind but 'fut' must carry a bar time.
 // ranges (plan P8.16, V1): optional { label: [min, max] } from symbols.json; a price or week open outside its range is refused, that symbol only.
-export async function tvIngest(req, env, labels, now = Date.now(), ranges = null) {
+// delays (4 Dec): optional { label: ms } from symbols.json "tvDelay": how old a delayed symbol's bar may be and still be stored (as delayed, never live).
+export async function tvIngest(req, env, labels, now = Date.now(), ranges = null, delays = null) {
   try {
     if (!env || !env.TV_SECRET) return { status: 503, out: { error: 'TV_SECRET is not set on the Worker' } };
     if (!env.DB) return { status: 503, out: { error: 'D1 binding DB is missing' } };
@@ -43,6 +47,8 @@ export async function tvIngest(req, env, labels, now = Date.now(), ranges = null
       return { status: 401, out: { error: 'unauthorised' } };
     }
     if (j.v !== 1) return { status: 400, out: { error: 'unknown payload version' } };
+    const slot = j.id == null || j.id === 1 ? 1 : j.id === 2 ? 2 : 0;   // which alert sent it: tv_push.pine (1, no id) or tv_push2.pine (2)
+    if (!slot) return { status: 400, out: { error: 'id must be 1 or 2' } };
     const ts = num(j.ts), lag = num(j.lag);
     if (ts === null || lag === null) return { status: 400, out: { error: 'ts and lag must be numbers' } };
     if (Math.abs(now - ts) > TV_MAX_TS_SKEW) return { status: 400, out: { error: `ts is ${Math.round((now - ts) / 1000)} s away from the Worker clock` } };
@@ -65,7 +71,11 @@ export async function tvIngest(req, env, labels, now = Date.now(), ranges = null
         if (bt === null) { rej.push(`${label}: needs its bar time (ms) as the third value`); continue; }
         if (bt > ts + 60000) { rej.push(`${label}: bar time is in the future`); continue; }
         if (kind === 'yield' && p > TV_MAX_YIELD) { rej.push(`${label}: ${p} is too big for a yield (send it in percent)`); continue; }
-        if (ts - bt > (kind === 'etf' ? TV_BAR_MAX.etf : TV_BAR_MAX.other)) { late.push(label); continue; }
+        if (ts - bt > (kind === 'etf' ? TV_BAR_MAX.etf : TV_BAR_MAX.other)) {
+          const dl = delays && delays[label];
+          if (dl && ts - bt <= dl) { q[label] = [p, pv, bt, 1]; continue; }   // a delayed feed (VXN): kept with its bar time, marked delayed (fourth value)
+          late.push(label); continue;
+        }
       }
       q[label] = [p, pv];
     }
@@ -87,11 +97,12 @@ export async function tvIngest(req, env, labels, now = Date.now(), ranges = null
       }
     }
 
-    const body = JSON.stringify({ f: now, ts, lag, q, w, rej, late });
-    await env.DB.prepare('INSERT INTO tv_latest (id, body, f) VALUES (1, ?1, ?2) ON CONFLICT(id) DO UPDATE SET body = excluded.body, f = excluded.f')
-      .bind(body, now).run();
-    console.log(`ingest ok: n=${n} late=${late.length} weekopens=${Object.keys(w).length} lag=${lag} ms rejected=${rej.length}${rej.length ? ' ' + rej.join('; ') : ''}`);
-    return { status: 200, out: { ok: true, n, late, week_opens: Object.keys(w).length, lag_ms: lag, rejected: rej } };
+    const body = JSON.stringify({ id: slot, f: now, ts, lag, q, w, rej, late });
+    await env.DB.prepare('INSERT INTO tv_latest (id, body, f) VALUES (?3, ?1, ?2) ON CONFLICT(id) DO UPDATE SET body = excluded.body, f = excluded.f')
+      .bind(body, now, slot).run();
+    state.at = 0;   // this isolate reads the new row on its next loadTv
+    console.log(`ingest ok (alert ${slot}): n=${n} late=${late.length} weekopens=${Object.keys(w).length} lag=${lag} ms rejected=${rej.length}${rej.length ? ' ' + rej.join('; ') : ''}`);
+    return { status: 200, out: { ok: true, id: slot, n, late, week_opens: Object.keys(w).length, lag_ms: lag, rejected: rej } };
   } catch (e) {
     console.log('ingest error: ' + String(e && e.message));
     return { status: 500, out: { error: 'ingest failed: ' + String(e && e.message).slice(0, 160) } };
@@ -99,27 +110,52 @@ export async function tvIngest(req, env, labels, now = Date.now(), ranges = null
 }
 
 // The latest push, or null. A D1 failure never breaks /market: it returns null and notes the error for /health.
+// The first alert's row is the object itself (q, w, f, ts, lag), as before; the second alert's row, when there is one, hangs under `x`. Without a first row the
+// object is an empty shell (f 0, so it never counts as fresh) that still carries `x`.
 const state = { at: 0, v: null, err: null };
 export async function loadTv(env, now = Date.now()) {
   if (!env || !env.DB) { state.err = 'no D1 binding'; return null; }
   if (now - state.at < TV_READ_MEMO) return state.v;
   try {
-    const r = await env.DB.prepare('SELECT body FROM tv_latest WHERE id = 1').first();
-    state.v = r ? JSON.parse(r.body) : null;
+    const rs = ((await env.DB.prepare('SELECT id, body FROM tv_latest WHERE id IN (1, 2)').all()).results || []);
+    const one = rs.find(r => r.id === 1), two = rs.find(r => r.id === 2);
+    const a = one ? JSON.parse(one.body) : null, b = two ? JSON.parse(two.body) : null;
+    state.v = a || b ? { ...(a || { q: {}, w: {}, f: 0, ts: 0, lag: Infinity, rej: [], late: [], missing: true }), ...(b ? { x: b } : {}) } : null;
     state.err = null;
   } catch (e) { state.v = null; state.err = String(e && e.message).slice(0, 120); }
   state.at = now;
   return state.v;
 }
+// which push holds this label (the first alert wins), or null
+export function tvSrc(tv, label) {
+  if (tv && tv.q && tv.q[label]) return tv;
+  if (tv && tv.x && tv.x.q && tv.x.q[label]) return tv.x;
+  return null;
+}
+const pushFresh = (s, now) => !!s && now - s.f <= TV_STALE_MS && s.lag <= TV_MAX_LAG_MS;
+// a live price for one label: { p, pv, t } while its push is fresh, not delayed and (for a non-future) resting on a recent bar; else null. Used by /gexpx (src/gex.js).
+export function tvLive(tv, label, now = Date.now()) {
+  const s = tvSrc(tv, label);
+  if (!pushFresh(s, now)) return null;
+  const q = s.q[label];
+  if (q[3]) return null;   // delayed
+  return { p: q[0], pv: q[1], t: q[2] || s.ts };
+}
 
 // Lays a pushed price over one tape item. Keeps everything else on the item (contract name, rolledAt, kind, label).
 // `quote` is index.js's own helper, so rounding and the change maths stay in one place.
 export function tvOverlay(it, tv, now, quote) {
-  const q = tv && tv.q && tv.q[it.label];
-  if (!q) return it;
-  if (now - tv.f > TV_STALE_MS || tv.lag > TV_MAX_LAG_MS) return it;
+  const s = tvSrc(tv, it.label);
+  if (!pushFresh(s, now)) return it;
+  const q = s.q[it.label];
+  if (q[3]) {   // delayed (VXN): shown only when its bar is newer than what the item already has, and never called live
+    if (it.p != null && !it.stale && it.t && it.t >= q[2]) return it;
+    const { c, pc, stale, cls, unv, why, live, lag_ms, ...rest } = it;
+    return { ...rest, ...quote(q[0], q[1], q[2]), src: 'tradingview:delayed', f: s.f, live: false, delayed: true };
+  }
+  const tv0 = s;   // the push that carries this label (first or second alert)
   const { c, pc, stale, cls, unv, why, ...base } = it;   // unv and why (P8.16) described the delayed reading that this price replaces; the old change was measured against another source's prior close and cls 'prior' marked an end-of-day value: drop both, recompute from TradingView's
-  const o = { ...base, ...quote(q[0], q[1], tv.ts), src: 'tv', f: tv.f, live: true, lag_ms: tv.lag };
+  const o = { ...base, ...quote(q[0], q[1], tv0.ts), src: 'tv', f: tv0.f, live: true, lag_ms: tv0.lag };
   if (it.kind === 'yield') delete o.pc;   // a percent change of a yield means nothing: the page shows the point change (same rule as the Yahoo path)
   return o;
 }
@@ -162,7 +198,7 @@ export function tvWeekly(body, tv, now, map) {
 // Lays the pushed prices over the /market body at response time, so the tape never waits for the memoised build (up to 30 s old, plus one poll behind).
 // Same freshness rules as tvOverlay; an item is touched only when the push is fresh, not delayed, and covers its label. Anything else is returned exactly as built.
 export function tvMarket(body, tv, now, quote) {
-  if (!tv || !tv.q || now - tv.f > TV_STALE_MS || tv.lag > TV_MAX_LAG_MS) return body;
+  if (!tv) return body;   // freshness is checked per item now (each alert has its own row), in tvOverlay
   let j;
   try { j = JSON.parse(body); } catch (e) { return body; }
   if (!j || !Array.isArray(j.items)) return body;
@@ -174,13 +210,17 @@ export function tvMarket(body, tv, now, quote) {
 export function tvHealth(tv, env, now = Date.now()) {
   return {
     secret: !!(env && env.TV_SECRET), d1: !!(env && env.DB), overlay: !(env && env.TV_OVERLAY === 'off'),
-    push_age_s: tv ? Math.round((now - tv.f) / 1000) : null,
-    lag_ms: tv ? tv.lag : null,
+    push_age_s: tv && !tv.missing ? Math.round((now - tv.f) / 1000) : null,   // missing: only the second alert has pushed so far
+    lag_ms: tv && !tv.missing ? tv.lag : null,
     live: tv ? (now - tv.f <= TV_STALE_MS && tv.lag <= TV_MAX_LAG_MS) : false,
     symbols: tv ? Object.keys(tv.q) : [],
     week_opens: tv && tv.w ? Object.keys(tv.w) : [],
     rejected: tv ? tv.rej : [],
     late: tv && tv.late ? tv.late : [],   // pushed, but resting on an old bar (market shut or feed delayed): shown from the normal feed instead
+    second: tv && tv.x ? {   // tv_push2.pine (4 Dec): QQQ, SPY, DIA, GLD and VXN
+      push_age_s: Math.round((now - tv.x.f) / 1000), lag_ms: tv.x.lag, live: pushFresh(tv.x, now),
+      symbols: Object.keys(tv.x.q || {}), delayed: Object.keys(tv.x.q || {}).filter(k => tv.x.q[k][3]), rejected: tv.x.rej || [], late: tv.x.late || [],
+    } : null,
     error: state.err,
   };
 }

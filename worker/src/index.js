@@ -37,7 +37,8 @@ import { heatProbe } from './heat_probe.js';   // GET /heat-test: read-only look
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
 import { backoffTtl } from './route.js';   // closed-market back-off (shared with /sectors)
 import { rulesFrom, rangeFail, checkJump } from './validate.js';   // price validation: V1 range, V2 jump (plan P8.16)
-import { gexRoute, gexPxRoute } from './gex.js';   // GET /gex?t=QQQ: InsiderFinance's gamma page passed through as text, for the gamma-by-strike card (src/gex.js)
+import { KEEP_KV, KEEP_GAP, newKeep, keepFromKv, recordKeep, applyKeep, pruneKeep, finalPmiPrevious } from './keep.js';   // (4 Dec) every number a released row showed, kept to the end of the next month
+import { gexRoute, gexPxRoute, GEX_TICKERS } from './gex.js';   // GET /gex?t=QQQ: InsiderFinance's gamma page passed through as text, for the gamma-by-strike card (src/gex.js)
 import { faviconResponse } from './favicon.js';   // GET /favicon.ico: the site's money-bag icon, so the Worker's own pages are not blank in a tab (30 Nov)
 
 const ALLOWED = [
@@ -49,7 +50,7 @@ const USE_DATA_BRANCH = true;        // set to false once the GitHub Action is s
 
 const TTL_FAST = 30000;              // yahoo / cboe: reuse a result for 30 s
 const TTL_SLOW = 15 * 60000;         // treasury / fred: end-of-day data, no point asking every 30 s
-const TTL_BY_SRC = { yahoo: TTL_FAST, cboe: TTL_FAST, fred: TTL_SLOW, treasury: TTL_SLOW };
+const TTL_BY_SRC = { yahoo: TTL_FAST, yahoo1m: TTL_FAST, cboe: TTL_FAST, fred: TTL_SLOW, treasury: TTL_SLOW };
 const NEG_TTL = 60000;               // after a failure, wait 60 s before asking that item again
 const FNG_TTL = 10 * 60000;          // CNN Fear & Greed
 const FNG_RETRY = 2 * 60000;
@@ -96,6 +97,24 @@ async function qYahoo(sym) {
       const name = meta.shortName || meta.longName;   // resolved contract, e.g. "E-Mini S&P 500 Dec 26"
       if (name) out.contract = String(name).slice(0, 60);
       return out;
+    } catch (e) { err = e; }
+  }
+  throw err;
+}
+
+// (4 Dec) Yahoo's 1-minute bars. For ^VXN the quote fields (regularMarketPrice) stayed on the previous close all session on 3 Dec while the index moved; the bars may
+// still be filled. The last bar with a close is used when it is newer than the quote; otherwise this answers exactly like qYahoo.
+async function qYahoo1m(sym) {
+  let err;
+  for (const host of ['query1', 'query2']) {
+    try {
+      const r = JSON.parse(await get(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1m`)).chart.result[0];
+      const meta = r.meta, prev = meta.chartPreviousClose ?? meta.previousClose, ts = r.timestamp || [], cl = (((r.indicators || {}).quote || [])[0] || {}).close || [];
+      let i = Math.min(ts.length, cl.length) - 1;
+      while (i >= 0 && !Number.isFinite(cl[i])) i--;
+      const qt = meta.regularMarketTime ? meta.regularMarketTime * 1000 : 0;
+      if (i >= 0 && ts[i] * 1000 > qt) return quote(cl[i], prev, ts[i] * 1000);
+      return quote(meta.regularMarketPrice, prev, qt || null);
     } catch (e) { err = e; }
   }
   throw err;
@@ -225,14 +244,15 @@ async function getCurve(env, ctx, opts = {}) {
   return p;
 }
 
-const SOURCES = { yahoo: qYahoo, cboe: qCboe, fred: qFred, treasury: qTreasury };
+const SOURCES = { yahoo: qYahoo, yahoo1m: qYahoo1m, cboe: qCboe, fred: qFred, treasury: qTreasury };
 
 // [label, kind, [[source, symbol], ...] tried in order]. USD20Y dropped (decision D2).
 // dashboard_data.py only knows the original 13 items; it is not extended (Action retires in plan 2.3).
 const MAIN = SYMBOLS.items.filter(i => !i.set || i.set === 'main');   // items with "set": "sectors" or "weekly" belong to /sectors and /weekly, not to the tape
 const ITEMS = MAIN.map(i => [i.label, i.kind, i.chain]);   // source of truth: worker/config/symbols.json
 const META = Object.fromEntries(MAIN.map(i => [i.label, { grp: i.group, row: i.row }]));   // tape placement, passed to the page
-const TV_LABELS = new Map(SYMBOLS.items.filter(i => i.tv || ((!i.set || i.set === 'main') && i.kind === 'fut')).map(i => [i.label, i.kind]));   // label -> kind of everything the TradingView push may supply: the tape futures and the items flagged "tv" in symbols.json (never VIX or VIXEQ: TradingView shows them delayed)
+const TV_LABELS = new Map([...SYMBOLS.items.filter(i => i.tv || ((!i.set || i.set === 'main') && i.kind === 'fut')).map(i => [i.label, i.kind]), ...GEX_TICKERS.filter(t => !SYMBOLS.items.some(i => i.label === t)).map(t => [t, 'etf'])]);   // (4 Dec) plus the gamma card's four tickers (QQQ, DIA, GLD; SPY is already a sector item), pushed by the second alert
+const TV_DELAYS = Object.fromEntries(SYMBOLS.items.filter(i => i.tv && i.tvDelay > 0).map(i => [i.label, i.tvDelay * 60000]));   // (4 Dec) symbols.json "tvDelay" (minutes): a delayed TradingView feed (VXN) stored as delayed while its bar is within that age   // label -> kind of everything the TradingView push may supply: the tape futures and the items flagged "tv" in symbols.json (never VIX or VIXEQ: TradingView shows them delayed)
 const TV_WEEKLY = Object.fromEntries(SYMBOLS.items.filter(i => i.set === 'weekly' && i.roll).map(i => [i.label, i.roll]));   // weekly label -> the tape label whose pushed price and week open it uses   // the tape futures a TradingView push may carry (src/tv.js)
 
 const RULES = rulesFrom(SYMBOLS.items);   // label -> { label, kind, range, move } for every item that has a "range" or "move" in symbols.json (plan P8.16)
@@ -277,7 +297,7 @@ async function getItem(label, kind, chain, log, notes) {
         }
       }
       // a cash-market quote frozen at the close is reused for 5 min instead of 30 s; futures, FX and DXY (they trade around the clock) and the 15-minute sources keep their own times
-      const base = TTL_BY_SRC[src], ttl = src === 'yahoo' || src === 'cboe' ? backoffTtl({ kind, label }, got.t, Date.now(), base) : base;
+      const base = TTL_BY_SRC[src], ttl = src === 'yahoo' || src === 'yahoo1m' || src === 'cboe' ? backoffTtl({ kind, label }, got.t, Date.now(), base) : base;
       itemCache.set(label, { val: got, at: Date.now(), ttl });
       return;
     } catch (e) { log.push(`${label} ${src}:${sym} failed: ${e.message}`.slice(0, 200)); why = e.range ? e.message : undefined; }
@@ -567,6 +587,7 @@ async function pollFeeds(env, ctx, at) {
   }
   if (min % 60 === 0) await Promise.all(Object.keys(CHANNELS).map(n => prunePosts(env, n)));
   if (probe.includes('nopush')) return;   // probe: without pushNew and the alert list it builds
+  if (!legacy) { try { await remTick(env, ctx, at); } catch (e) { console.log('reminder tick: ' + String(e && e.message)); } }   // (4 Dec) reminders that fall on an odd minute
   let sig = null, dbMax;
   if (!legacy) {
     sig = wireSig(await Promise.all(Object.keys(CHANNELS).map(async n => ({ name: n, posts: (await feedWindow(env, ctx, n, false)).posts }))));   // read the windows as they are: no poll, no I/O once seeded
@@ -610,6 +631,21 @@ async function wakeRefresh(env, sch, at) {   // after a full tick or a quiet tic
     if (cur && cur.sig === sig && cur.day === day && cur.until === until) return;   // unchanged: no KV write
     if (env && env.MARKET_KV) await env.MARKET_KV.put(WAKE_KV, JSON.stringify(wakeSt.rec));
   } catch (_) { /* KV unavailable: carry on, the quiet ticks work as before */ }
+}
+// (4 Dec) Reminders on odd minutes. The calendar tick is "*/2", so it only runs on even minutes, but most reminders fall on odd ones (a 9:45 release: 15 min before is 9:30,
+// 2 min before is 9:43). Such a reminder went out a minute late and its words used the minutes left, so a 2-minute reminder read "1 min" and a 15-minute one "14 min".
+// The minute tick now sends a reminder that is due on an odd minute, on that minute. It does nothing unless a ticked reminder is due and not yet sent (claim() in push.js
+// keeps the two ticks from sending one twice), so on most minutes it stops at the stored wake time or the settings read.
+async function remTick(env, ctx, at) {
+  if (Math.floor(at / 60000) % 2 === 0) return;   // even minutes: the */2 calendar tick runs then
+  await loadSync(env);
+  if (await wakeHolds(env, at)) return;   // nothing due before the stored wake time (it already covers the longest reminder)
+  const st = await loadSettings(env);
+  if (!(await loadPrefs(env)).kinds.remind || !remindWanted(st)) return;
+  const due = reminderIdsDue(schedule(at).events, at, wantedMins(st)).filter(id => { const at0 = +id.split('|')[1] - +id.split('|')[2] * 60000; return at - at0 < 60000; });   // its moment is this minute
+  if (!due.length || !(await anyUnsent(env, due))) return;
+  await getCalendar(env, ctx, {});   // the reminder quotes the forecast and previous
+  await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { wire: false })).list, st), Date.now());
 }
 async function pollCalendar(env, ctx, at) {
   await loadSync(env);
@@ -858,6 +894,21 @@ async function ledgerSave(env, now) {
   try { await env.MARKET_KV.put(LG_KV, JSON.stringify(ledgerSt.mem)); } catch (_) { ledgerSt.dirty = true; }   // an entry is added or revised a few times a day
 }
 
+// ---- kept numbers (4 Dec, src/keep.js): a released row's actual, forecast and previous survive the feeds' short windows until the end of the next month ----
+const keepSt = { mem: null, seeded: false, dirty: false, lastKv: 0, restored: 0, pmi: 0 };
+async function keepSeed(env) {
+  if (keepSt.seeded) return;
+  keepSt.seeded = true;
+  keepSt.mem = newKeep();
+  if (!(env && env.MARKET_KV)) return;
+  try { keepSt.mem = keepFromKv(await env.MARKET_KV.get(KEEP_KV, 'json')); } catch (_) { /* carry on without it */ }
+}
+async function keepSave(env, now) {
+  if (!keepSt.dirty || !(env && env.MARKET_KV) || now - keepSt.lastKv < KEEP_GAP) return;   // a few writes around each release day, never more than one per 10 min
+  keepSt.lastKv = now; keepSt.dirty = false;
+  try { await env.MARKET_KV.put(KEEP_KV, JSON.stringify(keepSt.mem)); } catch (_) { keepSt.dirty = true; }
+}
+
 // ---- policy facts (plan P8.9): the target range, the last change and decision, built from FRED and the FOMC schedule, no AI and nothing typed by hand ----
 // Runs once a day from the 2-minute poller (on a tick that builds nothing else, so it has its own CPU) and, on a decision day, from the first calendar build after the
 // decision time (at most every 10 minutes) until FRED's series shows the decision. One KV key, written when the facts change or the day turns (at most 2 a day).
@@ -978,7 +1029,7 @@ let calMemo = null;   // { at, debug, body }: the page asks every 15-20 s around
 async function getCalendar(env, ctx, opts = {}) {
   const now = Date.now(), debug = !!opts.debug;
   if (calMemo && calMemo.debug === debug && now - calMemo.at < (opts.fresh ? 3000 : 10000)) return calMemo.body;   // ?fresh=1 (manual refresh) skips the 10 s reuse, at most every 3 s; the feeds, official source and KV writes keep their own throttles
-  await Promise.all([loadSync(env), seedOnce(env)]);
+  await Promise.all([loadSync(env), seedOnce(env), keepSeed(env)]);
   const sch = schedule(now);
   syncLazy(env, ctx, now);
   policyLazy(env, ctx, sch, now);   // facts never built, or a decision the series does not show yet   // an overdue sync source starts in the background (D77)
@@ -1012,6 +1063,8 @@ async function getCalendar(env, ctx, opts = {}) {
   ledgerSt.restored = applyLedger(o.events, ledgerSt.mem, now);   // what the live sources lost (a cold start, a lapse) comes back from the ledger, with its original tag
   if (recordLedger(ledgerSt.mem, o.events, now)) ledgerSt.dirty = true;
   if (ledgerSt.dirty) pruneLedger(ledgerSt.mem, now);
+  keepSt.restored = applyKeep(keepSt.mem, o.events, now);   // (4 Dec) blanks on released rows come back from the kept copy (the feeds only cover this week and next)
+  keepSt.pmi = finalPmiPrevious(keepSt.mem, o.events);   // (4 Dec) S&P final PMIs: previous = last month's final, not the feed's flash reading
   histFill(env, ctx, base, now);   // older rows with no official actual in the ledger: read once from FRED's archive, in the background
   const gaps = forecastGaps(o.events, now, wireCovered);   // released rows the wire covers that still lack a forecast, previous or actual
   const pend = markPending(o.events, now, wireCovered);   // covered rows still without any actual: the page says "awaiting official figure"
@@ -1027,6 +1080,9 @@ async function getCalendar(env, ctx, opts = {}) {
   const lv = ledgerSave(env, now); if (ctx) ctx.waitUntil(lv);
   o.issues.push(...sch.merged.issues, ...syncIssues(syncState.rec, now, INDICATORS, false));   // schedule sync: failures, overdue sources, dates that moved overnight
   chainPrevious(o.events);
+  if (recordKeep(keepSt.mem, o.events, now)) keepSt.dirty = true;   // what the released rows show now, for when their sources drop them
+  if (pruneKeep(keepSt.mem, now)) keepSt.dirty = true;   // the month after the release month is over
+  { const kv = keepSave(env, now); if (ctx) ctx.waitUntil(kv); }
   const repl = typedReplaced(o.events, RESULTS);   // typed placeholders a real source has replaced: safe to delete from results.json
 
   let fstat = feedState.status;
@@ -1047,7 +1103,8 @@ async function getCalendar(env, ctx, opts = {}) {
     feed: { status: fstat, mode: ffFast ? 'release window (5 min, this week only)' : 'normal (30 min)', at: feedState.at || null, matched: o.matched, extras: o.extras, error: fstat === 'ok' ? null : feedState.err },
     official: { status: ostat, via: offState.via, at: offState.at || null, n: off.n, error: offState.err, awaiting: pend.length, held: off.skipped.length },   // held: rows FRED has a value for that was not shown, with the reason in ?debug=1
     finviz: { ...fvHealth(now), filled: fa.n, confirmed: fa.confirmed },
-    ledger: { rows: Object.keys(ledgerSt.mem.rows).length, restored: ledgerSt.restored, gaps: gaps.length },   // restored: fields put back this time because a live source had none or a lesser one
+    ledger: { rows: Object.keys(ledgerSt.mem.rows).length, restored: ledgerSt.restored, gaps: gaps.length },
+    keep: { rows: Object.keys(keepSt.mem.rows).length, restored: keepSt.restored, finalPmiPrevious: keepSt.pmi },   // (4 Dec) kept numbers: rows held, fields put back this time, S&P final previous set from last month's final   // restored: fields put back this time because a live source had none or a lesser one
     results: { asof: RESULTS.asof || null, n: nRes, replaced: repl.length, first: Object.keys(firstSt.mem.rows).length },
     wire: { status: fw.status, n: wr.n, error: wireSt.err, ...wireSummary(wireSt.memo) },   // FinancialJuice actuals filled this time, and how often the wire matched the official number so far
     sync: { ...syncSummary(syncState.rec), tiers: sch.merged.tiers, stats: sch.merged.stats },   // what the schedule check shows
@@ -1236,7 +1293,7 @@ export default {
     }
     if (pathname === '/ingest') {   // TradingView webhook target (src/tv.js); the secret travels in the JSON body because TradingView cannot set headers
       if (req.method !== 'POST') return new Response('{"error":"POST only"}', { status: 405, headers: json });
-      const r = await tvIngest(req, env, TV_LABELS, Date.now(), RANGES);   // RANGES: the V1 bounds from symbols.json (plan P8.16)
+      const r = await tvIngest(req, env, TV_LABELS, Date.now(), RANGES, TV_DELAYS);   // RANGES: the V1 bounds from symbols.json (plan P8.16)
       return new Response(JSON.stringify(r.out), { status: r.status, headers: { ...json, 'Cache-Control': 'no-store' } });
     }
     if (pathname === '/tv') {   // read only: what the last push held and whether it still counts as live
@@ -1274,7 +1331,7 @@ export default {
       }
     }
     if (pathname === '/gex') return gexRoute(req, { cors, json, fresh: isFresh(req.url) });
-    if (pathname === '/gexpx') return gexPxRoute(req, { cors, json, fresh: isFresh(req.url) });   // the gamma card's spot: official last close of QQQ, SPY, DIA, GLD (src/gex.js)
+    if (pathname === '/gexpx') return gexPxRoute(req, { cors, json, fresh: isFresh(req.url), tv: env && env.TV_OVERLAY === 'off' ? null : await loadTv(env) });   // (4 Dec) TradingView's price while the second alert pushes, else Yahoo   // the gamma card's spot: official last close of QQQ, SPY, DIA, GLD (src/gex.js)
     const keyGate = () => {   // the pairing key (the secret PUSH_KEY) in the X-Push-Key header: null when it is right, otherwise the refusal to return
       if (!(env && env.PUSH_KEY)) return new Response(JSON.stringify({ error: 'PUSH_KEY is not set: add it as a secret in Cloudflare (Worker, Settings, Variables and Secrets)' }), { status: 503, headers: json });
       if (!checkKey(env, req.headers.get('X-Push-Key'))) return new Response(JSON.stringify({ error: 'wrong pairing key' }), { status: 401, headers: json });

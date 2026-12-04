@@ -52,8 +52,10 @@ export const RULES = [
   R('EXISTING HOME SALES', 'ehs|main', 1.5, 8),
   R('ISM MANUFACTURING PMI', 'ism_m|pmi', 20, 80),
   R(['ISM SERVICES PMI', 'ISM NON MANUFACTURING PMI', 'ISM NON-MANUFACTURING PMI'], 'ism_s|pmi', 20, 80),
-  R('ISM MANUFACTURING PRICES', 'ism_m|prices', 20, 110),
-  R(['ISM SERVICES PRICES', 'ISM NON MANUFACTURING PRICES', 'ISM NON-MANUFACTURING PRICES'], 'ism_s|prices', 20, 110),
+  // 4 Dec: "US ISM SERVICES PRICES PAID ACTUAL 68.5 (FORECAST 70.8, PREVIOUS 73.0)" went to unmatchedUs on 3 Dec, so the row kept no forecast (the calendar feed does not list this
+  // release at all and Finviz had none). FJ says "PRICES PAID"; the manufacturing post is assumed to use the same words.
+  R(['ISM MANUFACTURING PRICES PAID', 'ISM MANUFACTURING PRICES'], 'ism_m|prices', 20, 110),
+  R(['ISM SERVICES PRICES PAID', 'ISM SERVICES PRICES', 'ISM NON MANUFACTURING PRICES', 'ISM NON-MANUFACTURING PRICES'], 'ism_s|prices', 20, 110, { seen: 1 }),
   // flash PMIs, seen 23 Nov 2026: "US S&P SERVICES PMI FLASH ACTUAL 54.7 (FORECAST 55.5, PREVIOUS 56.1)" and "US S&P MANUFACTURING PMI FLASH ACTUAL 54.5 (...)".
   // FJ drops "GLOBAL" and puts FLASH last, so the old 'S&P GLOBAL ... PMI' names never matched and the rows stayed blank.
   R(['S&P MANUFACTURING PMI FLASH', 'S&P GLOBAL MANUFACTURING PMI FLASH'], 'spg_f|mfg', 20, 80, { seen: 1 }),

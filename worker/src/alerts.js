@@ -113,7 +113,7 @@ function reminderAlerts(events, now, mins = REM) {   // high-impact USD releases
   for (const [t, list] of by) for (const r of mins) {
     const at = t - r * 60000;
     if (now < at || now > at + TTL.rem) continue;
-    const one = list.length === 1 ? list[0] : null, mins = Math.max(1, Math.ceil((t - now) / 60000));
+    const one = list.length === 1 ? list[0] : null, mins = now - at < 45e3 ? r : Math.max(1, Math.ceil((t - now) / 60000));   // (4 Dec) the time that was ticked, when sent on its minute; the real minutes left when it went out late. Same rule as the page's remCheck
     const tag = 'HIGH IMPACT · ' + (r ? 'RELEASE IN ' + mins + ' MIN' : 'RELEASE NOW'), h = list.map(x => x.title).join(' · ');
     const s = list.slice(0, 4).map(x => (one ? '' : x.title + ': ') + (x.fc ? 'Forecast ' + x.fc : 'No forecast yet') + (x.pv ? ' \u00b7 previous ' + x.pv : '')).join('\n');   // same text as the page's remCheck (news.html), at the release too: forecast and previous, never a claim about the actual
     out.push({ id: 'rem|' + t + '|' + r, kind: 'remind', t: at, src: 'Calendar · USD', tag, h, s, nt: h, nb: (r ? 'Release in ' + mins + ' min' : 'Release now') + '\n' + s });

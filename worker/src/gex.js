@@ -4,6 +4,9 @@
 // Only the tickers listed below are fetched, so the route cannot be pointed at any other page.
 // GET /gexpx -> {"QQQ":{"p":666.26,"t":ms},...}: the four tickers' official regular-session price (the last close once the market has shut), from Yahoo's chart endpoint.
 // InsiderFinance's own spot is a few cents off the official close, so the card draws this one.
+// (4 Dec) While the second TradingView alert (tv_push2.pine) is pushing and the ticker's own 1-minute bar is recent, its price is used instead, so the spot line matches
+// the TradingView chart; Yahoo stays the fallback (market shut, push missing or late). Each ticker says which it used: src "tradingview" or "yahoo".
+import { tvLive } from './tv.js';
 export const GEX_TICKERS = ['QQQ', 'SPY', 'DIA', 'GLD'];
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
@@ -26,9 +29,11 @@ export async function gexRoute(req, { cors, json, fresh }) {
   }
 }
 
-export async function gexPxRoute(req, { cors, json, fresh }) {
-  const out = {};
+export async function gexPxRoute(req, { cors, json, fresh, tv = null }) {
+  const out = {}, now = Date.now();
   await Promise.all(GEX_TICKERS.map(async t => {
+    const live = tvLive(tv, t, now);
+    if (live && live.p > 0) { out[t] = { p: +Number(live.p).toFixed(4), t: live.t || null, src: 'tradingview', live: true }; return; }
     for (const host of ['query1', 'query2']) {
       try {
         const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${t}?range=1d&interval=1d`, {
@@ -38,9 +43,9 @@ export async function gexPxRoute(req, { cors, json, fresh }) {
         });
         if (!r.ok) continue;
         const m = (await r.json()).chart.result[0].meta, p = Number(m.regularMarketPrice);
-        if (p > 0) { out[t] = { p: +p.toFixed(4), t: m.regularMarketTime ? m.regularMarketTime * 1000 : null }; return; }
+        if (p > 0) { out[t] = { p: +p.toFixed(4), t: m.regularMarketTime ? m.regularMarketTime * 1000 : null, src: 'yahoo' }; return; }
       } catch (e) { /* try the other host; a ticker that fails is left out and the card keeps the page's own spot */ }
     }
   }));
-  return new Response(JSON.stringify(out), { headers: { ...json, 'Cache-Control': fresh ? 'no-store' : 'public, max-age=20', 'X-Server-Time': String(Date.now()) } });
+  return new Response(JSON.stringify(out), { headers: { ...json, 'Cache-Control': fresh ? 'no-store' : 'public, max-age=15', 'X-Server-Time': String(Date.now()) } });
 }
