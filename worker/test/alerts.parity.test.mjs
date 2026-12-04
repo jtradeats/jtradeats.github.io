@@ -33,7 +33,7 @@ function page() {
     ${line(/const wsim=.*\n/)}
     ${line(/const WIRE_POLL=.*\n/)}
     ${line(/const WH_CUT=.*\n/)}
-    ${line(/const REM=.*\n/)}
+    ${line(/(?:const|let) REM=.*\n/)}
     ${line(/const SCK=.*\n/)}
     ${line(/const ETF=.*\n/)}
     ${line(/const p2=.*\n/)}

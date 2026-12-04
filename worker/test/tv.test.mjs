@@ -9,8 +9,9 @@ function mockDb() {
     prepare(sql) {
       return {
         bind(...a) { this.a = a; return this; },
-        async run() { if (sql.startsWith('INSERT')) rows.set(1, { body: this.a[0], f: this.a[1] }); return { success: true }; },
+        async run() { if (sql.startsWith('INSERT')) rows.set(this.a[2] ?? 1, { body: this.a[0], f: this.a[1] }); return { success: true }; },
         async first() { return rows.get(1) || null; },
+        async all() { return { results: [...rows].filter(([id]) => id === 1 || id === 2).map(([id, r]) => ({ id, body: r.body })) }; },
       };
     },
   };
@@ -138,7 +139,7 @@ await t('loadTv reads the row, survives D1 errors, health reports', async () => 
   assert.equal(row.q['ES1!'][0], 6000);
   const h = tvHealth(row, { TV_SECRET: 'sek', DB: db }, NOW + 20000);
   assert.equal(h.live, true); assert.equal(h.push_age_s, 20); assert.deepEqual(h.symbols, ['NQ1!', 'ES1!']);
-  const bad = { prepare() { return { first: async () => { throw new Error('boom'); } }; } };
+  const bad = { prepare() { return { all: async () => { throw new Error('boom'); } }; } };
   assert.equal(await loadTv({ DB: bad }, NOW + 60000), null);
   assert.equal(tvHealth(null, { DB: bad }, NOW).live, false);
 });

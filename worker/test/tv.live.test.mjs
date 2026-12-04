@@ -108,7 +108,7 @@ async function worker(tag, push, start = NOW) {   // tv.js keeps a 10 s memo of 
     }
     return new Response('nope', { status: 404 });
   };
-  const env = { DB: { prepare: () => ({ bind: () => ({ run: async () => {} }), first: async () => ({ body: JSON.stringify(push()) }) }) } };
+  const env = { DB: { prepare: () => ({ bind: () => ({ run: async () => {} }), first: async () => ({ body: JSON.stringify(push()) }), all: async () => ({ results: [{ id: 1, body: JSON.stringify(push()) }] }) }) } };
   const { default: w } = await import(pathToFileURL(ix).href + '?' + tag);
   const get = async path => (await w.fetch(new Request('https://x.workers.dev' + path), env, { waitUntil() {}, passThroughOnException() {} })).json();
   return { get, calls, adv: ms => { clock += ms; }, done: () => { Date.now = realNow; globalThis.fetch = realFetch; } };
