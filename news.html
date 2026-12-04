@@ -525,8 +525,10 @@ html:not(.mobile) #fng .fbody{padding:8px 14px 9px}
 .ei b a{color:inherit;text-decoration:none;cursor:pointer}.ei b a:hover,.ei b a:focus-visible{text-decoration:underline;outline:none}
 .ei small{color:var(--t3);font-size:var(--fxs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eq{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;font-variant-numeric:tabular-nums}
-.ee{font-size:var(--fsm);color:var(--t2);white-space:nowrap}.ee.up{color:var(--g)}.ee.dn{color:var(--r)}
-.eq small{color:var(--t3);font-size:var(--fxs)}
+/* (4 Dec) every figure on the right of a row (act, est, rev, rev est, the % move) is one size, the card's original small size; colour alone tells actual from estimate */
+.ee,.eq small{font-size:var(--fxs);font-weight:400;line-height:1.35}
+.ee{color:var(--t2);white-space:nowrap}.ee.up{color:var(--g)}.ee.dn{color:var(--r)}
+.eq small{color:var(--t3)}
 .el{display:flex;gap:6px;align-items:baseline;justify-content:flex-end;white-space:nowrap}
 /* earnings header (27 Nov): "all reports" sits top right; the count of small names is shown only while the header is hovered or focused */
 #ern .ch{gap:8px}
@@ -554,7 +556,9 @@ html.mobile #ern{height:340px}
 .nbar{width:100%;max-width:260px;height:3px;border-radius:2px;background:var(--bd);overflow:hidden}
 .nbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .nbody[data-st=live] .nbar{display:none}
-/* countdown tape (3 Dec): a slim bar fixed to the top of the page that holds warning pills. Today there is one pill, the next high-impact event, shown from 1 h before its release until 15 min after (STRIP_BEFORE / STRIP_AFTER in the script); with nothing due the bar is hidden. It appears once the reader has scrolled past 75 % of the economic calendar card (STRIP_AT). Later warnings (earnings, VIX, fear & greed) are more pills in the same bar. */
+/* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
+   It appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT), never before, and #nsgap reserves its height at the top of the page so it never covers the page header. */
+#nsgap{height:0;overflow-anchor:none}
 #nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));padding-top:max(5px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
 #nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
@@ -682,6 +686,7 @@ html.mobile .tu b{font-size:22px}
 </head>
 <body>
 <div id="app">
+  <div id="nsgap" aria-hidden="true"></div>
   <div class="topbar">
     <div><p class="brand">J.</p><h1>dashboard</h1></div>
     <div class="topbaracts">
@@ -2121,9 +2126,19 @@ function nxtPaint(){
 const STRIP_BEFORE=36e5,STRIP_AFTER=15*6e4,STRIP_AT=.75;
 let stripPast=false,stripRaf=0;
 const ssFmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+p2(s%60)};
-function stripPastNow(){ /* true once 75 % of the economic calendar card has scrolled above the top of the screen; also true while that card is not on screen (another tab), so a warning is never hidden */
-  try{const c=C.econ&&C.econ.el;if(!c||!c.isConnected||c.offsetParent===null)return true;const r=c.getBoundingClientRect();return r.top+r.height*STRIP_AT<=0}catch(_){return true}
+function stripPastNow(){ /* (4 Dec) true once 75 % of the event countdown card (#nxt, in the top trio on every tab) has scrolled above the top of the screen. Measured on that card, not the calendar, so the tape never doubles the countdown on screen and never sits over the page header */
+  try{const c=$('#nxt');if(!c||c.offsetParent===null)return false;const r=c.getBoundingClientRect();return r.top+r.height*STRIP_AT<=0}catch(_){return false}
 }
+/* (4 Dec) the tape takes room instead of lying over the page: a spacer at the top of the page grows to the tape's height while it shows. The content on screen is held still
+   (browsers with scroll anchoring do this themselves, the others get a scrollBy), so the page does not jump when the tape comes and goes */
+function stripGap(on){
+  const g=$('#nsgap'),s=$('#nstrip');if(!g||!s)return;
+  const h=on?Math.round(s.getBoundingClientRect().height):0;if((+g.dataset.h||0)===h)return;
+  const a=$('#nxt'),y0=a?a.getBoundingClientRect().top:0;
+  g.dataset.h=h;g.style.height=h+'px';
+  if(scrollY>0&&a){const dy=a.getBoundingClientRect().top-y0;if(Math.abs(dy)>.5)scrollBy(0,dy)}
+}
+try{new ResizeObserver(()=>{if(stripPast)stripGap(true)}).observe($('#nstrip'))}catch(_){} /* the pills wrap to two lines on a phone */
 /* ---- market warnings (4 Dec): pills in the top bar while a condition holds. Levels are the MW_LV table (id, rule, label, threshold, severity 1 amber / 2 red, direction 1 above / -1 below / 0 either way, short words);
    each has a switch in the Alerts panel (this browser). Data: the tape (VIX, VXN), fear & greed, and the Worker's /weekly (% from the week open, NQ ES DOW RTY). Stale, unverified, rolled or too-old data never warns. A pill clears a little past its level (MW_HY) so it does not flicker. ---- */
 const MW_LS=KEY+'mw_off',MW_HY={VIX:.5,VXN:.5,FG:1,WK:.2};
@@ -2137,7 +2152,7 @@ const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="
 function mwChips(){
   const ok=t=>t&&Date.now()-t<9e5,src=[],out=[];
   if(ok(MW.mkAt)&&MW.mk){
-    for(const l of ['VIX','VXN']){const it=(MW.mk.items||[]).find(i=>i.label===l);if(it&&it.p!=null&&!it.stale&&!it.unv)src.push([l,l,l,it.p,v=>v.toFixed(2)])}
+    for(const l of ['VIX','VXN']){const it=(MW.mk.items||[]).find(i=>i.label===l);if(it&&it.p!=null&&!it.stale&&!it.unv&&!fresh(it).dim)src.push([l,l,l,it.p,v=>v.toFixed(2)])} /* a tile greyed as old (4 Dec: Yahoo's ^VXN stuck at the prior close in session) never warns */
     const g=MW.mk.fng&&MW.mk.fng.score;if(g!=null&&isFinite(+g))src.push(['FG','FG','Fear & greed',+g,v=>String(Math.round(v))]);
   }
   if(ok(MW.wkAt)&&MW.wk)for(const it of MW.wk.items||[])if(['NQ','ES','DOW','RTY'].includes(it.label)&&it.pc!=null&&!it.rolled&&!it.flag&&!it.stale)src.push([it.label,'WK',it.label,it.pc,v=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1)+'%']);
@@ -2167,8 +2182,8 @@ function stripPaint(){
   const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),on=(due||chips.length>0)&&stripPastNow();
   stripPast=on;
   el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true');
-  if(!on)return;
-  $('#nsep').hidden=!due;paintMW(chips);
+  if(!on){stripGap(false);return}
+  $('#nsep').hidden=!due;paintMW(chips);stripGap(true);
   if(!due)return;
   const rel=e.t<=now,ms=Math.abs(e.t-now),st=rel?'live':ms<3e5?'hot':'soon',same=nxtSame.length?nxtSame:[e];
   el.dataset.st=st;
@@ -2185,8 +2200,10 @@ function stripPaint(){
 }
 addEventListener('scroll',()=>{if(!stripRaf)stripRaf=requestAnimationFrame(()=>{stripRaf=0;stripPaint()})},{passive:true});
 addEventListener('resize',stripPaint);
-$('#nstrip').addEventListener('click',e=>{if(!e.target.closest('.nsev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)});
-$('#nstrip').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nsev')&&nxtEv){e.preventDefault();showRelease(nxtEv)}});
+/* (4 Dec) only the event pill opens a release: the warning pills share its .nsev class, so a tap on "VXN above 25" used to open the next event while the event pill was not even shown */
+const stripEvHit=e=>stripPast&&nxtEv&&!$('#nsep').hidden&&e.target.closest('#nsep .nsev');
+$('#nstrip').addEventListener('click',e=>{if(!stripEvHit(e))return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)});
+$('#nstrip').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&stripEvHit(e)){e.preventDefault();showRelease(nxtEv)}});
 $('#nbody').addEventListener('click',e=>{if(!e.target.closest('.nev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)}); /* each title opens its own release */
 $('#nbody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nev')&&nxtEv){e.preventDefault();showRelease(nxtEv)}});
 const nxtLoad=fresh=>calGet(fresh).then(()=>{calFail=false;calErr='';nxtPaint();relCheck()}).catch(e=>{calFail=true;calErr=String(e.message);nxtPaint()});
@@ -2194,7 +2211,20 @@ function lclkPaint(){const el=$('#lclk');if(el)el.textContent='CME '+(futClosed(
 
 /* ---- calendar reminders (plan 4.2, in-page version): toasts for High-impact USD events, 15 min and 5 min before and at release.
    Only fires while this page is open (a hidden tab is fine). Each reminder fires once per event, remembered per browser. Push to the phone needs the Worker cron (plan 4.5). ---- */
-const REM=[15,5,0],REM_WINDOW=150000;
+/* (4 Dec) the times follow the phone reminder switches (GET /alerts/settings, "Reminders before a high-impact release"), so the page and the phone remind at the same times.
+   Until this browser has read them (it needs the pairing key) the old 15 / 5 / at-release set is used; remSync re-reads them every 30 min and the Alerts panel passes them on each change */
+let REM=[15,5,0];const REM_WINDOW=150000;
+try{const v=JSON.parse(LS.g(KEY+'rem_mins','null'));if(Array.isArray(v)&&v.every(n=>Number.isFinite(n)))REM=v}catch(e){}
+const remWords=()=>!REM.length?'no reminder times are switched on':REM.slice().sort((a,b)=>b-a).map(m=>m===0?'at release':m%60===0?m/60+' h before':m+' min before').join(', ');
+function remApply(j){
+  if(!j||(!j.remind&&!Array.isArray(j.remindMins)))return;
+  const offer=Array.isArray(j.remindMins)&&j.remindMins.length?j.remindMins:REM_DEF;
+  const next=offer.filter(m=>remOnAt(j,m)).map(Number).sort((a,b)=>b-a);
+  if(next.join()===REM.join())return;
+  REM=next;LS.s(KEY+'rem_mins',JSON.stringify(REM));paintRem();
+}
+async function remSync(){const key=LS.g(PK,'');if(!key||document.hidden)return;try{remApply(await pushCall('/alerts/settings',key,null,'GET'))}catch(e){}}
+setTimeout(remSync,5000);setInterval(remSync,18e5);
 let remOn=LS.g(KEY+'rem_on','1')==='1',fired=[];
 try{fired=JSON.parse(LS.g(KEY+'rem_fired','[]'))||[]}catch(e){}
 /* ---- alert switches: one per card that can alert, all in the same header slot (refresh, alert, expand, collapse); the master button in the page header mutes all of them ----
@@ -2203,7 +2233,7 @@ try{fired=JSON.parse(LS.g(KEY+'rem_fired','[]'))||[]}catch(e){}
 let masterOn=LS.g(KEY+'master','1')==='1'; /* master off mutes every alert: toasts, reminders, release alerts, browser notifications. Muted alerts are dropped, not queued */
 const ALERT={
   cal:{get:()=>remOn,set:v=>{remOn=v;LS.s(KEY+'rem_on',v?'1':'0')},
-    on:'Alerts on: reminders 15 and 5 min before a high-impact release, then actual vs forecast vs previous when it prints (this page must be open). Click to turn off',
+    get on(){return 'Alerts on: reminders ('+remWords()+', the same times as the phone reminders) for a high-impact release, then actual vs forecast vs previous when it prints (this page must be open). Click to turn off'},
     off:'Alerts off. Click to turn on reminders and release alerts'},
   news:{get:()=>FJW.al,set:v=>{FJW.al=v;LS.s(KEY+FJW.ls,v?'1':'0');if(v)feedLoad()},
     on:'Alerts on: a toast for every FinancialJuice post, repeats of one story grouped (this page must be open). Click to turn off',
@@ -2264,7 +2294,7 @@ function remCheck(){
     if(now<at||now>at+REM_WINDOW||fired.includes(k))continue; /* too late to be useful: skip, never replay old ones */
     if(r===0&&list.some(x=>x.ac!=null))continue; /* the actual is already in: the release alert carries it */
     fired.push(k);dirty=true;
-    const one=list.length===1?list[0]:null,mins=Math.max(1,Math.ceil((t-now)/60000));
+    const one=list.length===1?list[0]:null,mins=now-at<45e3?r:Math.max(1,Math.ceil((t-now)/60000)); /* the lead that was set when on time; the real minutes left when a sleeping tab woke late (same rule as alerts.js) */
     toast({key:'rem|'+t+'|'+r,src:'Calendar \u00b7 USD',tag:'HIGH IMPACT \u00b7 '+(r?'RELEASE IN '+mins+' MIN':'RELEASE NOW'),h:list.map(x=>x.title).join(' \u00b7 '),rel:true,ev:list[0],
       s:list.slice(0,4).map(x=>(one?'':x.title+': ')+(x.fc?'Forecast '+x.fc:'No forecast yet')+(x.pv?' \u00b7 previous '+x.pv:'')).join('\n'),ms:60000});
   }
@@ -2868,6 +2898,7 @@ function gxZgFind(d,S){
   return out;
 }
 /* the spot drawn: the official last close from /gexpx when it is there and within 3 % of the page's (a wrong or stale answer is ignored), else the page's own */
+const gxcSrc=t=>{const m=GXC.pxm&&GXC.pxm.d&&GXC.pxm.d[t];return m&&m.src||''}; /* (4 Dec) "tradingview" while the Worker's second TradingView alert is pushing, else "yahoo" */
 const gxcSpot=(t,d)=>{const m=GXC.pxm&&GXC.pxm.d&&GXC.pxm.d[t],p=m&&+m.p;return p>0&&Math.abs(p/d.S-1)<.03?p:d.S};
 /* the session the card is about (see the note above) */
 function gxSession(et){let s=et.min>=975?gxAdd(et.id,1):et.id;while(gxDow(s)===0||gxDow(s)===6)s=gxAdd(s,1);return s}
@@ -3010,7 +3041,7 @@ function gxcPaint(b,t,d,bad){
   const ts=d.ts?new Date(String(d.ts).replace(/(\.\d{3})\d+/,'$1')):null,oid=d.oi?+String(d.oi).replace(/-/g,''):0; /* Safari rejects more than 3 fraction digits */
   const okTs=ts&&!isNaN(ts),open=cashOpen();
   const stamp=(okTs?ts.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'time n/a')+(oid?' \u00b7 OI '+gxDayS(oid):'')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed':'');
-  const full=(okTs?'snapshot '+ts.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'snapshot time unknown')+(oid?' \u00b7 open interest as of '+gxDay(oid):'')+' \u00b7 spot = '+(open?'live':'last close')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed, showing the last copy':'');
+  const full=(okTs?'snapshot '+ts.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'snapshot time unknown')+(oid?' \u00b7 open interest as of '+gxDay(oid):'')+' \u00b7 spot = '+(gxcSrc(t)==='tradingview'?'live from TradingView':open?'live (Yahoo)':'last close')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed, showing the last copy':'');
   const wkTip=v.wkA===v.wkB?gxDay(v.wkA):gxDay(v.wkA)+' to '+gxDay(v.wkB);
   b.innerHTML='<div class="gq"><div class="gq-top">'
     +cell('net gex',gxS(net),'call '+gxM(v.C)+' \u00b7 put '+gxM(-v.P),net>=0?'gq-g':'gq-r')
@@ -3061,7 +3092,7 @@ async function gxcLoad(fresh){
 /* the four tickers' official last close, from the Worker: 1 min while the market is open, 1 hour otherwise; a failure keeps the last copy (the page's own spot is the fallback) */
 async function gxcPx(fresh){
   const m=GXC.pxm;
-  if(GXC.pxb||(!fresh&&m&&Date.now()-m.at<(cashOpen()?60000:3600000)))return;
+  if(GXC.pxb||(!fresh&&m&&Date.now()-m.at<(cashOpen()?30000:3600000)))return; /* 30 s while open (4 Dec): TradingView pushes each minute, so the line is at most about a minute behind the chart */
   GXC.pxb=1;
   try{
     const r=await fetch(GXPX_URL+(fresh?'?fresh=1':''),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
@@ -3476,7 +3507,7 @@ async function pushCenter(){ /* the master switch, the alert kinds and the relea
     l.appendChild(c);l.appendChild(pMk('span','',label));return l;
   };
   const draw=(j,msg,bad)=>{
-    box.textContent='';
+    box.textContent='';remApply(j); /* this page's own reminders take the same times */
     const send=async patch=>{
       box.querySelectorAll('input').forEach(x=>x.disabled=true);
       try{draw(await pushCall('/alerts/settings',key,patch,'PUT'),'Saved. It applies to every device. Switching something on sends only what happens from now on.')}
