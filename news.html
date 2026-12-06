@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://market-dashboard.jtradeats.workers.dev" crossorigin/>
 <script>window.__MKURL='https://market-dashboard.jtradeats.workers.dev/market';window.__MK0=fetch(window.__MKURL,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});</script>
 <link rel="manifest" href="/manifest.json"/>
-<link rel="apple-touch-icon" href="/icons/icon-180.png"/>
+<script>/* apple-touch-icon is only for iOS/iPadOS "Add to Home Screen". Safari on Mac prefers it over the transparent SVG favicon for the tab icon (opaque tile = white box), so only inject it on touch Apple devices. */
+(function(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!ios)return;var a=document.createElement("link");a.rel="apple-touch-icon";a.href="/icons/icon-180.png";document.head.appendChild(a);})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Markets"/>
