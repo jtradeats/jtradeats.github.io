@@ -29,11 +29,8 @@ import { makeWeekly } from './weekly.js';   // /weekly (plan P5)
 import { buildCurve, parseTreasuryCsv } from './curve.js';   // /curve (plan P6)
 import { tvIngest, loadTv, tvOverlay, tvWeekly, tvMarket, tvHealth } from './tv.js';   // live futures from a TradingView alert: POST /ingest, GET /tv
 import { finvizProbe, getFinviz } from './finviz.js';   // GET /finviz (Finviz news for the card) and GET /finviz-test (diagnostic probe)
-import { fvCalProbe } from './fvcal_probe.js';   // GET /fvcal-test: one read-only look at Finviz's economic calendar page (remove with the route)
-import { earningsProbe } from './earnings_probe.js';   // GET /earnings-test: read-only look at Finviz's earnings calendar (remove with the route)
 import { officialProbe } from './official_probe.js';   // GET /official-probe: read-only look at Census advance durable goods and Treasury Fiscal Data auctions (remove with the route)
-import { getEarnings } from './earnings.js';   // GET /earnings: one US trading day of the Finviz earnings calendar for the earnings card (27 Nov)
-import { heatProbe } from './heat_probe.js';   // GET /heat-test: read-only look at where Finviz's interactive map gets its layout (plan P8.45; remove with the route)
+import { getEarnings, earningsHealth } from './earnings.js';   // GET /earnings: one US trading day of the Finviz earnings calendar for the earnings card (27 Nov)
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
 import { backoffTtl } from './route.js';   // closed-market back-off (shared with /sectors)
 import { rulesFrom, rangeFail, checkJump } from './validate.js';   // price validation: V1 range, V2 jump (plan P8.16)
@@ -1279,6 +1276,7 @@ export default {
           wire: { feed: wireSt.feed === 'none' ? 'idle' : wireSt.feed, ...wireSummary(wireSt.memo || newMemo()) } },   // idle = no release the wire covers has needed a poll in this isolate yet
         tv: tvHealth(await loadTv(env), env),
         sectors: sectors.health(), weekly: weekly.health(),
+        earnings: earningsHealth(),   // P8.46: days held in this isolate's memory and the days whose last Finviz read failed (memory only, so a cold isolate shows 0)
         validation: valHealth(),   // plan P8.16: V1 refusals and V2 tags right now (the audit reads this)
         curve: { asof: curve.memo ? curve.memo.asof : null, age_s: curve.memo && curve.memo.at ? Math.round((now - curve.memo.at) / 1000) : (curve.memo && curve.memo.updated ? ageOf(Date.parse(curve.memo.updated)) : null), check: curve.memo ? curve.memo.check : null, error: curve.err },
         sync: syncHealth(),
@@ -1458,10 +1456,6 @@ export default {
       try { return new Response(await finvizProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
-    if (pathname === '/fvcal-test') {   // TEST ONLY, read only: one request to Finviz's economic calendar at most every 60 s; remove once the real route replaces it
-      try { return new Response(await fvCalProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
-    }
     if (pathname === '/earnings') {   // one US trading day of Finviz's earnings calendar (src/earnings.js); ?day=YYYY-MM-DD (default today, New York) &page=N ?fresh=1 ?debug=1
       try {
         const q = new URL(req.url).searchParams, fresh = isFresh(req.url);
@@ -1470,16 +1464,8 @@ export default {
         return new Response(JSON.stringify({ error: String(e.message) }), { status: e.status === 400 ? 400 : 502, headers: json });
       }
     }
-    if (pathname === '/earnings-test') {   // TEST ONLY, read only: one request to a fixed Finviz earnings page at most every 60 s; remove once /earnings replaces it
-      try { return new Response(await earningsProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
-    }
     if (pathname === '/official-probe') {   // TEST ONLY, read only: asks Census (durable goods) and Treasury Fiscal Data (auctions) from the Worker, at most every 60 s; remove once the decision is made
       try { return new Response(await officialProbe(req.url, env), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
-    }
-    if (pathname === '/heat-test') {   // TEST ONLY, read only: finds the data requests behind Finviz's interactive map; one run per 20 s; remove once the real heatmap route replaces it
-      try { return new Response(await heatProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
       catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
     if (pathname === '/heat') {   // ?t=sec|ndx|all|futures|themes  ?st=d1  ?part=base for the layout  ?fresh=1; no JSON.parse here (free plan CPU), the page merges
