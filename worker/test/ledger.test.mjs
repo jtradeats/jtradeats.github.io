@@ -7,7 +7,8 @@ const NOW = Date.parse('2026-11-19T04:00:00Z');
 const row = (over = {}) => ({ id: 'retail|2026-11-17|core', t: NOW - 2 * 864e5, k: 'retail', ...over });
 
 test('ranks: FRED over the calendar feeds over the wire; a typed placeholder is nothing', () => {
-  assert.ok(rankOf('FRED') > rankOf('Fair Economy')); assert.equal(rankOf('Fair Economy'), rankOf('FMP')); assert.ok(rankOf('FMP') > rankOf('FJ')); assert.equal(rankOf('ref'), 0); assert.equal(rankOf(undefined), 0);
+  assert.ok(rankOf('FRED') > rankOf('Fair Economy')); assert.ok(rankOf('Fair Economy') > rankOf('FJ')); assert.ok(rankOf('Finviz') > rankOf('FJ')); assert.equal(rankOf('FMP'), 0);   // P8.14: FMP is gone, so its tag ranks nothing
+  assert.equal(rankOf('ref'), 0); assert.equal(rankOf(undefined), 0);
 });
 
 test('an official actual is remembered; after a cold start the wire-only row gets it back with its FRED tag', () => {
