@@ -363,7 +363,7 @@ export function runProvider({ feeds, base, IND, now, prev }) {
   const today = etParts(now).iso, ok = (feeds || []).some(f => (f.rows || []).length);
   const out = { at: now, day: today, ok, err: null, k: {}, feeds: (feeds || []).map(f => ({ name: f.name, n: (f.rows || []).length, err: f.err || null })) };
   if (!ok) {
-    out.err = (feeds || []).map(f => `${f.name}: ${f.err || 'no rows'}`).join(' | ').slice(0, 300) || 'no provider is connected (add the FMP_KEY secret)';
+    out.err = (feeds || []).map(f => `${f.name}: ${f.err || 'no rows'}`).join(' | ').slice(0, 300) || 'no provider is connected (the provider feeds returned no rows)';
     out.k = (prev && prev.k) || {};   // nothing came back: the last good look-ahead stays
     return out;
   }

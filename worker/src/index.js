@@ -42,8 +42,7 @@ const ALLOWED = [
   'https://jtradeats.github.io',
   // 'http://localhost:8000',   // uncomment while testing locally
 ];
-const FALLBACK_URL = 'https://raw.githubusercontent.com/jtradeats/jtradeats.github.io/data/market.json';
-const USE_DATA_BRANCH = true;        // set to false once the GitHub Action is switched off
+// (P8.14) the data-branch fallback is retired: the old GitHub Action and its market.json are gone, so a failed source shows STALE (or the page's own last copy), never another file.
 
 const TTL_FAST = 30000;              // yahoo / cboe: reuse a result for 30 s
 const TTL_SLOW = 15 * 60000;         // treasury / fred: end-of-day data, no point asking every 30 s
@@ -1143,15 +1142,6 @@ async function getAlerts(env, ctx, opts = {}) {
   return out;
 }
 
-// ---- last resort: the data branch written by the GitHub Action (only while USE_DATA_BRANCH) ----
-let fb = null;
-async function dataBranch() {
-  if (fb && Date.now() - fb.at < 5 * 60000) return fb.v;
-  let v = {};
-  try { v = JSON.parse(await get(FALLBACK_URL)); } catch (e) { /* none available */ }
-  fb = { at: Date.now(), v };
-  return v;
-}
 
 const FUT_LIVE_TTL = 10 * 60000;   // while a future's price is live from the TradingView push, Yahoo is asked about it only this often (contract name, ROLLED)
 async function build(ctx, env) {
@@ -1169,9 +1159,8 @@ async function build(ctx, env) {
   if (!done) notes.push(`deadline hit (${DEADLINE_MS} ms): slow sources will show in the next response`);
 
   const now = Date.now();
-  let prev = {};
-  if (USE_DATA_BRANCH && (!fngState.val || ITEMS.some(([l]) => !(itemCache.get(l) || {}).val))) prev = await dataBranch();
-  const prevItems = Object.fromEntries((prev.items || []).map(i => [i.label, i]));
+  const prev = {};                    // (P8.14) no data-branch file any more: an item with no value shows STALE, and the page falls back to its own last copy
+  const prevItems = {};
 
   const items = ITEMS.map(([label, kind]) => {
     const c = itemCache.get(label);
