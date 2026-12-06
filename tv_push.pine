@@ -1,0 +1,81 @@
+//@version=6
+// tv_push v3: one alert() per 1-minute bar close carrying the tape futures AND the live non-futures as JSON, sent to the Worker's POST /ingest.
+// Put it on a 1-minute chart of a liquid future (NQ1! or ES1!). The alert's lag is measured against that chart's bar.
+// Message: {"v":1,"s":"<secret>","ts":<ms>,"lag":<ms>,
+//           "q":{"NQ1!":[last, prior daily close], "USD10Y":[last, prior daily close, last 1-minute bar's open time in ms], ...},
+//           "w":{"NQ1!":[week open, its time in ms], ...}}
+// v2 added "w" (week opens for the Week-open card). v3 adds eleven non-futures whose entries carry a THIRD value, the symbol's own last bar time:
+// the Worker uses such a price as live only while that bar is recent (3 minutes; 10 for ETFs), so a shut market falls back to Yahoo/Treasury by itself.
+// VIX and VIXEQ are NOT sent: TradingView shows them delayed.
+indicator("TV push", overlay = true)
+
+secret  = input.string("PASTE_TV_SECRET_HERE", "Secret (must equal the Worker's TV_SECRET)")
+moveSym = input.string("MOVE", "TradingView symbol for the MOVE index")
+
+// Futures: one request.security call per symbol, [last price, prior daily close]. On the developing daily bar, close is the last trade.
+// lookahead_on with close[1] is the standard non-repainting way to read the previous day's close.
+tick(string label, string sym) =>
+    [c, pc] = request.security(sym, "D", [close, close[1]], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    na(c) ? "" : '"' + label + '":[' + str.tostring(c, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ']'
+
+// Non-futures (yields, DXY, MOVE, USDJPY, bond ETFs): the same two numbers plus the open time of the symbol's last 1-minute bar (a second call).
+// When the market is shut that time stops moving, which is how the Worker knows the price is not live.
+tickT(string label, string sym) =>
+    [c, pc] = request.security(sym, "D", [close, close[1]], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    bt = request.security(sym, "1", time, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    na(c) or na(bt) ? "" : '"' + label + '":[' + str.tostring(c, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
+
+// Week open: the open of the current weekly bar (the first trade after the Sunday reopen) and its time.
+// ticker.modify(... backadjustment.on) back-adjusts the history, so a roll in the middle of the week does not break the week open.
+wk(string label, string sym) =>
+    [wo, wt] = request.security(ticker.modify(sym, backadjustment = backadjustment.on), "W", [open, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    na(wo) ? "" : '"' + label + '":[' + str.tostring(wo, "#.####") + ',' + str.tostring(wt, "#") + ']'
+
+// Labels must match symbols.json exactly. Calls: 10 futures + 11 non-futures x 2 + 6 week opens = 38 of the 40 TradingView allows per script.
+// A symbol TradingView does not recognise is skipped silently (ignore_invalid_symbol): check /tv "symbols" after creating the alert.
+parts = array.new<string>()
+array.push(parts, tick("ZB1!",  "CBOT:ZB1!"))
+array.push(parts, tick("GC1!",  "COMEX:GC1!"))
+array.push(parts, tick("HG1!",  "COMEX:HG1!"))
+array.push(parts, tick("NQ1!",  "CME_MINI:NQ1!"))
+array.push(parts, tick("ES1!",  "CME_MINI:ES1!"))
+array.push(parts, tick("YM1!",  "CBOT_MINI:YM1!"))
+array.push(parts, tick("RTY1!", "CME_MINI:RTY1!"))
+array.push(parts, tick("BB1!",  "NYMEX:BB1!"))
+array.push(parts, tick("CL1!",  "NYMEX:CL1!"))
+array.push(parts, tick("NG1!",  "NYMEX:NG1!"))
+array.push(parts, tickT("USD02Y", "TVC:US02Y"))
+array.push(parts, tickT("USD10Y", "TVC:US10Y"))
+array.push(parts, tickT("USD30Y", "TVC:US30Y"))
+array.push(parts, tickT("DXY",    "TVC:DXY"))
+array.push(parts, tickT("MOVE",   moveSym))
+array.push(parts, tickT("USDJPY", "FX:USDJPY"))
+array.push(parts, tickT("TIP",    "AMEX:TIP"))
+array.push(parts, tickT("TLT",    "NASDAQ:TLT"))
+array.push(parts, tickT("IEF",    "NASDAQ:IEF"))
+array.push(parts, tickT("HYG",    "AMEX:HYG"))
+array.push(parts, tickT("LQD",    "AMEX:LQD"))
+
+// Drop empty entries (a symbol that returned na) before joining.
+live = array.new<string>()
+for s in parts
+    if s != ""
+        array.push(live, s)
+
+// Week opens for the six futures on the Week-open card (NQ, ES, DOW=YM, RTY, GC, CL).
+wparts = array.new<string>()
+array.push(wparts, wk("NQ1!",  "CME_MINI:NQ1!"))
+array.push(wparts, wk("ES1!",  "CME_MINI:ES1!"))
+array.push(wparts, wk("YM1!",  "CBOT_MINI:YM1!"))
+array.push(wparts, wk("RTY1!", "CME_MINI:RTY1!"))
+array.push(wparts, wk("GC1!",  "COMEX:GC1!"))
+array.push(wparts, wk("CL1!",  "NYMEX:CL1!"))
+wlive = array.new<string>()
+for s in wparts
+    if s != ""
+        array.push(wlive, s)
+
+lagMs = timenow - time_close   // a few seconds when the data is real-time, about 600000 when it is delayed
+msg = '{"v":1,"s":"' + secret + '","ts":' + str.tostring(timenow, "#") + ',"lag":' + str.tostring(lagMs, "#") + ',"q":{' + array.join(live, ",") + '},"w":{' + array.join(wlive, ",") + '}}'
+
+alert(msg, alert.freq_once_per_bar_close)
