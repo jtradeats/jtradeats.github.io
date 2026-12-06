@@ -11,11 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Markets"/>
-<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23D66C1C%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M12%202a14.5%2014.5%200%200%200%200%2020%2014.5%2014.5%200%200%200%200-20%27%2F%3E%3Cpath%20d%3D%27M2%2012h20%27%2F%3E%3C%2Fsvg%3E"/>
+<!-- a PNG with a real alpha channel, not an SVG: some browsers rasterise an SVG icon onto an opaque white tile (P8.57) -->
+<link rel="icon" id="favicon" type="image/png" sizes="32x32" href="/icons/fav-32.png"/>
 <script>(function(){var t;try{t=localStorage.getItem("wss_theme")||"dark";}catch(e){t="dark";}document.documentElement.setAttribute("data-theme",t);
-var c=t==="dark"?"#FFB778":"#D66C1C";
-var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
-var l=document.getElementById("favicon");if(l)l.href="data:image/svg+xml,"+encodeURIComponent(svg);})();</script>
+var l=document.getElementById("favicon");if(l)l.href=t==="dark"?"/icons/fav-32-dark.png":"/icons/fav-32.png";})();</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -813,8 +812,7 @@ $('#mrefresh').innerHTML=I.refresh;
 const dark=()=>root.getAttribute('data-theme')==='dark';
 function setFavicon(){
   const l=$('#favicon');if(!l)return;
-  const c=dark()?'#F29440':'#D66C1C';
-  l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>');
+  l.href=dark()?'/icons/fav-32-dark.png':'/icons/fav-32.png';   /* two PNGs (alpha), one per theme: an SVG icon can be rasterised by the browser onto an opaque white tile (P8.57) */
 }
 function paintTheme(){setFavicon();const b=$('#theme'),t=dark()?'switch to light mode':'switch to dark mode';b.innerHTML=dark()?I.sun:I.moon;b.setAttribute('aria-label',t);b.setAttribute('data-tt',t)}
 function toggleTheme(){const n=dark()?'light':'dark';root.setAttribute('data-theme',n);LS.s('wss_theme',n);paintTheme();for(const k in C)C[k].th=null;showPage(tab)}
