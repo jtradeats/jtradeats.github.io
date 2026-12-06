@@ -736,9 +736,8 @@ html.mobile .tu b{font-size:22px}
   <div class="grid" id="p-heat" hidden></div>
 </div>
 <script>
-/* Primary: the Cloudflare Worker. Fallback: market.json on the data branch (only as fresh as the GitHub Action that writes it). */
+/* Primary (and only) source: the Cloudflare Worker. Fallback: this browser's last good copy (paintCached). The data-branch market.json was retired in P8.14 with its GitHub Action. */
 const WORKER_URL=window.__MKURL||'https://market-dashboard.jtradeats.workers.dev/market';
-const DATA_URL='https://raw.githubusercontent.com/jtradeats/jtradeats.github.io/data/market.json'; /* fallback */
 
 /* Each card has h (normal height) and full (height of the expand button), in px; fullm is the same on mobile.
    Third-party embeds cannot be measured from here, so adjust full to taste. */
@@ -795,7 +794,7 @@ function applyLayout(){
 function toggleLayout(){const target=isMob()?'desktop':'mobile',det=mq.matches?'mobile':'desktop';viewMode=target===det?'auto':target;LS.s('wss_viewmode',viewMode);applyLayout()}
 mq.addEventListener&&mq.addEventListener('change',applyLayout);
 
-/* ---- market gauges + fear & greed (native, fed by market.json) ---- */
+/* ---- market gauges + fear & greed (native, fed by the Worker's /market) ---- */
 const fmt=(v,dp)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
 const sg=v=>v>0?'+':v<0?'\u2212':'';
 const GRPN={VOL:'vol',DOLLAR:'dollar',RATES:'rates',METALS:'metals',INDICES:'indices',ENERGY:'energy','BONDS & CREDIT':'bonds &\ncredit'};
@@ -1105,7 +1104,7 @@ function paintCached(){
 function marketEmpty(){
   if(haveData)return;
   tapeSig='';
-  $('#tape').innerHTML='<p class="note">Market data unavailable: both the Worker and the fallback file failed. Open the Worker\u2019s /health URL to check it.</p>';
+  $('#tape').innerHTML='<p class="note">Market data unavailable: the Worker could not be reached and this browser has no saved copy. Open the Worker\u2019s /health URL to check it.</p>';
   $('#fbody').innerHTML='<p class="note">\u2014</p>';
 }
 const fj=async(u,ms)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(k)}}; /* the timer covers the body read too: a request that hangs now fails after ms instead of freezing the tape */
@@ -1116,7 +1115,7 @@ async function fetchMarket(fresh){ /* fresh: a manual refresh asks the Worker to
     if(!d.items)throw new Error('bad payload');
     return d;
   }catch(e){
-    return fj(DATA_URL+'?t='+Date.now(),12000);
+    throw e; /* (P8.14) no data-branch file: the browser's last good copy is the only fallback left */
   }
 }
 async function loadMarket(fresh){
