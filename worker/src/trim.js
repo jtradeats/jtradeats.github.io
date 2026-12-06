@@ -1,9 +1,9 @@
-// trim.js: the CPU trim of the two cron ticks (plan P8.47, measured 28-29 Nov with probe.js). Small pure functions, so each rule can be tested without the Worker; index.js holds the glue.
+// trim.js: the CPU trim of the two cron ticks (plan P8.47, measured 28-29 Nov). Small pure functions, so each rule can be tested without the Worker; index.js holds the glue.
 // What the probe showed (plan §4.2 P8.47 results): the minute tick drops from about 6 ms to about 2 ms only when BOTH the heavy feed path and the alert build are skipped; a quiet */2 tick is
 // 0 ms up to loadSync and costs something once the schedule and release-near scan has run; the */2 ticks at minutes 0, 10, 20... carry the tail. So:
 //   (a) the minute tick polls with pollFeedsBg (feed.js) and (b) builds the alert list for pushNew only when something may have changed (wireSig, pushDue);
 //   (c) a quiet */2 tick first asks "is anything due before <wake time>?" (wakeUntil, wakeValid); if not it returns before the schedule, the scan and the policy check.
-// Every rule has the same fallback: nothing known, nothing cached or a doubt means "do the work", exactly as before the trim. The probe mode `legacy` switches the whole trim off for an A/B hour.
+// Every rule has the same fallback: nothing known, nothing cached or a doubt means "do the work", exactly as before the trim.
 
 export const PUSH_REFRESH_MIN = 5;        // pushNew still runs on every 5th minute, so a phone alert that failed to send is retried within 5 minutes even when no post is new
 export const WAKE_CAP_MS = 6 * 3600e3;    // a wake time is never kept further than 6 to 12 hours ahead (it is rebuilt on every full tick anyway); the cap steps in 6-hour grid lines so the stored record changes at most 4 times a day
@@ -23,8 +23,7 @@ export function wireSig(windows) {
 // what this isolate last handled, and it is not a refresh minute.
 // db / lastDb: the newest post id per channel as D1 holds it now / when this isolate last handled the wire (dbNewest in index.js). A post written to D1 by another isolate, or by anything other than this
 // isolate's own poll, moves db but not sig. Both undefined (an older caller) means the check is not used.
-export function pushDue({ legacy, fresh, sig, last, min, db, lastDb }) {
-  if (legacy) return true;
+export function pushDue({ fresh, sig, last, min, db, lastDb }) {
   if (last == null || sig !== last) return true;     // a cold isolate (nothing handled yet) or a new / hot-flagged post
   if (db !== lastDb) return true;                    // D1 has a newer post than this isolate has handled (or the D1 read failed: it returns a value that never repeats)
   if (fresh > 0) return true;                        // this poll itself found a new or changed post

@@ -20,14 +20,13 @@ test('wireSig changes with a new post and with a post turning hot, not with a re
 
 test('pushDue: skip only when this isolate handled this exact state, nothing fresh, not a refresh minute', () => {
   const s = 'FinancialJuice:10:1';
-  assert.equal(pushDue({ legacy: false, fresh: 0, sig: s, last: s, min: 7 }), false);        // the skip
-  assert.equal(pushDue({ legacy: false, fresh: 0, sig: s, last: null, min: 7 }), true);      // cold isolate: build once
-  assert.equal(pushDue({ legacy: false, fresh: 0, sig: 'x:11:1', last: s, min: 7 }), true);  // a new post (found by a page poll, not by this one)
-  assert.equal(pushDue({ legacy: false, fresh: 1, sig: s, last: s, min: 7 }), true);         // this poll found one
-  assert.equal(pushDue({ legacy: true, fresh: 0, sig: s, last: s, min: 7 }), true);          // the probe's pre-trim path never skips
+  assert.equal(pushDue({ fresh: 0, sig: s, last: s, min: 7 }), false);        // the skip
+  assert.equal(pushDue({ fresh: 0, sig: s, last: null, min: 7 }), true);      // cold isolate: build once
+  assert.equal(pushDue({ fresh: 0, sig: 'x:11:1', last: s, min: 7 }), true);  // a new post (found by a page poll, not by this one)
+  assert.equal(pushDue({ fresh: 1, sig: s, last: s, min: 7 }), true);         // this poll found one
   assert.equal(PUSH_REFRESH_MIN, 5);
-  for (const min of [0, 5, 10, 25, 1795916000 / 1]) if (min % 5 === 0) assert.equal(pushDue({ legacy: false, fresh: 0, sig: s, last: s, min }), true);   // every 5th minute refreshes
-  const skips = [...Array(60).keys()].filter(min => !pushDue({ legacy: false, fresh: 0, sig: s, last: s, min }));
+  for (const min of [0, 5, 10, 25, 1795916000 / 1]) if (min % 5 === 0) assert.equal(pushDue({ fresh: 0, sig: s, last: s, min }), true);   // every 5th minute refreshes
+  const skips = [...Array(60).keys()].filter(min => !pushDue({ fresh: 0, sig: s, last: s, min }));
   assert.equal(skips.length, 48);                                                             // 12 of 60 minutes refresh, 48 skip on a quiet wire
 });
 
@@ -116,11 +115,10 @@ test('a week of quiet ticks: a Monday release wakes the Worker on time and not b
 });
 
 test('pushDue: D1 holds a newer post than this isolate handled (another isolate wrote it): build, even with an unchanged window on a quiet minute', () => {
-  const s = 'FinancialJuice:100:0', st = { legacy: false, fresh: 0, sig: s, last: s, min: 7 };
+  const s = 'FinancialJuice:100:0', st = { fresh: 0, sig: s, last: s, min: 7 };
   assert.equal(pushDue({ ...st, db: '100', lastDb: '100' }), false);       // D1 unchanged: the skip still holds
   assert.equal(pushDue({ ...st, db: '101', lastDb: '100' }), true);        // a newer post in D1
   assert.equal(pushDue({ ...st, db: 'err:2', lastDb: 'err:1' }), true);    // a failed D1 read never repeats: build
   assert.equal(pushDue({ ...st, last: null, db: '100', lastDb: null }), true);   // cold isolate
-  assert.equal(pushDue({ ...st, legacy: true, db: '100', lastDb: '100' }), true);
   assert.equal(pushDue(st), false);                                        // a caller without db / lastDb behaves as before
 });

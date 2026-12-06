@@ -40,7 +40,6 @@ Set in the Cloudflare dashboard: Settings, Variables and Secrets. Secrets are ne
 | `PUSH_KEY` | pairs a phone for Web Push alerts |
 | `CENSUS_KEY` | read only by `/official-probe` for now; remove it if no Census series is added to `SPEC` |
 | `TV_OVERLAY` (variable) | `off` stops pushed prices being used by `/market` |
-| `CPU_PROBE` (variable) | optional CPU measurement switch, `<mode>@<UTC expiry>`; see `src/probe.js`. Not set normally |
 
 `FMP_KEY` is not used: Financial Modeling Prep is not available on the free plan.
 
@@ -51,7 +50,7 @@ Five crons (the free plan's limit, all used), in `wrangler.toml` and matched by 
 - `*/2 * * * *`: builds the calendar (every 2 minutes from 3 minutes before a release until 90 minutes after, every 10 minutes otherwise).
 
 ## Limits to keep in mind (Cloudflare free plan)
-- 10 ms CPU per invocation is the design contract (`src/trim.js`, `src/probe.js`); no new real work goes into the two ticks.
+- 10 ms CPU per invocation is the design contract (`src/trim.js`); no new real work goes into the two ticks.
 - 50 subrequests per invocation. 1,000 KV writes a day: measured use is about 65 a day. D1 stays well inside its allowance.
 - `/health` costs about eight KV reads and one D1 read.
 

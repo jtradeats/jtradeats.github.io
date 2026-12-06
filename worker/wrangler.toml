@@ -2,9 +2,9 @@ name = "market-dashboard"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
 
-# Keep Text variables that are set by hand in the Cloudflare dashboard (CPU_PROBE, and any others such as BLS_CONTACT or TV_OVERLAY)
+# Keep Text variables that are set by hand in the Cloudflare dashboard (BLS_CONTACT, TV_OVERLAY, and any others)
 # when a deploy runs from this file. Without this line a deploy deletes dashboard variables that are not listed under [vars].
-# Secrets are never touched either way. Added for the CPU probe runs (28 Nov); remove it afterwards if you want the file to be the only source of variables.
+# Secrets are never touched either way.
 keep_vars = true
 
 [[kv_namespaces]]
@@ -31,10 +31,6 @@ crons = ["20 9 * * *", "30 9 * * *", "40 9 * * *", "* * * * *", "*/2 * * * *"]
 
 # Secrets (never stored in this file; Cloudflare dashboard > Settings > Variables and Secrets > Secret). The README lists what each one switches on:
 #   TV_SECRET, FRED_KEY, BLS_CONTACT, EIA_KEY, PUSH_KEY, CENSUS_KEY. FMP_KEY is not used (Financial Modeling Prep is not available on the free plan).
-
-# CPU probe (plan P8.47, 28 Nov): an optional Text variable, CPU_PROBE, set by hand in Settings > Variables and Secrets and removed when the measurement is done. Not stored here.
-#   value: <mode>[+<mode>...]@<UTC expiry>, e.g. lean@2026-11-29T01:00:00Z. Modes: minute0, lean, nopush, quiet0, quiet1, legacy, heavy0, heavy1 (src/probe.js says what each switches off; legacy switches the 29 Nov CPU trim, src/trim.js, off for an A/B hour).
-#   It stops by itself at the expiry; a value without an expiry, or one more than 24 hours away, is ignored, and /health "probe" says why.
 
 # Workers Logs (added 22 Nov): every invocation, page request or cron, gets a log line that carries its CPU time and wall time, so Workers > market-dashboard > Observability
 # can show which trigger costs what (the every-minute poller, the 2-minute calendar tick, or a page request). This Worker makes about 2,200 invocations a day.
