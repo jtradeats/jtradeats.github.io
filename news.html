@@ -559,13 +559,13 @@ html.mobile #ern{height:340px}
 /* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
    The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). #nsgap reserves the bar's height at the top of the page so it never covers the page header. */
 #nsgap{height:0;overflow-anchor:none}
-#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px max(12px,env(safe-area-inset-right)) 3px max(12px,env(safe-area-inset-left));padding-top:max(3px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px max(12px,env(safe-area-inset-right)) 3px max(12px,env(safe-area-inset-left));padding-top:max(3px,env(safe-area-inset-top));background:var(--bg);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
 #nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
 #nstrip.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
 @media (prefers-reduced-motion:reduce){#nstrip,#nstrip.on{transition:none}}
 #nstrip .nspill{position:relative;overflow:hidden;flex:0 1 auto;min-width:0;max-width:min(100%,680px);display:flex;align-items:center;gap:8px;padding:4px 13px;border-radius:999px;border:.5px solid var(--bdm);background:var(--s2);font-size:var(--fsm)}
-@supports (background:color-mix(in srgb,red 10%,transparent)){#nstrip .nspill{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 14%,var(--surface))}}
+@supports (background:color-mix(in srgb,red 10%,transparent)){#nstrip .nspill{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 14%,var(--bg))}}
 #nstrip .nsd{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ac)}
 #nstrip[data-st=hot] .nsd{animation:nspulse 1.4s ease-in-out infinite}
 @keyframes nspulse{50%{opacity:.25}}
@@ -603,8 +603,8 @@ html.mobile #ern{height:340px}
 :root{--mw-o:#F08C1A;--mw-r:#E03C3C;--mw-g1:#8EDC9D;--mw-g2:#34C468;--mw-g3:#0E9F4E;--mw-p1:#F7A8CB;--mw-p2:#E8479E;--mw-p3:#B5179E}
 #nstrip .nspill.mw{--wc:var(--mw-o);max-width:none;gap:4px;padding:2px 9px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t);border-color:var(--wc);background:var(--s2)}
 @supports (background:color-mix(in srgb,red 10%,transparent)){
-#nstrip .nspill.mw{border-color:color-mix(in srgb,var(--wc) 75%,transparent);background:color-mix(in srgb,var(--wc) 28%,var(--surface))}
-#nstrip .nspill.mw[data-w="2"]{background:color-mix(in srgb,var(--wc) 52%,var(--surface))}
+#nstrip .nspill.mw{border-color:color-mix(in srgb,var(--wc) 75%,transparent);background:color-mix(in srgb,var(--wc) 28%,var(--bg))}
+#nstrip .nspill.mw[data-w="2"]{background:color-mix(in srgb,var(--wc) 52%,var(--bg))}
 }
 #nstrip .nspill.mw[data-w="3"]{background:var(--wc);border-color:var(--wc);color:#fff}
 .mw[data-lv=vix30],.mw[data-lv=vxn40]{--wc:var(--mw-r)} /* fear & greed pills take their colour from the card's bar (inline --wc, see fgCol) */
