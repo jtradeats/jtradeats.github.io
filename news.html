@@ -447,7 +447,9 @@ html.mobile .card.stretch .stk{position:static;height:100%}
 .ct td.n b{font-weight:600}.ct td.n b.g{color:var(--g)}.ct td.n b.r{color:var(--r)}
 .rv{text-decoration:underline dotted;text-underline-offset:3px}.rv.g{color:var(--g)}.rv.r{color:var(--r)}
 .pt{font-family:Georgia,'Times New Roman',serif;font-size:11px;font-weight:400;color:var(--t3);margin-left:6px;cursor:help}
-.ev svg.ei{width:12px;height:12px;margin-left:6px;vertical-align:-1px;color:var(--t3);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the event's document/speaker icon sits on the title's own line, right of it. Its own class (evi), never `.ei`: that is the earnings row's
+   column rule (.ei{display:flex;flex-direction:column}) and it made the icon a block box, so it dropped under the title (P8.56). */
+.ev svg.evi{display:inline-block;width:12px;height:12px;margin-left:6px;vertical-align:-1px;color:var(--t3);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ct tr.hol td{color:var(--t2)}
 .ct td.im .hl{font-weight:600;font-size:var(--fsm);color:var(--t2)}
 .ct tr.hol{cursor:default}
@@ -2020,8 +2022,8 @@ const cell=v=>v?esc(v):'';
 const numOf=v=>{if(v==null)return NaN;const m=String(v).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
 const et24=ms=>{const q=etP(ms);return p2(q.h)+':'+p2(q.mi)};
 const etDayL=ms=>new Date(ms).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',year:'numeric'});
-const IC={mic:'<svg class="ei" viewBox="0 0 24 24" aria-label="speech"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-  doc:'<svg class="ei" viewBox="0 0 24 24" aria-label="document"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>'};
+const IC={mic:'<svg class="evi" viewBox="0 0 24 24" aria-label="speech"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  doc:'<svg class="evi" viewBox="0 0 24 24" aria-label="document"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>'};
 /* Actual colour follows the reference calendar: green above forecast, red below, plain bold when equal or when there is nothing to compare;
    reversed for jobless claims, unemployment and crude stocks (dir inv / oil), and never coloured for rows with no direction (auctions, speeches). */
 function acCls(e){
