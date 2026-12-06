@@ -559,7 +559,7 @@ html.mobile #ern{height:340px}
 /* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
    The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). #nsgap reserves the bar's height at the top of the page so it never covers the page header. */
 #nsgap{height:0;overflow-anchor:none}
-#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));padding-top:max(5px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px max(12px,env(safe-area-inset-right)) 3px max(12px,env(safe-area-inset-left));padding-top:max(3px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
 #nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
 #nstrip.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
@@ -571,17 +571,52 @@ html.mobile #ern{height:340px}
 @keyframes nspulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){#nstrip[data-st=hot] .nsd{animation:none}}
 #nstrip .nsev{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;cursor:pointer}
-#nstrip .nsev span:hover{text-decoration:underline}
+#nstrip .nsev [data-i]:hover{text-decoration:underline}
 #nstrip .nsa{flex:none;white-space:nowrap;color:var(--t3)}.nsa:empty{display:none}
 #nstrip .nsc{flex:none;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
 #nstrip .nsw{color:var(--t3)}
 #nstrip .nsn{font-size:var(--fbase);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ac)}
 #nstrip .nsb{position:absolute;left:0;right:0;bottom:0;height:2px}
 #nstrip .nsb i{display:block;height:100%;width:0;background:var(--ac);opacity:.8}
-#nstrip{flex-wrap:wrap}#nstrip [hidden]{display:none}.nsmw{display:contents}
+#nstrip{flex-wrap:nowrap}#nstrip [hidden]{display:none}.nsmw{display:contents}
 #nstrip .nspill.mw[data-s="1"]{--ac:var(--pc2)}#nstrip .nspill.mw[data-s="2"]{--ac:var(--pc3)}#nstrip .mw .nsev{cursor:default}
 .mwr{display:block;padding:3px 0;font-size:13px}.mwr input{margin-right:7px}
 #nstrip[data-st=live] .nsb{display:none}
+/* ticker tape + colour-coded warning pills (6 Dec). #nsvp is the window, #nstk the moving track, .nsrow one copy of the pills. When the pills do not fit the width (tapeFit in JS) the window gets .tape, a second copy (#nsclone) is shown behind the first and the track slides left by one copy plus the gap, so the loop has no seam. Hover or focus pauses it.
+   The event title does the same inside its own pill (#nsev.mq) when it is longer than the pill. Reduced motion: no sliding, the window scrolls by hand instead. */
+#nsvp{flex:1 1 auto;min-width:0;overflow:hidden}
+#nstk{display:flex;align-items:center;width:max-content;margin:0 auto;gap:var(--nsg,28px)}
+.nsrow{display:flex;align-items:center;gap:6px;flex:none}
+#nstk .nsclone{display:none}
+#nsvp.tape{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+#nsvp.tape #nstk{margin:0;animation:nstape var(--nsd,20s) linear infinite}
+#nsvp.tape #nstk .nsclone{display:flex}
+#nsvp.tape #nstk:hover,#nsvp.tape #nstk:focus-within,#nstk:hover .nsevt{animation-play-state:paused}
+@keyframes nstape{to{transform:translateX(var(--nsx,0px))}}
+#nstrip .nspill{flex:none;max-width:min(86vw,460px)}
+.nsevt{display:inline-block;white-space:nowrap}
+#nsev.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+#nsev.mq .nsevt{margin-right:var(--mqg,28px);animation:nsmq var(--mqd,10s) linear infinite}
+@keyframes nsmq{to{transform:translateX(calc(-100% - var(--mqg,28px)))}}
+/* warning pills: "VXN 30.3" in the level's colour instead of a sentence; the full wording is the hover text. Intensity (data-w) 1 tint, 2 stronger tint, 3 solid.
+   VIX 20 / VXN 25 orange, VIX 30 / VXN 40 red; week open +2 / +3 / +5 % light, mid, deep green; -2 / -3 / -5 % light pink, hot pink, magenta. Change the colours here. */
+:root{--mw-o:#F08C1A;--mw-r:#E03C3C;--mw-g1:#8EDC9D;--mw-g2:#34C468;--mw-g3:#0E9F4E;--mw-p1:#F7A8CB;--mw-p2:#E8479E;--mw-p3:#B5179E}
+#nstrip .nspill.mw{--wc:var(--mw-o);max-width:none;gap:4px;padding:2px 9px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--t);border-color:var(--wc);background:var(--s2)}
+@supports (background:color-mix(in srgb,red 10%,transparent)){
+#nstrip .nspill.mw{border-color:color-mix(in srgb,var(--wc) 75%,transparent);background:color-mix(in srgb,var(--wc) 28%,var(--surface))}
+#nstrip .nspill.mw[data-w="2"]{background:color-mix(in srgb,var(--wc) 52%,var(--surface))}
+}
+#nstrip .nspill.mw[data-w="3"]{background:var(--wc);border-color:var(--wc);color:#fff}
+.mw[data-lv=vix30],.mw[data-lv=vxn40]{--wc:var(--mw-r)} /* fear & greed pills take their colour from the card's bar (inline --wc, see fgCol) */
+.mw[data-d=up][data-lv=wk2]{--wc:var(--mw-g1)}.mw[data-d=up][data-lv=wk3]{--wc:var(--mw-g2)}.mw[data-d=up][data-lv=wk5]{--wc:var(--mw-g3)}
+.mw[data-d=dn][data-lv=wk2]{--wc:var(--mw-p1)}.mw[data-d=dn][data-lv=wk3]{--wc:var(--mw-p2)}.mw[data-d=dn][data-lv=wk5]{--wc:var(--mw-p3)}
+.mwk{opacity:.85}.mwv{font-weight:700}.mwu{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.6}
+@media (prefers-reduced-motion:reduce){
+#nsvp.tape #nstk,#nsev.mq .nsevt{animation:none}
+#nsvp.tape{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+#nsvp.tape #nstk .nsclone,#nsev .nsevt+.nsevt{display:none}
+#nsev.mq{overflow-x:auto;text-overflow:clip;-webkit-mask-image:none;mask-image:none}
+}
 @supports (background:color-mix(in srgb,red 10%,transparent)){#nxt{border-color:color-mix(in srgb,var(--pc2) 34%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--pc1) 12%,transparent),color-mix(in srgb,var(--pc2) 6%,transparent))}}
 .nev .more{font-weight:400;color:var(--t3);font-size:var(--fxs)}
 #remb.on{color:var(--pc1)}
@@ -729,7 +764,7 @@ html.mobile .tu b{font-size:22px}
       <div class="ebody"><div class="eln" id="eln"><p class="note">loading…</p></div></div>
     </section>
   </div>
-  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div class="nspill" id="nsep"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div><div class="nsmw" id="nsmw"></div></div>
+  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div id="nsvp"><div id="nstk"><div class="nsrow" id="nsrow"><div class="nspill nsep" id="nsep"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div><div class="nsmw" id="nsmw"></div></div></div></div></div>
   <div class="grid" id="p-news"></div>
   <div class="grid" id="p-tech" hidden></div>
   <div class="grid" id="p-earn" hidden></div>
@@ -2162,20 +2197,25 @@ function mwChips(){
       const x=l[5]===0?Math.abs(v):l[5]*v,t=l[5]===-1?-l[3]:l[3],ak=key+'|'+l[0];
       if(x>=t||(MW.act[ak]&&x>=t-MW_HY[rule])){MW.act[ak]=1;if(!best||l[4]>=best[4])best=l}else delete MW.act[ak];
     }
-    if(best)out.push({key,sev:best[4],t:rule==='WK'?name+' '+f(v)+' vs week open':name+' '+f(v)+' \u00b7 '+best[6]});
+    if(best)out.push({key,rule,sev:best[4],lv:best[0],d:v<0?'dn':'up',v,lab:rule==='FG'?'F&G':key,val:rule==='VIX'||rule==='VXN'?v.toFixed(1):f(v),tip:rule==='WK'?name+' '+f(v)+' vs week open':name+' '+f(v)+' \u00b7 '+best[6]});
   }
   return out.sort((a,b)=>b.sev-a.sev);
 }
-function paintMW(c){
-  const b=$('#nsmw');if(!b)return;const k=c.map(x=>x.key+x.sev+x.t).join('|');if(b.dataset.k===k)return;b.dataset.k=k;
-  b.innerHTML=c.slice(0,4).map(x=>'<div class="nspill mw" data-s="'+x.sev+'"><span class="nsd"></span><span class="nsev">'+esc(x.t)+'</span></div>').join('')+(c.length>4?'<div class="nspill mw"><span class="nsev">+'+(c.length-4)+' more</span></div>':'');
+const MW_W={vix20:1,vix30:3,vxn25:1,vxn40:3,fgl:2,fgh:2,wk2:1,wk3:2,wk5:3};
+/* fear & greed pill (6 Dec): the colour of the card's bar (.fgbar) at the score, same stops, same straight blend; shown as a tint like the other pills */
+const FG_STOPS=[[0,[229,72,77]],[27,[238,123,58]],[50,[242,200,75]],[73,[152,210,106]],[100,[46,194,126]]];
+function fgCol(v){const x=Math.max(0,Math.min(100,+v));let i=1;while(i<FG_STOPS.length-1&&x>FG_STOPS[i][0])i++;const a=FG_STOPS[i-1],b=FG_STOPS[i],t=(x-a[0])/(b[0]-a[0]);return 'rgb('+a[1].map((c,k)=>Math.round(c+(b[1][k]-c)*t)).join(',')+')'} /* pill intensity: 1 tint, 2 stronger tint, 3 solid; the colours are in the CSS (data-lv, data-d) */
+function paintMW(c){ /* (6 Dec) compact pills, all of them (the tape scrolls what does not fit): label + value in the level's colour, the old sentence is the hover text */
+  const b=$('#nsmw');if(!b)return;const k=c.map(x=>x.key+x.lv+x.d+x.val).join('|');if(b.dataset.k===k)return;b.dataset.k=k;
+  b.innerHTML=c.map(x=>'<div class="nspill mw" data-lv="'+x.lv+'" data-d="'+x.d+'" data-w="'+(MW_W[x.lv]||1)+'" title="'+esc(x.tip)+'" aria-label="'+esc(x.tip)+'"'+(x.rule==='FG'?' style="--wc:'+fgCol(x.v)+'"':'')+'><span class="mwk">'+esc(x.lab)+'</span>'+(x.rule==='WK'?'<i class="mwu">wk</i>':'')+'<b class="mwv">'+esc(x.val)+'</b></div>').join('');
 }
 async function mwWk(){
   if(document.hidden||!MW_LV.some(l=>l[1]==='WK'&&!mwOff[l[0]]))return;
   try{const r=await fetch(WKO_URL,{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&d.items){MW.wk=d;MW.wkAt=Date.now();stripPaint()}}catch(_){}
 }
 setInterval(mwWk,3e5);setTimeout(mwWk,4000);
-function stripPaint(){
+function stripPaint(){stripPaint0();tapeFit()}
+function stripPaint0(){
   const el=$('#nstrip');if(!el)return;
   const e=calData&&nxtEv,now=NOW(),chips=mwChips();
   /* (5 Dec) only the event pill waits for the scroll (75 % of the countdown card, so it never doubles the card on screen); the warning pills (week open, VIX, VXN, fear & greed...)
@@ -2191,7 +2231,7 @@ function stripPaint(){
   const key=e.t+'|'+same.map(x=>x.id+'~'+(x.ac||'')+(x.title||'')).join('/');
   if(el.dataset.k!==key){
     el.dataset.k=key;
-    $('#nsev').innerHTML=same.map((x,i)=>'<span data-i="'+i+'">'+esc(x.title)+'</span>').join(' / ');
+    const ne=$('#nsev');ne.classList.remove('mq');ne.innerHTML='<span class="nsevt">'+same.map((x,i)=>'<span data-i="'+i+'">'+esc(x.title)+'</span>').join(' / ')+'</span>'; /* tapeFit scrolls it when it is longer than the pill */
     const acs=same.filter(x=>x.ac);
     $('#nsa').innerHTML=acs.length?'actual '+acs.map(x=>fjDot(x)+'<b class="'+acCls(x)+'">'+esc(x.ac)+'</b>').join(' \u00b7 '):'';
   }
@@ -2199,10 +2239,48 @@ function stripPaint(){
   $('#nsn').textContent=ssFmt(ms)+(rel?' ago':'');
   const bar=el.querySelector('.nsb i');if(bar)bar.style.width=Math.max(0,Math.min(100,100-ms/(rel?STRIP_AFTER:STRIP_BEFORE)*100))+'%'; /* fills towards the release, drains after it */
 }
+/* ---- ticker tape (6 Dec): two scrolls, both only while something does not fit.
+   1) the event title slides inside its pill (#nsev.mq) when it is longer than the pill, e.g. several releases at the same minute;
+   2) the whole bar slides (#nsvp.tape) when the pills together are wider than the screen: a second copy of the row (#nsclone) follows the first, so the loop has no seam.
+   TAPE_ALWAYS = true slides the bar whenever there is more than one pill, even if they would fit. Hover or focus pauses; reduced motion gets a hand scroll instead. ---- */
+const TAPE_GAP=28,TAPE_PPS=45,MQ_PPS=40,TAPE_ALWAYS=false;
+function tapeFit(){
+  const el=$('#nstrip'),vp=$('#nsvp'),tk=$('#nstk'),row=$('#nsrow'),ev=$('#nsev');
+  if(!el||!vp||!tk||!row||!el.classList.contains('on'))return;
+  const sp=ev&&ev.querySelector('.nsevt');
+  if(sp&&!$('#nsep').hidden){ /* 1: the title inside its pill */
+    const w=sp.offsetWidth,room=ev.clientWidth,mq=ev.classList.contains('mq');
+    if(w>0&&room>0){
+      const over=w>room+1;
+      if(over){
+        const d=w+TAPE_GAP,dur=(d/MQ_PPS).toFixed(1)+'s';
+        if(ev.style.getPropertyValue('--mqd')!==dur)ev.style.setProperty('--mqd',dur);
+        if(!mq){ev.classList.add('mq');ev.style.setProperty('--mqg',TAPE_GAP+'px');const c=sp.cloneNode(true);c.setAttribute('aria-hidden','true');ev.appendChild(c)}
+      }else if(mq){ev.classList.remove('mq');ev.querySelectorAll('.nsevt+.nsevt').forEach(n=>n.remove());ev.style.removeProperty('--mqd');ev.style.removeProperty('--mqg')}
+    }
+  }
+  /* 2: the whole bar. rw is the width of one copy of the row, vw the room for it */
+  const rw=row.offsetWidth,vw=vp.clientWidth,was=vp.classList.contains('tape');
+  if(!rw||!vw)return;
+  const n=row.querySelectorAll('.nspill:not([hidden])').length,tape=rw>vw+.5||(was&&rw>vw-16)||(TAPE_ALWAYS&&n>1);
+  vp.classList.toggle('tape',tape);
+  let c=$('#nsclone');
+  if(!tape){if(c)c.remove();['--nsg','--nsx','--nsd'].forEach(k=>tk.style.removeProperty(k));return}
+  const dist=rw+TAPE_GAP,x=-dist+'px';
+  if(tk.style.getPropertyValue('--nsx')!==x){tk.style.setProperty('--nsg',TAPE_GAP+'px');tk.style.setProperty('--nsx',x);tk.style.setProperty('--nsd',(dist/TAPE_PPS).toFixed(1)+'s')}
+  if(!c){c=document.createElement('div');c.id='nsclone';c.className='nsrow nsclone';c.setAttribute('aria-hidden','true');tk.appendChild(c)}
+  const sig=[el.dataset.k,$('#nsmw').dataset.k,$('#nsep').hidden,ev.className,ev.getAttribute('style')].join('|');
+  if(c.dataset.sig!==sig){ /* rebuilt only when what is shown changes; the clock below is copied every second */
+    c.dataset.sig=sig;c.innerHTML=row.innerHTML;
+    c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));
+  }
+  const a=c.querySelector('.nsn');
+  if(a){a.textContent=$('#nsn').textContent;c.querySelector('.nsw').textContent=$('#nsw').textContent;const b1=row.querySelector('.nsb i'),b2=c.querySelector('.nsb i');if(b1&&b2)b2.style.width=b1.style.width}
+}
 addEventListener('scroll',()=>{if(!stripRaf)stripRaf=requestAnimationFrame(()=>{stripRaf=0;stripPaint()})},{passive:true});
 addEventListener('resize',stripPaint);
 /* (4 Dec) only the event pill opens a release: the warning pills share its .nsev class, so a tap on "VXN above 25" used to open the next event while the event pill was not even shown */
-const stripEvHit=e=>stripPast&&nxtEv&&!$('#nsep').hidden&&e.target.closest('#nsep .nsev');
+const stripEvHit=e=>stripPast&&nxtEv&&!$('#nsep').hidden&&e.target.closest('.nsep .nsev');
 $('#nstrip').addEventListener('click',e=>{if(!stripEvHit(e))return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)});
 $('#nstrip').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&stripEvHit(e)){e.preventDefault();showRelease(nxtEv)}});
 $('#nbody').addEventListener('click',e=>{if(!e.target.closest('.nev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)}); /* each title opens its own release */
