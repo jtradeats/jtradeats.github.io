@@ -560,7 +560,7 @@ html.mobile #ern{height:340px}
 /* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
    The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). #nsgap reserves the bar's height at the top of the page so it never covers the page header. */
 #nsgap{height:0;overflow-anchor:none}
-#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:3px max(12px,env(safe-area-inset-right)) 3px max(12px,env(safe-area-inset-left));padding-top:max(3px,env(safe-area-inset-top));background:var(--bg);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--bg);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
 #nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
 #nstrip.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
