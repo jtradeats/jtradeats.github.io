@@ -292,12 +292,27 @@ const trim = (x, dp) => String(+x.toFixed(dp));
 // a provider number -> the text the calendar shows ("0.4%", "189K", "-0.865M"), using the row's unit
 export function fmtVal(v, u) {
   if (v === null || v === undefined || v === '') return null;
-  if (typeof v === 'string') return v.trim() || null;
+  // a compound provider value ("5.02|2.5", an auction's high yield and bid-to-cover) is two numbers, never one cell
+  if (typeof v === 'string') { const s = v.trim(); return s && !s.includes('|') ? s : null; }
   if (!Number.isFinite(v)) return null;
   if (u === '%') return trim(v, 3) + '%';
   if (u === 'K') return (Math.abs(v) >= 10000 ? trim(v / 1000, 1) : trim(v, 1)) + 'K';
   if (u === 'M') return (Math.abs(v) >= 100000 ? trim(v / 1e6, 3) : trim(v, 3)) + 'M';
   return trim(v, 3);
+}
+
+// A Treasury auction reaches the feed as two numbers in one string: "5.02|2.5" = high yield | bid-to-cover (Forex Factory's format).
+// The calendar shows the sold high yield in Previous; the bid-to-cover is kept beside it as `pvb`, for the hover text and the release
+// dialog only (6 Dec, J's request: never both numbers in the cell). On any other row a compound value is not a number at all: show nothing.
+const AUCTION_KIND = /^auc\d+$/;
+function feedVal(raw, u, kind) {
+  if (typeof raw === 'string' && raw.includes('|')) {
+    const [a, b] = raw.split('|'), y = parseFloat(a), c = parseFloat(b);
+    if (!AUCTION_KIND.test(kind)) return { v: null, b: null };
+    return { v: Number.isFinite(y) ? (u === '%' ? y.toFixed(3) + '%' : fmtVal(y, u)) : null,
+      b: Number.isFinite(c) ? c.toFixed(2) : null };
+  }
+  return { v: fmtVal(raw, u), b: null };
 }
 
 // feeds: [{ name, rows }] lowest priority first (a later feed overwrites a field only when it has a value).
@@ -338,7 +353,9 @@ export function overlay(events, feeds, IND, nowMs) {
         // P8.37: the provider's "previous" is wrong for a second or third estimate (it repeats the earlier estimate's own previous) and for kinds marked noFeedPv (the flash PMIs: it gives the earlier flash, not the final).
         // The row keeps whatever it has (typed placeholder, then the chain) and the official source replaces it where one covers the row.
         if (f === 'pv' && (/^(second|third)\b/i.test(String(ev.n || '')) || IND.kinds[ev.k].noFeedPv)) continue;
-        let v = fmtVal(row[f], ev.u);
+        const fv = feedVal(row[f], ev.u, ev.k), v0 = fv.v;
+        if (fv.b && f === 'pv') ev.pvb = fv.b;    // the bid-to-cover, beside the yield (the page shows it on hover and in the release dialog)
+        let v = v0;
         // a row may ask for fixed decimals on a forecast (indicators.json "dp"): Forex Factory writes crude as 0.4M, the reference calendar as 0.400M
         if (v !== null && f === 'fc' && ev.u === 'M') { const dp = (IND.kinds[ev.k].rows.find(x => x.id === ev.r) || {}).dp; if (dp != null && /^-?\d+(\.\d+)?M$/.test(v)) v = parseFloat(v).toFixed(dp) + 'M'; }
         // Forex Factory rounds crude to 0.1M (3.4M) where the release itself has three decimals (3.380M). A previous that is already held, and that the feed's figure is only a rounding of,

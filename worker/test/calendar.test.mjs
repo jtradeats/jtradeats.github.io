@@ -132,6 +132,20 @@ test('a provider date that disagrees with the schedule is flagged, not trusted',
   assert.equal(o.events.find(e => e.id === 'retail|2026-11-17|main').fc, null);
 });
 
+test('an auction previous arrives as two numbers: the sold yield fills Previous, the bid-to-cover rides beside it as pvb', () => {
+  const t = etToMs('2026-12-08T13:00');
+  const o = overlay(ev, [{ name: 'Fair Economy', rows: [{ t, title: '10-y Bond Auction', imp: 1, fc: null, pv: '5.02|2.5', ac: null }] }], IND, NOW);
+  const a = o.events.find(e => e.id === 'auc10|2026-12-08|main');
+  assert.equal(a.pv, '5.020%');                     // the high yield sold, three decimals as the reference calendar shows it
+  assert.equal(a.pvb, '2.50');                      // kept apart: the page shows it on hover and in the release dialog, never in the cell
+  assert.equal(a.sr.pv, 'Fair Economy');
+  assert.equal(fmtVal('5.02|2.5', '%'), null);       // a compound value can never reach a numeric cell
+  // on any other kind a compound value is not a number at all: it fills nothing and sets no bid-to-cover
+  const c = overlay(ev, [{ name: 'Fair Economy', rows: [{ t: etToMs('2026-12-10T08:30'), title: 'CPI m/m', imp: 3, pv: '0.2|1' }] }], IND, NOW);
+  const e = c.events.find(x => x.id === 'cpi|2026-12-10|mom');
+  assert.ok(e.pv == null, 'a compound value fills no cell'); assert.equal(e.pvb, undefined);
+});
+
 test('fmtVal scales provider numbers by unit', () => {
   assert.equal(fmtVal(0.3, '%'), '0.3%'); assert.equal(fmtVal(217000, 'K'), '217K'); assert.equal(fmtVal(165, 'K'), '165K');
   assert.equal(fmtVal(-865000, 'M'), '-0.865M'); assert.equal(fmtVal(3.75, 'M'), '3.75M'); assert.equal(fmtVal(54.9, ''), '54.9'); assert.equal(fmtVal('', '%'), null);
