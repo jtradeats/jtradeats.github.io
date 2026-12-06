@@ -18,9 +18,10 @@ function mkEnv() {
 }
 const post = (env, q, over = {}) => tvIngest({ text: async () => JSON.stringify({ s: 's3', v: 1, ts: NOW, lag: 3000, q, ...over }) }, env, LABELS, NOW);
 
-test('the flag list: VIX and VIXEQ are never pushable; yields, DXY, MOVE, FX and the ETFs are', () => {
+test('the flag list: yields, DXY, MOVE, FX, the ETFs and the three vol indices are pushable; an unlisted label is not', () => {
   for (const l of ['USD02Y', 'USD10Y', 'USD30Y', 'DXY', 'MOVE', 'USDJPY', 'TLT', 'HYG', 'XLK', 'SPY', 'ES1!', 'CL1!']) assert.ok(LABELS.has(l), l);
-  for (const l of ['VIX', 'VIXEQ']) assert.equal(LABELS.has(l), false, l);
+  for (const l of ['VIX', 'VXN', 'VIXEQ']) { assert.ok(LABELS.has(l), l); assert.equal(LABELS.get(l), 'idx', l); }
+  assert.equal(LABELS.has('XX1!'), false);
   assert.equal(LABELS.get('ES1!'), 'fut'); assert.equal(LABELS.get('USD10Y'), 'yield'); assert.equal(LABELS.get('XLK'), 'etf');
 });
 
