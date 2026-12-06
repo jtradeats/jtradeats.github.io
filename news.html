@@ -557,7 +557,7 @@ html.mobile #ern{height:340px}
 .nbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .nbody[data-st=live] .nbar{display:none}
 /* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
-   It appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT), never before, and #nsgap reserves its height at the top of the page so it never covers the page header. */
+   The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). #nsgap reserves the bar's height at the top of the page so it never covers the page header. */
 #nsgap{height:0;overflow-anchor:none}
 #nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));padding-top:max(5px,env(safe-area-inset-top));background:var(--surface);border-bottom:.5px solid var(--bd);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
@@ -2179,12 +2179,14 @@ setInterval(mwWk,3e5);setTimeout(mwWk,4000);
 function stripPaint(){
   const el=$('#nstrip');if(!el)return;
   const e=calData&&nxtEv,now=NOW(),chips=mwChips();
-  const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),on=(due||chips.length>0)&&stripPastNow();
+  /* (5 Dec) only the event pill waits for the scroll (75 % of the countdown card, so it never doubles the card on screen); the warning pills (week open, VIX, VXN, fear & greed...)
+     show whenever their condition holds, at any scroll position, and #nsgap still makes room for the bar so it never covers the header */
+  const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),ev=due&&stripPastNow(),on=ev||chips.length>0;
   stripPast=on;
   el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true');
   if(!on){stripGap(false);return}
-  $('#nsep').hidden=!due;paintMW(chips);stripGap(true);
-  if(!due)return;
+  $('#nsep').hidden=!ev;paintMW(chips);stripGap(true);
+  if(!ev){delete el.dataset.st;return} /* warning pills alone: the bar takes no event colour */
   const rel=e.t<=now,ms=Math.abs(e.t-now),st=rel?'live':ms<3e5?'hot':'soon',same=nxtSame.length?nxtSame:[e];
   el.dataset.st=st;
   const key=e.t+'|'+same.map(x=>x.id+'~'+(x.ac||'')+(x.title||'')).join('/');
