@@ -170,8 +170,49 @@ export const filterAlerts = (list, since) => !since ? list : list.filter(a => a.
 //   prefs = { kinds: { fj, remind, release, fix: true|false }, at: { kind: ms the kind was last switched on } }
 // A kind switched on later starts from that moment: what happened while it was off is not sent afterwards. A corrected figure (sticky) is exempt from that,
 // because its moment is the release, not the correction. A test alert always passes, and so does a kind this list does not know (a new kind must not vanish silently).
-export const PREF_KINDS = ['fj', 'remind', 'release', 'fix'];
-export const defaultPrefs = () => ({ kinds: { fj: true, remind: true, release: true, fix: true }, at: {} });
+export const PREF_KINDS = ['fj', 'remind', 'release', 'fix', 'mw'];
+export const defaultPrefs = () => ({ kinds: { fj: true, remind: true, release: true, fix: true, mw: true }, at: {} });
+
+// ---- market warnings on the phone (10 Dec) ----
+// The nine conditions behind the pills in the top bar, evaluated here so the alert arrives with the app closed. The levels, their order and the clearing margin
+// are the page's (MW_LV / MW_HY in news.html): keep the two in step. One condition is pushed once, when it starts; it must clear before it can be sent again.
+// values: { items: the tape's items (VIX, VXN), fng: {score}, wk: the week-open card's NQ/ES/DOW/RTY items with a percentage move (pc) }
+export const MW_LEVELS = [
+  ['vix20', 'VIX', 'VIX above 20', 20, 1, 1], ['vix30', 'VIX', 'VIX above 30', 30, 2, 1],
+  ['vxn25', 'VXN', 'VXN above 25', 25, 1, 1], ['vxn40', 'VXN', 'VXN above 40', 40, 2, 1],
+  ['fgl', 'FG', 'Fear & greed below 25', 25, 2, -1], ['fgh', 'FG', 'Fear & greed above 75', 75, 2, 1],
+  ['wk2', 'WK', 'Indices 2% from the week open', 2, 1, 0], ['wk3', 'WK', 'Indices 3% from the week open', 3, 2, 0], ['wk5', 'WK', 'Indices 5% from the week open', 5, 2, 0],
+];
+export const MW_HY = { VIX: 0.5, VXN: 0.5, FG: 1, WK: 0.2 };   // a little past the level (the page's MW_HY): no flicker at the line
+const mwVal = (k, v) => k === 'FG' ? String(Math.round(v)) : k === 'WK' ? (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(1) + '%' : v.toFixed(1);
+// The value a level reads, per key: VIX and VXN from the tape, the fear & greed score, and one entry per index for the week open.
+function mwCands(values) {
+  const out = [];
+  for (const it of (values && values.items) || []) {
+    if ((it.label === 'VIX' || it.label === 'VXN') && it.p != null && !it.stale && !it.unv) out.push([it.label, it.label, +it.p]);
+  }
+  const g = values && values.fng && values.fng.score;
+  if (g != null && isFinite(+g)) out.push(['FG', 'FG', +g]);
+  for (const it of (values && values.wk) || []) if (it.pc != null && isFinite(+it.pc)) out.push([it.label, 'WK', +it.pc]);
+  return out;
+}
+// state: { '<level>|<key>': sinceMs }. Returns the alerts that just started, and the state to store. A key with no data keeps the state it had.
+export function marketAlerts(values, state, now) {
+  const st = state && typeof state === 'object' ? state : {}, cands = mwCands(values), out = [], next = {};
+  for (const [key, rule, v] of cands) {
+    for (const [id, r, label, lv, sev, dir] of MW_LEVELS) {
+      if (r !== rule) continue;
+      const x = dir === 0 ? Math.abs(v) : dir * v, t = dir === -1 ? -lv : lv;
+      const ak = id + '|' + key, since = st[ak];
+      if (!(x >= t || (since && x >= t - (MW_HY[rule] || 0)))) continue;
+      next[ak] = since || now;
+      if (since) continue;
+      const s = (key === 'FG' ? 'Fear & greed ' : key + ' ') + mwVal(rule, v) + (rule === 'WK' ? ' vs the week open' : rule === 'FG' ? '' : ' \u00b7 level ' + lv);
+      out.push({ id: 'mw|' + ak + '|' + now, kind: 'mw', t: now, src: 'Market warning', tag: 'MARKET WARNING', h: label, s, nt: label, nb: s, sev });
+    }
+  }
+  return { alerts: out, state: next };
+}
 export function normPrefs(p) {   // anything -> a complete, safe prefs object (a missing or odd value means the default, which is on)
   const out = defaultPrefs(), o = p && typeof p === 'object' ? p : {}, k = o.kinds && typeof o.kinds === 'object' ? o.kinds : {}, at = o.at && typeof o.at === 'object' ? o.at : {};
   for (const x of PREF_KINDS) {

@@ -14,7 +14,7 @@ import { ffHot, ffTtl, ffRetry, ffStale, mergeFeed } from './feedpoll.js';   // 
 import { FP_KV, newFirst, fromKv, recordPrev, recordActual, prune as pruneFirst, lookups as firstLookups } from './firstprint.js';   // first prints: what a release showed before any revision (P8.23)
 import { beat, beats, prunePosts, postsSummary, postsError, recordLag, loadLag, loadPosts, loadLagSeen } from './posts.js';   // Telegram posts and the poller's heartbeats in D1 (plan P8.31)
 import { LG_KV, newLedger, fromKv as ledgerFromKv, recordLedger, applyLedger, pruneLedger, forecastGaps, rankOf } from './ledger.js';   // the best actual each release has shown, kept in KV (plan P8.30)
-import { buildAlerts, filterAlerts, filterPrefs, PREF_KINDS, REM_MENU, reminderIdsDue, testAlert } from './alerts.js';   // the alerts, decided here instead of in each open page (plan P8.34)
+import { buildAlerts, filterAlerts, filterPrefs, PREF_KINDS, REM_MENU, reminderIdsDue, testAlert, marketAlerts } from './alerts.js';   // the alerts, decided here instead of in each open page (plan P8.34)
 import { checkKey, getVapid, validEndpoint, saveSub, dropSub, loadSubs, loadTests, recordTest, sendAll, pushNew, anyUnsent, pushHealth, loadPrefs, savePrefs } from './push.js';   // Web Push to the phone (plan P8.34 stages 3 and 4)
 import { loadSettings, saveSettings, applySettings, remindWanted, wantedMins, listDevices, epOf, deviceId, REMIND_MINS } from './pushctl.js';   // push control center: master switch, reminder choices, device list (25 Nov)
 import { POLICY_KV, SERIES_U, SERIES_L, decisionList, computeFacts, parseVotes, statementUrl, policyBackdrop, policyIssues } from './policy.js';   // the policy backdrop built from FRED and the FOMC schedule (plan P8.9)
@@ -633,6 +633,24 @@ async function remTick(env, ctx, at) {
   await getCalendar(env, ctx, {});   // the reminder quotes the forecast and previous
   await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { wire: false })).list, st), Date.now());
 }
+// Market warnings on the phone (10 Dec): the pills in the top bar, decided here. The page's own list is per browser, so a phone alert carries the level once,
+// whichever browser had it showing. The state (which condition is already active) lives in KV, so a restart does not resend a warning that still holds.
+const MW_KV = 'mw:state';
+async function mwList(env, ctx, now) {
+  try {
+    const mk = JSON.parse(await getMarket(env, ctx, {})), wk = JSON.parse(await weekly.get(env, ctx, {}));
+    let w = wk;
+    if (!(env && env.TV_OVERLAY === 'off')) { try { w = JSON.parse(tvWeekly(JSON.stringify(wk), await loadTv(env), now, TV_WEEKLY)); } catch (_) { /* the Yahoo figures are the fallback */ } }
+    const values = {
+      items: mk.items || [], fng: mk.fng,
+      wk: (w.items || []).filter(i => ['NQ', 'ES', 'DOW', 'RTY'].includes(i.label) && i.pc != null && !i.rolled && !i.flag && !i.stale),
+    };
+    const prev = env && env.MARKET_KV ? await env.MARKET_KV.get(MW_KV, 'json') : null;
+    const r = marketAlerts(values, prev, now);
+    if (env && env.MARKET_KV && JSON.stringify(r.state) !== JSON.stringify(prev || {})) await env.MARKET_KV.put(MW_KV, JSON.stringify(r.state));
+    return r.alerts;
+  } catch (e) { console.log('market warnings: ' + String(e && e.message)); return []; }
+}
 async function pollCalendar(env, ctx, at) {
   await loadSync(env);
   const min = Math.floor(at / 60000), quiet = min % 10 !== 0;
@@ -645,7 +663,7 @@ async function pollCalendar(env, ctx, at) {
   if (!near) await wakeRefresh(env, sch, at);   // a full tick outside a release's window (minutes 0, 10, 20...): keeps the stored wake time current (and cancels it when something is due)
   await getCalendar(env, ctx, {});
   await beat(env, near ? 'cal_near' : 'cal', Date.now());
-  await pushNew(env, async () => applySettings((await getAlerts(env, ctx, { wire: false })).list, await loadSettings(env)), Date.now());   // reminders, release alerts and corrections; the control center's master switch and reminder choices apply first
+  await pushNew(env, async () => applySettings([...(await getAlerts(env, ctx, { wire: false })).list, ...await mwList(env, ctx, Date.now())], await loadSettings(env)), Date.now());   // reminders, release alerts, corrections and the top bar's market warnings; the control center's master switch and reminder choices apply first
 }
 const SYNC_RELOAD = 5 * 60000, LAZY_GAP = 10 * 60000, LAZY_GAP_NEVER = 60000, SYNC_TIMEOUT = 8000;
 const SYNC_TIMEOUT_TREASURY = 25000;   // TreasuryDirect's "announced" lookups (the only treasurydirect.gov calls) timed out at 8 s and again at 15 s. runTreasury runs them beside the tentative-file reads, so a run is about 25 s at worst: inside the 30 s a background (waitUntil) run is allowed

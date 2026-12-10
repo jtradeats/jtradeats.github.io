@@ -2199,7 +2199,7 @@ const MW_LV=[['vix20','VIX','VIX above 20',20,1,1,'above 20'],['vix30','VIX','VI
 let mwOff={};try{mwOff=JSON.parse(LS.g(MW_LS,'{}'))||{}}catch(_){}
 const MW={mk:null,mkAt:0,wk:null,wkAt:0,act:{}};
 function mwFeed(d){MW.mk=d;MW.mkAt=d&&d.__cached?0:Date.now()}
-const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="phs">'+MW_LV.map(l=>'<label class="mwr"><input type="checkbox" data-mw="'+l[0]+'"'+(mwOff[l[0]]?'':' checked')+'>'+esc(l[2])+'</label>').join('')+'<div class="phm">Shown while the condition holds. Phone push for these is not built yet.</div></div>';
+const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="phs">'+MW_LV.map(l=>'<label class="mwr"><input type="checkbox" data-mw="'+l[0]+'"'+(mwOff[l[0]]?'':' checked')+'>'+esc(l[2])+'</label>').join('')+'<div class="phm">Shown while the condition holds. This list hides them on this screen only. The phone gets each level once, when it starts, while <b>Market warnings</b> is on in the control center below.</div></div>';
 function mwChips(){
   const ok=t=>t&&Date.now()-t<9e5,src=[],out=[];
   if(ok(MW.mkAt)&&MW.mk){
@@ -3643,7 +3643,7 @@ async function phoneDisable(){
   if(sub){try{await pushCall('/push/unsubscribe',LS.g(PK,''),{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}
   LS.s(PON,'0');paintPhone();
 }
-const PHONE_KINDS=[['fj','FinancialJuice posts'],['remind','Reminders before a high-impact release'],['release','Releases: actual vs forecast'],['fix','Corrections to a released figure']]; /* the kinds the Worker can switch (plan P8.34 stage 4); the same four as PREF_KINDS in alerts.js. A test alert always arrives. */
+const PHONE_KINDS=[['fj','FinancialJuice posts'],['remind','Reminders before a high-impact release'],['release','Releases: actual vs forecast'],['fix','Corrections to a released figure'],['mw','Market warnings: the top bar\u2019s levels']]; /* the kinds the Worker can switch (plan P8.34 stage 4); the same five as PREF_KINDS in alerts.js. A test alert always arrives. */
 const REM_DEF=[15,5,0]; /* on until ticked more; the times on offer come from the Worker (remindMins, REMIND_MINS in pushctl.js), these three are what an older Worker offers */
 const remLabel=m=>m===0?'at the release':m%60===0?(m===60?'1 hour':m/60+' hours')+' before':m+' minutes before';
 const remOnAt=(j,m)=>{const v=(j.remind||{})[m];return typeof v==='boolean'?v:REM_DEF.includes(m)};

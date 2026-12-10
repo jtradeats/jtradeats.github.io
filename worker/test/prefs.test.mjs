@@ -9,17 +9,17 @@ const kv = (init = {}) => { const m = new Map(Object.entries(init).map(([k, v]) 
 
 test('default prefs: every kind on, nothing filtered (the behaviour before stage 4)', () => {
   const d = defaultPrefs();
-  assert.deepEqual(PREF_KINDS, ['fj', 'remind', 'release', 'fix']);
+  assert.deepEqual(PREF_KINDS, ['fj', 'remind', 'release', 'fix', 'mw']);   // mw: the top bar's market warnings, pushed by the Worker (10 Dec)
   assert.ok(PREF_KINDS.every(k => d.kinds[k] === true));
   const list = PREF_KINDS.map(k => A(k, 1000));
-  assert.equal(filterPrefs(list, d).length, 4);
-  assert.equal(filterPrefs(list, null).length, 4);
+  assert.equal(filterPrefs(list, d).length, 5);
+  assert.equal(filterPrefs(list, null).length, 5);
 });
 test('a kind switched off is dropped; test alerts and unknown kinds always pass', () => {
   const p = normPrefs({ kinds: { fj: false } });
   assert.equal(allowAlert(A('fj', 5), p), false);
   assert.equal(allowAlert(A('release', 5), p), true);
-  assert.equal(allowAlert(testAlert(5), normPrefs({ kinds: { fj: false, remind: false, release: false, fix: false } })), true);
+  assert.equal(allowAlert(testAlert(5), normPrefs({ kinds: { fj: false, remind: false, release: false, fix: false, mw: false } })), true);
   assert.equal(allowAlert(A('wire', 5), normPrefs({ kinds: { fj: false } })), true);
 });
 test('a kind switched on later starts from that moment; a correction (sticky) is exempt', () => {
@@ -40,7 +40,7 @@ test('normPrefs repairs anything odd: missing, wrong types, extra keys', () => {
 });
 test('anyKindOn', () => {
   assert.equal(anyKindOn(defaultPrefs()), true);
-  assert.equal(anyKindOn(normPrefs({ kinds: { fj: false, remind: false, release: false, fix: false } })), false);
+  assert.equal(anyKindOn(normPrefs({ kinds: { fj: false, remind: false, release: false, fix: false, mw: false } })), false);
   assert.equal(anyKindOn(normPrefs({ kinds: { fj: false, remind: false, release: false } })), true);
 });
 
@@ -49,7 +49,7 @@ test('savePrefs / loadPrefs: partial change, off-to-on records the moment, on-to
   const env = { MARKET_KV: kv() };
   assert.deepEqual((await loadPrefs(env, 1)).kinds, defaultPrefs().kinds);
   let r = await savePrefs(env, { fj: false, remind: false, bogus: false }, 1000);
-  assert.deepEqual(r.kinds, { fj: false, remind: false, release: true, fix: true });
+  assert.deepEqual(r.kinds, { fj: false, remind: false, release: true, fix: true, mw: true });
   assert.deepEqual(r.at, {});                                  // off was the change, nothing to record
   r = await savePrefs(env, { fj: true }, 2000);
   assert.equal(r.kinds.fj, true); assert.equal(r.at.fj, 2000); assert.equal(r.kinds.remind, false);
@@ -132,7 +132,7 @@ test('pushNew: when only an off kind is fresh, no push is sent at all (no silent
   assert.equal(r.fresh, 0); assert.equal(r.skipped, 'nothing new'); assert.equal(calls.length, 0);
 });
 test('pushNew: every kind off skips before building anything', async () => {
-  const { env, calls } = await setup({ kinds: { fj: false, remind: false, release: false, fix: false }, at: {} });
+  const { env, calls } = await setup({ kinds: { fj: false, remind: false, release: false, fix: false, mw: false }, at: {} });
   let built = false;
   const r = await pushNew(env, async () => { built = true; return mk(); }, NOW);
   assert.equal(built, false); assert.equal(r.skipped, 'every kind is switched off'); assert.equal(calls.length, 0);
