@@ -35,6 +35,7 @@ var l=document.getElementById("favicon");if(l)l.href=t==="dark"?"/icons/fav-32-d
   --hot:rgba(201,120,120,.13); /* FinancialJuice red-alert rows (posts that start with the red ❗): pastel red tint */
   --s-off:#E5484D; /* session dot when closed */
   --s-tokyo:#7FB6EE;--s-london:#E9D25F;--s-ny:#EE8B8B; /* session tints: light blue, pale yellow, light red (ORB colours): change here */
+  --mwup:#1F6B3A;--mwdn:#6E1F2E; /* market-warning week pills (10 Dec): forest green when an index is above its week open, maroon when below. The pill's fill and border are mixed with this colour and the theme's own background, so its opacity follows the theme */
   --rad:8px;--radl:12px;
   --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
   --fxs:11px;--fsm:12px;--fbase:13px;--fh1:26px;
@@ -55,6 +56,7 @@ var l=document.getElementById("favicon");if(l)l.href=t==="dark"?"/icons/fav-32-d
   --pc1:#FFB08C;--pc2:#FF8A9A;--pc3:#FF7A7A;
   --hd:rgba(255,176,140,.16);--hdt:#FFB08C;
   --hot:rgba(230,154,154,.12);
+  --mwup:#9BD8B0;--mwdn:#EFA3B2; /* the same two hues, lifted for a dark page; the mix with --bg keeps the tint as soft as the light theme's */
 }
 body{font-family:var(--sans);background:var(--bg);color:var(--t);min-height:100vh;font-size:var(--fbase)}
 #app{max-width:1152px;margin:0 auto;padding:2rem 1.25rem 4rem}
@@ -580,12 +582,13 @@ html.mobile #ern{height:340px}
 #nstrip .nsb{position:absolute;left:0;right:0;bottom:0;height:2px}
 #nstrip .nsb i{display:block;height:100%;width:0;background:var(--ac);opacity:.8}
 #nstrip{flex-wrap:nowrap}#nstrip [hidden]{display:none}.nsmw{display:contents}
-#nstrip .nspill.mw[data-s="1"]{--ac:var(--pc2)}#nstrip .nspill.mw[data-s="2"]{--ac:var(--pc3)}#nstrip .mw .nsev{cursor:default}
-.mwr{display:block;padding:3px 0;font-size:13px}.mwr input{margin-right:7px}
+#nstrip .nspill.mw[data-s="1"]{--ac:var(--pc2)}#nstrip .nspill.mw[data-s="2"]{--ac:var(--pc3)}#nstrip .nspill.mw[data-rule="WK"][data-d="up"]{--wc:var(--mwup)}#nstrip .nspill.mw[data-rule="WK"][data-d="dn"]{--wc:var(--mwdn)}#nstrip .mw .nsev{cursor:default}
+.mwr{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}.phs .mwr input{width:auto;margin:0;accent-color:var(--g)}
 #nstrip[data-st=live] .nsb{display:none}
 /* ticker tape + colour-coded warning pills (6 Dec). #nsvp is the window, #nstk the moving track, .nsrow one copy of the pills. When the pills do not fit the width (tapeFit in JS) the window gets .tape, a second copy (#nsclone) is shown behind the first and the track slides left by one copy plus the gap, so the loop has no seam. Hover or focus pauses it.
    The event title does the same inside its own pill (#nsev.mq) when it is longer than the pill. Reduced motion: no sliding, the window scrolls by hand instead. */
-#nsvp{flex:1 1 auto;min-width:0;overflow:hidden}
+#nsvp{flex:1 1 auto;min-width:0;overflow:hidden;touch-action:pan-y}
+#nsvp.drag{cursor:grabbing}
 #nstk{display:flex;align-items:center;width:max-content;margin:0 auto;gap:var(--nsg,28px)}
 .nsrow{display:flex;align-items:center;gap:6px;flex:none}
 #nstk .nsclone{display:none}
@@ -1082,6 +1085,14 @@ function futClosed(){
   if(d==='Fri')return m>=1020;
   return m>=1020&&m<1080;
 }
+/* (10 Dec) when a market is shut, its last quote is that market's close, not stale data: the tape says "closed" and never greys it. Cash stocks and ETFs trade
+   04:00-20:00 ET (pre-market and after hours), so QQQ, SPY and the sector ETFs must not be called stale at 17:00. FX runs from Sunday 17:00 to Friday 17:00. */
+function nyHM(){
+  const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(NOW()));
+  const g=k=>p.find(x=>x.type===k).value;return{d:g('weekday'),m:+g('hour')*60+ +g('minute')};
+}
+function cashExtClosed(){const q=nyHM();return q.d==='Sat'||q.d==='Sun'||q.m<240||q.m>=1200}
+function fxClosed(){const q=nyHM();if(q.d==='Sat')return true;if(q.d==='Sun')return q.m<1020;if(q.d==='Fri')return q.m>=1020;return false}
 function cashOpen(){
   const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(NOW()));
   const g=k=>p.find(x=>x.type===k).value,d=g('weekday'),m=+g('hour')*60+ +g('minute');
@@ -1097,7 +1108,8 @@ function fresh(it){
     if(!tag)tag='eod';
     tip.push('end-of-day value'+(it.t!=null?' for '+new Date(it.t).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):''));
   }else if(it.t!=null){
-    const age=Date.now()-it.t,shut=age>OLD&&(it.kind==='etf'?!cashOpen():futClosed());
+    /* (10 Dec) the session that matters is the item's own: cash stocks and ETFs (VIX, VXN and the sector ETFs included) close at 20:00 ET, not at the futures' 17:00 break */
+    const age=Date.now()-it.t,shut=age>OLD&&(it.kind==='etf'||it.kind==='idx'?!cashExtClosed():it.kind==='fx'?fxClosed():futClosed());
     if(!tag)tag=shut?'closed':fmtAge(age);
     if(age>OLD&&!shut)dim=true;
     tip.push((shut?'market closed, last quote ':'as of ')+asOf(it.t));
@@ -2037,7 +2049,9 @@ const fjDot=e=>e.ac!=null&&e.sr&&(e.sr.ac==='FJ'||e.sr.ac==='Finviz')?(e.cf?'<sp
 const pvCell=e=>e.pv?(e.pvc?'<span class="rv '+e.pvc+'" title="previous figure was revised">'+esc(e.pv)+'</span>':esc(e.pv)):'';
 /* A Treasury auction's previous is two numbers: the sold high yield (the cell) and the bid-to-cover (e.pvb). The cell keeps the yield
    only; the cover is in the hover text here and in the release dialog (6 Dec, J's request). Every other row reads exactly as before. */
-const pvTip=e=>{const s=e.sr&&e.sr.pv?'previous: '+(SRN[e.sr.pv]||e.sr.pv):'';const b=e.pvb?'bid-to-cover '+e.pvb+' (total bids divided by the amount sold; a higher cover means stronger demand)':'';const t=[s,b].filter(Boolean).join(' \u00b7 ');return t?' title="'+esc(t)+'"':''};
+/* (10 Dec) whose bid-to-cover is it? e.pvbs says: 'FJ' = the wire read it from this auction's own summary, so it belongs beside the actual high yield;
+   anything else came from the calendar feed's previous, which describes the PREVIOUS auction. The label now says which one, so 4.977 % is never paired with last month's cover. */
+const pvTip=e=>{const s=e.sr&&e.sr.pv?'previous: '+(SRN[e.sr.pv]||e.sr.pv):'';const y=e.pvb?(e.pvbs==='FJ'&&e.ac?'this auction: high yield '+e.ac+' \u00b7 ':e.pv?'previous auction: high yield '+e.pv+' \u00b7 ':''):'';const b=e.pvb?y+'bid-to-cover '+e.pvb+' (total bids divided by the amount sold; a higher cover means stronger demand)':'';const t=[s,b].filter(Boolean).join(' \u00b7 ');return t?' title="'+esc(t)+'"':''};
 const vmark=e=>(e.v==='rule'?'<span class="vq" title="date derived from the agency’s usual pattern; not yet published by the agency">~</span>':e.v==='tent'?'<span class="vq" title="tentative date published by the agency; it can move until the agency announces it, about a week ahead">~</span>':e.v==='prov'?'<span class="vq" title="date from a data provider’s calendar, not from the agency">~</span>':e.v==='check'?'<span class="vq w" title="date in doubt: open the row for details">?</span>':'')
   +(e.flag&&!e.wfix?'<span class="vq w" title="'+esc(e.flag)+'">!</span>':'')+(e.src==='feed'?'<span class="vq" title="in the unofficial feed only; not in the official schedule">feed</span>':'');
 const skewTxt=()=>Math.abs(clkOff)>2000?'your device clock is '+(Math.abs(clkOff)/1000).toFixed(0)+' s '+(clkOff<0?'fast':'slow')+' (corrected)':'';
@@ -2210,13 +2224,17 @@ const FG_STOPS=[[0,[229,72,77]],[27,[238,123,58]],[50,[242,200,75]],[73,[152,210
 function fgCol(v){const x=Math.max(0,Math.min(100,+v));let i=1;while(i<FG_STOPS.length-1&&x>FG_STOPS[i][0])i++;const a=FG_STOPS[i-1],b=FG_STOPS[i],t=(x-a[0])/(b[0]-a[0]);return 'rgb('+a[1].map((c,k)=>Math.round(c+(b[1][k]-c)*t)).join(',')+')'} /* pill intensity: 1 tint, 2 stronger tint, 3 solid; the colours are in the CSS (data-lv, data-d) */
 function paintMW(c){ /* (6 Dec) compact pills, all of them (the tape scrolls what does not fit): label + value in the level's colour, the old sentence is the hover text */
   const b=$('#nsmw');if(!b)return;const k=c.map(x=>x.key+x.lv+x.d+x.val).join('|');if(b.dataset.k===k)return;b.dataset.k=k;
-  b.innerHTML=c.map(x=>'<div class="nspill mw" data-lv="'+x.lv+'" data-d="'+x.d+'" data-w="'+(MW_W[x.lv]||1)+'" title="'+esc(x.tip)+'" aria-label="'+esc(x.tip)+'"'+(x.rule==='FG'?' style="--wc:'+fgCol(x.v)+'"':'')+'><span class="mwk">'+esc(x.lab)+'</span>'+(x.rule==='WK'?'<i class="mwu">wk</i>':'')+'<b class="mwv">'+esc(x.val)+'</b></div>').join('');
+  b.innerHTML=c.map(x=>'<div class="nspill mw" data-lv="'+x.lv+'" data-d="'+x.d+'" data-rule="'+x.rule+'" data-w="'+(MW_W[x.lv]||1)+'" title="'+esc(x.tip)+'" aria-label="'+esc(x.tip)+'"'+(x.rule==='FG'?' style="--wc:'+fgCol(x.v)+'"':'')+'><span class="mwk">'+esc(x.lab)+'</span>'+(x.rule==='WK'?'<i class="mwu">wk</i>':'')+'<b class="mwv">'+esc(x.val)+'</b></div>').join('');
 }
 async function mwWk(){
   if(document.hidden||!MW_LV.some(l=>l[1]==='WK'&&!mwOff[l[0]]))return;
   try{const r=await fetch(WKO_URL,{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(d&&d.items){MW.wk=d;MW.wkAt=Date.now();stripPaint()}}catch(_){}
 }
 setInterval(mwWk,3e5);setTimeout(mwWk,4000);
+/* (10 Dec) a phone that was in the pocket misses the 5-minute timer, so the -2, -3 and -5 % pills were sometimes absent when they should have shown:
+   read the week opens again the moment the page comes back, and again whenever the pills draw on data older than 6 minutes. */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mwWk()});
+addEventListener('online',mwWk);
 function stripPaint(){stripPaint0();tapeFit()}
 function stripPaint0(){
   const el=$('#nstrip');if(!el)return;
@@ -2280,6 +2298,34 @@ function tapeFit(){
   const a=c.querySelector('.nsn');
   if(a){a.textContent=$('#nsn').textContent;c.querySelector('.nsw').textContent=$('#nsw').textContent;const b1=row.querySelector('.nsb i'),b2=c.querySelector('.nsb i');if(b1&&b2)b2.style.width=b1.style.width}
 }
+/* (10 Dec) the header tape can be dragged, the same way as the market tape: the pills follow the finger, and on release the slide resumes from that spot
+   (a negative animation-delay starts a CSS animation part-way through, so there is no jump back to the start). */
+(function(){
+  const vp=$('#nsvp'),tk=$('#nstk');if(!vp||!tk)return;
+  let d=null;const px=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+  vp.addEventListener('pointerdown',e=>{
+    if(!vp.classList.contains('tape')||(e.pointerType==='mouse'&&e.button!==0))return;
+    const dist=Math.abs(px(tk.style.getPropertyValue('--nsx'))),dur=px(tk.style.getPropertyValue('--nsd'));
+    if(!dist||!dur)return;
+    d={id:e.pointerId,x:e.clientX,dist,dur,x0:0,moved:false};
+    tk.style.animation='none';tk.style.transform='translateX(0px)';
+    try{vp.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  vp.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x;if(Math.abs(dx)>3)d.moved=true;if(!d.moved)return;
+    let x=dx%d.dist;if(x>0)x-=d.dist;d.x0=x;
+    tk.style.transform='translateX('+x+'px)';e.preventDefault();
+  });
+  const up=e=>{
+    if(!d||e.pointerId!==d.id)return;
+    const p=-d.x0/d.dist;
+    tk.style.animation='';tk.style.transform='';
+    tk.style.animationDelay=(-p*d.dur).toFixed(2)+'s';
+    vp.classList.remove('drag');d=null;
+  };
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+})();
 addEventListener('scroll',()=>{if(!stripRaf)stripRaf=requestAnimationFrame(()=>{stripRaf=0;stripPaint()})},{passive:true});
 addEventListener('resize',stripPaint);
 /* (4 Dec) only the event pill opens a release: the warning pills share its .nsev class, so a tap on "VXN above 25" used to open the next event while the event pill was not even shown */
@@ -3446,6 +3492,32 @@ function acDraw(keep){
   if(AC.items.length>AC_SHOW){const b=mk('button','rd acm',AC.more?'Show fewer':'Show '+(AC.items.length-AC_SHOW)+' more');b.onclick=()=>{AC.more=!AC.more;acDraw(true)};body.appendChild(b)}
   body.scrollTop=keep?top:0;
 }
+/* ---- read aloud (10 Dec): the browser's own voice, free and with no key. Spoken: calendar alerts (reminders, releases, corrections) and FinancialJuice posts
+   marked red. Only what is newly added to the panel and under 5 minutes old, so the catch-up never reads old news. Off until switched on in the alerts panel
+   (saved on this device); the master mute silences it too. ---- */
+const SAY=KEY+'say',SAY_FRESH=5*6e4;
+let sayOn=LS.g(SAY,'0')==='1';
+const sayOK=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance==='function';
+const sayWords=s=>String(s||'').replace(/[❗‼️…]|\u{1F534}/gu,'').replace(/\s*·\s*/g,', ')
+  .replace(/\bm\/m\b/gi,'month on month').replace(/\by\/y\b/gi,'year on year').replace(/\bq\/q\b/gi,'quarter on quarter').replace(/\bvs\b/gi,'versus')
+  .replace(/(\d)K\b/g,'$1 thousand').replace(/(\d)M\b/g,'$1 million').replace(/(\d)B\b/g,'$1 billion').replace(/\bMIN\b/gi,'minutes').replace(/\s+/g,' ').trim();
+const sayWanted=a=>a.cat==='cal'||(a.cat==='news'&&(a.hot===true||/^\s*[❗‼]/.test(a.h||a.s)));
+function sayText(a){
+  if(a.cat==='news')return sayWords(a.h||a.s);
+  const tag=String(a.tag||''),title=a.h||'',body=String(a.s||'').split('\n').filter(x=>x&&!x.includes('Stocks: ')); /* the takeaway paragraph is for reading, not listening */
+  const parts=/RELEASE (IN|NOW)/.test(tag)?[tag.replace(/^HIGH IMPACT · /,'').toLowerCase(),title]:/^CORRECTED/.test(tag)?['Correction',title,...body]:[title,...body];
+  return parts.map(sayWords).filter(Boolean).map(x=>x.replace(/[.:]+$/,'')).join('. ');
+}
+function sayNow(text){
+  if(!sayOK()||!text)return;
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';speechSynthesis.speak(u);
+}
+function sayStop(){if(sayOK())speechSynthesis.cancel()}
+function sayAlerts(list){ /* oldest first, so a burst is heard in the order it happened */
+  if(!sayOn||!masterOn)return;
+  list.filter(a=>NOW()-a.t<SAY_FRESH&&sayWanted(a)).sort((a,b)=>a.t-b.t).forEach(a=>sayNow(sayText(a)));
+}
+if(sayOK())document.addEventListener('click',()=>{if(sayOn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}},{capture:true,once:true}); /* iPhone speaks only after a tap on the page */
 /* list: [{cat, keys, t, src, tag, h, s, ev, sim}] newest first. show: open the panel even when nothing is new (a tapped notification). A closed alert is not brought back unless show is set. */
 function acAdd(list,o){
   o=o||{};
@@ -3460,6 +3532,7 @@ function acAdd(list,o){
     fresh.push({...a,k,t:a.t||NOW()});
   }
   if(!fresh.length&&!o.show)return;
+  if(!o.show)sayAlerts(fresh);
   if(AC.seen.size>600)AC.seen.clear();
   AC.items=fresh.concat(AC.items).sort((a,b)=>b.t-a.t).slice(0,AC_KEEP);
   AC.msg=o.msg||'';
@@ -3650,7 +3723,8 @@ async function pushDevices(){ /* every device registered for push, so stale and 
 function alertsPanel(msg,bad){ /* one panel: this page (mute), this phone (turn on or off) and the push control center for every device */
   const on=phoneOn(),saved=LS.g(PK,'');
   relShell('Alerts','<h4>This page</h4><div class="phs">'+(masterOn?'<b>On.</b> Toasts, reminders and release alerts appear while this page is open, and a browser notification shows if the tab is in the background. Each card has its own bell for what it alerts on.':'<b>Muted.</b> Nothing pops up on this page. Muted alerts are dropped, not queued.')+
-    '<div><button class="phb'+(masterOn?'':' go')+'" id="amute">'+(masterOn?'Mute all':'Unmute')+'</button><button class="phb" id="arecent">Show recent alerts</button></div></div>'+
+    '<div><button class="phb'+(masterOn?'':' go')+'" id="amute">'+(masterOn?'Mute all':'Unmute')+'</button><button class="phb" id="arecent">Show recent alerts</button></div>'+
+    (sayOK()?'<div><button class="phb'+(sayOn?'':' go')+'" id="asay">'+(sayOn?'Stop reading aloud':'Read alerts aloud')+'</button><button class="phb" id="asaytest">Test voice</button></div><div class="phm">Reads reminders, releases, corrections and red-marked FinancialJuice posts while this page is open'+(masterOn?'':' (silent while muted)')+'.</div>':'')+'</div>'+
     MW_PANEL()+'<h4>This phone</h4><div class="phs">'+(on?'<b>On.</b> This phone gets the alerts chosen in the control center below. Delivery while the app is closed depends on the phone. The headline shows on the lock screen; press and hold the notification for the rest.':'<b>Off.</b> Turn on to receive dashboard alerts on this phone.')+
     (on?'':'<input id="pkey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Pairing key (PUSH_KEY)" value="'+esc(saved)+'">')+
     '<div>'+(on?'<button class="phb go" id="ptest">Send a test</button><button class="phb" id="ptest2">Test with text</button><button class="phb" id="poff">Turn off</button>':'<button class="phb go" id="pon">Turn on</button>'+(saved?'':'<button class="phb" id="pkeep">Save key only</button>'))+'</div>'+
@@ -3661,7 +3735,10 @@ function alertsPanel(msg,bad){ /* one panel: this page (mute), this phone (turn 
   const say=(t,b)=>{const m=$('#pmsg',relBox);if(m){m.textContent=t;m.classList.toggle('bad',!!b)}};
   const run=async(f,ok)=>{try{await f();alertsPanel(ok)}catch(e){say(String(e&&e.message||e),1)}};
   const bM=$('#amute',relBox),bOn=$('#pon',relBox),bOff=$('#poff',relBox),bT=$('#ptest',relBox),bT2=$('#ptest2',relBox),bK=$('#pkeep',relBox);
-  if(bM)bM.onclick=()=>{masterOn=!masterOn;LS.s(KEY+'master',masterOn?'1':'0');paintMaster();
+  const bS=$('#asay',relBox),bST=$('#asaytest',relBox);
+  if(bS)bS.onclick=()=>{sayOn=!sayOn;LS.s(SAY,sayOn?'1':'0');sayStop();if(sayOn)sayNow('Voice alerts on');alertsPanel()};
+  if(bST)bST.onclick=()=>{sayStop();sayNow('Test alert. Release in 15 minutes. C P I month on month.')};
+  if(bM)bM.onclick=()=>{masterOn=!masterOn;LS.s(KEY+'master',masterOn?'1':'0');paintMaster();if(!masterOn)sayStop();
     if(masterOn&&typeof Notification!=='undefined'&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
     alertsPanel()};
   const bR=$('#arecent',relBox);if(bR)bR.onclick=()=>{closeRel();alertsCatchUp(true)};
@@ -3754,7 +3831,7 @@ function showRelease(e){
     :'<div class="bd"><b>Policy backdrop, '+esc(fmtIso(d.backdrop.asof))+':</b> '+esc(bTxt)+' <span class="relf">'+esc(d.backdrop.src||'')+'</span>'+(bAge!==null&&bAge>14?'<div class="relf"><b>Written '+bAge+' days ago. The Fed&rsquo;s stance may have changed since.</b></div>':'')+'</div>';
   const got=e.ac?'<div class="got">Actual '+esc(e.ac)+(e.fc?' · forecast '+esc(e.fc):'')+(e.pv?' · previous '+esc(e.pv):'')+'</div>':'';
   /* an auction: the sold high yield is shown everywhere; the bid-to-cover is explained here, where there is room for the definition */
-  const bc=e.pvb?'<div class="got">Auction detail: '+(e.pv?'high yield '+esc(e.pv)+' \u00b7 ':'')+'bid-to-cover '+esc(e.pvb)+' (total bids divided by the amount sold; a higher cover means stronger demand)</div>':'';
+  const bc=e.pvb?'<div class="got">Auction detail: '+(e.pvbs==='FJ'&&e.ac?'this auction: high yield '+esc(e.ac)+' \u00b7 ':e.pv?'previous auction: high yield '+esc(e.pv)+' \u00b7 ':'')+'bid-to-cover '+esc(e.pvb)+' (total bids divided by the amount sold; a higher cover means stronger demand)</div>':'';
   relShell('Economic release',
     '<h3 class="'+hd.c+'">'+esc(hd.h)+'</h3><div class="relt">'+esc(etDayL(e.t))+', '+etClock(e.t)+' ET · '+esc(loc)+' (your time)'+(e.pd&&k&&k.np?' · '+esc(e.pd):'')+'</div>'+got+bc
     +'<table><tr><th>Event</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr>'+rows+'</table>'

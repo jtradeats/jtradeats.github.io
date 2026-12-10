@@ -354,7 +354,7 @@ export function overlay(events, feeds, IND, nowMs) {
         // The row keeps whatever it has (typed placeholder, then the chain) and the official source replaces it where one covers the row.
         if (f === 'pv' && (/^(second|third)\b/i.test(String(ev.n || '')) || IND.kinds[ev.k].noFeedPv)) continue;
         const fv = feedVal(row[f], ev.u, ev.k), v0 = fv.v;
-        if (fv.b && f === 'pv') ev.pvb = fv.b;    // the bid-to-cover, beside the yield (the page shows it on hover and in the release dialog)
+        if (fv.b && f === 'pv') { ev.pvb = fv.b; ev.pvbs = 'Fair Economy'; }    // the bid-to-cover of the PREVIOUS auction, beside the yield; pvbs tells the page whose it is
         let v = v0;
         // a row may ask for fixed decimals on a forecast (indicators.json "dp"): Forex Factory writes crude as 0.4M, the reference calendar as 0.400M
         if (v !== null && f === 'fc' && ev.u === 'M') { const dp = (IND.kinds[ev.k].rows.find(x => x.id === ev.r) || {}).dp; if (dp != null && /^-?\d+(\.\d+)?M$/.test(v)) v = parseFloat(v).toFixed(dp) + 'M'; }

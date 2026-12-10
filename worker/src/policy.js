@@ -110,7 +110,9 @@ export function policyBackdrop(facts, decs, now, nowIso, vote) {
   if (!latest) return null;
   const pending = latest.d > facts.decision.d || !facts.decision.reflected;
   const checked = facts.checked, src = 'Federal Reserve target range (FRED DFEDTARU and DFEDTARL) and the FOMC schedule' + (vote ? '; vote from the Fed statement' : '');
-  if (pending) return { asof: latest.d, checked, built: true, pending: latest.d, src, text: `The FOMC decision of ${dayShort(latest.d)} is not yet reflected in the Fed's target-range data, so no range is shown. See the Fed statement.` };
+  // (10 Dec) say WHY it is pending: FRED adds the range from a decision about a working day after it takes effect, so on the day after a decision the series still ends
+  // on the old one. The old range itself is never printed (R62): it may no longer be the range, and this page does not guess.
+  if (pending) return { asof: latest.d, checked, built: true, pending: latest.d, src, text: `The FOMC decision of ${dayShort(latest.d)} is not yet reflected in the Fed's target-range data, so no range is shown yet: FRED adds the range from a decision about a working day after it takes effect. See the Fed statement.` };
   const f = facts, s = [];
   const rg = range(f.upper, f.lower);
   if (f.change) {

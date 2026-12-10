@@ -3,11 +3,13 @@
 //   QQQ, SPY, DIA, GLD  -> the gamma card's spot line (GET /gexpx uses this price while it is live, Yahoo otherwise)
 //   VIX, VXN, VIXEQ     -> the tape's volatility tiles (VIX and VIXEQ added 5 Dec). TradingView shows CBOE indices delayed unless the account has CBOE real-time data:
 //                          a delayed bar is stored as DELAYED (symbols.json "tvDelay"), a real-time one is used as live, with no change needed here.
+//   XLK ... XLRE        -> the eleven SPDR sector ETFs (10 Dec), so the Sector ETFs card is live instead of delayed. The Worker already accepts them
+//                          (symbols.json has "tv": true on the sectors, and /sectors lays a pushed price over Yahoo's); only this script was missing them.
 // Message: {"v":1,"id":2,"s":"<secret>","ts":<ms>,"lag":<ms>,"q":{"QQQ":[last, prior daily close, last 1-minute bar's open time in ms], ...}}
 // "id":2 is what keeps it in its own D1 row: without it this push would replace the first script's prices.
 // Put it on a 1-minute chart of NQ1! (the same as the first script; the chart trades round the clock, so the alert fires every minute) and create ONE alert:
 //   Condition: "TV push 2" -> "Any alert() function call", Webhook URL: the same /ingest address as the first alert.
-// Calls: 7 symbols x 2 = 14 of 40.
+// Calls: 18 symbols x 2 = 36 of 40.
 indicator("TV push 2", overlay = true)
 
 secret = input.string("PASTE_TV_SECRET_HERE", "Secret (must equal the Worker's TV_SECRET)")
@@ -31,6 +33,18 @@ array.push(parts, tickT("GLD", "AMEX:GLD"))
 array.push(parts, tickT("VXN", vxnSym))
 array.push(parts, tickT("VIX", vixSym))
 array.push(parts, tickT("VIXEQ", veqSym))
+// The eleven sector ETFs of the Sector ETFs card (labels as in symbols.json).
+array.push(parts, tickT("XLK",  "AMEX:XLK"))
+array.push(parts, tickT("XLC",  "AMEX:XLC"))
+array.push(parts, tickT("XLY",  "AMEX:XLY"))
+array.push(parts, tickT("XLF",  "AMEX:XLF"))
+array.push(parts, tickT("XLI",  "AMEX:XLI"))
+array.push(parts, tickT("XLB",  "AMEX:XLB"))
+array.push(parts, tickT("XLE",  "AMEX:XLE"))
+array.push(parts, tickT("XLV",  "AMEX:XLV"))
+array.push(parts, tickT("XLU",  "AMEX:XLU"))
+array.push(parts, tickT("XLP",  "AMEX:XLP"))
+array.push(parts, tickT("XLRE", "AMEX:XLRE"))
 
 live = array.new<string>()
 for s in parts

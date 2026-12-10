@@ -138,6 +138,7 @@ test('an auction previous arrives as two numbers: the sold yield fills Previous,
   const a = o.events.find(e => e.id === 'auc10|2026-12-08|main');
   assert.equal(a.pv, '5.020%');                     // the high yield sold, three decimals as the reference calendar shows it
   assert.equal(a.pvb, '2.50');                      // kept apart: the page shows it on hover and in the release dialog, never in the cell
+  assert.equal(a.pvbs, 'Fair Economy');             // the feed's cover belongs to the PREVIOUS auction: the page labels it so
   assert.equal(a.sr.pv, 'Fair Economy');
   assert.equal(fmtVal('5.02|2.5', '%'), null);       // a compound value can never reach a numeric cell
   // on any other kind a compound value is not a number at all: it fills nothing and sets no bid-to-cover

@@ -178,7 +178,7 @@ export function applyWire(events, posts, now, memo) {
     if (e.ac == null || typed('ac')) { e.ac = r.ac; sr.ac = 'FJ'; n++; }
     if ((e.fc == null || typed('fc')) && r.fc != null) { e.fc = r.fc; sr.fc = 'FJ'; }
     if ((e.pv == null || typed('pv')) && r.pv != null) { e.pv = r.pv; sr.pv = 'FJ'; delete e.pvc; }
-    if (r.pvbc && e.pvb !== r.pvbc) e.pvb = r.pvbc;   // an auction's own bid-to-cover, kept beside the yield (hover text and release dialog)
+    if (r.pvbc) { if (e.pvb !== r.pvbc) e.pvb = r.pvbc; e.pvbs = 'FJ'; }   // this auction's own bid-to-cover (pvbs: FJ = the actual's cover, not the feed's previous one)
     if (r.alt && sr.ac === 'FJ') {
       e.flag = `FinancialJuice posted ${r.ac} and then ${r.alt}; showing the first`;
       issues.push({ lvl: 'warn', code: 'wire_conflict', k: e.k, d: e.d, msg: `${e.title} on ${e.d}: ${e.flag}.` });

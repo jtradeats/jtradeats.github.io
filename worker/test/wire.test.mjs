@@ -79,6 +79,7 @@ test('the auction wording FinancialJuice really uses ("-Year", and a HIGH YIELD 
   e3.pvb = '2.50';                       // the feed's figure is the PREVIOUS auction's cover
   applyWire([e3], [post(P.a10real, at(e3, 60), 3)], at(e3, 90), newMemo());
   assert.equal(e3.pvb, '2.55');          // this auction's own cover replaces it
+  assert.equal(e3.pvbs, 'FJ');           // and it is tagged as the ACTUAL's cover, so the page pairs it with the actual high yield
 });
 
 test('posts that are not a mapped release are left alone: other measures, cut-off posts, statement text, TIPS auctions', () => {
