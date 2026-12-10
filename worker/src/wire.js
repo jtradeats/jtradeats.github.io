@@ -4,7 +4,9 @@
 // What a post looks like (cleaned by feed.js: the "|FJ" tail and a leading red mark are removed):
 //   "‼ BREAKING: US NONFARM PAYROLLS ACTUAL 165K (FORECAST 70K, PREVIOUS 29K) $MACRO"      (‼ is U+203C, not the red mark, so feed.js does not call it hot)
 //   "EIA CRUDE OIL INVENTORIES ACTUAL 4.657M (FORECAST -1.483M, PREVIOUS -0.865M) $MACRO"   (no "US ", no mark)
-//   "US 30 Yr Note Auction\n\nHigh Yield 5.441% [Tail 0.4 BPS]\nBid-to-cover 2.36 ..."       (an auction: the actual is the high yield, no forecast)
+//   "US 10-Year Note Auction\n\nHigh Yield 4.819% [Stop-through 0.8 bps]\nBid-to-cover 2.74 ..."   (an auction: the actual is the high yield, no forecast)
+//   "US 10-YEAR NOTE HIGH YIELD ACTUAL 4.819% (FORECAST -, PREVIOUS 4.627%) $MACRO"          (the same auction, posted about a minute earlier as a MACRO line;
+//     its forecast is a bare "-", so MACRO never parses it)
 // A post carries no reference period, so a post belongs to the row whose release time it follows: post time within
 // [release - 30 s, release + 45 min]. A post about last month's release is therefore never matched to this month's row.
 //
@@ -75,13 +77,16 @@ export const WIRE_KEYS = new Set([...RULES.flatMap(r => r.keys), ...Object.value
 
 const LEAD = /^[\s*\u203C\u2757\uFE0F]*(?:BREAKING\s*:?\s*)?/i;   // "‼ BREAKING:" and a red mark are both removed
 const MACRO = /^(?:US\s+)?(.+?)\s+ACTUAL\s+(-?\d[\d,]*\.?\d*)\s*([KMB%]?)\s*\(\s*FORECAST\s+(-?\d[\d,]*\.?\d*)\s*([KMB%]?)\s*(?:,\s*PREVIOUS\s+(-?\d[\d,]*\.?\d*)\s*([KMB%]?)\s*)?\)/i;
-const AUC = /^US\s+(\d+)\s*YR\s+(NOTE|BOND)\s+AUCTION\b[\s\S]*?HIGH\s+YIELD\s+(\d+\.\d+)\s*%/i;
+// 7 Dec 2026, the real wording: "US 3-Year Note Auction" and "US 3-YEAR NOTE HIGH YIELD ACTUAL 4.819% (FORECAST -, PREVIOUS 4.627%)".
+// The old pattern wanted "YR" with no hyphen ("US 10 Yr Note Auction"), so neither post ever matched and the 8 Dec 10-year auction stayed blank.
+const AUC = /^US\s+(\d+)\s*[-\s]\s*(?:YEAR|YR)\s*[-\s]\s*(NOTE|BOND)\s+AUCTION\b[\s\S]*?HIGH\s+YIELD\s+(\d+\.\d+)\s*%/i;
+const AUC_HY = /^US\s+(\d+)\s*[-\s]\s*(?:YEAR|YR)\s*[-\s]\s*(NOTE|BOND)\s+HIGH\s+YIELD\s+ACTUAL\s+(\d+\.\d+)\s*%/i;   // the MACRO line above: same groups
 const tok = (n, s) => (n == null ? null : { n: parseFloat(String(n).replace(/,/g, '')), s: String(s || '').toUpperCase() });
 
 // text -> null (not a release post) | { kind, name, rule, ac, fc, pv }; rule is null for a release name nobody mapped yet. ac/fc/pv are { n, s } tokens.
 export function parseWire(text) {
   const s = String(text || '').replace(LEAD, '').trim();
-  let m = AUC.exec(s);
+  let m = AUC.exec(s) || AUC_HY.exec(s);
   if (m) {
     const key = AUCTION[+m[1]];
     return { kind: 'auction', name: `${m[1]} YR ${m[2].toUpperCase()} AUCTION`, rule: key ? { names: [`${m[1]} YR AUCTION`], keys: [key], lo: 0.5, hi: 12, dp: 3, u: '%', seen: 1 } : null, ac: tok(m[3], '%'), fc: null, pv: null };

@@ -775,10 +775,14 @@ async function wireSave(env, now) {
 // number outlives this isolate; it never touches the schedule's own event objects (clones are used).
 const bfSt = { at: 0, running: false, n: 0, filled: 0, err: null, unmatchedUs: [] };
 const BF_GAP = 20 * 60000, BF_LIMIT = 500;
-const wireCovered = e => !e.hol && e.src !== 'feed' && WIRE_KEYS.has(e.k + '|' + e.r) && !/^auc/.test(e.k);
+// Auctions are covered too: their actual (the high yield) is one the wire posts, and on 8 Dec the 10-year auction stayed blank because the parse did not know
+// FinancialJuice's wording and the backfill had skipped auctions, so nothing ever looked for the post in D1.
+const isAuction = e => /^auc\d+$/.test(e.k);
+const wireCovered = e => !e.hol && e.src !== 'feed' && WIRE_KEYS.has(e.k + '|' + e.r);
+const wireGaps = e => wireCovered(e) && !isAuction(e);   // an auction has no forecast or previous from the wire: it is never a "gap"
 function wireBackfill(env, ctx, events, now) {
   if (bfSt.running || now - bfSt.at < BF_GAP) return;
-  if (!events.some(e => wireCovered(e) && e.t <= now && e.t > now - 4 * 864e5 && (e.ac == null || e.fc == null || e.pv == null))) return;   // D1 keeps about 800 posts (2-3 days): an older row cannot be helped by reading it
+  if (!events.some(e => wireCovered(e) && e.t <= now && e.t > now - 4 * 864e5 && (e.ac == null || (!isAuction(e) && (e.fc == null || e.pv == null))))) return;   // D1 keeps about 800 posts (2-3 days): an older row cannot be helped by reading it
   bfSt.running = true; bfSt.at = now;
   const run = (async () => {
     try {
@@ -1048,7 +1052,7 @@ async function getCalendar(env, ctx, opts = {}) {
   keepSt.restored = applyKeep(keepSt.mem, o.events, now);   // (4 Dec) blanks on released rows come back from the kept copy (the feeds only cover this week and next)
   keepSt.pmi = finalPmiPrevious(keepSt.mem, o.events);   // (4 Dec) S&P final PMIs: previous = last month's final, not the feed's flash reading
   histFill(env, ctx, base, now);   // older rows with no official actual in the ledger: read once from FRED's archive, in the background
-  const gaps = forecastGaps(o.events, now, wireCovered);   // released rows the wire covers that still lack a forecast, previous or actual
+  const gaps = forecastGaps(o.events, now, wireGaps);   // released rows the wire covers that still lack a forecast, previous or actual
   const pend = markPending(o.events, now, wireCovered);   // covered rows still without any actual: the page says "awaiting official figure"
   const lagNew = lagDetect(o.events, liveAc, now);
   if (lagNew.length) { const lw = recordLag(env, lagNew); if (ctx) ctx.waitUntil(lw); }

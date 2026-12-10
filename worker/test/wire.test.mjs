@@ -24,6 +24,11 @@ const P = {
   eia: 'EIA CRUDE OIL INVENTORIES ACTUAL 4.657M (FORECAST -1.483M, PREVIOUS -0.865M) $MACRO',
   a30: 'US 30 Yr Note Auction\n\nHigh Yield 5.441% [Tail 0.4 BPS]\nBid-to-cover 2.36\nSells $25 bln\nAwards 21.29% of bids at high\nPrimary Dealers take 11.39%\nDirect 20.5%\nIndirect 68.11%',
   a10: 'US 10 Yr Note Auction\n\nHigh Yield 5.020% [Tail 1 BPS]\nBid-to-cover 2.46\nSells $42 bln\nAwards 95.17% of bids at high\nPrimary Dealers take 9.8%\nDirect 29.0%\nIndirect 61.2%',
+  // the real wording of 7 Dec 2026 (a 3-year note auction), which the old pattern did not match: "Year", and a high-yield line posted as a MACRO post
+  a10real: 'US 10-Year Note Auction\n\nHigh Yield 4.494% [Stop-through 1.2 bps]\nBid-to-cover 2.55\nSells $42 bln\nAwards 79.26% of bids at high\nPrimary Dealers take 7.9%\nDirect 21.9%\nIndirect 70.2%',
+  a10hy: 'US 10-YEAR NOTE HIGH YIELD ACTUAL 4.494% (FORECAST -, PREVIOUS 5.020%) $MACRO',
+  a30real: 'US 30-Year Bond Auction\n\nHigh Yield 5.100% [Tail 0.4 bps]\nBid-to-cover 2.36\nSells $25 bln',
+  bill: 'US 3-Month Bill Auction\n\nHigh Yield 4.255%\nSells $95 bln',
   rate: '‼ BREAKING: US INTEREST RATE DECISION ACTUAL 4% (FORECAST 4%, PREVIOUS 4%) $MACRO',
   stmt: 'Federal Reserve leaves key overnight interest rate unchanged in the 3.75-4.00% range, says accumulation of more information will help determine appropriate policy stance',
   vote: 'Fed: The vote in favor of the policy was 10-2, with Governor Cook and Hammack dissenting in favor of a 25-basis-point hike.',
@@ -55,6 +60,17 @@ test('every real sample parses to the right release name, number and unit', () =
   assert.deepEqual([a30.rule.keys[0], a30.ac.n], ['auc30|main', 5.441]);
   assert.deepEqual([a10.rule.keys[0], a10.ac.n], ['auc10|main', 5.02]);
   assert.equal(a30.fc, null);
+});
+
+test('the auction wording FinancialJuice really uses ("-Year", and a HIGH YIELD ACTUAL line) fills the 10-year and 30-year rows', () => {
+  for (const [k, key] of [['a10real', 'auc10|main'], ['a10hy', 'auc10|main'], ['a30real', 'auc30|main']]) {
+    const x = parseWire(P[k]);
+    assert.ok(x, k); assert.equal(x.rule.keys[0], key, k); assert.equal(x.ac.n, k === 'a30real' ? 5.1 : 4.494, k);
+  }
+  assert.equal(parseWire(P.bill), null);                     // a bill is not a note or a bond
+  const e = ev('auc10', 'main', '2026-12-08', '13:00', '10-Year Note Auction', '%'), memo = newMemo();
+  const r = applyWire([e], [post(P.a10hy, at(e, 200), 1), post(P.a10real, at(e, 270), 2)], at(e, 400), memo);
+  assert.equal(e.ac, '4.494%'); assert.equal(e.sr.ac, 'FJ'); assert.equal(r.issues.length, 0);   // the same figure twice: no conflict
 });
 
 test('posts that are not a mapped release are left alone: other measures, cut-off posts, statement text, TIPS auctions', () => {
