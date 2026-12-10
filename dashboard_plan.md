@@ -98,7 +98,7 @@
 
 ### 1.5 Needed from J, in order
 
-1. **The auction previous fix (P8.55) and the event icons (P8.56).** Done in the repo and deployed. **8 Dec checked from live output (10 Dec):** Previous `5.020%`, actual `4.977%` (T1, P8.58). **Left:** on 10 Dec the 30-year row's Previous and its actual after 13:00 ET, the hover text and the opened release card (T1); on 9 Dec the document and speaker icons must sit on the title's line.
+1. **The auction rows (P8.55, P8.58, P8.59), closed in code and live.** 8 Dec reads Previous `5.020%`, actual `4.977%` (FJ), cover `2.64`; 10 Dec reads Previous `5.440%` and cover `2.40`, labelled "previous auction" until its own post. **Left for J:** open the 8 Dec release card and its Previous hover and say whether both read "this auction: high yield 4.977 % · bid-to-cover 2.64"; then the 30-year row's actual after 13:00 ET on 10 Dec.
 2. **P8.14 item 9 (small, one session).** Delete the `/official-probe` route and its import in `index.js`, and `official_probe.js`; remove `CENSUS_KEY` unless P8.51 adds a Census series at the 23 Dec print; list `/heat`, `/earnings`, `/gex` and `/gexpx` in the README's routes. Then run "Worker tests".
 3. **`/earnings-test` and `/fvcal-test` (P8.14 item 8).** Confirm both answer 404 now that the probes were to be removed; if either still answers, delete the route, `earnings_probe.js` and `fvcal_probe.js`.
 4. **Release days (T1):** 9 Dec FOMC, 10 Dec CPI, 23 Dec GDP third estimate and durable goods. On a busy US reporting day open `/earnings?day=<that day>&debug=1` and note whether `"more": true` ever appears.
@@ -106,6 +106,7 @@
 6. **C8, by 11 Dec:** read the prop firm's data terms and TradingView's market-data terms, and record the decision (public with the kill switch, or gated with a viewer token). Also the decisions in §11.2 — each has a default, keep as built.
 7. **For the later builds (not before 24 Dec):** the penny-stock reference; the §8 choices (build order, brief times, filters, watchlist key); Finviz's terms of use.
 8. **Optional:** the ledger's 26 historical gaps (`debug.gaps`, mostly October forecasts). Type them from a source J trusts, or leave them blank. Nothing for a future release is typed (D168).
+9. **The second TradingView alert (P8.29, D208).** `tv_push2.pine` now sends the 11 sector ETFs beside the volatility indices. Re-paste it into TradingView, re-create the alert with the same webhook address, and the Sector ETFs card should read "12 of 12 live" in the session instead of "1 of 12 live · 11 delayed". Nothing else is needed: the Worker already takes a pushed sector price.
 ---
 
 ## 2. Purpose and principles
