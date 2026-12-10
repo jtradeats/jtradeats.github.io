@@ -71,6 +71,14 @@ test('the auction wording FinancialJuice really uses ("-Year", and a HIGH YIELD 
   const e = ev('auc10', 'main', '2026-12-08', '13:00', '10-Year Note Auction', '%'), memo = newMemo();
   const r = applyWire([e], [post(P.a10hy, at(e, 200), 1), post(P.a10real, at(e, 270), 2)], at(e, 400), memo);
   assert.equal(e.ac, '4.494%'); assert.equal(e.sr.ac, 'FJ'); assert.equal(r.issues.length, 0);   // the same figure twice: no conflict
+  assert.equal(e.pvb, '2.55');            // the bid-to-cover from the summary post, which arrives after the high-yield line and must join its row
+  const e2 = ev('auc30', 'main', '2026-12-10', '13:00', '30-Year Bond Auction', '%');
+  applyWire([e2], [post(P.a30real, at(e2, 60), 3)], at(e2, 90), newMemo());
+  assert.deepEqual([e2.ac, e2.pvb], ['5.100%', '2.36']);   // summary first: the row keeps both numbers
+  const e3 = ev('auc10', 'main', '2026-12-08', '13:00', '10-Year Note Auction', '%');
+  e3.pvb = '2.50';                       // the feed's figure is the PREVIOUS auction's cover
+  applyWire([e3], [post(P.a10real, at(e3, 60), 3)], at(e3, 90), newMemo());
+  assert.equal(e3.pvb, '2.55');          // this auction's own cover replaces it
 });
 
 test('posts that are not a mapped release are left alone: other measures, cut-off posts, statement text, TIPS auctions', () => {
@@ -117,6 +125,7 @@ test('a post fills the blank actual, forecast and previous of the row it follows
   assert.equal(g('auc10|2026-11-10|main', 'ac'), '5.020%');   // three decimals, as typed in results.json
   assert.equal(g('auc30|2026-11-12|main', 'ac'), '5.441%');
   assert.equal(g('auc30|2026-11-12|main', 'fc'), null);       // an auction has no forecast
+  assert.equal(g('auc10|2026-11-10|main', 'pvb'), '2.46');   // the bid-to-cover from the summary post, beside the yield
   for (const e of rows) assert.equal(e.sr.ac, 'FJ', e.id);
 });
 

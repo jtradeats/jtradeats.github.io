@@ -782,7 +782,9 @@ const wireCovered = e => !e.hol && e.src !== 'feed' && WIRE_KEYS.has(e.k + '|' +
 const wireGaps = e => wireCovered(e) && !isAuction(e);   // an auction has no forecast or previous from the wire: it is never a "gap"
 function wireBackfill(env, ctx, events, now) {
   if (bfSt.running || now - bfSt.at < BF_GAP) return;
-  if (!events.some(e => wireCovered(e) && e.t <= now && e.t > now - 4 * 864e5 && (e.ac == null || (!isAuction(e) && (e.fc == null || e.pv == null))))) return;   // D1 keeps about 800 posts (2-3 days): an older row cannot be helped by reading it
+  // an auction row also asks for the backfill until its own bid-to-cover is known (the hover text), since the feed's copy of it lapses after 12 h
+  if (!events.some(e => wireCovered(e) && e.t <= now && e.t > now - 4 * 864e5
+    && (e.ac == null || (isAuction(e) ? e.pvb == null : (e.fc == null || e.pv == null))))) return;   // D1 keeps about 800 posts (2-3 days): an older row cannot be helped by reading it
   bfSt.running = true; bfSt.at = now;
   const run = (async () => {
     try {

@@ -81,6 +81,7 @@ const MACRO = /^(?:US\s+)?(.+?)\s+ACTUAL\s+(-?\d[\d,]*\.?\d*)\s*([KMB%]?)\s*\(\s
 // The old pattern wanted "YR" with no hyphen ("US 10 Yr Note Auction"), so neither post ever matched and the 8 Dec 10-year auction stayed blank.
 const AUC = /^US\s+(\d+)\s*[-\s]\s*(?:YEAR|YR)\s*[-\s]\s*(NOTE|BOND)\s+AUCTION\b[\s\S]*?HIGH\s+YIELD\s+(\d+\.\d+)\s*%/i;
 const AUC_HY = /^US\s+(\d+)\s*[-\s]\s*(?:YEAR|YR)\s*[-\s]\s*(NOTE|BOND)\s+HIGH\s+YIELD\s+ACTUAL\s+(\d+\.\d+)\s*%/i;   // the MACRO line above: same groups
+const AUCTION_BC = /BID\s*[-]?\s*TO\s*[-]?\s*COVER\s+(\d+(?:\.\d+)?)/i;   // "Bid-to-cover 2.64" in the same summary post
 const tok = (n, s) => (n == null ? null : { n: parseFloat(String(n).replace(/,/g, '')), s: String(s || '').toUpperCase() });
 
 // text -> null (not a release post) | { kind, name, rule, ac, fc, pv }; rule is null for a release name nobody mapped yet. ac/fc/pv are { n, s } tokens.
@@ -88,8 +89,10 @@ export function parseWire(text) {
   const s = String(text || '').replace(LEAD, '').trim();
   let m = AUC.exec(s) || AUC_HY.exec(s);
   if (m) {
-    const key = AUCTION[+m[1]];
-    return { kind: 'auction', name: `${m[1]} YR ${m[2].toUpperCase()} AUCTION`, rule: key ? { names: [`${m[1]} YR AUCTION`], keys: [key], lo: 0.5, hi: 12, dp: 3, u: '%', seen: 1 } : null, ac: tok(m[3], '%'), fc: null, pv: null };
+    const key = AUCTION[+m[1]], bc = AUCTION_BC.exec(s);
+    // bc: this auction's own bid-to-cover, kept for the hover text. It wins over the calendar feed's figure, which is the PREVIOUS auction's cover
+    // (Forex Factory sends "5.02|2.5" = last month's high yield | last month's cover in the row's previous field).
+    return { kind: 'auction', name: `${m[1]} YR ${m[2].toUpperCase()} AUCTION`, rule: key ? { names: [`${m[1]} YR AUCTION`], keys: [key], lo: 0.5, hi: 12, dp: 3, u: '%', seen: 1 } : null, ac: tok(m[3], '%'), fc: null, pv: null, bc: bc ? (+bc[1]).toFixed(2) : null };
   }
   m = MACRO.exec(s);
   if (!m) return null;
@@ -157,10 +160,13 @@ export function applyWire(events, posts, now, memo) {
     const ac = show(a, u, x.rule.dp), have = memo.rows[e.id];
     if (have) {
       if (have.pid !== p.id && num(have.ac) !== num(ac) && !have.alt) { have.alt = ac; changed = true; }   // a second, different actual: keep the first, flag it
+      // the auction summary (high yield AND bid-to-cover) comes about a minute after the HIGH YIELD ACTUAL line, so it must join the row the first post made
+      if (have.pvbc !== x.bc && x.bc) { have.pvbc = x.bc; changed = true; }
       continue;
     }
     const f = inRowUnit(x.fc, u), pr = inRowUnit(x.pv, u);
     memo.rows[e.id] = { ac, fc: show(f, u, x.rule.dp), pv: show(pr, u, x.rule.dp), pid: p.id, pt: p.t, seen: now, rule: x.rule.names[0], g: x.rule.seen ? 0 : 1 };
+    if (x.bc) memo.rows[e.id].pvbc = x.bc;
     changed = true;
   }
   pruneMemo(memo, now);
@@ -172,6 +178,7 @@ export function applyWire(events, posts, now, memo) {
     if (e.ac == null || typed('ac')) { e.ac = r.ac; sr.ac = 'FJ'; n++; }
     if ((e.fc == null || typed('fc')) && r.fc != null) { e.fc = r.fc; sr.fc = 'FJ'; }
     if ((e.pv == null || typed('pv')) && r.pv != null) { e.pv = r.pv; sr.pv = 'FJ'; delete e.pvc; }
+    if (r.pvbc && e.pvb !== r.pvbc) e.pvb = r.pvbc;   // an auction's own bid-to-cover, kept beside the yield (hover text and release dialog)
     if (r.alt && sr.ac === 'FJ') {
       e.flag = `FinancialJuice posted ${r.ac} and then ${r.alt}; showing the first`;
       issues.push({ lvl: 'warn', code: 'wire_conflict', k: e.k, d: e.d, msg: `${e.title} on ${e.d}: ${e.flag}.` });
