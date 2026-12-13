@@ -69,6 +69,10 @@ export function computeFacts(U, L, decs, now, nowIso) {
 const dec = s => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&#8217;|&rsquo;/g, "'").replace(/&amp;/g, '&').replace(/&#\d+;|&\w+;/g, ' ');
 export function parseVotes(html) {
   const h = String(html || '');
+  // a unanimous statement states its tally up front: "approved the following statement for release by a 12-0 vote". Read as no dissents; a split tally is left to the voting paragraph below.
+  const flat = dec(h.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ');
+  const tally = /by an?\s+(\d+)\s*[\-\u2013]\s*(\d+)\s+vote/i.exec(flat);
+  if (tally && +tally[2] === 0) return { n: 0, dirs: {} };
   if (!/Voting for the monetary policy action/i.test(h)) return null;   // not the statement (or its layout changed)
   const i = h.search(/Voting against this action/i);
   if (i < 0) return { n: 0, dirs: {} };   // the voting paragraph is there and nobody voted against
@@ -107,7 +111,10 @@ export function parseGuidance(html) {
   const keys = [/in determining the (?:size|extent|timing)[^.]*\./i, /(?:extent|pace) and timing[^.]*\./i, /will (?:continue to )?(?:monitor|assess)[^.]*\./i, /prepared to adjust[^.]*\./i];
   const pick = [];
   for (const s of sentences(body)) for (const k of keys) if (k.test(s) && !pick.includes(s)) { pick.push(s.trim()); break; }
-  return pick.length ? quote(pick.slice(0, 2).join(' ')) : null;
+  if (pick.length) return quote(pick.slice(0, 2).join(' '));
+  // a shorter statement carries no "extent and timing" sentence: quote the sentences that say what the Committee will do next
+  const fut = sentences(body).filter(s => /\bwill\b/i.test(s) && /\b(committee|policy|inflation|target range|rate)\b/i.test(s) && !/decided to (raise|lower|maintain)|approved the following/i.test(s));
+  return fut.length ? quote(fut.slice(0, 2).map(s => s.trim()).join(' ')) : null;
 }
 // the latest minutes: the sentences where participants judged the policy path
 export function parseMinutes(html) {

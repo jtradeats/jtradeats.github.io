@@ -3853,12 +3853,12 @@ function showAudit(d){
   relShell('Schedule check',
     '<h3 class="'+(a.status==='ok'?'g':a.status==='error'?'b':'')+'">'+(a.status==='ok'?'No problems found':a.status==='unk'?'Not audited (the Worker was not reached)':a.nIssues+' note'+(a.nIssues===1?'':'s')+(a.status==='error'?', including errors':''))+'</h3>'
     +'<div class="relt">'+(a.total||0)+' scheduled releases, '+fmtIso(a.first)+' to '+fmtIso(a.horizon)+(a.checked?' · oldest check '+fmtIso(a.checked):'')+'</div>'
-    +'<h4>Status</h4><p>'+esc([provTxt(d),skewTxt()].filter(Boolean).join(' · ')||'No notes.')+'</p><p class="relf">Actual colours: green above forecast, red below; reversed for claims, unemployment and crude stocks. Cell tooltips show where each number came from.</p>'
-    +(c?'<p>'+c.official+' dates read from agency pages · '+(c.ref||0)+' from the reference calendar · '+c.rule+' derived from the agency’s usual pattern · '+c.check+' in doubt'+(c.tent?' · '+c.tent+' tentative (agency)':'')+(c.prov?' · '+c.prov+' from a calendar provider':'')+'.</p>':'')
+    +'<p>'+esc([provTxt(d),skewTxt()].filter(Boolean).join(' · ')||'No notes.')+'</p>'
+    +(c?'<p>'+c.official+' dates from agency pages · '+(c.ref||0)+' from the reference calendar · '+c.rule+' from the usual pattern · '+c.check+' in doubt'+(c.tent?' · '+c.tent+' tentative':'')+(c.prov?' · '+c.prov+' from a provider':'')+'.</p>':'')
     +(iss?'<ul class="iss">'+iss+'</ul>':'')+syncBlock(d)
-    +'<h4>What is checked</h4><p>On every load the Worker re-checks the file: no weekend or federal-holiday dates, the right time for each release type, no missing or doubled weeks and months, FOMC spacing, minutes three weeks after each decision, how long ago each type was checked, and how far ahead the file runs. When the unofficial feed answers, its dates and times are compared with the schedule too. A device-clock check runs against the Worker’s clock'+(Math.abs(clkOff)>2000?' (yours is off by '+(Math.abs(clkOff)/1000).toFixed(0)+' s and is corrected)':' (yours agrees to within 2 s)')+'.</p>'
-    +(src?'<h4>Official sources</h4><p>'+src+'</p>':'')
-    +'<p class="relf">The check proves the file is consistent, not that the agencies have not changed a date since it was last compared with their pages.</p>');
+    +'<h4>What is checked</h4><p>Every load checks dates, times, cadence, FOMC spacing and how far ahead the file runs, and compares the feed&rsquo;s dates with the schedule. Clock'+(Math.abs(clkOff)>2000?' was '+(Math.abs(clkOff)/1000).toFixed(0)+' s off and is corrected':' agrees to within 2 s')+'.</p>'
+    +(src?'<p class="relf">Agency pages: '+src+'</p>':'')
+    +'<p class="relf">This proves the file is consistent, not that an agency has not moved a date.</p>');
 }
 relBox.addEventListener('click',e=>{if(e.target===relBox)closeRel()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!relBox.hidden)closeRel();else acClose()}); /* Esc closes the release card first, then the alert panel */

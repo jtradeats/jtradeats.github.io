@@ -1,7 +1,7 @@
 // 13 Dec: the policy backdrop quotes the Fed's own path words, from the statement and the latest minutes. Verbatim only, never a forecast.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseGuidance, parseMinutes, policyBackdrop, minutesUrl } from '../src/policy.js';
+import { parseGuidance, parseMinutes, parseVotes, policyBackdrop, minutesUrl } from '../src/policy.js';
 import { etToMs } from '../src/schedule.js';
 
 const STMT = `<html><body><p>Recent indicators suggest that economic activity has been expanding at a moderate pace.</p>
@@ -28,6 +28,24 @@ test('parseGuidance keeps a long sentence short and ends cleanly', () => {
   const q = parseGuidance(long);
   assert.ok(q.length <= 301);
   assert.match(q, /\u2026$/);
+});
+
+// the statement as it is published: a short text, its tally up front, and no "extent and timing" sentence (9 Dec 2026)
+const SHORT = `<html><body><p>The Federal Open Market Committee approved the following statement for release by a 12-0 vote:</p>
+<p>The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent.</p>
+<p>Today&rsquo;s policy action will help support a timely return of inflation to the Committee&rsquo;s 2 percent goal.</p>
+<p>The Committee will deliver price stability.</p></body></html>`;
+
+test('parseVotes reads a unanimous tally as no dissents', () => {
+  assert.deepEqual(parseVotes(SHORT), { n: 0, dirs: {} });
+  assert.equal(parseVotes('<html>not the statement</html>'), null);
+});
+
+test('parseGuidance falls back to the sentences that say what the Committee will do next', () => {
+  const q = parseGuidance(SHORT);
+  assert.match(q, /^Today's policy action will help support/);
+  assert.match(q, /The Committee will deliver price stability\./);
+  assert.ok(!/decided to raise/.test(q));
 });
 
 test('parseMinutes quotes where participants judged the policy path', () => {
