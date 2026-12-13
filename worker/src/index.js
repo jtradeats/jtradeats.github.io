@@ -942,11 +942,14 @@ const lastMinutes = (sch, now = Date.now()) => {
   return dec ? { ev, dec } : null;
 };
 // the minutes for the last reported meeting are missing (or the page could not be read: try again 4 times, 6 hours apart)
+// MINS_V: bump when the way the quote is chosen changes, so a stored quote from the old rule is read again once (13 Dec: the first rule quoted a financial-stability sentence).
+const MINS_V = 2;
 function policyMinutesDue(sch, now) {
   const lm = lastMinutes(sch, now);
   if (!lm) return false;
   const m = policySt.mins;
   if (!m || m.d !== lm.dec.d) return true;
+  if ((m.v || 1) !== MINS_V) return true;
   return m.text == null && m.tries < 4 && now - m.at > 6 * 3600e3;
 }
 async function runPolicy(env) {
@@ -972,7 +975,7 @@ async function runPolicy(env) {
       const lm = lastMinutes(sch, now), cur = policySt.mins;
       let text = null;
       try { text = parseMinutes(await get(minutesUrl(lm.dec.d), { Accept: 'text/html' }, 8000)); } catch (_) { /* not reachable: no quote this run */ }
-      policySt.mins = { d: lm.dec.d, at: now, text, tries: (cur && cur.d === lm.dec.d ? cur.tries : 0) + 1 };
+      policySt.mins = { d: lm.dec.d, at: now, text, v: MINS_V, tries: (cur && cur.d === lm.dec.d ? cur.tries : 0) + 1 };
     }
     policySt.facts = f; policySt.vote = vt; policySt.err = null; policySt.okAt = now;
     const sig = JSON.stringify({ ...f, at: 0 }) + JSON.stringify(vt) + JSON.stringify(policySt.mins || null);
