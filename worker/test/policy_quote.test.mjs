@@ -56,6 +56,22 @@ test('parseMinutes quotes where participants judged the policy path', () => {
   assert.equal(parseMinutes(STMT), null);   // a statement is not minutes
 });
 
+// the minutes as published in 2026: the first "participants" sentence about policy was about financial stability, not rates
+test('parseMinutes skips a financial-stability sentence and quotes the outlook for policy', () => {
+  const html = `<html><body><p>Minutes of the Federal Open Market Committee, October 27-28, 2026</p>
+<p>Several participants stressed that monetary policy was not the appropriate tool to address financial stability risks directly, though a couple of participants noted that monetary policy implementation choices could influence the nonbank sector.</p>
+<p>With regard to the outlook for monetary policy in the months ahead, almost all participants judged that further action to raise the target range for the federal funds rate would likely be appropriate.</p></body></html>`;
+  const q = parseMinutes(html);
+  assert.match(q, /^With regard to the outlook for monetary policy/);
+  assert.ok(!/financial stability/.test(q));
+});
+
+test('parseMinutes gives no quote when no sentence is about rates', () => {
+  const html = `<html><body><p>Minutes of the Federal Open Market Committee, October 27-28, 2026</p>
+<p>Several participants stressed that monetary policy was not the appropriate tool to address financial stability risks directly.</p></body></html>`;
+  assert.equal(parseMinutes(html), null);
+});
+
 test('minutesUrl points at the meeting date', () => {
   assert.equal(minutesUrl('2026-10-28'), 'https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm');
 });

@@ -101,7 +101,9 @@ const quote = (s, max = 300) => {
   if (!t) return null;
   if (t.length <= max) return t;
   const cut = t.slice(0, max), end = cut.lastIndexOf(' ');
-  return (end > 40 ? cut.slice(0, end) : cut).replace(/[,;:]$/, '') + '\u2026';
+  // a cut quote ends at a whole word, never on a small word that hangs ("unchanged at\u2026")
+  const body = (end > 40 ? cut.slice(0, end) : cut).replace(/[\s,;:]+(?:at|of|to|in|for|with|and|or|the|a|an|as|by|on|from|that|which|than|its|their|was|were|is|are|be)$/i, '').replace(/[,;:]$/, '');
+  return body + '\u2026';
 };
 // the statement's forward guidance: the sentences that say what the Committee will watch or do next
 export function parseGuidance(html) {
@@ -116,19 +118,31 @@ export function parseGuidance(html) {
   const fut = sentences(body).filter(s => /\bwill\b/i.test(s) && /\b(committee|policy|inflation|target range|rate)\b/i.test(s) && !/decided to (raise|lower|maintain)|approved the following/i.test(s));
   return fut.length ? quote(fut.slice(0, 2).map(s => s.trim()).join(' ')) : null;
 }
-// the latest minutes: the sentences where participants judged the policy path
+// the latest minutes: the sentences where participants judged the path of policy (13 Dec: the first match was a financial-stability sentence,
+// which said nothing about rates, and it was cut mid-word). Each sentence is scored, so the outlook for policy wins over side remarks,
+// and a page with no policy sentence gives no quote rather than an unrelated one.
 export function parseMinutes(html) {
   const txt = plain(html);
   if (!/minutes of the federal open market committee/i.test(txt)) return null;
   const pick = [];
   for (const s of sentences(txt)) {
-    const t = s.trim();
-    if (!/participants/i.test(t) || !/target range|policy|federal funds rate|further (?:increase|hike|reduction|cut)/i.test(t)) continue;
-    if (!/judged|assessed|appropriate|likely|expect|noted|saw|viewed/i.test(t)) continue;
-    if (!pick.includes(t)) pick.push(t);
-    if (pick.length === 2) break;
+    const t = s.trim().replace(/\s+/g, ' ');
+    if (!/participants/i.test(t) || !/target range|policy (?:stance|path|rate)|federal funds rate|further (?:action|increase|hike|reduction|cut)/i.test(t)) continue;
+    if (!/judged|assessed|appropriate|likely|expect|noted|saw|viewed|indicated|favored/i.test(t)) continue;
+    if (pick.some(x => x.t === t)) continue;
+    let sc = 0;
+    if (/outlook for monetary policy|months ahead/i.test(t)) sc += 2;
+    if (/outlook for monetary policy|months ahead|policy rate path|further (?:action|increase|tightening)/i.test(t)) sc += 3;
+    if (/likely (?:be )?appropriate|appropriate (?:policy|stance|to)|judged/i.test(t)) sc += 2;
+    if (/financial stability|nonbank|leverage|supervisory|regulat|balance sheet|implementation/i.test(t)) sc -= 5;
+    pick.push({ t, sc });
   }
-  return pick.length ? quote(pick.join(' '), 340) : null;
+  pick.sort((a, b) => b.sc - a.sc);
+  const top = pick.filter(x => x.sc > 0);   // nothing about rates: no quote, never a sentence about something else
+  if (!top.length) return null;
+  let out = top[0].t;
+  for (const x of top.slice(1)) { if (out.length >= 200) break; out += ' ' + x.t; }
+  return quote(out, 300);
 }
 const WORD = { hike: 'a hike', cut: 'a cut', hold: 'no change' };
 export function voteText(v) {
