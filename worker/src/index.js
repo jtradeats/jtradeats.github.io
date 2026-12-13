@@ -17,7 +17,7 @@ import { LG_KV, newLedger, fromKv as ledgerFromKv, recordLedger, applyLedger, pr
 import { buildAlerts, filterAlerts, filterPrefs, PREF_KINDS, REM_MENU, reminderIdsDue, testAlert, marketAlerts } from './alerts.js';   // the alerts, decided here instead of in each open page (plan P8.34)
 import { checkKey, getVapid, validEndpoint, saveSub, dropSub, loadSubs, loadTests, recordTest, sendAll, pushNew, anyUnsent, pushHealth, loadPrefs, savePrefs } from './push.js';   // Web Push to the phone (plan P8.34 stages 3 and 4)
 import { loadSettings, saveSettings, applySettings, remindWanted, wantedMins, listDevices, epOf, deviceId, REMIND_MINS } from './pushctl.js';   // push control center: master switch, reminder choices, device list (25 Nov)
-import { POLICY_KV, SERIES_U, SERIES_L, decisionList, computeFacts, parseVotes, statementUrl, policyBackdrop, policyIssues } from './policy.js';   // the policy backdrop built from FRED and the FOMC schedule (plan P8.9)
+import { POLICY_KV, SERIES_U, SERIES_L, decisionList, computeFacts, parseVotes, parseGuidance, parseMinutes, statementUrl, minutesUrl, policyBackdrop, policyIssues } from './policy.js';   // the policy backdrop built from FRED, the FOMC schedule and the Fed's own statement and minutes (plan P8.9)
 import { SPEC as OFF_SPEC, SERIES as OFF_SERIES, parseFredCsv, parseFredJson, fredApiUrl, eiaApiUrl, parseEiaJson, applyOfficial, markPending, VINTAGE_SERIES, fredVintageUrl, parseFredVintage, fredAsOfUrl, histNumbers, HIST_MIN_AGE } from './official.js';
 import { SYNC_KEY, runBls, runFred, runTreasury, runProvider, mergeSchedule, diffSchedules, syncIssues, syncSummary, dueSources } from './schedule_sync.js';   // nightly schedule sync (plan P2, P3)
 import { getFeed, getFeeds, pollFeedsBg, feedHealth, feedWindow, CHANNELS } from './feed.js';   // the FinancialJuice wire via the Telegram mirror (plan 1.5; Walter Bloomberg was retired on 24 Nov)
@@ -602,8 +602,8 @@ async function wakeRefresh(env, sch, at) {   // after a full tick or a quiet tic
   if (env && env.FRED_KEY) {   // policyDaily's own early returns (trim.js policyIdleUntil)
     await policySeed(env);
     const f = policySt.facts, d = f && f.decision, vt = policySt.vote;
-    pu = policyIdleUntil({ hasKey: true, running: policySt.running, facts: f, retry: policyRetry(at), pending: !!(f && policyPending(sch, at)), daily: POLICY_DAILY,
-      retryAt: d && d.reflected && vt && vt.d === d.d && vt.v == null && vt.tries < 4 ? vt.at + 6 * 3600e3 : Infinity });
+    pu = policyIdleUntil({ hasKey: true, running: policySt.running, facts: f, retry: policyRetry(at), pending: !!(f && policyPending(sch, at)), mins: policyMinutesDue(sch, at), daily: POLICY_DAILY,
+      retryAt: d && d.reflected && vt && vt.d === d.d && (vt.v == null || vt.q === undefined) && vt.tries < 4 ? vt.at + 6 * 3600e3 : Infinity });
   }
   const until = wakeUntil({ events: sch.events, at, nearBefore: CAL_NEAR[0], nearAfter: CAL_NEAR[1], remMs: remHorizonMs(REMIND_MINS), policyUntil: pu });
   const cur = (wakeSt.rec && wakeValid(wakeSt.rec, sig, day, at)) ? wakeSt.rec : await wakeRead(env);
@@ -919,35 +919,64 @@ async function keepSave(env, now) {
 // Runs once a day from the 2-minute poller (on a tick that builds nothing else, so it has its own CPU) and, on a decision day, from the first calendar build after the
 // decision time (at most every 10 minutes) until FRED's series shows the decision. One KV key, written when the facts change or the day turns (at most 2 a day).
 const POLICY_GAP = 10 * 60000, POLICY_DAILY = 23 * 3600e3;
-const policySt = { facts: null, vote: null, seeded: false, tryAt: 0, running: false, err: null, kvSig: '', okAt: 0 };
+const policySt = { facts: null, vote: null, mins: null, seeded: false, tryAt: 0, running: false, err: null, kvSig: '', okAt: 0 };
 async function policySeed(env) {
   if (policySt.seeded) return;
   policySt.seeded = true;
   if (!(env && env.MARKET_KV)) return;
-  try { const r = await env.MARKET_KV.get(POLICY_KV, 'json'); if (r && r.facts) { policySt.facts = r.facts; policySt.vote = r.vote || null; policySt.kvSig = JSON.stringify({ ...r.facts, at: 0 }) + JSON.stringify(r.vote || null); } } catch (_) { /* carry on without it */ }
+  try { const r = await env.MARKET_KV.get(POLICY_KV, 'json'); if (r && r.facts) { policySt.facts = r.facts; policySt.vote = r.vote || null; policySt.mins = r.mins || null; policySt.kvSig = JSON.stringify({ ...r.facts, at: 0 }) + JSON.stringify(r.vote || null) + JSON.stringify(r.mins || null); } } catch (_) { /* carry on without it */ }
 }
 const policyDecs = sch => decisionList(POLICY_CFG, sch.events);
 const policyVote = () => (policySt.facts && policySt.facts.decision && policySt.vote && policySt.vote.d === policySt.facts.decision.d ? policySt.vote.v : null);
+// the Fed's own path words, for the backdrop: the statement's guidance and the latest minutes (13 Dec)
+const policyQuote = () => {
+  const vt = policySt.vote, m = policySt.mins;
+  const stmt = vt && vt.d && vt.q ? { d: vt.d, text: vt.q } : null, mins = m && m.d && m.text ? { d: m.d, text: m.text } : null;
+  return stmt || mins ? { stmt, mins } : null;
+};
+// the latest minutes event that has passed, and the decision it reports on
+const lastMinutes = (sch, now = Date.now()) => {
+  const ev = (sch.events || []).filter(e => e.k === 'minutes' && !e.hol && e.t <= now).pop();
+  if (!ev) return null;
+  const dec = policyDecs(sch).filter(x => x.d < ev.d).pop();
+  return dec ? { ev, dec } : null;
+};
+// the minutes for the last reported meeting are missing (or the page could not be read: try again 4 times, 6 hours apart)
+function policyMinutesDue(sch, now) {
+  const lm = lastMinutes(sch, now);
+  if (!lm) return false;
+  const m = policySt.mins;
+  if (!m || m.d !== lm.dec.d) return true;
+  return m.text == null && m.tries < 4 && now - m.at > 6 * 3600e3;
+}
 async function runPolicy(env) {
   const key = env && env.FRED_KEY;
   if (!key) return false;
-  const now = Date.now();
+  const now = Date.now(), sch = schedule(now);
   policySt.tryAt = now;
   try {
     const since = new Date(now - 800 * 864e5).toISOString().slice(0, 10);
     const [U, L] = await Promise.all([SERIES_U, SERIES_L].map(sr => fredApiGet(fredApiUrl(sr, key, since)).then(parseFredJson)));
-    const f = computeFacts(U, L, policyDecs(schedule(now)), now, nyDate(now));
+    const f = computeFacts(U, L, policyDecs(sch), now, nyDate(now));
     if (!f) throw new Error('the target-range series is too short to read');
-    // the vote: from the Fed's statement page for the last decision, once the series shows it; a page that cannot be read is tried again later (4 times at most, 6 hours apart), never guessed
+    // the vote and the guidance: from the Fed's statement page for the last decision, once the series shows it; a page that cannot be read is tried again later
+    // (4 times at most, 6 hours apart), never guessed. The guidance is quoted so the backdrop says where the Fed said it was going, not only what it did.
     let vt = policySt.vote && f.decision && policySt.vote.d === f.decision.d ? policySt.vote : null;
-    if (f.decision && f.decision.reflected && (!vt || (vt.v == null && vt.tries < 4 && now - vt.at > 6 * 3600e3))) {
-      let v = null;
-      try { v = parseVotes(await get(statementUrl(f.decision.d), { Accept: 'text/html' }, 8000)); } catch (_) { /* the page is not reachable: no vote sentence */ }
-      vt = { d: f.decision.d, v, at: now, tries: (vt ? vt.tries : 0) + 1 };
+    if (f.decision && f.decision.reflected && (!vt || (vt.v == null && vt.tries < 4 && now - vt.at > 6 * 3600e3) || vt.q === undefined)) {
+      let html = null, v = null, q = null;
+      try { html = await get(statementUrl(f.decision.d), { Accept: 'text/html' }, 8000); v = parseVotes(html); q = parseGuidance(html); } catch (_) { /* the page is not reachable: no vote or guidance sentence */ }
+      vt = { d: f.decision.d, v, q, at: now, tries: (vt ? vt.tries : 0) + 1 };
+    }
+    // the minutes: three weeks after the decision; one read per meeting, retried 4 times at most, 6 hours apart, and the quote is verbatim
+    if (policyMinutesDue(sch, now)) {
+      const lm = lastMinutes(sch, now), cur = policySt.mins;
+      let text = null;
+      try { text = parseMinutes(await get(minutesUrl(lm.dec.d), { Accept: 'text/html' }, 8000)); } catch (_) { /* not reachable: no quote this run */ }
+      policySt.mins = { d: lm.dec.d, at: now, text, tries: (cur && cur.d === lm.dec.d ? cur.tries : 0) + 1 };
     }
     policySt.facts = f; policySt.vote = vt; policySt.err = null; policySt.okAt = now;
-    const sig = JSON.stringify({ ...f, at: 0 }) + JSON.stringify(vt);
-    if (sig !== policySt.kvSig && env.MARKET_KV) { await env.MARKET_KV.put(POLICY_KV, JSON.stringify({ facts: f, vote: vt })); policySt.kvSig = sig; }
+    const sig = JSON.stringify({ ...f, at: 0 }) + JSON.stringify(vt) + JSON.stringify(policySt.mins || null);
+    if (sig !== policySt.kvSig && env.MARKET_KV) { await env.MARKET_KV.put(POLICY_KV, JSON.stringify({ facts: f, vote: vt, mins: policySt.mins })); policySt.kvSig = sig; }
     return true;
   } catch (e) { policySt.err = redact(e.message).slice(0, 200); return false; }
 }
@@ -963,12 +992,12 @@ function policyLazy(env, ctx, sch, now) {
   if (ctx) ctx.waitUntil(p);
 }
 // the statement could not be read last time: ask again, 6 hours apart (the expression policyDaily held inline until 29 Nov; the trim's wake check in wakeRefresh needs the same answer)
-const policyRetry = at => { const vt = policySt.vote; return !!(policySt.facts && policySt.facts.decision && policySt.facts.decision.reflected && (!vt || vt.d !== policySt.facts.decision.d || (vt.v == null && vt.tries < 4 && at - vt.at > 6 * 3600e3))); };
+const policyRetry = at => { const vt = policySt.vote; return !!(policySt.facts && policySt.facts.decision && policySt.facts.decision.reflected && (!vt || vt.d !== policySt.facts.decision.d || vt.q === undefined || (vt.v == null && vt.tries < 4 && at - vt.at > 6 * 3600e3))); };
 async function policyDaily(env, sch, at) {
   if (!(env && env.FRED_KEY) || policySt.running) return;
   await policySeed(env);
   const retry = policyRetry(at);
-  if (policySt.facts && at - policySt.facts.at < POLICY_DAILY && !policyPending(sch, at) && !retry) return;
+  if (policySt.facts && at - policySt.facts.at < POLICY_DAILY && !policyPending(sch, at) && !retry && !policyMinutesDue(sch, at)) return;   // the minutes have their own due time (13 Dec)
   const b = await beats(env);
   if (b && b.policy_try && Date.now() - b.policy_try < POLICY_GAP) return;   // another isolate tried a moment ago
   await beat(env, 'policy_try', Date.now());
@@ -1077,7 +1106,7 @@ async function getCalendar(env, ctx, opts = {}) {
   const lagNew = lagDetect(o.events, liveAc, now);
   if (lagNew.length) { const lw = recordLag(env, lagNew); if (ctx) ctx.waitUntil(lw); }
   o.issues.push(...off.issues);
-  const decs = policyDecs(sch), nIso = nyDate(now), pb = policyBackdrop(policySt.facts, decs, now, nIso, policyVote());
+  const decs = policyDecs(sch), nIso = nyDate(now), pb = policyBackdrop(policySt.facts, decs, now, nIso, policyVote(), policyQuote());
   const backdrop = pb && pb.checked >= String(INDICATORS.backdrop.asof) ? pb : INDICATORS.backdrop;   // built facts beat the file's text only when they are the newer of the two (the file stays the fallback)
   o.issues.push(...policyIssues(policySt.facts, decs, now, nIso, INDICATORS.fams_reviewed, !!(env && env.FRED_KEY)));
   if (off.wire && off.wire.length && recordConfirms(wireSt.memo, off.wire, now)) wireSt.dirty = true;   // wire against official: the agree and disagree log
@@ -1118,7 +1147,7 @@ async function getCalendar(env, ctx, opts = {}) {
       checked: a.checked, issues: all.slice(0, 25) },
     events: o.events,
   };
-  if (debug) out.debug = { gaps: gaps.slice(0, 60), backfill: bfSt, history: { ...histSt, tried: Object.keys(histSt.tried).length }, officialKv: { seeded: offKv.seeded, savedAt: offKv.savedAt || null }, policy: { ...policyHealth(env), facts: policySt.facts, vote: policySt.vote, using: pb ? (backdrop === pb ? 'built' : 'file (newer than the facts)') : 'file (no facts)' }, replaced: repl.slice(0, 40), first: Object.fromEntries(Object.entries(firstSt.mem.rows).slice(-40)), fair: { n: (feedState.events || []).length, sample: (feedState.events || []).slice(0, 3), titles: (feedState.events || []).map(r => r.title + ' ' + etD(r.t)).slice(0, 80) },
+  if (debug) out.debug = { gaps: gaps.slice(0, 60), backfill: bfSt, history: { ...histSt, tried: Object.keys(histSt.tried).length }, officialKv: { seeded: offKv.seeded, savedAt: offKv.savedAt || null }, policy: { ...policyHealth(env), facts: policySt.facts, vote: policySt.vote, mins: policySt.mins, using: pb ? (backdrop === pb ? 'built' : 'file (newer than the facts)') : 'file (no facts)' }, replaced: repl.slice(0, 40), first: Object.fromEntries(Object.entries(firstSt.mem.rows).slice(-40)), fair: { n: (feedState.events || []).length, sample: (feedState.events || []).slice(0, 3), titles: (feedState.events || []).map(r => r.title + ' ' + etD(r.t)).slice(0, 80) },
     fv: { n: (fvState.events || []).length, week: (fvState.events || []).filter(r => r.t > now - 864e5 && r.t < now + 4 * 864e5).map(r => `${etD(r.t)} ${r.title} | fc ${r.fc} pv ${r.pv} ac ${r.ac}`).slice(0, 60) },
     official: { via: offState.via, error: offState.err, errors: offState.errList || [], lastRun: offState.lastRun || null, skipped: off.skipped, awaiting: pend, vintages: Object.fromEntries(Object.entries(offState.V || {}).map(([k, m]) => [k, Object.fromEntries([...m].slice(-4))])), series: Object.fromEntries(Object.entries(offState.M || {}).map(([k, m]) => { const d = [...m.keys()].sort().pop(); return [k, { rows: m.size, lastObs: d, last: m.get(d) }]; })) }, unmatched: o.unmatched,
     wire: { feed: fw.status, window: fw.posts.length, newest: fw.posts[0] ? fw.posts[0].t : null, unmatchedMacro: wr.unmatched, rows: wireSt.memo.rows } };

@@ -19,9 +19,9 @@
    ],
    "lead": "Inflation: a hotter number is the hawkish surprise.",
    "up": {
-    "macro": "Price or wage pressure is running hotter than economists expected. If it is a core measure, inflation looks broader and stickier than hoped.",
-    "stocks": "Usually negative. Higher yields and a stronger dollar tend to hit rate-sensitive growth hardest, which means Nasdaq-heavy NQ more than the Dow.",
-    "fed": "Raises the odds of tighter policy or pushes any easing further out. The 2-year yield is the quickest read."
+    "macro": "Price or wage pressure is hotter than expected. In a core measure, inflation looks broader and stickier.",
+    "stocks": "Usually negative. Higher yields and a stronger dollar hit rate-sensitive growth hardest, NQ more than the Dow.",
+    "fed": "Raises the odds of tighter policy or pushes easing further out. The 2-year yield is the quickest read."
    },
    "eq": {
     "macro": "Inflation is tracking expectations, so the current policy path is not challenged.",
@@ -29,7 +29,7 @@
     "fed": "Little change to rate odds."
    },
    "down": {
-    "macro": "Price or wage pressure is cooler than expected, which takes some pressure off the Fed.",
+    "macro": "Price or wage pressure is cooler than expected, easing pressure on the Fed.",
     "stocks": "Usually positive, especially for growth and small caps, as yields and the dollar ease.",
     "fed": "Lowers the odds of tighter policy and brings easing closer."
    }
@@ -43,7 +43,7 @@
    "lead": "Jobs: while inflation is the Fed's main worry, a stronger number is the hawkish surprise (see the policy backdrop).",
    "up": {
     "macro": "More hiring than expected. The labour market is tighter than thought, which supports wages and spending.",
-    "stocks": "Mixed. Strong jobs are good for earnings, but when inflation is the worry they often lift yields and the dollar and can weigh on stocks, NQ especially.",
+    "stocks": "Mixed. Strong jobs help earnings, but with inflation the worry they lift yields and the dollar, which weighs on stocks, NQ especially.",
     "fed": "Raises the odds of tighter policy or delays easing, because a tight labour market keeps wage pressure alive."
    },
    "eq": {
@@ -251,9 +251,9 @@
    "time": "08:30",
    "per": "m",
    "dir": "infl",
-   "what": "The Consumer Price Index tracks how much prices changed for a basket of things households buy, such as rent, food, fuel and cars. The Bureau of Labor Statistics publishes it monthly. Markets watch the month-on-month change and the core figure that strips out food and energy.",
-   "why": "It is the main inflation reading the Fed reacts to. A number above forecast raises the odds of tighter policy and tends to push yields and the dollar up; a number below forecast does the opposite.",
-   "watch": "Core month-on-month first, then the headline, then shelter. The first print is the one that moves the market.",
+   "what": "A monthly BLS measure of price changes for household goods and services, such as rent, food, fuel and cars. Markets watch the month-on-month change and the core figure, which strips out food and energy.",
+   "why": "The main inflation reading the Fed reacts to. Above forecast raises the odds of tighter policy and tends to lift yields and the dollar; below forecast does the opposite.",
+   "watch": "Core month-on-month first, then the headline, then shelter. The first print moves the market.",
    "fam": "infl",
    "rows": [
     {
@@ -314,8 +314,8 @@
      ]
     }
    ],
-   "what": "The Producer Price Index measures the prices domestic producers get for what they sell: goods, services and construction. The Bureau of Labor Statistics publishes it monthly, usually the day after or within a few days of CPI.",
-   "why": "It shows price pressure earlier in the supply chain. It does not map one-for-one onto CPI or PCE, but a big surprise can move rate expectations and it feeds analysts' PCE forecasts.",
+   "what": "A monthly BLS measure of prices producers get for goods, services and construction, usually within a few days of CPI.",
+   "why": "Shows price pressure earlier in the supply chain. It does not map onto CPI or PCE, but a big surprise can move rate expectations.",
    "watch": "The headline against forecast, the core measure, and revisions to the prior months (PPI is revised for up to four months).",
    "sync": {
     "src": "bls",
@@ -330,8 +330,8 @@
    "time": "08:30",
    "per": "m",
    "dir": "grow",
-   "what": "The monthly jobs report from the Bureau of Labor Statistics: how many jobs the economy added, the unemployment rate and average hourly earnings. It normally comes out on the first Friday of the month.",
-   "why": "It is the biggest regular read on the labour market, which the Fed weighs against inflation. Strong jobs with hot wages can lift yields; a weak print can raise rate-cut hopes, though a very weak one can also read as recession risk.",
+   "what": "The monthly BLS jobs report: jobs added, the unemployment rate and average hourly earnings, normally on the first Friday of the month.",
+   "why": "The biggest regular read on the labour market, which the Fed weighs against inflation. Strong jobs with hot wages can lift yields; a very weak print can read as recession risk.",
    "watch": "The headline job count, the unemployment rate, wage growth, and revisions to the two prior months.",
    "dow": [
     5,
@@ -383,8 +383,8 @@
    "time": "08:30",
    "per": "w",
    "dir": "claims",
-   "what": "The number of people who filed for unemployment benefits for the first time in the latest week, published by the Department of Labor every Thursday. In weeks with a Thursday holiday the release moves to Wednesday.",
-   "why": "It is the fastest weekly signal of layoffs. A rising trend suggests the labour market is softening; the level is low by historical standards, so the direction over several weeks matters more than one print.",
+   "what": "The number of people who filed for unemployment benefits for the first time in the latest week, published every Thursday (Wednesday after a Thursday holiday).",
+   "why": "The fastest weekly signal of layoffs. A rising trend suggests the labour market is softening; the level is low by historical standards, so the trend over weeks matters more than one print.",
    "watch": "The headline against forecast, the four-week average, and continuing claims (people still receiving benefits).",
    "dow": [
     4,
@@ -416,9 +416,9 @@
    "time": "14:00",
    "per": "q8",
    "dir": "none",
-   "what": "The Federal Open Market Committee announces its interest-rate decision and a written statement at 2:00 pm New York time on the second day of each meeting. The chair's press conference follows at 2:30 pm. Some meetings also publish the Summary of Economic Projections (the dot plot).",
-   "why": "It sets the policy rate. The wording of the statement, the vote split and the press conference often move markets more than the decision itself, because the decision is usually priced in beforehand.",
-   "watch": "Any change in the statement wording, the dissents, the dot plot at the March, June, September and December meetings, and the tone of the 14:30 press conference. Expect large, fast swings between 14:00 and 15:00 ET.",
+   "what": "The FOMC announces its rate decision and a statement at 2:00 pm New York time on the second day of a meeting, then the chair's press conference at 2:30 pm. Some meetings also publish the dot plot.",
+   "why": "It sets the policy rate. The statement wording, the vote split and the press conference often move markets more than the decision, which is usually priced in beforehand.",
+   "watch": "Any change in the wording, the dissents, the dot plot at the March, June, September and December meetings, and the tone of the press conference. Expect fast swings between 14:00 and 15:00 ET.",
    "dow": [
     3,
     2
@@ -493,9 +493,9 @@
    "time": "14:00",
    "per": "q8",
    "dir": "none",
-   "what": "A fuller account of what the committee discussed at its last meeting, published three weeks after the policy decision (not one month) at 14:00 New York time.",
-   "why": "It adds colour on how divided the committee was and how close it came to a different decision. It rarely changes the rate outlook on its own, but it can move yields when the discussion is more hawkish or dovish than the statement suggested.",
-   "watch": "Language about inflation risks, the pace of balance-sheet reduction, and how many members favoured another outcome.",
+   "what": "A fuller account of the last meeting, published three weeks after the decision (not one month) at 14:00 New York time.",
+   "why": "It shows how divided the committee was and how close it came to a different decision. It rarely changes the rate outlook alone, but can move yields when the tone differs from the statement.",
+   "watch": "Language about inflation risks, the pace of balance-sheet run-off, and how many members favoured another outcome.",
    "dow": [
     3
    ],
@@ -561,8 +561,8 @@
    "time": "08:30",
    "per": "m",
    "dir": "grow",
-   "what": "The broadest measure of US economic output, from the Bureau of Economic Analysis. Each quarter has three estimates: advance, second and third. The advance estimate is the one that moves markets; the later two are revisions.",
-   "why": "It shows whether the economy is expanding or contracting. Markets care most about the surprise against forecast in the advance print and about the consumer spending and price components.",
+   "what": "The broadest measure of US output, from the BEA. Each quarter has three estimates; the advance one moves markets, the later two are revisions.",
+   "why": "Shows whether the economy is expanding or contracting. Markets care most about the advance print's surprise, plus the consumer spending and price components.",
    "watch": "Growth against forecast, consumer spending, the GDP price index, and for revisions, how far the number moved.",
    "dow": [
     3,
@@ -594,8 +594,8 @@
    "time": "08:30",
    "per": "m",
    "dir": "infl",
-   "what": "The Bureau of Economic Analysis's monthly report on personal income, spending and the PCE price index. The PCE price index is the inflation measure the Fed targets, at 2%.",
-   "why": "Because it is the Fed's preferred gauge, a surprise in core PCE can shift rate expectations. CPI and producer prices released earlier in the month usually let analysts forecast it closely, so surprises are smaller than for CPI.",
+   "what": "The BEA's monthly report on personal income, spending and the PCE price index, the inflation measure the Fed targets at 2%.",
+   "why": "The Fed's preferred gauge, so a core surprise can shift rate expectations. CPI and producer prices earlier in the month let analysts forecast it closely, so surprises are smaller.",
    "watch": "Core PCE month-on-month and year-on-year, plus spending and income growth.",
    "dow": [
     3,
@@ -636,8 +636,8 @@
    "time": "10:00",
    "per": "m",
    "dir": "grow",
-   "what": "A monthly survey of purchasing managers at US factories, published by the Institute for Supply Management on the first business day of the month at 10:00 am New York time. A reading above 50 means the sector is expanding.",
-   "why": "It is one of the earliest monthly reads on the economy. The new orders, employment and prices-paid components feed growth and inflation views.",
+   "what": "A monthly survey of purchasing managers at US factories, on the first business day of the month at 10:00 am New York time. Above 50 means expansion.",
+   "why": "One of the earliest monthly reads on the economy. New orders, employment and prices paid feed growth and inflation views.",
    "watch": "The headline against 50 and against forecast, new orders, and the prices-paid sub-index.",
    "rows": [
     {
@@ -674,8 +674,8 @@
    "time": "10:00",
    "per": "m",
    "dir": "grow",
-   "what": "The matching survey for the services sector, which is most of the US economy, published on the third business day of the month at 10:00 am New York time. A reading above 50 means expansion.",
-   "why": "Services drive the bulk of jobs and spending, so a surprise here can move yields and the dollar. The prices and employment sub-indexes get attention too.",
+   "what": "The services survey, on the third business day of the month at 10:00 am New York time. Above 50 means expansion.",
+   "why": "Services are most of the economy, so a surprise here can move yields and the dollar. The prices and employment sub-indexes matter too.",
    "watch": "The headline against 50 and forecast, business activity, and the prices index.",
    "rows": [
     {
@@ -726,8 +726,8 @@
      ]
     }
    ],
-   "what": "S&P Global's survey of purchasing managers at US factories. The final reading comes on the first business day of the month and revises the flash estimate published a week or so earlier. Above 50 means expansion.",
-   "why": "It is an early read on factory activity. The final print usually moves markets little unless it differs a lot from the flash, because ISM follows at 10:00.",
+   "what": "S&P Global's factory survey. The final reading comes on the first business day of the month and revises the flash estimate. Above 50 means expansion.",
+   "why": "An early read on factories. The final usually moves markets little unless it differs a lot from the flash, because ISM follows at 10:00.",
    "watch": "The gap to the flash reading, new orders, and prices.",
    "sync": {
     "src": "provider",

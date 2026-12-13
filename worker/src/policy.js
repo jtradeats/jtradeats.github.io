@@ -85,6 +85,44 @@ export function parseVotes(html) {
   return n ? { n, dirs } : null;
 }
 export const statementUrl = d => `https://www.federalreserve.gov/newsevents/pressreleases/monetary${d.replace(/-/g, '')}a.htm`;
+export const minutesUrl = d => `https://www.federalreserve.gov/monetarypolicy/fomcminutes${d.replace(/-/g, '')}.htm`;
+
+// ---- the Fed's own words on the path ahead (13 Dec) ----
+// The backdrop said what the Fed did, not where it said it was going. It now quotes the Fed: the forward-looking sentences of the statement, and the latest minutes.
+// Verbatim only, cut to a short length: no paraphrase, no inference of hike or cut odds beyond what the Fed wrote.
+const plain = h => dec(String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const sentences = s => s.match(/[^.!?]+(?:[.!?]+|$)/g) || [];
+const quote = (s, max = 300) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max), end = cut.lastIndexOf(' ');
+  return (end > 40 ? cut.slice(0, end) : cut).replace(/[,;:]$/, '') + '\u2026';
+};
+// the statement's forward guidance: the sentences that say what the Committee will watch or do next
+export function parseGuidance(html) {
+  const txt = plain(html);
+  if (!/target range/i.test(txt)) return null;
+  const body = txt.split(/Voting for the monetary policy action/i)[0];   // the boilerplate after the vote is not guidance
+  const keys = [/in determining the (?:size|extent|timing)[^.]*\./i, /(?:extent|pace) and timing[^.]*\./i, /will (?:continue to )?(?:monitor|assess)[^.]*\./i, /prepared to adjust[^.]*\./i];
+  const pick = [];
+  for (const s of sentences(body)) for (const k of keys) if (k.test(s) && !pick.includes(s)) { pick.push(s.trim()); break; }
+  return pick.length ? quote(pick.slice(0, 2).join(' ')) : null;
+}
+// the latest minutes: the sentences where participants judged the policy path
+export function parseMinutes(html) {
+  const txt = plain(html);
+  if (!/minutes of the federal open market committee/i.test(txt)) return null;
+  const pick = [];
+  for (const s of sentences(txt)) {
+    const t = s.trim();
+    if (!/participants/i.test(t) || !/target range|policy|federal funds rate|further (?:increase|hike|reduction|cut)/i.test(t)) continue;
+    if (!/judged|assessed|appropriate|likely|expect|noted|saw|viewed/i.test(t)) continue;
+    if (!pick.includes(t)) pick.push(t);
+    if (pick.length === 2) break;
+  }
+  return pick.length ? quote(pick.join(' '), 340) : null;
+}
 const WORD = { hike: 'a hike', cut: 'a cut', hold: 'no change' };
 export function voteText(v) {
   if (!v) return '';
@@ -104,12 +142,13 @@ const key = s => { const m = /last move:\s*(hike|cut|none)/i.exec(s || ''); retu
 
 // The backdrop the page shows. A decision whose time has passed and that the series does not show yet is never shown as the old range (R62).
 // decs: decisionList(); facts: computeFacts() (as stored); vote: the parsed statement for facts.decision, or null.
-export function policyBackdrop(facts, decs, now, nowIso, vote) {
+export function policyBackdrop(facts, decs, now, nowIso, vote, quotes) {
   if (!facts || !facts.decision) return null;
   const latest = [...decs].filter(x => x.t <= now).pop();
   if (!latest) return null;
+  const q = quotes || {};
   const pending = latest.d > facts.decision.d || !facts.decision.reflected;
-  const checked = facts.checked, src = 'Federal Reserve target range (FRED DFEDTARU and DFEDTARL) and the FOMC schedule' + (vote ? '; vote from the Fed statement' : '');
+  const checked = facts.checked, src = 'Federal Reserve target range (FRED DFEDTARU and DFEDTARL) and the FOMC schedule' + (vote ? '; vote from the Fed statement' : '') + (q.stmt || q.mins ? '; background quoted from the Fed statement and minutes' : '');
   // (10 Dec) say WHY it is pending: FRED adds the range from a decision about a working day after it takes effect, so on the day after a decision the series still ends
   // on the old one. The old range itself is never printed (R62): it may no longer be the range, and this page does not guess.
   if (pending) return { asof: latest.d, checked, built: true, pending: latest.d, src, text: `The FOMC decision of ${dayShort(latest.d)} is not yet reflected in the Fed's target-range data, so no range is shown yet: FRED adds the range from a decision about a working day after it takes effect. See the Fed statement.` };
@@ -125,6 +164,9 @@ export function policyBackdrop(facts, decs, now, nowIso, vote) {
     if (f.change.range !== rg) s.push(`The target range is now ${rg}.`);   // a later change that no decision explains
   } else s.push(`The target range is ${rg}.`);
   if (vote) s.push(voteText(vote));
+  // the Fed's own words on where policy goes next: quoted, never summarised into a forecast
+  if (q.stmt && q.stmt.text) s.push(`The Fed statement says: \u201c${q.stmt.text}\u201d`);
+  if (q.mins && q.mins.text) s.push(`The latest minutes say: \u201c${q.mins.text}\u201d`);
   if (f.next) s.push(`Next decision: ${dayLong(f.next)}.`);
   return { asof: f.decision.d, checked, built: true, pending: null, src, text: s.join(' ') };
 }

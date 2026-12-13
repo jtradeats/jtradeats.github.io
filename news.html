@@ -2199,7 +2199,7 @@ const MW_LV=[['vix20','VIX','VIX above 20',20,1,1,'above 20'],['vix30','VIX','VI
 let mwOff={};try{mwOff=JSON.parse(LS.g(MW_LS,'{}'))||{}}catch(_){}
 const MW={mk:null,mkAt:0,wk:null,wkAt:0,act:{}};
 function mwFeed(d){MW.mk=d;MW.mkAt=d&&d.__cached?0:Date.now()}
-const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="phs">'+MW_LV.map(l=>'<label class="mwr"><input type="checkbox" data-mw="'+l[0]+'"'+(mwOff[l[0]]?'':' checked')+'>'+esc(l[2])+'</label>').join('')+'<div class="phm">Shown while the condition holds. This list hides them on this screen only. The phone gets each level once, when it starts, while <b>Market warnings</b> is on in the control center below.</div></div>';
+const MW_PANEL=()=>'<h4>Market warnings (top bar, this browser)</h4><div class="phs">'+MW_LV.map(l=>'<label class="mwr"><input type="checkbox" data-mw="'+l[0]+'"'+(mwOff[l[0]]?'':' checked')+'>'+esc(l[2])+'</label>').join('')+'<div class="phm">Shown while the condition holds. This list hides them on this screen only. With <b>Market warnings</b> on in the control center below, the phone gets an index level once when it starts and again at each market open while it holds (nothing while the market is closed); the other warnings once when they start.</div></div>';
 function mwChips(){
   const ok=t=>t&&Date.now()-t<9e5,src=[],out=[];
   if(ok(MW.mkAt)&&MW.mk){
@@ -2214,7 +2214,7 @@ function mwChips(){
       const x=l[5]===0?Math.abs(v):l[5]*v,t=l[5]===-1?-l[3]:l[3],ak=key+'|'+l[0];
       if(x>=t||(MW.act[ak]&&x>=t-MW_HY[rule])){MW.act[ak]=1;if(!best||l[4]>=best[4])best=l}else delete MW.act[ak];
     }
-    if(best)out.push({key,rule,sev:best[4],lv:best[0],d:v<0?'dn':'up',v,lab:rule==='FG'?'F&G':key,val:rule==='VIX'||rule==='VXN'?v.toFixed(1):f(v),tip:rule==='WK'?name+' '+f(v)+' vs week open':name+' '+f(v)+' \u00b7 '+best[6]});
+    if(best)out.push({key,rule,sev:best[4],lv:best[0],d:v<0?'dn':'up',v,lab:rule==='FG'?'F&G':key,val:rule==='VIX'||rule==='VXN'?v.toFixed(1):f(v),tip:rule==='WK'?name+' '+(v<0?'down ':'up ')+Math.abs(v).toFixed(1)+'% from the week open':name+' '+f(v)+' \u00b7 '+best[6]});
   }
   return out.sort((a,b)=>b.sev-a.sev);
 }
@@ -3643,7 +3643,7 @@ async function phoneDisable(){
   if(sub){try{await pushCall('/push/unsubscribe',LS.g(PK,''),{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}
   LS.s(PON,'0');paintPhone();
 }
-const PHONE_KINDS=[['fj','FinancialJuice posts'],['remind','Reminders before a high-impact release'],['release','Releases: actual vs forecast'],['fix','Corrections to a released figure'],['mw','Market warnings: the top bar\u2019s levels']]; /* the kinds the Worker can switch (plan P8.34 stage 4); the same five as PREF_KINDS in alerts.js. A test alert always arrives. */
+const PHONE_KINDS=[['fj','FinancialJuice posts'],['remind','Reminders before a high-impact release'],['release','Releases: actual vs forecast'],['fix','Corrections to a released figure'],['mw','Market warnings: the top bar\u2019s levels, again at each market open while one holds']]; /* the kinds the Worker can switch (plan P8.34 stage 4); the same five as PREF_KINDS in alerts.js. A test alert always arrives. */
 const REM_DEF=[15,5,0]; /* on until ticked more; the times on offer come from the Worker (remindMins, REMIND_MINS in pushctl.js), these three are what an older Worker offers */
 const remLabel=m=>m===0?'at the release':m%60===0?(m===60?'1 hour':m/60+' hours')+' before':m+' minutes before';
 const remOnAt=(j,m)=>{const v=(j.remind||{})[m];return typeof v==='boolean'?v:REM_DEF.includes(m)};
@@ -3823,8 +3823,8 @@ function showRelease(e){
     sc='<h4>What to expect</h4>'+(fam.lead?'<p class="lead">'+esc(fam.lead)+'</p>':'')+'<div class="scs">'+order.map(i=>{const x=fam[SCK[i]];
       return '<div class="sc'+(hit===i?' hit':'')+'"><h5>'+esc(lbl[i])+(hit===i?' · this is what happened':'')+'</h5><dl><dt>Macro</dt><dd>'+esc(x.macro)+'</dd><dt>Stocks</dt><dd>'+esc(x.stocks)+'</dd><dt>Fed</dt><dd>'+esc(x.fed)+'</dd></dl></div>'}).join('')+'</div>';
   }
-  /* The backdrop is hand-written, so it can go stale. Within 14 days it shows as written; 15 to 45 days it carries a warning; past 45 days
-     it is not shown at all (a missing line is better than a misleading one). Automatic refresh is planned with L1 (plan D93). */
+  /* A built backdrop refreshes by itself: the range from FRED, the dissent from the Fed statement, and the path words quoted from the statement and the latest
+     minutes. The hand-written fallback can still go stale: within 14 days it shows as written, 15 to 45 days it carries a warning, past 45 days it is not shown. */
   const bAge=d.backdrop&&d.backdrop.asof?Math.floor((NOW()-new Date((d.backdrop.checked||d.backdrop.asof)+'T12:00:00Z'))/864e5):null;   /* built facts carry the day the job last confirmed them; the hand-written one only its own date */
   const bTxt=d.backdrop?String(d.backdrop.text||'').replace(/\s*Edit this line[^.]*\./i,''):'';
   const bk=!d.backdrop?'':bAge!==null&&bAge>45?'<div class="bd"><b>Policy backdrop not shown:</b> the last one was written '+bAge+' days ago (<span>'+esc(fmtIso(d.backdrop.asof))+'</span>) and may no longer be true.</div>'

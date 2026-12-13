@@ -37,10 +37,11 @@ export function remHorizonMs(mins) {
 }
 
 // When would policyDaily (index.js) next have something to do, as far as the state tells? 0 = it has work now (or cannot tell): do not skip. Infinity = it never does anything (no FRED key).
-// p: { hasKey, running, facts, retry, pending, daily, retryAt }. The conditions are policyDaily's own early returns; retryAt is when a failed statement read becomes due again.
+// p: { hasKey, running, facts, retry, pending, mins, daily, retryAt }. The conditions are policyDaily's own early returns; retryAt is when a failed statement read
+// becomes due again; mins is true when the latest minutes quote is missing (13 Dec).
 export function policyIdleUntil(p) {
   if (!p || !p.hasKey) return Infinity;
-  if (p.running || !p.facts || p.retry || p.pending) return 0;
+  if (p.running || !p.facts || p.retry || p.pending || p.mins) return 0;
   let until = p.facts.at + p.daily;
   if (Number.isFinite(p.retryAt) && p.retryAt < until) until = p.retryAt;
   return until;

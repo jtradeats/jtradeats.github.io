@@ -62,7 +62,7 @@ Cloudflare dashboard, Workers & Pages, `market-dashboard`, Settings, Build: conn
 
 ## Calendar
 - `config/schedule.json`: official release dates and times (ET), one line per release. Tiers in `v`: official (omitted), `tent`, `prov`, `ref`, `rule`, `check`.
-- `config/indicators.json`: kinds, rows, provider title patterns, the hand-written "what to expect" text and the dated policy backdrop (source: the Fed's statements and FRED's target-range series). Edit the backdrop when the Fed's stance changes.
+- `config/indicators.json`: kinds, rows, provider title patterns, the hand-written "what to expect" text and the dated policy backdrop. The built backdrop refreshes itself (FRED target range, Fed statement vote and guidance, latest minutes); the file's backdrop is only the fallback.
 - `config/results.json`: numbers typed by hand (`ac`, `fc`, `pv`, revised flag). They win over the providers. Edit on GitHub; Cloudflare redeploys. Delete a line once `/calendar?debug=1` lists it under `replaced`.
 - Source ladder for a number: FRED and EIA (official, `src/official.js`) > the wire (FinancialJuice, `src/wire.js`, tagged `FJ`) > Forex Factory / Fair Economy (`src/feedpoll.js`) > Finviz (`src/fvcal.js`) > typed `results.json`; `src/ledger.js` and `src/keep.js` hold what a released row showed so it survives a provider dropping it.
 - `src/official.js`: actuals from FRED series for claims, payrolls, unemployment, earnings, CPI, PPI, retail sales, core PCE, GDP, JOLTS, ADP, home sales and the Philadelphia Fed index (`SPEC` lists the rows), plus EIA crude. ISM, S&P Global, Chicago PMI, Conference Board, durable goods, Treasury auctions and the Fed decision stay typed or come from the wire or Finviz.

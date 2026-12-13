@@ -16,6 +16,8 @@
 //   - a release report (jobs, CPI) is one alert for the whole report, not a second alert for rows whose actual arrives a few seconds later;
 //   - the page alerts "since I loaded"; here each kind has a freshness limit (TTL) and the client keeps the ids it has shown.
 
+import { etParts } from './schedule.js';   // New York time by arithmetic (the cash session of the index warnings)
+
 export const GROUP_MS = 120000, GROUP_SIM = 0.6, WH_CUT = 160;   // same values as the page
 export const REM = [15, 5, 0];                                   // minutes before a high-impact release: the defaults, and what the page's own toasts use
 export const REM_MENU = [60, 30, 15, 10, 5, 2, 0];               // every reminder time the phone can choose from (pushctl.js REMIND_MINS is this list); only REM is on until the user ticks more
@@ -144,7 +146,7 @@ function releaseAlerts(events, fams, seen, now, ttl = TTL) {   // actual vs fore
 // a FinancialJuice notification does not name its source (the app's icon already says where it comes from): the title is just "News", with a leading red exclamation mark
 // when the post carries the channel's red mark, and the post count for a story that was posted several times; the headline and text are in the body
 const fjTitle = a => (a.hot ? '\u2757 ' : '') + 'News' + (a.n > 1 ? ' \u00b7 ' + a.n + ' posts' : '');
-const withPush = a => ({ ...a, pt: a.kind === 'remind' ? tc(a.tag) : a.kind === 'fix' ? a.src.replace(/^Release/, 'Corrected') : a.kind === 'fj' ? fjTitle(a) : a.src, pb: a.pb || a.h + (a.s ? '\n' + a.s : '') });
+const withPush = a => ({ ...a, pt: a.pt || (a.kind === 'remind' ? tc(a.tag) : a.kind === 'fix' ? a.src.replace(/^Release/, 'Corrected') : a.kind === 'fj' ? fjTitle(a) : a.src), pb: a.pb || a.h + (a.s ? '\n' + a.s : '') });   // an alert may bring its own push title (an index warning names the index and the move)
 // which parts to build: the wires (D1 posts) and the calendar (events) are fed by different pollers, each of which builds only its own part
 export function buildAlerts({ now, dm = [], fj = [], events = [], fams = {}, seen = {}, wire = true, cal = true, back = 0, remMins = REM }) {
   const ttl = back > 0 ? { ...TTL, wire: Math.max(TTL.wire, back), rel: Math.max(TTL.rel, back) } : TTL;   // back: the page panel's history view (GET /alerts?back=); the pollers never pass it, so pushes are unchanged
@@ -173,9 +175,15 @@ export const filterAlerts = (list, since) => !since ? list : list.filter(a => a.
 export const PREF_KINDS = ['fj', 'remind', 'release', 'fix', 'mw'];
 export const defaultPrefs = () => ({ kinds: { fj: true, remind: true, release: true, fix: true, mw: true }, at: {} });
 
-// ---- market warnings on the phone (10 Dec) ----
+// ---- market warnings on the phone (10 Dec, index rules 13 Dec) ----
 // The nine conditions behind the pills in the top bar, evaluated here so the alert arrives with the app closed. The levels, their order and the clearing margin
-// are the page's (MW_LV / MW_HY in news.html): keep the two in step. One condition is pushed once, when it starts; it must clear before it can be sent again.
+// are the page's (MW_LV / MW_HY in news.html): keep the two in step.
+// 13 Dec, after alerts every few hours over a closed weekend:
+//   1. an index warning (WK) is sent once when the level is first reached, then once at each US cash open (09:30 ET, Mon-Fri) while it still holds. Nothing is sent
+//      while the cash market is closed: a move seen outside the session is held and sent at the next open, so a weekend sends nothing.
+//   2. only the highest level reached is sent (3 % hides 2 %), so one move gives one alert per index, not one per level.
+// A key with no data keeps the state it had, so a feed that blinks does not restart an alert.
+// State: { '<level>|<key>': { s: since, d: the New York day it was last sent } }; an old stored number is read as { s, d: null }.
 // values: { items: the tape's items (VIX, VXN), fng: {score}, wk: the week-open card's NQ/ES/DOW/RTY items with a percentage move (pc) }
 export const MW_LEVELS = [
   ['vix20', 'VIX', 'VIX above 20', 20, 1, 1], ['vix30', 'VIX', 'VIX above 30', 30, 2, 1],
@@ -196,21 +204,42 @@ function mwCands(values) {
   for (const it of (values && values.wk) || []) if (it.pc != null && isFinite(+it.pc)) out.push([it.label, 'WK', +it.pc]);
   return out;
 }
-// state: { '<level>|<key>': sinceMs }. Returns the alerts that just started, and the state to store. A key with no data keeps the state it had.
+// The US cash session, from New York time: 09:30-16:00, Monday to Friday.
+export function cashSession(now) {
+  const p = etParts(now), m = p.h * 60 + p.mi;
+  return { day: p.iso, open: p.dow >= 1 && p.dow <= 5 && m >= 570 && m < 960 };
+}
+const mwWas = (raw, now) => raw == null ? null : typeof raw === 'object' ? { s: Number.isFinite(raw.s) ? raw.s : now, d: raw.d || null } : { s: Number.isFinite(+raw) ? +raw : now, d: null };
+const STATE_MAX = 14 * 864e5;   // an old state entry is dropped, so a level reached long ago is not held for ever
+// Returns the alerts that just started, and the state to store. A key with no data keeps the state it had.
 export function marketAlerts(values, state, now) {
-  const st = state && typeof state === 'object' ? state : {}, cands = mwCands(values), out = [], next = {};
+  const st = state && typeof state === 'object' ? state : {}, cands = mwCands(values), out = [], next = { ...st };
+  const sess = cashSession(now);
   for (const [key, rule, v] of cands) {
-    for (const [id, r, label, lv, sev, dir] of MW_LEVELS) {
-      if (r !== rule) continue;
-      const x = dir === 0 ? Math.abs(v) : dir * v, t = dir === -1 ? -lv : lv;
-      const ak = id + '|' + key, since = st[ak];
-      if (!(x >= t || (since && x >= t - (MW_HY[rule] || 0)))) continue;
-      next[ak] = since || now;
-      if (since) continue;
-      const s = (key === 'FG' ? 'Fear & greed ' : key + ' ') + mwVal(rule, v) + (rule === 'WK' ? ' vs the week open' : rule === 'FG' ? '' : ' \u00b7 level ' + lv);
-      out.push({ id: 'mw|' + ak + '|' + now, kind: 'mw', t: now, src: 'Market warning', tag: 'MARKET WARNING', h: label, s, nt: label, nb: s, sev });
+    const rows = MW_LEVELS.filter(l => l[1] === rule).map(([id, , label, lv, sev, dir]) => {
+      const x = dir === 0 ? Math.abs(v) : dir * v, t = dir === -1 ? -lv : lv, ak = id + '|' + key, was = mwWas(st[ak], now);
+      return { id, label, lv, sev, ak, was, held: x >= t || !!(was && x >= t - (MW_HY[rule] || 0)) };
+    });
+    for (const e of rows) if (!e.held) delete next[e.ak];   // this key cleared: it may start again
+    const held = rows.filter(e => e.held);
+    if (!held.length) continue;
+    const top = held.reduce((a, b) => (b.lv > a.lv ? b : a), held[0]);   // only the highest level reached is sent
+    for (const e of held) {
+      if (!e.was) next[e.ak] = { s: now, d: null };                             // it started now, even when nothing is sent yet
+      else if (typeof st[e.ak] !== 'object') next[e.ak] = e.was;                // the older number shape becomes an object
     }
+    const fresh = !top.was, rearm = rule === 'WK' && !!top.was && top.was.d !== sess.day;
+    if (!fresh && !rearm) continue;
+    if (rule === 'WK' && !sess.open) continue;   // cash market closed: hold it for the next open
+    for (const e of held) next[e.ak] = { s: e.was ? e.was.s : now, d: sess.day };
+    const down = v < 0, mag = Math.abs(v).toFixed(1);
+    const h = rule === 'WK' ? key + ' ' + (down ? 'down' : 'up') + ' ' + mag + '% from the week open' : top.label;
+    const s = rule === 'WK'
+      ? key + ' is ' + mag + '% ' + (down ? 'below' : 'above') + ' this week\u2019s open (' + top.lv + '% warning level).'
+      : (key === 'FG' ? 'Fear & greed ' : key + ' ') + mwVal(rule, v) + (rule === 'FG' ? '' : ' \u00b7 level ' + top.lv);
+    out.push({ id: 'mw|' + top.ak + '|' + now, kind: 'mw', t: now, src: 'Market warning', tag: 'MARKET WARNING', h, s, nt: h, nb: s, ...(rule === 'WK' ? { pt: h } : {}), sev: top.sev });
   }
+  for (const [k, v] of Object.entries(next)) { const e = mwWas(v, now); if (!e || now - e.s > STATE_MAX) delete next[k]; }
   return { alerts: out, state: next };
 }
 export function normPrefs(p) {   // anything -> a complete, safe prefs object (a missing or odd value means the default, which is on)
