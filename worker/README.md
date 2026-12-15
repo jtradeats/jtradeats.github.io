@@ -72,3 +72,4 @@ Cloudflare dashboard, Workers & Pages, `market-dashboard`, Settings, Build: conn
 
 ## TradingView pushes
 Two Pine alerts post JSON to `/ingest` (`tv_push.pine`: futures, yields, DXY, MOVE, USDJPY, bond ETFs and week opens; `tv_push2.pine`, `"id":2`: QQQ, SPY, DIA, GLD, VXN, VIX, VIXEQ). A pushed price is used as live only while its own bar is recent, so a shut market falls back to Yahoo or Treasury by itself. `/tv` shows which symbols arrived, which were `late`, `delayed` or `rejected`. An alert keeps the script version it was created with: after editing a Pine script, delete the alert and create it again.
+
