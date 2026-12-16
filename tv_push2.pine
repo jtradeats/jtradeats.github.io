@@ -1,10 +1,12 @@
 //@version=6
-// tv_push2 (4 Dec): the second TradingView push. The first script (tv_push.pine) uses 38 of the 40 symbol calls a script may make, so these travel in their own alert:
+// tv_push2 (16 Dec): the second TradingView push. The first script (tv_push.pine) uses 38 of the 40 symbol calls a script may make, so these travel in their own alert:
 //   QQQ, SPY, DIA, GLD  -> the gamma card's spot line (GET /gexpx uses this price while it is live, Yahoo otherwise)
 //   VIX, VXN, VIXEQ     -> the tape's volatility tiles (VIX and VIXEQ added 5 Dec). TradingView shows CBOE indices delayed unless the account has CBOE real-time data:
 //                          a delayed bar is stored as DELAYED (symbols.json "tvDelay"), a real-time one is used as live, with no change needed here.
 //   XLK ... XLRE        -> the eleven SPDR sector ETFs (10 Dec), so the Sector ETFs card is live instead of delayed. The Worker already accepts them
 //                          (symbols.json has "tv": true on the sectors, and /sectors lays a pushed price over Yahoo's); only this script was missing them.
+// 16 Dec: all the ETFs here (QQQ, SPY, DIA, GLD and the eleven sectors) read the EXTENDED session for the last price and bar time, so premarket (from
+// 04:00 ET) and after-hours (to 20:00 ET) prints reach the page. The three volatility indices stay regular session. Overnight the ETFs do not trade.
 // Message: {"v":1,"id":2,"s":"<secret>","ts":<ms>,"lag":<ms>,"q":{"QQQ":[last, prior daily close, last 1-minute bar's open time in ms], ...}}
 // "id":2 is what keeps it in its own D1 row: without it this push would replace the first script's prices.
 // Put it on a 1-minute chart of NQ1! (the same as the first script; the chart trades round the clock, so the alert fires every minute) and create ONE alert:
@@ -18,33 +20,40 @@ vixSym = input.string("CBOE:VIX", "TradingView symbol for the VIX")
 veqSym = input.string("CBOE:VIXEQ", "TradingView symbol for VIXEQ (an unknown symbol is skipped silently: check /tv second)")
 
 // [last price, prior daily close, open time of the symbol's last 1-minute bar]. When the market is shut the bar time stops moving, which is how the Worker
-// knows the price is not live. Regular session only: before the open the card keeps Yahoo's last close.
+// knows the price is not live. Regular session only (the volatility indices).
 tickT(string label, string sym) =>
     [c, pc] = request.security(sym, "D", [close, close[1]], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     bt = request.security(sym, "1", time, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     na(c) or na(bt) ? "" : '"' + label + '":[' + str.tostring(c, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
 
+// ETFs: the last price and the 1-minute bar time come from the EXTENDED session (premarket and after-hours); the prior daily close is the regular close.
+// The alert still fires only while the NQ chart trades (Sunday 18:00 to Friday 17:00 ET, with the 17:00-18:00 break), so 17:00-18:00 ET after-hours is not sent.
+tickE(string label, string sym) =>
+    pc = request.security(sym, "D", close[1], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [lc, bt] = request.security(ticker.modify(sym, session = session.extended), "1", [close, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    na(lc) or na(bt) ? "" : '"' + label + '":[' + str.tostring(lc, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
+
 // Labels must match the Worker's (GEX_TICKERS in gex.js; VIX, VXN, VIXEQ in symbols.json). A symbol TradingView does not recognise is skipped: check /tv "second" after creating the alert.
 parts = array.new<string>()
-array.push(parts, tickT("QQQ", "NASDAQ:QQQ"))
-array.push(parts, tickT("SPY", "AMEX:SPY"))
-array.push(parts, tickT("DIA", "AMEX:DIA"))
-array.push(parts, tickT("GLD", "AMEX:GLD"))
+array.push(parts, tickE("QQQ", "NASDAQ:QQQ"))
+array.push(parts, tickE("SPY", "AMEX:SPY"))
+array.push(parts, tickE("DIA", "AMEX:DIA"))
+array.push(parts, tickE("GLD", "AMEX:GLD"))
 array.push(parts, tickT("VXN", vxnSym))
 array.push(parts, tickT("VIX", vixSym))
 array.push(parts, tickT("VIXEQ", veqSym))
 // The eleven sector ETFs of the Sector ETFs card (labels as in symbols.json).
-array.push(parts, tickT("XLK",  "AMEX:XLK"))
-array.push(parts, tickT("XLC",  "AMEX:XLC"))
-array.push(parts, tickT("XLY",  "AMEX:XLY"))
-array.push(parts, tickT("XLF",  "AMEX:XLF"))
-array.push(parts, tickT("XLI",  "AMEX:XLI"))
-array.push(parts, tickT("XLB",  "AMEX:XLB"))
-array.push(parts, tickT("XLE",  "AMEX:XLE"))
-array.push(parts, tickT("XLV",  "AMEX:XLV"))
-array.push(parts, tickT("XLU",  "AMEX:XLU"))
-array.push(parts, tickT("XLP",  "AMEX:XLP"))
-array.push(parts, tickT("XLRE", "AMEX:XLRE"))
+array.push(parts, tickE("XLK",  "AMEX:XLK"))
+array.push(parts, tickE("XLC",  "AMEX:XLC"))
+array.push(parts, tickE("XLY",  "AMEX:XLY"))
+array.push(parts, tickE("XLF",  "AMEX:XLF"))
+array.push(parts, tickE("XLI",  "AMEX:XLI"))
+array.push(parts, tickE("XLB",  "AMEX:XLB"))
+array.push(parts, tickE("XLE",  "AMEX:XLE"))
+array.push(parts, tickE("XLV",  "AMEX:XLV"))
+array.push(parts, tickE("XLU",  "AMEX:XLU"))
+array.push(parts, tickE("XLP",  "AMEX:XLP"))
+array.push(parts, tickE("XLRE", "AMEX:XLRE"))
 
 live = array.new<string>()
 for s in parts
