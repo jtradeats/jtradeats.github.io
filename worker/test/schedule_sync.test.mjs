@@ -227,9 +227,9 @@ test('a quarter whose file is not out yet falls back to the previous one', async
 const row = (et, title) => ({ t: etToMs(et), title, imp: 3 });
 test('provider dates fill the derived and doubtful lines, and never the agency ones', () => {
   const feeds = [{ name: 'FMP', rows: [
-    row('2026-12-17T11:00', 'Crude Oil Inventories'),                // rule line, a day later and at the usual holiday-week time
-    row('2026-12-17T08:30', 'Philadelphia Fed Manufacturing Index'), // rule line, same date: confirmed
-    row('2026-12-15T09:45', 'S&P Global Services PMI'),            // check line (flash), a day earlier
+    row('2026-12-10T11:00', 'Crude Oil Inventories'),                // rule line (9 Dec), a day later and at a holiday-week time
+    row('2026-12-17T08:30', 'Philadelphia Fed Manufacturing Index'), // agency-confirmed line in the file: the provider may not move it
+    row('2026-12-15T09:45', 'S&P Global Services PMI'),            // agency-confirmed flash in the file: the provider may not move it
     row('2026-12-15T09:45', 'S&P Global Manufacturing PMI'),
     row('2026-12-02T10:00', 'ISM Manufacturing PMI (Nov)'),        // agency-sourced in the file: provider may not move it
     row('2026-11-16T10:00', 'New Home Sales'),                     // 9 days before the file's derived 25 Nov line: too far to trust (the title is anchored, D164, so it has no "(Oct)" suffix; the period comes from the date)
@@ -241,10 +241,10 @@ test('provider dates fill the derived and doubtful lines, and never the agency o
   assert.ok(p.lines.every(l => l.v === 'prov'));
   assert.deepEqual(p.lines.map(l => l.k).sort(), ['eia', 'ism_m', 'nhs', 'philly', 'spg_f', 'spg_m'].sort());
   const m = eff(rec({ provider: runProvider({ feeds, base: SCHED.releases, IND, now: NOW, prev: null }) }));
-  const eia = m.releases.find(r => r.k === 'eia' && r.d >= '2026-12-14' && r.d <= '2026-12-18');
-  assert.deepEqual([eia.d, eia.t, eia.v], ['2026-12-17', '11:00', 'prov']);
-  assert.equal(m.releases.find(r => r.k === 'philly' && r.p === 'Dec').v, 'prov');
-  const f = m.releases.find(r => r.k === 'spg_f' && r.p === 'Dec'); assert.deepEqual([f.d, f.t, f.v, f.pre], ['2026-12-15', '09:45', 'prov', 1]); assert.ok(!/confirm/i.test(f.n));
+  const eia = m.releases.find(r => r.k === 'eia' && r.d >= '2026-12-07' && r.d <= '2026-12-11');
+  assert.deepEqual([eia.d, eia.t, eia.v], ['2026-12-10', '11:00', 'prov']);
+  assert.equal(m.releases.find(r => r.k === 'philly' && r.p === 'Dec').v, undefined, 'confirmed in the file: stays official');
+  const f = m.releases.find(r => r.k === 'spg_f' && r.p === 'Dec'); assert.deepEqual([f.d, f.t, f.v, f.pre], ['2026-12-16', '09:45', undefined, 1]); assert.ok(!/confirm/i.test(f.n));
   assert.equal(m.releases.find(r => r.k === 'ism_m' && r.p === 'Nov').d, '2026-12-01', 'official line untouched');
   assert.equal(m.releases.find(r => r.k === 'nhs' && r.p === 'Oct').d, '2026-11-25', 'too far apart');
   assert.ok(m.issues.some(i => i.code === 'sync_rejected' && /New Home Sales/.test(i.msg)));
