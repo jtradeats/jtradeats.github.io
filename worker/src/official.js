@@ -18,7 +18,11 @@ export const SPEC = {
   'cpi|mom': { s: 'CPIAUCSL', per: 'month', f: 'mom', u: '%' },
   'cpi|core': { s: 'CPILFESL', per: 'month', f: 'mom', u: '%' },
   'cpi|yoy': { s: 'CPIAUCNS', per: 'month', f: 'yoy', u: '%' },   // the published year-on-year uses the not-seasonally-adjusted index
+  'cpi|core_yoy': { s: 'CPILFENS', per: 'month', f: 'yoy', u: '%' },   // core CPI year-on-year, also not seasonally adjusted
   'ppi|mom': { s: 'PPIFIS', per: 'month', f: 'mom', u: '%' },   // final demand, seasonally adjusted
+  'ppi|core': { s: 'PPIFES', per: 'month', f: 'mom', u: '%' },   // final demand less foods and energy, seasonally adjusted
+  'ppi|yoy': { s: 'PPIFID', per: 'month', f: 'yoy', u: '%' },   // final demand, not seasonally adjusted (as BLS publishes the 12-month change)
+  'ppi|core_yoy': { s: 'PPICOR', per: 'month', f: 'yoy', u: '%' },   // final demand less foods and energy, not seasonally adjusted
   'retail|main': { s: 'RSAFS', per: 'month', f: 'mom', u: '%' },   // advance retail and food services
   'retail|core': { s: 'RSFSXMV', per: 'month', f: 'mom', u: '%' },   // excluding motor vehicles and parts
   'gdp|main': { s: 'A191RL1Q225SBEA', per: 'quarter', f: 'level', u: '%' },   // annualised real growth, as BEA publishes it

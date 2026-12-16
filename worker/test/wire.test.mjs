@@ -13,9 +13,11 @@ const P = {
   nfp: '‼ BREAKING: US NONFARM PAYROLLS ACTUAL 165K (FORECAST 70K, PREVIOUS 29K) $MACRO',
   cpi: '‼ BREAKING: US CPI MOM ACTUAL 0.4% (FORECAST 0.3%, PREVIOUS 0.6%) $MACRO',
   core: 'US CORE CPI MOM ACTUAL 0.3% (FORECAST 0.2%, PREVIOUS 0.3%) $MACRO',               // the red mark is already removed by feed.js (hot: true)
+  coreCpiYoy: 'US CORE CPI YOY ACTUAL 3.4% (FORECAST 3.4%, PREVIOUS 3.3%) $MACRO',
   ppi: 'US PPI MOM ACTUAL 0.3% (FORECAST 0.4%, PREVIOUS 1.3%) $MACRO',
   ppiYoy: '‼ BREAKING: US PPI YOY ACTUAL 6.5% (FORECAST 6.6%, PREVIOUS 6.3%) $MACRO',
   corePpi: 'US CORE PPI MOM ACTUAL 0.3% (FORECAST 0.3%, PREVIOUS 0.7%) $MACRO',
+  corePpiYoy: 'US CORE PPI YOY ACTUAL 4.9% (FORECAST 4.8%, PREVIOUS 4.7%) $MACRO',
   cut: '...(FORECAST 1.71M, PREVIOUS 1.718M) $MACRO',
   claims: 'US INITIAL JOBLESS CLAIMS ACTUAL 200K (FORECAST 194K, PREVIOUS 189K) $MACRO',
   jolts: 'US JOLTS JOB OPENINGS ACTUAL 7.523M (FORECAST 7.164M, PREVIOUS 7.079M) $MACRO',
@@ -48,7 +50,11 @@ test('every real sample parses to the right release name, number and unit', () =
   g('nfp', 'NONFARM PAYROLLS', '165K', '70K', '29K');
   g('cpi', 'CPI MOM', '0.4%', '0.3%', '0.6%');
   g('core', 'CORE CPI MOM', '0.3%', '0.2%', '0.3%');
+  g('coreCpiYoy', 'CORE CPI YOY', '3.4%', '3.4%', '3.3%');
   g('ppi', 'PPI MOM', '0.3%', '0.4%', '1.3%');
+  g('ppiYoy', 'PPI YOY', '6.5%', '6.6%', '6.3%');
+  g('corePpi', 'CORE PPI MOM', '0.3%', '0.3%', '0.7%');
+  g('corePpiYoy', 'CORE PPI YOY', '4.9%', '4.8%', '4.7%');
   g('claims', 'INITIAL JOBLESS CLAIMS', '200K', '194K', '189K');
   g('jolts', 'JOLTS JOB OPENINGS', '7.523M', '7.164M', '7.079M');
   g('adp', 'ADP EMPLOYMENT CHANGE', '86K', '67K', '90K');
@@ -56,6 +62,7 @@ test('every real sample parses to the right release name, number and unit', () =
   g('eia', 'EIA CRUDE OIL INVENTORIES', '4.657M', '-1.483M', '-0.865M');
   g('rate', 'INTEREST RATE DECISION', '4%', '4%', '4%');
   for (const k of ['nfp', 'cpi', 'core', 'ppi', 'claims', 'jolts', 'adp', 'retail', 'eia', 'rate']) assert.ok(parseWire(P[k]).rule, k + ' has a rule');
+  for (const [k, key] of [['coreCpiYoy', 'cpi|core_yoy'], ['ppiYoy', 'ppi|yoy'], ['corePpi', 'ppi|core'], ['corePpiYoy', 'ppi|core_yoy']]) assert.equal(parseWire(P[k]).rule.keys[0], key, k);
   const a30 = parseWire(P.a30), a10 = parseWire(P.a10);
   assert.deepEqual([a30.rule.keys[0], a30.ac.n], ['auc30|main', 5.441]);
   assert.deepEqual([a10.rule.keys[0], a10.ac.n], ['auc10|main', 5.02]);
@@ -83,8 +90,8 @@ test('the auction wording FinancialJuice really uses ("-Year", and a HIGH YIELD 
 });
 
 test('posts that are not a mapped release are left alone: other measures, cut-off posts, statement text, TIPS auctions', () => {
-  assert.equal(parseWire(P.ppiYoy).rule, null);        // PPI YoY and core PPI have no row on the calendar
-  assert.equal(parseWire(P.corePpi).rule, null);
+  assert.equal(parseWire('US PPI EX FOOD ENERGY AND TRADE SERVICES MOM ACTUAL 0.4% (FORECAST 0.4%, PREVIOUS 0.4%) $MACRO').rule, null);   // another PPI measure, not core PPI
+  assert.equal(parseWire('US CPI EX FOOD AND ENERGY YOY ACTUAL 3.4% (FORECAST 3.4%, PREVIOUS 3.3%) $MACRO').rule, null);
   assert.equal(parseWire(P.cut), null);                // the pasted fragment has no ACTUAL
   assert.equal(parseWire(P.stmt), null);
   assert.equal(parseWire(P.vote), null);
@@ -97,6 +104,10 @@ test('a post fills the blank actual, forecast and previous of the row it follows
     ev('nfp', 'nfp', '2026-11-06', '08:30', 'Nonfarm Payrolls (Oct)', 'K'),
     ev('cpi', 'mom', '2026-11-10', '08:30', 'CPI (MoM) (Oct)', '%'),
     ev('cpi', 'core', '2026-11-10', '08:30', 'Core CPI (MoM) (Oct)', '%'),
+    ev('cpi', 'core_yoy', '2026-11-10', '08:30', 'Core CPI (YoY) (Oct)', '%'),
+    ev('ppi', 'core', '2026-11-13', '08:30', 'Core PPI (MoM) (Oct)', '%'),
+    ev('ppi', 'yoy', '2026-11-13', '08:30', 'PPI (YoY) (Oct)', '%'),
+    ev('ppi', 'core_yoy', '2026-11-13', '08:30', 'Core PPI (YoY) (Oct)', '%'),
     ev('claims', 'main', '2026-11-12', '08:30', 'Initial Jobless Claims', 'K'),
     ev('jolts', 'main', '2026-11-03', '10:00', 'JOLTS Job Openings (Sep)', 'M'),
     ev('eia', 'main', '2026-11-12', '12:00', 'Crude Oil Inventories', 'M'),
@@ -107,16 +118,21 @@ test('a post fills the blank actual, forecast and previous of the row it follows
   const by = id => rows.find(e => e.id === id), memo = newMemo();
   const posts = [
     post(P.nfp, at(by('nfp|2026-11-06|nfp'), 4), 1), post(P.cpi, at(by('cpi|2026-11-10|mom'), 3), 2), post(P.core, at(by('cpi|2026-11-10|core'), 5), 3),
+    post(P.coreCpiYoy, at(by('cpi|2026-11-10|core_yoy'), 7), 10), post(P.corePpi, at(by('ppi|2026-11-13|core'), 6), 11), post(P.ppiYoy, at(by('ppi|2026-11-13|yoy'), 8), 12), post(P.corePpiYoy, at(by('ppi|2026-11-13|core_yoy'), 9), 13),
     post(P.claims, at(by('claims|2026-11-12|main'), 2), 4), post(P.jolts, at(by('jolts|2026-11-03|main'), 6), 5), post(P.eia, at(by('eia|2026-11-12|main'), 40), 6),
     post(P.rate, at(by('fomc|2026-12-09|dec'), 1), 7), post(P.a10, at(by('auc10|2026-11-10|main'), 70), 8), post(P.a30, at(by('auc30|2026-11-12|main'), 65), 9),
   ];
   // each post is read when it is new, as live (posts older than 6 hours are not ingested)
   for (const p of posts) { const r = applyWire(rows, [p], p.t + 1000, memo); assert.equal(r.changed, true); }
-  assert.equal(rows.filter(e => e.ac != null).length, 9);
+  assert.equal(rows.filter(e => e.ac != null).length, 13);
   const g = (id, f) => by(id)[f];
   assert.deepEqual([g('nfp|2026-11-06|nfp', 'ac'), g('nfp|2026-11-06|nfp', 'fc'), g('nfp|2026-11-06|nfp', 'pv')], ['165K', '70K', '29K']);
   assert.equal(g('cpi|2026-11-10|mom', 'ac'), '0.4%');
   assert.equal(g('cpi|2026-11-10|core', 'ac'), '0.3%');
+  assert.equal(g('cpi|2026-11-10|core_yoy', 'ac'), '3.4%');
+  assert.equal(g('ppi|2026-11-13|core', 'ac'), '0.3%');
+  assert.equal(g('ppi|2026-11-13|yoy', 'ac'), '6.5%');
+  assert.equal(g('ppi|2026-11-13|core_yoy', 'ac'), '4.9%');
   assert.equal(g('claims|2026-11-12|main', 'ac'), '200K');
   assert.equal(g('jolts|2026-11-03|main', 'ac'), '7.523M');
   assert.equal(g('eia|2026-11-12|main', 'ac'), '4.657M');

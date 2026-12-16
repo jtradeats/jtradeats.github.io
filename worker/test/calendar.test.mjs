@@ -15,6 +15,10 @@ test('one schedule line expands into the rows of its kind', () => {
   assert.deepEqual(ev.filter(e => e.k === 'fomc' && e.d === '2026-12-09').map(e => e.title), ['Fed Interest Rate Decision', 'FOMC Statement', 'FOMC Press Conference']);
   assert.equal(by('fomc|2026-12-09|pc').t - by('fomc|2026-12-09|dec').t, 30 * 60000);
   assert.equal(by('cpi|2026-12-10|yoy').title, 'CPI (YoY) (Nov)');
+  assert.equal(by('cpi|2026-12-10|core_yoy').title, 'Core CPI (YoY) (Nov)');
+  assert.equal(by('ppi|2026-11-13|core').title, 'Core PPI (MoM) (Oct)');
+  assert.equal(by('ppi|2026-11-13|yoy').title, 'PPI (YoY) (Oct)');
+  assert.equal(by('ppi|2026-11-13|core_yoy').title, 'Core PPI (YoY) (Oct)');
   assert.equal(by('gdp|2026-11-25|main').title, 'GDP (QoQ) (Q3)');
   assert.equal(by('gdp|2026-11-25|main').imp, 3);
   assert.equal(by('minutes|2026-11-18|main').title, 'FOMC Meeting Minutes');
@@ -29,9 +33,9 @@ test('every event of the reference calendar is present (titles, dates, times in 
     ['2026-11-03','10:00','JOLTS Job Openings (Sep)'],['2026-11-04','08:15','ADP Nonfarm Employment Change (Oct)'],['2026-11-04','09:45','S&P Global Services PMI (Oct)'],
     ['2026-11-04','10:00','ISM Non-Manufacturing Prices (Oct)'],['2026-11-04','10:00','ISM Non-Manufacturing PMI (Oct)'],['2026-11-04','10:30','Crude Oil Inventories'],
     ['2026-11-05','08:30','Initial Jobless Claims'],['2026-11-06','08:30','Nonfarm Payrolls (Oct)'],['2026-11-06','08:30','Unemployment Rate (Oct)'],['2026-11-06','08:30','Average Hourly Earnings (MoM) (Oct)'],
-    ['2026-11-10','08:30','CPI (MoM) (Oct)'],['2026-11-10','08:30','Core CPI (MoM) (Oct)'],['2026-11-10','13:00','10-Year Note Auction'],
+    ['2026-11-10','08:30','CPI (MoM) (Oct)'],['2026-11-10','08:30','Core CPI (MoM) (Oct)'],['2026-11-10','08:30','CPI (YoY) (Oct)'],['2026-11-10','08:30','Core CPI (YoY) (Oct)'],['2026-11-10','13:00','10-Year Note Auction'],
     ['2026-11-12','08:30','Initial Jobless Claims'],['2026-11-12','10:00','Existing Home Sales (Oct)'],['2026-11-12','12:00','Crude Oil Inventories'],['2026-11-12','13:00','30-Year Bond Auction'],
-    ['2026-11-13','08:30','PPI (MoM) (Oct)'],['2026-11-16','12:00','Fed Chair Warsh Speaks'],['2026-11-17','08:30','Retail Sales (MoM) (Oct)'],['2026-11-17','08:30','Core Retail Sales (MoM) (Oct)'],
+    ['2026-11-13','08:30','PPI (MoM) (Oct)'],['2026-11-13','08:30','Core PPI (MoM) (Oct)'],['2026-11-13','08:30','PPI (YoY) (Oct)'],['2026-11-13','08:30','Core PPI (YoY) (Oct)'],['2026-11-16','12:00','Fed Chair Warsh Speaks'],['2026-11-17','08:30','Retail Sales (MoM) (Oct)'],['2026-11-17','08:30','Core Retail Sales (MoM) (Oct)'],
     ['2026-11-18','10:30','Crude Oil Inventories'],['2026-11-18','14:00','FOMC Meeting Minutes'],['2026-11-19','08:30','Philadelphia Fed Manufacturing Index (Nov)'],['2026-11-19','08:30','Initial Jobless Claims'],
     ['2026-11-23','09:45','S&P Global Services PMI (Nov)'],['2026-11-23','09:45','S&P Global Manufacturing PMI (Nov)'],['2026-11-24','10:00','CB Consumer Confidence (Nov)'],
     ['2026-11-25','08:30','Core PCE Price Index (MoM) (Oct)'],['2026-11-25','08:30','Core PCE Price Index (YoY) (Oct)'],['2026-11-25','08:30','GDP (QoQ) (Q3)'],['2026-11-25','08:30','Durable Goods Orders (MoM) (Oct)'],['2026-11-25','10:00','New Home Sales (Oct)'],
@@ -160,4 +164,10 @@ test('no row title is claimed by two different rows of the same kind', () => {
     }
   }
   assert.deepEqual(candidates(IND, 'Core CPI m/m').map(c => c.r), ['core']);
+  assert.deepEqual(candidates(IND, 'Core CPI (MoM)').map(c => c.r), ['core']);
+  assert.deepEqual(candidates(IND, 'Core CPI YoY').map(c => c.r), ['core_yoy']);
+  assert.deepEqual(candidates(IND, 'Core PPI m/m').map(c => c.r), ['core']);
+  assert.deepEqual(candidates(IND, 'Core PPI (MoM)').map(c => c.r), ['core']);
+  assert.deepEqual(candidates(IND, 'PPI y/y').map(c => c.r), ['yoy']);
+  assert.deepEqual(candidates(IND, 'Core PPI YoY').map(c => c.r), ['core_yoy']);
 });

@@ -428,11 +428,11 @@ function feedRefresh(env, ctx, hot) {
 // With the secret FRED_KEY (free key, the same one the BLS-date fallback uses) the series come from FRED's API. Without it they come from the keyless graph CSV,
 // which FRED refuses from Cloudflare's addresses (HTTP 520 on 16 Nov), so the key is what makes this work.
 // Polls every 30 min, and every 60 s from 2 min before a release it covers to 90 min after it, so the actual lands as soon as FRED has it.
-// FRED's lag behind BLS and DOL is unmeasured: check /calendar?debug=1 on the first release. Memory only (no KV): one request per series (17 for a full poll).
-const OFF_SLOW = 3 * 3600e3, OFF_FAST = 60000, OFF_RETRY = 3 * 60000, OFF_MISSING = 15 * 60000;   // the full 17-series download every 3 h (was 30 min): a finished release does not change, and a release window has its own 60 s tier below
+// FRED's lag behind BLS and DOL is unmeasured: check /calendar?debug=1 on the first release. Memory only (no KV): one request per series (21 for a full poll).
+const OFF_SLOW = 3 * 3600e3, OFF_FAST = 60000, OFF_RETRY = 3 * 60000, OFF_MISSING = 15 * 60000;   // the full 21-series download every 3 h (was 30 min): a finished release does not change, and a release window has its own 60 s tier below
 const offState = { M: null, V: {}, at: 0, fastAt: 0, failAt: 0, err: null, status: 'none', inflight: null, via: null };
 const redact = s => String(s).replace(/api_key=[^&\s]*/gi, 'api_key=***');
-// The official download used to live in isolate memory only, so every cold start began with no official number until the 17 requests finished (longer than the 1.2 s a page waits):
+// The official download used to live in isolate memory only, so every cold start began with no official number until the 21 requests finished (longer than the 1.2 s a page waits):
 // released rows showed blank actuals ("official: none" in /calendar?debug=1). Now the recent part of every series is kept in one KV key and read back on a cold start.
 // Written when the data changes, and at least every 2.5 h so the copy never looks older than the 12 h limit while nothing changes (about 10 writes a day).
 const OFF_KV = 'calendar:official', OFF_KEEP = 80, OFF_REWRITE = 150 * 60000;

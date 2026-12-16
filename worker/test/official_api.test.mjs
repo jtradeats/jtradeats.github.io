@@ -42,8 +42,8 @@ test('actuals computed from API series: claims, payrolls and unemployment fill b
   assert.equal(ev[2].sr.ac, 'FRED');
 });
 
-test('every series the Worker asks for has a SPEC row (17 FRED requests and 1 EIA request for a full poll)', () => {
-  assert.equal(SERIES.length, 18);
+test('every series the Worker asks for has a SPEC row (21 FRED requests and 1 EIA request for a full poll)', () => {
+  assert.equal(SERIES.length, 22);
   assert.equal(SERIES.filter(s => s.startsWith('EIA:')).length, 1);
 });
 
@@ -55,6 +55,10 @@ const run = (k, r, d, pd, M, h = '13:30') => { const e = { k, r, d, pd, t: T(d, 
 
 test('PPI, core PCE and retail sales: month-on-month from the index levels', () => {
   assert.equal(run('ppi', 'mom', '2026-11-13', 'Oct', { PPIFIS: S([['2026-09-01', 159.699], ['2026-10-01', 160.254]]) }).ac, '0.3%');
+  assert.equal(run('ppi', 'core', '2026-11-13', 'Oct', { PPIFES: S([['2026-09-01', 156.23], ['2026-10-01', 156.74]]) }).ac, '0.3%');
+  assert.equal(run('ppi', 'yoy', '2026-11-13', 'Oct', { PPIFID: S([['2025-10-01', 153.6], ['2026-10-01', 163.6]]) }).ac, '6.5%');
+  assert.equal(run('ppi', 'core_yoy', '2026-11-13', 'Oct', { PPICOR: S([['2025-10-01', 149.7], ['2026-10-01', 156.893]]) }).ac, '4.8%');
+  assert.equal(run('cpi', 'core_yoy', '2026-11-10', 'Oct', { CPILFENS: S([['2025-10-01', 320.0], ['2026-10-01', 331.0]]) }).ac, '3.4%');
   const pce = { PCEPILFE: S([['2025-09-01', 127.0], ['2026-08-01', 130.489], ['2026-09-01', 130.902]]) };
   assert.equal(run('pce', 'mom', '2026-10-30', 'Sep', pce).ac, '0.3%');
   assert.equal(run('pce', 'yoy', '2026-10-30', 'Sep', pce).ac, '3.1%');

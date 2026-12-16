@@ -39,6 +39,10 @@ test('official numbers fill blanks: claims, payrolls, unemployment, earnings, CP
     CPIAUCSL: parseFredCsv(csv('C', [['2026-09-01', 300.0], ['2026-10-01', 301.2]])),
     CPILFESL: parseFredCsv(csv('K', [['2026-09-01', 310.0], ['2026-10-01', 310.9]])),
     CPIAUCNS: parseFredCsv(csv('N', [['2025-10-01', 290.0], ['2026-10-01', 301.0]])),
+    CPILFENS: parseFredCsv(csv('K2', [['2025-10-01', 320.0], ['2026-10-01', 331.0]])),
+    PPIFES: parseFredCsv(csv('P', [['2026-09-01', 156.23], ['2026-10-01', 156.74]])),
+    PPIFID: parseFredCsv(csv('PY', [['2025-10-01', 153.6], ['2026-10-01', 163.6]])),
+    PPICOR: parseFredCsv(csv('PC', [['2025-10-01', 149.7], ['2026-10-01', 156.893]])),
   };
   const r = applyOfficial(ev, M, AFTER);
   assert.equal(get(ev, 'claims|2026-11-12|main').ac, '200K');
@@ -49,10 +53,14 @@ test('official numbers fill blanks: claims, payrolls, unemployment, earnings, CP
   assert.equal(get(ev, 'cpi|2026-11-10|mom').ac, '0.4%');
   assert.equal(get(ev, 'cpi|2026-11-10|core').ac, '0.3%');
   assert.equal(get(ev, 'cpi|2026-11-10|yoy').ac, '3.8%');
+  assert.equal(get(ev, 'cpi|2026-11-10|core_yoy').ac, '3.4%');
+  assert.equal(get(ev, 'ppi|2026-11-13|core').ac, '0.3%');
+  assert.equal(get(ev, 'ppi|2026-11-13|yoy').ac, '6.5%');
+  assert.equal(get(ev, 'ppi|2026-11-13|core_yoy').ac, '4.8%');
   assert.equal(get(ev, 'cpi|2026-11-10|mom').sr.ac, 'FRED');
   assert.equal(get(ev, 'claims|2026-11-19|main').ac, null);   // not released yet
   assert.ok(r.n >= 7 && r.issues.length === 0);
-  assert.equal(SERIES.length, 18);   // P8.17: every series the SPEC reads: 17 FRED series and, since P8.38a, the one EIA series (EIA:WCESTUS1)
+  assert.equal(SERIES.length, 22);   // P8.17: every series the SPEC reads: 21 FRED series and, since P8.38a, the one EIA series (EIA:WCESTUS1)
 });
 
 test('a typed number is a placeholder: the official series replaces it, with no flag; a provider number that disagrees is still flagged', () => {

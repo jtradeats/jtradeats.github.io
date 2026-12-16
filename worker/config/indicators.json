@@ -273,6 +273,7 @@
      "dir": "infl",
      "match": [
       "^Core CPI (m/m|MoM)",
+      "^Core CPI.*MoM",
       "^Core Inflation Rate MoM"
      ]
     },
@@ -284,6 +285,17 @@
      "match": [
       "^CPI (y/y|YoY)",
       "^Inflation Rate YoY"
+     ]
+    },
+    {
+     "id": "core_yoy",
+     "t": "Core CPI (YoY)",
+     "u": "%",
+     "dir": "infl",
+     "match": [
+      "^Core CPI.*YoY",
+      "^Core CPI.*y/y",
+      "^Core Inflation Rate YoY"
      ]
     }
    ],
@@ -311,6 +323,36 @@
      "match": [
       "^PPI (m/m|MoM)",
       "^PPI \\(MoM\\)"
+     ]
+    },
+    {
+     "id": "core",
+     "t": "Core PPI (MoM)",
+     "u": "%",
+     "dir": "infl",
+     "match": [
+      "^Core PPI.*MoM",
+      "^Core PPI.*m/m"
+     ]
+    },
+    {
+     "id": "yoy",
+     "t": "PPI (YoY)",
+     "u": "%",
+     "dir": "infl",
+     "match": [
+      "^PPI.*YoY",
+      "^PPI.*y/y"
+     ]
+    },
+    {
+     "id": "core_yoy",
+     "t": "Core PPI (YoY)",
+     "u": "%",
+     "dir": "infl",
+     "match": [
+      "^Core PPI.*YoY",
+      "^Core PPI.*y/y"
      ]
     }
    ],
