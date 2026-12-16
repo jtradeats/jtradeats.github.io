@@ -3809,6 +3809,7 @@ function showRelease(e){
   const loc=new Date(e.t).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit',timeZoneName:'short'});
   const sib=(d.events||[]).filter(x=>x.k===e.k&&x.d===e.d&&x.src!=='feed'&&!x.hol);if(!sib.includes(e))sib.unshift(e);
   const rows=sib.map(x=>'<tr><td class="num">'+esc(x.title)+'</td><td class="num">'+fjDot(x)+'<b class="'+acCls(x)+'">'+cell(x.ac)+'</b></td><td class="num">'+cell(x.fc)+'</td><td class="num">'+pvCell(x)+'</td></tr>').join('');
+  const er=k&&(k.rows||[]).find(y=>y.id===e.r),desc=er&&er.d||(k&&k.what); /* the clicked row's own description; the kind text is the fallback */
   let src='';
   if(e.src==='feed')src='<div class="src w">This event is only in the unofficial feed. It is not part of the official schedule and does not drive the countdown or reminders.</div>';
   else if(e.v==='rule')src='<div class="src w">Date derived from the usual pattern for '+esc(e.agency||'the agency')+'; the agency has not published this one yet. '+esc(e.n||'')+'</div>';
@@ -3835,7 +3836,8 @@ function showRelease(e){
   relShell('Economic release',
     '<h3 class="'+hd.c+'">'+esc(hd.h)+'</h3><div class="relt">'+esc(etDayL(e.t))+', '+etClock(e.t)+' ET · '+esc(loc)+' (your time)'+(e.pd&&k&&k.np?' · '+esc(e.pd):'')+'</div>'+got+bc
     +'<table><tr><th>Event</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr>'+rows+'</table>'
-    +(k?'<h4>What it is</h4><p>'+esc(k.what)+'</p><h4>Why it matters</h4><p>'+esc(k.why)+'</p>':'')
+    +(desc?'<h4>What it is</h4><p>'+esc(desc)+'</p>':'')
+    +(k?'<h4>Why it matters</h4><p>'+esc(k.why)+'</p>':'')
     +sc+(k?'<h4>What to watch</h4><p>'+esc(k.watch)+'</p>':'')+bk+src+flag
     +'<p class="relf">Not financial advice.</p>');
 }

@@ -1,5 +1,5 @@
 {
- "_note": "What each release kind is. kinds[k].rows lists the rows the calendar shows for one schedule line (t = title, u = unit, dir = how to colour and read a surprise: grow, infl (both green when above forecast), inv (claims and unemployment: above forecast shows red), oil (crude: above forecast shows red), none; fam = which scenario family explains it; match = regular expressions that tie a provider event to the row; ic = icon (doc, mic); off = minutes after the schedule line's time). Kind fields: name, title, agency, imp (3 high, 2 medium, 0 holiday), time = usual New York time (alt = other times that are fine), per = m monthly, w weekly, q8 eight a year, none = not audited for cadence, hz = days of schedule left before the audit warns (default 45), np = leave the period out of the title, free = no time/day checks. fams holds the hand-written 'what to expect' text for each family. The text fields are fixed plain-English explainers written by hand: not generated and not live. They describe typical reactions, not predictions. sync = how the nightly schedule sync keeps this kind current without anyone typing dates: src bls (page = the BLS schedule page name), treasury (TreasuryDirect announced list plus Treasury tentative schedule), or provider (the calendar feeds; ref = months between the release month and the month it covers, used when a feed title carries no period). Kinds without sync (Fed meetings, minutes, speeches, GDP, holidays) stay file-driven.",
+ "_note": "What each release kind is. kinds[k].rows lists the rows the calendar shows for one schedule line (t = title, u = unit, dir = how to colour and read a surprise: grow, infl (both green when above forecast), inv (claims and unemployment: above forecast shows red), oil (crude: above forecast shows red), none; fam = which scenario family explains it; d = plain-English description of this row (what it measures and how to read a surprise vs forecast); when present it replaces the kind-level what in the release card; match = regular expressions that tie a provider event to the row; ic = icon (doc, mic); off = minutes after the schedule line's time). Kind fields: name, title, agency, imp (3 high, 2 medium, 0 holiday), time = usual New York time (alt = other times that are fine), per = m monthly, w weekly, q8 eight a year, none = not audited for cadence, hz = days of schedule left before the audit warns (default 45), np = leave the period out of the title, free = no time/day checks. fams holds the hand-written 'what to expect' text for each family. The text fields are fixed plain-English explainers written by hand: not generated and not live. They describe typical reactions, not predictions. sync = how the nightly schedule sync keeps this kind current without anyone typing dates: src bls (page = the BLS schedule page name), treasury (TreasuryDirect announced list plus Treasury tentative schedule), or provider (the calendar feeds; ref = months between the release month and the month it covers, used when a feed title carries no period). Kinds without sync (Fed meetings, minutes, speeches, GDP, holidays) stay file-driven.",
  "backdrop": {
   "asof": "2026-11-14",
   "text": "The Fed raised rates 25 bp in September to 3.75-4.00% and held in October with two members dissenting in favour of another hike, so the market is especially sensitive to anything that changes hike odds.",
@@ -261,6 +261,7 @@
      "t": "CPI (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "The prices that households pay for everyday goods and services, such as rent, food, fuel and cars: the change since the month before. This is the freshest read on inflation. Above forecast means prices rose faster than expected; below means slower; in line leaves the outlook unchanged.",
      "match": [
       "^CPI (m/m|MoM)",
       "^Inflation Rate MoM"
@@ -271,6 +272,7 @@
      "t": "Core CPI (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "Household prices except food and energy: the change since the month before. Food and fuel prices swing a lot, so this shows whether inflation is broad. Above forecast means underlying inflation is hotter than expected; below means cooler; in line leaves the trend steady.",
      "match": [
       "^Core CPI (m/m|MoM)",
       "^Core CPI.*MoM",
@@ -282,6 +284,7 @@
      "t": "CPI (YoY)",
      "u": "%",
      "dir": "infl",
+     "d": "The prices that households pay for everyday goods and services: the change from the same month a year ago. This shows the trend over the year, not one month's move. Above forecast means inflation is running hotter over the year; below means cooler; in line leaves the trend unchanged.",
      "match": [
       "^CPI (y/y|YoY)",
       "^Inflation Rate YoY"
@@ -292,6 +295,7 @@
      "t": "Core CPI (YoY)",
      "u": "%",
      "dir": "infl",
+     "d": "Household prices except food and energy: the change from the same month a year ago. This shows the longer trend in underlying inflation, without one month's noise. Above forecast means underlying inflation is hotter over the year; below means cooler; in line leaves the trend unchanged.",
      "match": [
       "^Core CPI.*YoY",
       "^Core CPI.*y/y",
@@ -320,6 +324,7 @@
      "t": "PPI (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "Prices that producers get for their goods and services, before they reach consumers: the change since the month before. This is an early read on price pressure in the supply chain. Above forecast means producer prices rose faster than expected; below means slower; in line leaves the outlook unchanged.",
      "match": [
       "^PPI (m/m|MoM)",
       "^PPI \\(MoM\\)"
@@ -330,6 +335,7 @@
      "t": "Core PPI (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "Producer prices except food and energy: the change since the month before. It removes volatile prices to show the underlying trend. Above forecast means producer inflation is hotter than expected; below means cooler; in line leaves the trend steady.",
      "match": [
       "^Core PPI.*MoM",
       "^Core PPI.*m/m"
@@ -340,6 +346,7 @@
      "t": "PPI (YoY)",
      "u": "%",
      "dir": "infl",
+     "d": "Prices that producers get for their goods and services: the change from the same month a year ago. This shows the longer trend in price pressure before it reaches consumers. Above forecast means producer inflation is running hotter over the year; below means cooler; in line leaves the trend unchanged.",
      "match": [
       "^PPI.*YoY",
       "^PPI.*y/y"
@@ -350,6 +357,7 @@
      "t": "Core PPI (YoY)",
      "u": "%",
      "dir": "infl",
+     "d": "Producer prices except food and energy: the change from the same month a year ago. This shows the longer trend once volatile prices are removed. Above forecast means underlying producer inflation is hotter over the year; below means cooler; in line leaves the trend unchanged.",
      "match": [
       "^Core PPI.*YoY",
       "^Core PPI.*y/y"
@@ -385,6 +393,7 @@
      "t": "Nonfarm Payrolls",
      "u": "K",
      "dir": "grow",
+     "d": "The number of jobs that US employers added last month, outside farms. This is the main figure markets react to. Above forecast means stronger hiring than expected; below means weaker; in line leaves the growth outlook unchanged.",
      "match": [
       "Non-?Farm Employment Change",
       "^Non[- ]?farm Payrolls$"
@@ -396,6 +405,7 @@
      "t": "Unemployment Rate",
      "u": "%",
      "dir": "inv",
+     "d": "The share of people who want a job and are actively looking for work but do not have one. A higher rate means a weaker labour market. Above forecast means unemployment is higher than expected; below means lower; in line leaves the outlook unchanged.",
      "match": [
       "^Unemployment Rate"
      ],
@@ -406,6 +416,7 @@
      "t": "Average Hourly Earnings (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "The change in average hourly pay from the month before. Faster wage growth can keep inflation pressure alive. Above forecast means pay is rising faster than expected; below means slower; in line keeps wage pressure steady.",
      "match": [
       "^Average Hourly Earnings (m/m|MoM|\\(MoM\\))"
      ],
@@ -473,6 +484,7 @@
      "t": "Fed Interest Rate Decision",
      "u": "%",
      "dir": "none",
+     "d": "The target range for the federal funds rate, the key US interest rate that guides short-term borrowing costs. Markets compare it with the rate they expected. A higher rate than expected is hawkish; a lower rate is dovish; in line means the statement and press conference carry the news.",
      "match": [
       "Federal Funds Rate",
       "Fed Interest Rate Decision"
@@ -483,6 +495,7 @@
      "t": "FOMC Statement",
      "u": "",
      "dir": "none",
+     "d": "The Fed's written statement on the economy and policy. Small changes in the wording can move markets more than the rate decision. Wording that stresses inflation is hawkish; wording that stresses growth risk is dovish.",
      "match": [
       "FOMC Statement"
      ],
@@ -494,6 +507,7 @@
      "t": "FOMC Press Conference",
      "u": "",
      "dir": "none",
+     "d": "The Fed chair answers reporters' questions. The tone and the answers can move markets. Answers that stress inflation are hawkish; answers that stress growth risk are dovish.",
      "match": [
       "FOMC Press Conference"
      ],
@@ -535,7 +549,7 @@
    "time": "14:00",
    "per": "q8",
    "dir": "none",
-   "what": "A fuller account of the last meeting, published three weeks after the decision (not one month) at 14:00 New York time.",
+   "what": "A fuller account of the last meeting, published three weeks after the decision at 14:00 New York time.",
    "why": "It shows how divided the committee was and how close it came to a different decision. It rarely changes the rate outlook alone, but can move yields when the tone differs from the statement.",
    "watch": "Language about inflation risks, the pace of balance-sheet run-off, and how many members favoured another outcome.",
    "dow": [
@@ -575,6 +589,7 @@
      "t": "Retail Sales (MoM)",
      "u": "%",
      "dir": "grow",
+     "d": "Total spending at stores, restaurants and online retailers: the change since the month before. It includes cars, fuel, food and drink. Above forecast means consumer demand is stronger than expected; below means weaker; in line leaves the growth outlook unchanged.",
      "match": [
       "^Retail Sales (m/m|MoM|\\(MoM\\))"
      ]
@@ -584,6 +599,7 @@
      "t": "Core Retail Sales (MoM)",
      "u": "%",
      "dir": "grow",
+     "d": "Retail spending excluding cars: the change since the month before. Car sales are large and can swing widely, so this gives a cleaner read on demand. Above forecast means underlying demand is stronger than expected; below means weaker; in line leaves the outlook unchanged.",
      "match": [
       "^Core Retail Sales",
       "^Retail Sales Ex Autos (m/m|MoM|\\(MoM\\))"
@@ -651,6 +667,7 @@
      "t": "Core PCE Price Index (MoM)",
      "u": "%",
      "dir": "infl",
+     "d": "Core PCE prices: household prices except food and energy, the change since the month before. The Fed watches this monthly rate closely. Above forecast means underlying inflation is hotter than expected; below means cooler; in line leaves the trend steady.",
      "match": [
       "^Core PCE Price Index (m/m|MoM|\\(MoM\\))"
      ]
@@ -660,6 +677,7 @@
      "t": "Core PCE Price Index (YoY)",
      "u": "%",
      "dir": "infl",
+     "d": "Core PCE prices: household prices except food and energy, the change from the same month a year ago. Markets compare this with the Fed's 2% goal. Above forecast means inflation is running hotter over the year; below means cooler; in line keeps it on the current path.",
      "match": [
       "^Core PCE Price Index (y/y|YoY|\\(YoY\\))"
      ]
@@ -687,6 +705,7 @@
      "t": "ISM Manufacturing PMI",
      "u": "",
      "dir": "grow",
+     "d": "The survey's main figure: how purchasing managers see current factory activity. A reading above 50 means expansion. Above forecast means factory activity is stronger than expected; below means weaker; in line leaves the outlook unchanged.",
      "match": [
       "^ISM Manufacturing PMI"
      ],
@@ -697,6 +716,7 @@
      "t": "ISM Manufacturing Prices",
      "u": "",
      "dir": "infl",
+     "d": "What factories pay for materials and services. A reading above 50 means input prices are rising. Above forecast means price pressure is hotter than expected; below means cooler; in line leaves it steady.",
      "match": [
       "^ISM Manufacturing Prices"
      ],
@@ -725,6 +745,7 @@
      "t": "ISM Non-Manufacturing PMI",
      "u": "",
      "dir": "grow",
+     "d": "The survey's main figure: how purchasing managers see current business activity. A reading above 50 means expansion. Above forecast means business activity is stronger than expected; below means weaker; in line leaves the outlook unchanged.",
      "match": [
       "^ISM (Services|Non-Manufacturing) PMI"
      ],
@@ -735,6 +756,7 @@
      "t": "ISM Non-Manufacturing Prices",
      "u": "",
      "dir": "infl",
+     "d": "What service companies pay for materials and services. A reading above 50 means input prices are rising. Above forecast means price pressure is hotter than expected; below means cooler; in line leaves it steady.",
      "match": [
       "^ISM (Services|Non-Manufacturing) Prices"
      ],
@@ -823,6 +845,7 @@
      "t": "S&P Global Services PMI",
      "u": "",
      "dir": "grow",
+     "d": "The flash survey of service companies, such as banks, restaurants and transport. A reading above 50 means business activity is growing. Above forecast means activity is stronger than expected; below means weaker; in line leaves the outlook unchanged.",
      "match": [
       "Flash Services PMI",
       "S&P Global Services PMI"
@@ -833,6 +856,7 @@
      "t": "S&P Global Manufacturing PMI",
      "u": "",
      "dir": "grow",
+     "d": "The flash survey of factories. A reading above 50 means business activity is growing. Above forecast means activity is stronger than expected; below means weaker; in line leaves the outlook unchanged.",
      "match": [
       "Flash Manufacturing PMI",
       "S&P Global Manufacturing PMI"
@@ -1010,7 +1034,7 @@
    ],
    "what": "The Census Bureau's advance report on new orders for long-lasting factory goods such as machinery and aircraft. It swings widely with aircraft orders.",
    "why": "A read on business investment and manufacturing demand.",
-   "watch": "The headline against forecast, and orders excluding transportation, which strip out the aircraft noise.",
+   "watch": "The headline against forecast, and orders excluding transportation (which removes aircraft).",
    "sync": {
     "src": "provider",
     "ref": -1
@@ -1039,7 +1063,7 @@
     }
    ],
    "what": "A monthly survey of households by the Conference Board on how they see business conditions and jobs, released on the last Tuesday of the month.",
-   "why": "Confidence feeds into spending. The labour-market differential (jobs plentiful vs hard to get) is watched as a read on unemployment.",
+   "why": "Confidence feeds into spending. The gap between people who say jobs are plentiful and those who say jobs are hard to get is watched as a sign of where unemployment is heading.",
    "watch": "The headline against forecast, the expectations index and the labour differential.",
    "dow": [
     2
@@ -1160,7 +1184,7 @@
     }
    ],
    "what": "The Treasury sells 10-year notes at auction every month. The number shown is the high yield, which is the yield at which the Treasury sold the notes.",
-   "why": "The 10-year yield is the main benchmark for mortgage rates and equity valuations, so demand at the auction is read as a gauge of appetite for duration.",
+   "why": "The 10-year yield is the main benchmark for mortgage rates and equity valuations, so demand at the auction is read as a gauge of demand for long-term bonds.",
    "watch": "The high yield against the pre-auction (when-issued) yield, the bid-to-cover ratio and the share bought by indirect bidders.",
    "dow": [
     1,

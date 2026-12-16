@@ -156,6 +156,18 @@ test('fmtVal scales provider numbers by unit', () => {
   assert.equal(fmtVal(-865000, 'M'), '-0.865M'); assert.equal(fmtVal(3.75, 'M'), '3.75M'); assert.equal(fmtVal(54.9, ''), '54.9'); assert.equal(fmtVal('', '%'), null);
 });
 
+test('every row of a multi-row release has its own tailored plain-English description', () => {
+  for (const k of ['cpi', 'ppi', 'nfp', 'fomc', 'retail', 'pce', 'ism_m', 'ism_s', 'spg_f']) {
+    const rows = IND.kinds[k].rows, ds = rows.map(r => (r.d || '').trim());
+    assert.ok(ds.every(Boolean), `${k} rows all have a description`);
+    assert.equal(new Set(ds).size, rows.length, `${k} row descriptions are distinct`);
+    for (const r of rows) {
+      assert.ok(r.d.length <= 340, `${k}.${r.id} description stays short`);
+      if (['grow', 'infl', 'inv'].includes(r.dir || IND.kinds[k].dir)) assert.match(r.d, /forecast/i, `${k}.${r.id} says how to read a surprise`);
+    }
+  }
+});
+
 test('no row title is claimed by two different rows of the same kind', () => {
   for (const [k, ind] of Object.entries(IND.kinds)) for (const row of ind.rows) for (const m of row.match || []) {
     for (const other of ind.rows) if (other !== row && !(IND.kinds[k].rows.indexOf(other) < 0)) {
