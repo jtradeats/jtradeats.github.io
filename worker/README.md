@@ -15,7 +15,7 @@ The Cloudflare Worker behind `news.html` (https://market-dashboard.jtradeats.wor
 | `/calendar` (`?debug=1`) | release schedule with forecast, previous and actual; `?debug=1` adds provider samples, `replaced`, `gaps`, the ledger and the `calendar:keep` store |
 | `/feed` (`?ch=`) | the FinancialJuice wire (Telegram public preview) |
 | `/curve`, `/sectors`, `/weekly` | Treasury yield curve, the 11 sector ETFs, week open against current |
-| `/finviz` | Finviz news headlines for the news card (`/finviz-test` is a diagnostic probe) |
+| `/finviz` | Finviz news headlines for the news card |
 | `/earnings` (`?day=`, `&page=`, `&debug=1`) | one US trading day of Finviz's earnings calendar |
 | `/heat` (`?t=`, `&st=d1`, `&part=base`, `&fresh=1`) | Finviz heat-map layout and colours, passed through as text |
 | `/gex`, `/gexpx` | gamma levels (InsiderFinance) and the spot price used with them |
@@ -24,7 +24,6 @@ The Cloudflare Worker behind `news.html` (https://market-dashboard.jtradeats.wor
 | `POST /ingest`, `/tv` | TradingView alert webhook target and its status |
 | `/sync` | the nightly schedule sync's state |
 | `/health` | status from stored state (KV and D1): calendar, tv, validation, poller, push, earnings, official lag, wire |
-| `/official-probe` | **temporary** read-only probe of Census and Fiscal Data (60 s rate limit); removed when the durable goods question is settled |
 
 `/market`, `/calendar`, `/curve`, `/feed`, `/sectors`, `/weekly`, `/heat` and `/earnings` accept `?fresh=1` (a manual refresh from the page, never from a timer).
 
@@ -38,7 +37,7 @@ Set in the Cloudflare dashboard: Settings, Variables and Secrets. Secrets are ne
 | `BLS_CONTACT` | an email sent in the User-Agent; bls.gov returns 403 without it |
 | `EIA_KEY` | EIA crude actuals (`EIA:` branch in `official.js`); without it the EIA row is skipped and the status line says so |
 | `PUSH_KEY` | pairs a phone for Web Push alerts |
-| `CENSUS_KEY` | read only by `/official-probe` for now; remove it if no Census series is added to `SPEC` |
+| `CENSUS_KEY` | no route reads it (the probe was removed 16 Dec); keep only if P8.51 adds a Census series to `SPEC` at the 23 Dec print |
 | `TV_OVERLAY` (variable) | `off` stops pushed prices being used by `/market` |
 
 `FMP_KEY` is not used: Financial Modeling Prep is not available on the free plan.

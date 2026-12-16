@@ -30,7 +30,7 @@ database_id = "f60910f8-e46a-4122-a999-b120ba358c6e"
 crons = ["20 9 * * *", "30 9 * * *", "40 9 * * *", "* * * * *", "*/2 * * * *"]
 
 # Secrets (never stored in this file; Cloudflare dashboard > Settings > Variables and Secrets > Secret). The README lists what each one switches on:
-#   TV_SECRET, FRED_KEY, BLS_CONTACT, EIA_KEY, PUSH_KEY, CENSUS_KEY. FMP_KEY is not used (Financial Modeling Prep is not available on the free plan).
+#   TV_SECRET, FRED_KEY, BLS_CONTACT, EIA_KEY, PUSH_KEY. CENSUS_KEY is not read by any route. FMP_KEY is not used (Financial Modeling Prep is not available on the free plan).
 
 # Workers Logs (added 22 Nov): every invocation, page request or cron, gets a log line that carries its CPU time and wall time, so Workers > market-dashboard > Observability
 # can show which trigger costs what (the every-minute poller, the 2-minute calendar tick, or a page request). This Worker makes about 2,200 invocations a day.

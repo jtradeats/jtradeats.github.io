@@ -34,9 +34,9 @@ export const RULES = [
   R('CORE CPI MOM', 'cpi|core', -2, 2, { seen: 1 }),
   R('CORE CPI YOY', 'cpi|core_yoy', -3, 25),
   R('PPI MOM', 'ppi|mom', -5, 5, { seen: 1 }),
-  R('PPI YOY', 'ppi|yoy', -5, 25),
-  R('CORE PPI MOM', 'ppi|core', -3, 3),
-  R('CORE PPI YOY', 'ppi|core_yoy', -5, 25),
+  R('PPI YOY', 'ppi|yoy', -5, 25, { seen: 1 }),   // seen 15 Dec 2026 in the live wire memo (ppi|2026-12-15|yoy)
+  R('CORE PPI MOM', 'ppi|core', -3, 3, { seen: 1 }),   // seen 15 Dec 2026 (ppi|2026-12-15|core)
+  R('CORE PPI YOY', 'ppi|core_yoy', -5, 25, { seen: 1 }),   // seen 15 Dec 2026 (ppi|2026-12-15|core_yoy)
   R('INITIAL JOBLESS CLAIMS', 'claims|main', 80, 1000, { seen: 1 }),
   R('JOLTS JOB OPENINGS', 'jolts|main', 3, 15, { seen: 1 }),
   R('ADP EMPLOYMENT CHANGE', 'adp|main', -800, 1000, { seen: 1 }),

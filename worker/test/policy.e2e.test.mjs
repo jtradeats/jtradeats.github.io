@@ -79,7 +79,8 @@ test('19 Nov, nothing built yet: the first calendar build starts the job, the ne
   assert.equal(b.debug.policy.using, 'built'); assert.equal(b.debug.policy.vote.v.n, 2);
   assert.deepEqual(kv.puts.filter(k => k === 'policy:facts'), ['policy:facts']);
   assert.ok(w.calls.some(u => u.endsWith('monetary20261028a.htm')), 'the statement of the last decision was read');
-  assert.equal(b.audit.issues.filter(i => /^policy_|^stance/.test(i.code)).length, 0);
+  /* This replay uses the 19 Nov policy stance, so a stance_changed warning against the current fams_reviewed is expected; policy_ errors are not. */
+  assert.equal(b.audit.issues.filter(i => /^policy_/.test(i.code)).length, 0);
 });
 
 test('the daily run: a quiet poller tick builds the facts with its own invocation; the next tick does not ask FRED again; a day later it does', async () => {

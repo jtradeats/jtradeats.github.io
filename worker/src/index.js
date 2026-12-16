@@ -27,8 +27,7 @@ import { makeSectors } from './sectors.js';   // /sectors (plan P4)
 import { makeWeekly } from './weekly.js';   // /weekly (plan P5)
 import { buildCurve, parseTreasuryCsv } from './curve.js';   // /curve (plan P6)
 import { tvIngest, loadTv, tvOverlay, tvWeekly, tvMarket, tvHealth } from './tv.js';   // live futures from a TradingView alert: POST /ingest, GET /tv
-import { finvizProbe, getFinviz } from './finviz.js';   // GET /finviz (Finviz news for the card) and GET /finviz-test (diagnostic probe)
-import { officialProbe } from './official_probe.js';   // GET /official-probe: read-only look at Census advance durable goods and Treasury Fiscal Data auctions (remove with the route)
+import { getFinviz } from './finviz.js';   // GET /finviz (Finviz news for the card)
 import { getEarnings, earningsHealth } from './earnings.js';   // GET /earnings: one US trading day of the Finviz earnings calendar for the earnings card (27 Nov)
 import { heatRoute } from './heat.js';   // GET /heat: Finviz map layout and colours, passed through as text (plan P8.45)
 import { backoffTtl } from './route.js';   // closed-market back-off (shared with /sectors)
@@ -1482,10 +1481,6 @@ export default {
         return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json });
       }
     }
-    if (pathname === '/finviz-test') {   // TEST ONLY, read only: one request to Finviz at most every 60 s; remove once the real route replaces it
-      try { return new Response(await finvizProbe(req.url), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
-    }
     if (pathname === '/earnings') {   // one US trading day of Finviz's earnings calendar (src/earnings.js); ?day=YYYY-MM-DD (default today, New York) &page=N ?fresh=1 ?debug=1
       try {
         const q = new URL(req.url).searchParams, fresh = isFresh(req.url);
@@ -1493,10 +1488,6 @@ export default {
       } catch (e) {
         return new Response(JSON.stringify({ error: String(e.message) }), { status: e.status === 400 ? 400 : 502, headers: json });
       }
-    }
-    if (pathname === '/official-probe') {   // TEST ONLY, read only: asks Census (durable goods) and Treasury Fiscal Data (auctions) from the Worker, at most every 60 s; remove once the decision is made
-      try { return new Response(await officialProbe(req.url, env), { headers: { ...json, 'Cache-Control': 'no-store' } }); }
-      catch (e) { return new Response(JSON.stringify({ error: String(e.message) }), { status: 502, headers: json }); }
     }
     if (pathname === '/heat') {   // ?t=sec|ndx|all|futures|themes  ?st=d1  ?part=base for the layout  ?fresh=1; no JSON.parse here (free plan CPU), the page merges
       try { return await heatRoute(req, json); }

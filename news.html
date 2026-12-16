@@ -2303,18 +2303,21 @@ function tapeFit(){
 (function(){
   const vp=$('#nsvp'),tk=$('#nstk');if(!vp||!tk)return;
   let d=null;const px=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+  /* current slide offset (negative px) from the running CSS animation, so a tap freezes the tape where it is, not at its start */
+  const tx=el=>{const m=getComputedStyle(el).transform;if(!m||m==='none')return 0;let a=m.match(/^matrix\(([^)]+)\)$/);if(a){const v=a[1].split(',').map(Number);return v.length===6?v[4]:0}a=m.match(/^matrix3d\(([^)]+)\)$/);if(a){const v=a[1].split(',').map(Number);return v.length===16?v[12]:0}return 0};
   vp.addEventListener('pointerdown',e=>{
     if(!vp.classList.contains('tape')||(e.pointerType==='mouse'&&e.button!==0))return;
     const dist=Math.abs(px(tk.style.getPropertyValue('--nsx'))),dur=px(tk.style.getPropertyValue('--nsd'));
     if(!dist||!dur)return;
-    d={id:e.pointerId,x:e.clientX,dist,dur,x0:0,moved:false};
-    tk.style.animation='none';tk.style.transform='translateX(0px)';
+    let x0=tx(tk)%dist;if(x0>0)x0-=dist;
+    d={id:e.pointerId,x:e.clientX,dist,dur,base:x0,x0,moved:false};
+    tk.style.animation='none';tk.style.transform='translateX('+x0+'px)';vp.classList.add('drag');
     try{vp.setPointerCapture(e.pointerId)}catch(_){}
   });
   vp.addEventListener('pointermove',e=>{
     if(!d||e.pointerId!==d.id)return;
     const dx=e.clientX-d.x;if(Math.abs(dx)>3)d.moved=true;if(!d.moved)return;
-    let x=dx%d.dist;if(x>0)x-=d.dist;d.x0=x;
+    let x=(d.base+dx)%d.dist;if(x>0)x-=d.dist;d.x0=x;
     tk.style.transform='translateX('+x+'px)';e.preventDefault();
   });
   const up=e=>{

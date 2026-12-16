@@ -103,7 +103,7 @@ test('BLS moves a date: the schedule follows, the old date is replaced (not doub
   const a = audit({ ...SCHED, releases: m.releases, checked: m.checked }, IND, NOW);
   assert.deepEqual(a.issues.filter(i => i.lvl === 'error'), []);
   const ev = expand({ ...SCHED, releases: m.releases }, IND).filter(e => e.k === 'cpi' && e.pd === 'Nov' && e.d < '2027');
-  assert.equal(ev.length, 3); assert.ok(ev.every(e => e.d === '2026-12-11'));
+  assert.equal(ev.length, 4); assert.ok(ev.every(e => e.d === '2026-12-11'));   // CPI rows: headline and core, MoM and YoY
 });
 
 test('a date the page lists on a weekend or holiday is refused, the file keeps its date, and the schedule check says why', async () => {

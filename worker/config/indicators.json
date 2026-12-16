@@ -6,8 +6,8 @@
   "src": "Federal Reserve statements, as summarised on fedratecalc.com (14 Nov 2026)"
  },
  "fams_reviewed": {
-  "asof": "2026-11-15",
-  "stance": "last move: hike (Sep 2026); hold (Oct 2026)",
+  "asof": "2026-12-16",
+  "stance": "last move: hike (Dec 2026)",
   "note": "Fed lines are written to read correctly under tightening, hold or easing. If the policy stance changes, review them and update this entry (plan D95)."
  },
  "fams": {
