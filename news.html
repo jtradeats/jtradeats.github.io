@@ -305,14 +305,18 @@ html:not(.mobile) .stk .s2{min-height:0}
 .ti .c.up{color:var(--g)}.ti .c.dn{color:var(--r)}
 .ti.stale .p,.ti.old .p{opacity:.55}
 /* sector strip and week-open card (plan P4, P5): the tape's tile, laid out as a fitted grid */
-.sct{--tk:.88;display:grid;gap:2px;padding:6px 8px 8px} /* same content scale as the tape (.tapes --tk): fonts and padding follow it */
-.sct.s12,.sct.w6{grid-template-columns:repeat(6,minmax(0,1fr))} /* six columns: sector ETFs fill two rows, week open one */
+.sct{--tk:.88;display:grid;gap:2px 4px;padding:5px 7px 7px} /* same content scale as the tape (.tapes --tk): fonts and padding follow it */
+.sct.s12{grid-template-columns:repeat(12,minmax(0,1fr))} /* wide desktop: all 12 sector ETFs in one row */
+.sct.w6{grid-template-columns:repeat(6,minmax(0,1fr))} /* week open: six columns, one row */
+@media(max-width:1080px){html:not(.mobile) .sct.s12{grid-template-columns:repeat(6,minmax(0,1fr))}} /* narrower desktop: two even rows of six */
 html.mobile .sct.s12{grid-template-columns:repeat(3,minmax(0,1fr))}
 html.mobile .sct.w6{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root{--ty:rgba(183,128,58,.16);--tr:rgba(201,120,120,.17);--tg:rgba(78,146,105,.17)} /* header tints: sector yellow, week open red / green */
 :root[data-theme="dark"]{--ty:rgba(232,192,122,.14);--tr:rgba(230,154,154,.14);--tg:rgba(127,203,160,.14)}
 .card.hy .ch{background:var(--ty)}.card.hr .ch{background:var(--tr)}.card.hg .ch{background:var(--tg)}
-.sct .ti{min-width:0;padding:3px 12px;border-radius:var(--rad)} /* the tape tile's own padding */
+.sct .ti{min-width:0;padding:2px 6px;border-radius:var(--rad)} /* tighter than the tape so the 12 fit one row */
+.mo{display:inline-flex;align-items:center;color:var(--t3)}
+.mo svg{width:1.1em;height:1.1em;display:block}
 .sct .ti.old .c,.sct .ti.old .o{opacity:.55}
 .sct .p.up{color:var(--g)}.sct .p.dn{color:var(--r)}
 .sct .o{font-size:calc(var(--fxs)*var(--tk,1));color:var(--t3);font-variant-numeric:tabular-nums;margin-top:1px}
@@ -347,6 +351,10 @@ html.mobile .sct.w6{grid-template-columns:repeat(2,minmax(0,1fr))}
 .spin svg{animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin svg{animation:none;opacity:.4}} /* no rotation for people who asked for less motion: the icon dims while it works */
+/* pull to refresh (16 Dec): a small indicator slides down from the top while the page is pulled */
+#ptr{position:fixed;left:0;right:0;top:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;height:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s;background:linear-gradient(var(--s2),transparent)}
+#ptr i{display:block;width:20px;height:20px;margin-bottom:8px;border-radius:50%;border:2px solid var(--bdm);border-top-color:var(--t2)}
+#ptr.on i{animation:sp .8s linear infinite}
 .wp{padding:8px 12px;border-bottom:.5px solid var(--bd)}
 .wp.new{background:var(--pbselbg)}
 .wp.hot{background:var(--hot)}
@@ -849,7 +857,7 @@ function tapeFill(el,it){
   const f=has?fresh(it):{tag:'',dim:false,tip:[]};
   el.className='ti'+(f.dim?' old':'')+(it.stale?' stale':'')+(it.unv&&!it.stale?' unv':'');
   if(f.tip.length)el.setAttribute('data-tt',f.tip.join(' \u00b7 '));else el.removeAttribute('data-tt');
-  el.innerHTML='<div class="l"><span>'+esc(it.label)+'</span><span class="a">'+esc(f.tag)+'</span></div><div class="p">'+price+'</div><div class="c '+cls+'">'+(chg||'&nbsp;')+'</div>';
+  el.innerHTML='<div class="l"><span>'+esc(it.label)+'</span><span class="a">'+tagHtml(f.tag)+'</span></div><div class="p">'+price+'</div><div class="c '+cls+'">'+(chg||'&nbsp;')+'</div>';
 }
 /* the tape is built once per item list and then updated in place, so the scroll never restarts */
 let tapeSig='',frozen=LS.g(KEY+'frozen','0')==='1';
@@ -1071,8 +1079,10 @@ const fgShow=i=>{const b=$('#fbody');if(b)b.querySelectorAll('.fgbar u,.fgh butt
 let haveData=false,lastData=null,busy=false,loading=false,loadingAt=0,refreshFailed=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hhmm=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const ago=ms=>{const m=Math.round(ms/60000);return m<1?'just now':m<60?m+' min ago':m<2880?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago'};
+const ago=ms=>{const m=Math.round(ms/60000);return m<1?'now':m<60?m+' min ago':m<2880?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' d ago'};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MOON='<span class="mo" role="img" aria-label="market closed">'+I.moon+'</span>'; /* closed: a small moon icon (16 Dec) */
+const tagHtml=tag=>tag==='closed'?MOON:esc(tag);
 const OLD=30*60000; /* a quote older than this is dimmed: delayed feeds normally sit at 10-15 min */
 const fmtAge=ms=>{const m=Math.round(ms/60000);return m<1?'<1m':m<60?m+'m':m<2880?Math.floor(m/60)+'h':Math.floor(m/1440)+'d'};
 const asOf=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?hhmm(d):d.toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})};
@@ -1112,7 +1122,7 @@ function fresh(it){
     const age=Date.now()-it.t,shut=age>OLD&&(it.kind==='etf'||it.kind==='idx'?!cashExtClosed():it.kind==='fx'?fxClosed():futClosed());
     if(!tag)tag=shut?'closed':fmtAge(age);
     if(age>OLD&&!shut)dim=true;
-    tip.push((shut?'market closed, last quote ':'as of ')+asOf(it.t));
+    tip.push((shut?'\u{1F319} last quote ':'as of ')+asOf(it.t));
   }else tip.push('source gives no timestamp');
   if(it.rolledAt&&Date.now()-it.rolledAt<864e5){tip.push('contract rolled '+ago(Date.now()-it.rolledAt));tag=tag?'rolled '+tag:'rolled'}
   return {tag,dim,tip};
@@ -1126,16 +1136,16 @@ function paintStamp(msg){
   const ts=items.filter(i=>i.p!=null&&!i.stale&&!i.live&&i.cls!=='prior'&&i.t!=null).map(i=>i.t);
   const miss=items.filter(i=>i.p==null).length,stl=items.filter(i=>i.stale).length;
   let s;
-  if(ts.length){const n=Math.max(...ts),age=Date.now()-n,shut=age>OLD&&futClosed();s=shut?'market closed \u00b7 last quotes '+asOf(n):'quotes as of '+asOf(n)+' \u00b7 '+ago(age)+(age>OLD?' \u00b7 old':'')}
+  if(ts.length){const n=Math.max(...ts),age=Date.now()-n,shut=age>OLD&&futClosed();s=shut?MOON+' \u00b7 last quotes '+asOf(n):'as of '+asOf(n)}
   else s='no timestamped quotes';
-  if(lv)s=lv+' live'+(ts.length?' \u00b7 rest '+s:'');
+  if(lv)s=lv+' live'+(ts.length?' \u00b7 rest '+s:' \u00b7 now');
   if(stl)s+=' \u00b7 '+stl+' stale';
   const unvn=items.filter(i=>i.unv&&!i.stale).length;if(unvn)s+=' \u00b7 '+unvn+' unverified';
   if(miss)s+=' \u00b7 '+miss+' missing';
   if(lastData.via!=='worker')s+=' \u00b7 fallback file';
   if(lastData.__cached)s+=' \u00b7 cached';
   if(refreshFailed)s+=' \u00b7 refresh failed';
-  el.textContent=s;
+  el.innerHTML=s;
   el.title=(lastData.updated?'data built '+hhmm(new Date(lastData.updated))+'\n':'')+(lastData.notes||[]).concat(lastData.errors||[]).join('\n');
 }
 function renderMarket(d){mwFeed(d);
@@ -2338,7 +2348,7 @@ $('#nstrip').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&s
 $('#nbody').addEventListener('click',e=>{if(!e.target.closest('.nev')||!nxtEv)return;const t=e.target.closest('[data-i]');showRelease((t&&nxtSame[+t.dataset.i])||nxtEv)}); /* each title opens its own release */
 $('#nbody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nev')&&nxtEv){e.preventDefault();showRelease(nxtEv)}});
 const nxtLoad=fresh=>calGet(fresh).then(()=>{calFail=false;calErr='';nxtPaint();relCheck()}).catch(e=>{calFail=true;calErr=String(e.message);nxtPaint()});
-function lclkPaint(){const el=$('#lclk');if(el)el.textContent='CME '+(futClosed()?'closed':'open')+' \u00b7 '+new Date(NOW()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})}
+function lclkPaint(){const el=$('#lclk');if(el)el.innerHTML='CME '+(futClosed()?MOON:'open')+' \u00b7 '+new Date(NOW()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'})}
 
 /* ---- calendar reminders (plan 4.2, in-page version): toasts for High-impact USD events, 15 min and 5 min before and at release.
    Only fires while this page is open (a hidden tab is fine). Each reminder fires once per event, remembered per browser. Push to the phone needs the Worker cron (plan 4.5). ---- */
@@ -2608,10 +2618,10 @@ function liveCard(id,url,paint){
   return {render(){show();load(false)},load,show,reset};
 }
 /* The status line of the sector and week-open cards sits in the card header. It counts what is live and says what the rest is; "delayed" is only ever said of an item whose market is open:
-   nothing live, market shut   ->  "market closed · last quotes Sat 06:00 AM"
-   everything live             ->  "live · 8 s ago"
-   some live                   ->  "4 of 12 live · 8 closed"  or  "5 of 12 live · 7 delayed"  or  "5 of 12 live · 3 delayed · 4 closed"
-   nothing live, market open   ->  "delayed · quotes as of 10:32 AM · 12 min ago"  (on week open the Worker adds why: "TradingView feed stopped 15 min ago") */
+   nothing live, market shut   ->  moon icon + "last quotes Sat 06:00 AM"
+   everything live             ->  "live · now"
+   some live                   ->  "4 of 12 live · 8" + moon icon, or "5 of 12 live · 7 delayed", or both
+   nothing live, market open   ->  "delayed · as of 10:32 AM"  (on week open the Worker adds why: "TradingView feed stopped 15 min ago") */
 function cardStamp(b,d,bad,shut,live,total,idle){
   const cd=b.closest('.card'),ch=cd&&cd.querySelector('.ch');if(!ch)return;
   let el=ch.querySelector('.stamp');
@@ -2623,14 +2633,14 @@ function cardStamp(b,d,bad,shut,live,total,idle){
   if(live&&live===total)t='live'+(age!=null?' \u00b7 '+ago(age):'');
   else if(live){
     const dl=rest.length-closed;
-    t=live+' of '+total+' live'+(dl?' \u00b7 '+dl+' delayed':'')+(closed?' \u00b7 '+closed+' closed':'');
+    t=live+' of '+total+' live'+(dl?' \u00b7 '+dl+' delayed':'')+(closed?' \u00b7 '+closed+' '+MOON:'');
   }
-  else if(shut())t=n!=null?'market closed \u00b7 last quotes '+asOf(n):'market closed';
-  else t=idle+(n!=null?' \u00b7 quotes as of '+asOf(n)+' \u00b7 '+ago(age)+(old?' \u00b7 old':''):' \u00b7 no timestamped quotes');
+  else if(shut())t=n!=null?MOON+' \u00b7 last quotes '+asOf(n):MOON;
+  else t=idle+(n!=null?' \u00b7 as of '+asOf(n):' \u00b7 no timestamped quotes');
   if(stl)t+=' \u00b7 '+stl+' stale';
   const unvn=its.filter(i=>i.unv&&!i.stale).length;if(unvn)t+=' \u00b7 '+unvn+' unverified';
   if(bad)t+=' \u00b7 refresh failed';
-  el.textContent=t;
+  el.innerHTML=t;
 }
 function secPaint(b,d,bad){
   const its=d.items||[],spy=its.find(i=>i.label==='SPY'),spyOk=!!(spy&&spy.pc!=null&&!spy.stale);
@@ -2640,7 +2650,7 @@ function secPaint(b,d,bad){
     const rel=spyOk&&hp&&!it.stale&&it.label!=='SPY'?'vs SPY '+sg(it.pc-spy.pc)+fmt(Math.abs(it.pc-spy.pc),2)+' pts':'';
     const tip=[it.name,rel].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'')+(it.unv&&!it.stale?' unv':'');
-    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+esc(f.tag)+'</span></div>'
+    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+tagHtml(f.tag)+'</span></div>'
       +'<div class="p '+(hp?(it.pc>0?'up':it.pc<0?'dn':''):'')+'">'+(hp?sg(it.pc)+fmt(Math.abs(it.pc),2)+'%':'\u2014')+'</div><div class="c">'+(has?fmt(it.p,2):'&nbsp;')+'</div></div>';
   };
   b.innerHTML='<div class="sct s12">'+rows.map(tile).join('')+'</div>';
@@ -2660,7 +2670,7 @@ function wkoPaint(b,d,bad){
       it.adj?'open adjusted for the contract change'+(it.adj>1?' '+ago(Date.now()-it.adj):'')+', so the change compares the same contract':'',
       it.flag?'check: '+it.flag:''].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'');
-    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+esc(tag)+'</span></div>'
+    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+tagHtml(tag)+'</span></div>'
       +'<div class="p">'+(has?fmt(it.p,2):'\u2014')+'</div><div class="c '+up+'">'+chg+'</div><div class="o">open '+(it.open!=null?fmt(it.open,2):'n/a')+'</div></div>';
   };
   const down=(d.items||[]).filter(i=>i.c!=null&&i.c<0&&!i.rolled).length,upn=(d.items||[]).filter(i=>i.c!=null&&i.c>0&&!i.rolled).length,half=(d.items||[]).length/2;
@@ -3379,6 +3389,17 @@ async function cardRefresh(k,btn){
     btn.classList.remove('spin');btn.removeAttribute('aria-busy');cardBusy.delete(k);
   }
 }
+let pty=0,ptx=0,ptr=0,pull=false,ptrEl=null;
+function pullSet(px,on){
+  if(!ptrEl){ptrEl=document.createElement('div');ptrEl.id='ptr';ptrEl.setAttribute('aria-hidden','true');ptrEl.innerHTML='<i></i>';document.body.appendChild(ptrEl)}
+  ptrEl.style.height=px+'px';ptrEl.style.opacity=px?Math.min(1,px/50):0;ptrEl.classList.toggle('on',!!on);
+}
+/* pull to refresh (16 Dec): drag down from the very top of the page to run the same refresh as the header button. Touch only. */
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||window.scrollY>0||hrBusy)return;if(e.target.closest&&e.target.closest('iframe,#toasts,.relc,.tb input'))return;pty=e.touches[0].clientY;ptx=e.touches[0].clientX;ptr=0;pull=true},{passive:true});
+document.addEventListener('touchmove',e=>{if(!pull)return;const dy=e.touches[0].clientY-pty,dx=Math.abs(e.touches[0].clientX-ptx);if(window.scrollY>0||dy<=0||dx>Math.abs(dy)){pull=false;pullSet(0);return}ptr=Math.min(84,dy*0.5);pullSet(ptr,ptr>=60);if(e.cancelable)e.preventDefault()},{passive:false});
+function pullEnd(){if(!pull)return;const go=ptr>=60;pull=false;pullSet(0);if(go)refreshAll()}
+document.addEventListener('touchend',pullEnd,{passive:true});
+document.addEventListener('touchcancel',pullEnd,{passive:true});
 let hrBusy=false;
 async function refreshAll(){ /* header refresh = hard refresh: forgets every cached answer and in-flight flag, re-requests every Worker-fed card and rebuilds every widget. The icon spins until it is done.
    It never reloads the page and never touches an alert switch, the seen-post lists or any setting, so refreshing cannot reset or trigger alerts. */
@@ -3511,9 +3532,18 @@ function sayText(a){
   const parts=/RELEASE (IN|NOW)/.test(tag)?[tag.replace(/^HIGH IMPACT · /,'').toLowerCase(),title]:/^CORRECTED/.test(tag)?['Correction',title,...body]:[title,...body];
   return parts.map(sayWords).filter(Boolean).map(x=>x.replace(/[.:]+$/,'')).join('. ');
 }
+function sayVoice(){ /* Daniel (British male) when the device has it, as J chose on 16 Dec; else any en-GB voice, then any English voice */
+  const vs=speechSynthesis.getVoices()||[];
+  return vs.find(v=>/^en/i.test(v.lang)&&/^daniel\b/i.test(v.name))
+    || vs.find(v=>/^en[-_]GB/i.test(v.lang)&&/daniel|oliver|arthur/i.test(v.name))
+    || vs.find(v=>/^en[-_]GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
 function sayNow(text){
   if(!sayOK()||!text)return;
-  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance(text),v=sayVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=0.97;u.pitch=1; /* Daniel is natural: a touch slower, no pitch shift, so it reads calm and not robotic */
+  speechSynthesis.speak(u);
 }
 function sayStop(){if(sayOK())speechSynthesis.cancel()}
 function sayAlerts(list){ /* oldest first, so a burst is heard in the order it happened */
