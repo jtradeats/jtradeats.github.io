@@ -318,7 +318,7 @@ html.mobile .sct.w6{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root[data-theme="dark"]{--ty:rgba(232,192,122,.14);--tr:rgba(230,154,154,.14);--tg:rgba(127,203,160,.14)}
 .card.hy .ch{background:var(--ty)}.card.hr .ch{background:var(--tr)}.card.hg .ch{background:var(--tg)}
 .sct .ti{min-width:0;padding:2px 6px;border-radius:var(--rad)} /* tighter than the tape so the 12 fit one row */
-.mo{display:inline-flex;align-items:center;color:var(--t3)}
+.mo{display:inline-flex;align-items:center;vertical-align:-.18em;color:var(--t3)} /* 18 Dec: sits on the text line, not on the baseline */
 .mo svg{width:1.1em;height:1.1em;display:block}
 .sct .ti.old .c,.sct .ti.old .o{opacity:.55}
 .sct .p.up{color:var(--g)}.sct .p.dn{color:var(--r)}
@@ -1139,9 +1139,8 @@ function paintStamp(msg){
   const ts=items.filter(i=>i.p!=null&&!i.stale&&!i.live&&i.cls!=='prior'&&i.t!=null).map(i=>i.t);
   const miss=items.filter(i=>i.p==null).length,stl=items.filter(i=>i.stale).length;
   let s;
-  /* 18 Dec: overnight the futures and FX move while the cash markets are shut, so the rest of the tape gets the moon icon and "last quotes" instead of a bare "as of" a 4 pm time, which read like a page that had stopped updating. */
-  const rest=items.filter(i=>i.p!=null&&!i.stale&&!i.live&&i.cls!=='prior'&&i.t!=null);
-  if(ts.length){const n=Math.max(...ts),age=Date.now()-n,now=Date.now(),shut=age>OLD&&futClosed();const restShut=age>OLD&&rest.length>0&&rest.every(i=>{const a=now-i.t;return a>OLD&&(i.kind==='etf'||i.kind==='idx'?cashExtClosed():i.kind==='fx'?fxClosed():futClosed())});s=shut||restShut?MOON+' \u00b7 last quotes '+asOf(n):'as of '+asOf(n)}
+  /* 18 Dec (J): while something is live, the rest reads plainly "rest as of <time>"; the moon and "last quotes" are only for a tape where nothing is live and the futures market is shut. */
+  if(ts.length){const n=Math.max(...ts),age=Date.now()-n,shut=age>OLD&&futClosed();s=shut&&!lv?MOON+' \u00b7 last quotes '+asOf(n):'as of '+asOf(n)}
   else s='no timestamped quotes';
   if(lv)s=lv+' live'+(ts.length?' \u00b7 rest '+s:' \u00b7 now');
   if(stl)s+=' \u00b7 '+stl+' stale';
