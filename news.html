@@ -309,7 +309,10 @@ html:not(.mobile) .stk .s2{min-height:0}
 .sct.s12{grid-template-columns:repeat(12,minmax(0,1fr))} /* wide desktop: all 12 sector ETFs in one row */
 .sct.w6{grid-template-columns:repeat(6,minmax(0,1fr))} /* week open: six columns, one row */
 @media(max-width:1080px){html:not(.mobile) .sct.s12{grid-template-columns:repeat(6,minmax(0,1fr))}} /* narrower desktop: two even rows of six */
+@media(max-width:820px){html:not(.mobile) .sct.s12{grid-template-columns:repeat(4,minmax(0,1fr))}} /* 18 Dec: 12x1 to 6x2 to 4x3 to 3x4 as the width narrows */
+@media(max-width:600px){html:not(.mobile) .sct.s12{grid-template-columns:repeat(3,minmax(0,1fr))}}
 html.mobile .sct.s12{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:480px){html.mobile .sct.s12{grid-template-columns:repeat(4,minmax(0,1fr))}} /* a wider phone or a small tablet: three rows of four */
 html.mobile .sct.w6{grid-template-columns:repeat(2,minmax(0,1fr))}
 :root{--ty:rgba(183,128,58,.16);--tr:rgba(201,120,120,.17);--tg:rgba(78,146,105,.17)} /* header tints: sector yellow, week open red / green */
 :root[data-theme="dark"]{--ty:rgba(232,192,122,.14);--tr:rgba(230,154,154,.14);--tg:rgba(127,203,160,.14)}
@@ -2644,15 +2647,27 @@ function cardStamp(b,d,bad,shut,live,total,idle){
   if(bad)t+=' \u00b7 refresh failed';
   el.innerHTML=t;
 }
+/* (18 Dec) the card header already carries the common time ("live · now", "last quotes 05:00 AM", "4 of 12 live · 8 …"): a tile prints its own age tag only when it differs from the rest.
+   Every tile shares one tag -> no tile prints it; most tiles share one tag -> only the odd ones print theirs. */
+function hideCommonTag(tags){
+  const cnt=new Map();tags.forEach(t=>{if(t)cnt.set(t,(cnt.get(t)||0)+1)});
+  const hide=new Set();
+  if(cnt.size===1){hide.add([...cnt.keys()][0]);return hide}
+  let best=null,bn=0;cnt.forEach((n,t)=>{if(n>bn||(n===bn&&bn*2>tags.length)){best=t;bn=n}});
+  if(best!=null&&bn>tags.length/2)hide.add(best);
+  return hide;
+}
 function secPaint(b,d,bad){
   const its=d.items||[],spy=its.find(i=>i.label==='SPY'),spyOk=!!(spy&&spy.pc!=null&&!spy.stale);
   const rows=SEC_ORDER.map(l=>its.find(i=>i.label===l)).filter(Boolean).concat(its.filter(i=>!SEC_ORDER.includes(i.label)));
+  const fr=new Map(rows.map(it=>[it,it.p!=null?fresh(it):{tag:'',dim:false,tip:[]}]));
+  const hid=hideCommonTag(rows.map(it=>fr.get(it).tag));
   const tile=it=>{
-    const has=it.p!=null,hp=has&&it.pc!=null,f=has?fresh(it):{tag:'',dim:false,tip:[]};
+    const has=it.p!=null,hp=has&&it.pc!=null,f=fr.get(it);
     const rel=spyOk&&hp&&!it.stale&&it.label!=='SPY'?'vs SPY '+sg(it.pc-spy.pc)+fmt(Math.abs(it.pc-spy.pc),2)+' pts':'';
     const tip=[it.name,rel].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'')+(it.unv&&!it.stale?' unv':'');
-    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+tagHtml(f.tag)+'</span></div>'
+    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+(hid.has(f.tag)?'':tagHtml(f.tag))+'</span></div>'
       +'<div class="p '+(hp?(it.pc>0?'up':it.pc<0?'dn':''):'')+'">'+(hp?sg(it.pc)+fmt(Math.abs(it.pc),2)+'%':'\u2014')+'</div><div class="c">'+(has?fmt(it.p,2):'&nbsp;')+'</div></div>';
   };
   b.innerHTML='<div class="sct s12">'+rows.map(tile).join('')+'</div>';
@@ -2660,10 +2675,14 @@ function secPaint(b,d,bad){
   cardStamp(b,d,bad,()=>!cashOpen(),sl,sn,'delayed');
 }
 function wkoPaint(b,d,bad){
+  const its=d.items||[];
+  const fr=new Map(its.map(it=>[it,it.p!=null?fresh(it):{tag:'',dim:false,tip:[]}]));
+  const tgOf=(it,f)=>it.rolled?'rolled':it.adj?('rolled '+f.tag).trim():it.flag?'check':f.tag;   /* adj: the Worker adjusted the week open for a contract change, so the change is like for like */
+  const hid=hideCommonTag(its.map(it=>tgOf(it,fr.get(it))));   /* 18 Dec: no repeated 9h or <1m on every tile when the header already says it */
   const tile=it=>{
-    const has=it.p!=null,f=has?fresh(it):{tag:'',dim:false,tip:[]};
+    const has=it.p!=null,f=fr.get(it);
     const ok=has&&!it.rolled&&it.open!=null&&it.c!=null,up=ok?(it.c>0?'up':it.c<0?'dn':''):'';
-    const tag=it.rolled?'rolled':it.adj?('rolled '+f.tag).trim():it.flag?'check':f.tag;   /* adj: the Worker adjusted the week open for a contract change, so the change is like for like */
+    const tag=tgOf(it,f);
     const chg=ok?sg(it.c)+fmt(Math.abs(it.c),2)+' ('+sg(it.pc)+fmt(Math.abs(it.pc),2)+'%)':it.rolled?'n/a, contract changed':'\u00a0';
     const tip=[it.name,
       it.open!=null&&it.ot?'week open '+fmt(it.open,2)+' at '+new Date(it.ot).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'}):'',
@@ -2672,7 +2691,7 @@ function wkoPaint(b,d,bad){
       it.adj?'open adjusted for the contract change'+(it.adj>1?' '+ago(Date.now()-it.adj):'')+', so the change compares the same contract':'',
       it.flag?'check: '+it.flag:''].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'');
-    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+tagHtml(tag)+'</span></div>'
+    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+(hid.has(tag)?'':tagHtml(tag))+'</span></div>'
       +'<div class="p">'+(has?fmt(it.p,2):'\u2014')+'</div><div class="c '+up+'">'+chg+'</div><div class="o">open '+(it.open!=null?fmt(it.open,2):'n/a')+'</div></div>';
   };
   const down=(d.items||[]).filter(i=>i.c!=null&&i.c<0&&!i.rolled).length,upn=(d.items||[]).filter(i=>i.c!=null&&i.c>0&&!i.rolled).length,half=(d.items||[]).length/2;
