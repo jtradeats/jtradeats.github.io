@@ -440,11 +440,19 @@ html.mobile .card.stretch .stk{position:static;height:100%}
 .cnb svg{width:14px;height:14px;display:block}
 .cnb:disabled{opacity:.35;cursor:default}
 .cnb[hidden]{display:none}
-.cnm{position:relative;display:inline-flex}
-.cnl{box-sizing:border-box;height:26px;min-width:96px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;white-space:nowrap;background:none;border:0} /* looks like .sel; the real select sits invisibly on top so its list (day / week / month) opens on click */
-.cns{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-.cns option{color:var(--t);background:var(--surface);font-weight:400}
-.cnm:focus-within .cnl{text-decoration:underline} /* plain text label, so keyboard focus shows as an underline */
+.cnl{box-sizing:border-box;height:26px;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;background:none;border:0;border-radius:calc(var(--rad) - 1px);font-family:var(--sans);font-size:var(--fsm);font-weight:600;color:var(--pbsel);cursor:default} /* plain text at now; amber with a back mark when away, and then it is the way back */
+.cnl .cnr{display:none;width:12px;height:12px;flex:none}
+.cnl.away{color:var(--ysel);cursor:pointer}
+.cnl.away .cnr{display:block}
+.cnl.away:hover .cnt,.cnl:focus-visible .cnt{text-decoration:underline}
+.cnt.cnf{animation:cnfade .18s ease-out}
+@keyframes cnfade{from{opacity:0}to{opacity:1}}
+.cseg{position:relative;display:inline-grid;grid-template-columns:repeat(3,28px);box-sizing:border-box;height:26px;padding:2px;flex:none;background:var(--pbselbg);border:.5px solid var(--pbselbd);border-radius:calc(var(--rad) - 1px)} /* D | W | M: three 28px slots and one pill behind them */
+.cpill{position:absolute;top:2px;bottom:2px;left:2px;width:28px;border-radius:calc(var(--rad) - 3px);background:var(--pbselbd);transform:translateX(calc(var(--ci,0)*28px))}
+.cseg.on .cpill{transition:transform .2s cubic-bezier(.2,.8,.2,1)} /* .on is added a frame after the build, so the first placement does not glide */
+.csb{position:relative;z-index:1;padding:0;border:0;background:none;font-family:var(--sans);font-size:var(--fxs);font-weight:600;color:var(--t3);cursor:pointer;transition:color .2s}
+.csb[aria-pressed="true"]{color:var(--t)}
+@media (prefers-reduced-motion:reduce){.cseg.on .cpill,.csb{transition:none}.cnt.cnf{animation:none}}
 .topicon.al.on{color:var(--pc1)}
 .scs{display:grid;gap:8px;margin:6px 0}
 .sc{border:.5px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--s2)}
@@ -715,15 +723,18 @@ html.mobile .tu b{font-size:22px}
 .toast.apan .wbody{max-height:min(52vh,460px)}
 .toast .wi .at{font-size:10px;color:#8a6a55;letter-spacing:.04em}
 .toast .wi .none{color:#6b4f3d}
-#acwrap{display:flex;flex-direction:column;pointer-events:none}
-#acwrap.acstk .toast.ac{margin-bottom:8px}
-#acwrap.aclst{gap:8px}
+#acwrap{display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast.ac{padding:10px 30px 10px 12px}
 .toast.ac .src{font-size:10px;letter-spacing:.04em;color:#8a6a55;padding-right:22px;margin:0 0 2px;min-height:0}
 .toast.ac .src:empty{display:none}
 .toast.ac .wi{padding:0;border-top:0}
 .toast.ac .wi .bk{display:block;margin:0 0 2px}
-#acwrap .acmore{pointer-events:auto;display:block;width:calc(100% - 16px);margin:-2px auto 0;border:.5px solid #e9c7ae;border-radius:10px;background:#f1d2bc;color:#2a1d14;padding:7px 12px 8px;font:inherit;font-size:var(--fsm);text-align:left;cursor:pointer;box-shadow:0 3px 0 -1px #f1d2bc,0 3px 0 0 #e9c7ae,0 6px 0 -2px #f1d2bc,0 6px 0 0 #e9c7ae}
+.toast.ac .acmore{pointer-events:auto;display:block;width:100%;margin:7px 0 0;padding:6px 0 0;border:0;border-top:.5px solid #e9c7ae;background:none;color:#8a6a55;font-family:var(--sans);font-size:var(--fsm);text-align:left;cursor:pointer}
+.toast.ac .acmore:hover{color:#2a1d14}
+#acwrap .achede{pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+#acwrap .achede span{pointer-events:auto;padding:2px 8px;border-radius:99px;background:rgba(249,227,211,.94);color:#6b4f3d;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#acwrap .acx{pointer-events:auto;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:.5px solid #e9c7ae;border-radius:99px;background:rgba(249,227,211,.94);color:#2a1d14;font-size:17px;line-height:1;cursor:pointer;padding:0}
+#acwrap .acgh{align-self:flex-start;margin:2px 0 -2px;padding:2px 8px;border-radius:99px;background:rgba(249,227,211,.94);color:#6b4f3d;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:.55}
 .toast.ac .bar.run{animation:acbar var(--acd,30s) linear forwards}
 .toast.ac .bar.pause{animation-play-state:paused}
@@ -769,8 +780,7 @@ html.mobile .tu b{font-size:22px}
   <div class="mk">
     <section class="card" id="strip">
       <div class="ch"><span class="plbl">market gauges</span><span class="stamp" id="stamp"></span>
-        <button class="topicon" id="mfreeze"></button>
-        <button class="topicon" id="mrefresh" aria-label="reload the latest data" data-tt="reload the latest data"></button></div>
+        <button class="topicon" id="mfreeze"></button></div>
       <div class="tapes" id="tape"></div>
       <div class="gx" id="gx" role="region" aria-live="polite" hidden></div>
     </section>
@@ -833,7 +843,6 @@ const I={
   pause:ico('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'),
   play:ico('<polygon points="6 3 20 12 6 21 6 3"/>')
 };
-$('#mrefresh').innerHTML=I.refresh;
 {const b=$('#refreshall');b.innerHTML=I.refresh;b.setAttribute('aria-label','refresh');b.setAttribute('data-tt','refresh');}
 
 /* ---- theme + layout (same storage keys as the journal, so both pages stay in sync) ---- */
@@ -1201,13 +1210,6 @@ async function loadMarket(fresh){
   catch(e){refreshFailed=true;marketEmpty();paintStamp();return null}
   finally{loading=false}
 }
-async function manualRefresh(){
-  if(busy)return;busy=true;
-  const b=$('#mrefresh');b.classList.add('spin');paintStamp('checking\u2026');
-  try{await loadMarket(true);await sleep(2500);await loadMarket()} /* the first pass asks for a new build; the second (plain) pass picks up the Worker's background refresh */
-  finally{b.classList.remove('spin');busy=false;paintStamp()}
-}
-$('#mrefresh').onclick=manualRefresh;
 setInterval(()=>{if(!document.hidden)loadMarket()},60000);
 setInterval(()=>{if(!busy)paintStamp()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMarket()});
@@ -1978,7 +1980,7 @@ const technicals=pair(tvwc('tv-technical-analysis',()=>({symbol:tvSym(sym),'symb
    never depends on the forecast feed. */
 const CAL_URL=WORKER_URL.replace(/\/market$/,'/calendar');
 const STATIC_BASE='worker/config/'; /* relative to this page: assumes the repo root is what GitHub Pages serves */
-let calData=null,calAt=0,calMode=LS.g(KEY+'cal_mode',''),calOff=0; /* calMode: day | week | month, remembered. calOff: how many days or weeks away from now (0 = today / this week); always starts at 0 */
+let calData=null,calAt=0,calMode=LS.g(KEY+'cal_mode',''),calAnchor=''; /* calMode: day | week | month, remembered. calAnchor: the date being shown, or '' to follow now (today / this week / this month); always starts at '' */
 if(!['day','week','month'].includes(calMode)){ /* choice saved by the old single dropdown */
   calMode={yest:'day',today:'day',last:'week',week:'week',next:'week',month:'month'}[LS.g(KEY+'cal_rng','week')]||'week';
 }
@@ -2105,44 +2107,78 @@ const provTxt=d=>{
   if(d.results&&d.results.n)p.push('rows no source covers use numbers typed in on '+fmtIso(d.results.asof));
   return p.join(' · ');
 };
-/* mode + offset -> [first, last] New York date. Weeks run Monday to Sunday, and from Sunday (New York time) "this week" is already the following week.
-   off steps whole days, weeks or months away from now; the month view runs from last month (off -1) to the end of next month (off 1). */
-const WK=864e5,isoOf=x=>new Date(x).toISOString().slice(0,10);
-function rngBounds(mode,off,todayIso){
-  const d=new Date(todayIso+'T00:00:00Z'),t=+d,dow=d.getUTCDay();
-  if(mode==='day'){const x=isoOf(t+off*WK);return[x,x]}
-  if(mode==='month'){const y=d.getUTCFullYear(),m=d.getUTCMonth()+off;return[isoOf(Date.UTC(y,m,1)),isoOf(Date.UTC(y,m+1,0))]} /* off -1 = last month, 0 = this month, 1 = all of next month */
-  const mon=(dow===0?t+WK:t-(dow-1)*WK)+off*7*WK;
+/* range = mode + anchor date (New York time). calAnchor '' follows now, so "this week" rolls over by itself; otherwise it is a fixed date inside the range shown.
+   Weeks run Monday to Sunday, and from Sunday (New York time) "now" in week view is already the following week.
+   Reachable window, the same for day, week and month: the 1st of last month to the end of next month. */
+const WK=864e5,isoOf=x=>new Date(x).toISOString().slice(0,10),calUtc=iso=>+new Date(iso+'T00:00:00Z');
+const CNR=ico('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>').replace('<svg ','<svg class="cnr" aria-hidden="true" '); /* the "back to now" mark inside the label */
+function rngBounds(mode,base){ /* [first, last] date of the day, week (Mon-Sun) or month that holds base */
+  const d=new Date(calUtc(base)),t=+d;
+  if(mode==='day')return[base,base];
+  if(mode==='month'){const y=d.getUTCFullYear(),m=d.getUTCMonth();return[isoOf(Date.UTC(y,m,1)),isoOf(Date.UTC(y,m+1,0))]}
+  const mon=t-((d.getUTCDay()+6)%7)*WK;
   return[isoOf(mon),isoOf(mon+6*WK)];
 }
+function calBase(mode,a){ /* the date a range is built from: the anchor, or now (a Sunday already counts as next week in week view) */
+  if(a)return a;
+  const t=etP(NOW()).iso;
+  return mode==='week'&&new Date(calUtc(t)).getUTCDay()===0?isoOf(calUtc(t)+WK):t;
+}
+function calWin(){ /* [first, last] reachable date */
+  const d=new Date(calUtc(etP(NOW()).iso)),y=d.getUTCFullYear(),m=d.getUTCMonth();
+  return[isoOf(Date.UTC(y,m-1,1)),isoOf(Date.UTC(y,m+2,0))];
+}
+function calStepBase(mode,base,dir){ /* the date one day, week or month away */
+  if(mode==='month'){const d=new Date(calUtc(base));return isoOf(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+dir,1))}
+  return isoOf(calUtc(base)+dir*(mode==='week'?7:1)*WK);
+}
+function calSet(a){ /* a date, or '' for now. A date whose range is the current one collapses to '' so the label reads "this week" again */
+  calAnchor=a;
+  if(a){const n=rngBounds(calMode,calBase(calMode,'')),c=rngBounds(calMode,a);if(n[0]===c[0]&&n[1]===c[1])calAnchor=''}
+}
+function calGo(dir){calSet(calStepBase(calMode,calBase(calMode,calAnchor),dir))}
+function calModeTo(m){ /* change mode but keep the place: today if the range being left holds it, else the middle of a week (its Thursday) or the first day, held inside the window */
+  let a='';
+  if(calAnchor){
+    const today=etP(NOW()).iso,[lo,hi]=rngBounds(calMode,calBase(calMode,calAnchor)),[wl,wh]=calWin();
+    a=today>=lo&&today<=hi?today:calMode==='week'?isoOf(calUtc(lo)+3*WK):lo;
+    a=a<wl?wl:a>wh?wh:a;
+  }
+  calMode=m;calSet(a);
+}
 const dLbl=(iso,o)=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o));
-function rngLabel(mode,off,lo,hi,todayIso){ /* the words for now, dates for anything else */
-  if(mode==='month')return off===0?'this month':dLbl(lo,{month:'long',year:'numeric'});
+function rngLabel(mode,lo,hi,now,todayIso){ /* the words for now, dates for anything else */
+  if(now)return mode==='month'?'this month':mode==='week'?'this week':'today';
+  if(mode==='month')return dLbl(lo,{month:'long',year:'numeric'});
   const yr=iso=>iso.slice(0,4)!==todayIso.slice(0,4);
-  if(mode==='day')return off===0?'today':dLbl(lo,Object.assign({weekday:'short',month:'short',day:'numeric'},yr(lo)?{year:'numeric'}:{}));
-  if(off===0)return 'this week';
+  if(mode==='day')return dLbl(lo,Object.assign({weekday:'short',month:'short',day:'numeric'},yr(lo)?{year:'numeric'}:{}));
   const same=lo.slice(0,7)===hi.slice(0,7);
   return dLbl(lo,{month:'short',day:'numeric'})+' \u2013 '+(same?String(+hi.slice(8)):dLbl(hi,{month:'short',day:'numeric'}))+(yr(hi)?', '+hi.slice(0,4):'');
 }
-function calNav(bar,d){ /* label, dropdown value and arrow state; an arrow is off when the step would land entirely outside the dates the schedule holds */
-  const today=etP(NOW()).iso,[lo,hi]=rngBounds(calMode,calOff,today),mo=calMode==='month';
-  $('.cnl',bar).textContent=rngLabel(calMode,calOff,lo,hi,today);
-  $('.cns',bar).value=calMode;
+function calNav(bar,d){ /* label, pill and arrow state; an arrow is off when the step would land outside the window or past the dates the schedule holds */
+  const today=etP(NOW()).iso,base=calBase(calMode,calAnchor),[lo,hi]=rngBounds(calMode,base),now=!calAnchor,[wl,wh]=calWin();
+  const lb=$('.cnl',bar),tx=$('.cnt',bar),txt=rngLabel(calMode,lo,hi,now,today),back='back to '+rngLabel(calMode,lo,hi,true,today);
+  if(tx.textContent!==txt){const had=tx.textContent!=='';tx.textContent=txt;if(had){tx.classList.remove('cnf');void tx.offsetWidth;tx.classList.add('cnf')}} /* the label fades in when it changes */
+  lb.classList.toggle('away',!now);lb.title=now?'':back;lb.setAttribute('aria-label',now?txt:back);
+  const seg=$('.cseg',bar),ix=['day','week','month'].indexOf(calMode);
+  seg.style.setProperty('--ci',ix); /* the pill slides to this slot (CSS transition) */
+  seg.querySelectorAll('.csb').forEach((b,i)=>b.setAttribute('aria-pressed',i===ix?'true':'false'));
   const pv=$('[data-ck="prev"]',bar),nx=$('[data-ck="next"]',bar);
-  pv.hidden=nx.hidden=false; /* the month view steps from last month to the start of next month */
   let a='',z='';
   if(d&&d.events)for(const e of d.events){if(!e.d)continue;if(!a||e.d<a)a=e.d;if(!z||e.d>z)z=e.d}
-  pv.disabled=!!a&&rngBounds(calMode,calOff-1,today)[1]<a;
-  nx.disabled=!!z&&rngBounds(calMode,calOff+1,today)[0]>z;
-  if(mo){pv.disabled=pv.disabled||calOff<=-1;nx.disabled=nx.disabled||calOff>=1} /* one month back, all of the next */
+  const pr=rngBounds(calMode,calStepBase(calMode,base,-1)),nr=rngBounds(calMode,calStepBase(calMode,base,1));
+  pv.disabled=pr[1]<wl||(!!a&&pr[1]<a);
+  nx.disabled=nr[0]>wh||(!!z&&nr[0]>z);
+  pv.hidden=nx.hidden=false;
   pv.setAttribute('aria-label','previous '+calMode);nx.setAttribute('aria-label','next '+calMode);
 }
 const cal=el=>{
-  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev">'+I.chevl+'</button><span class="cnm"><span class="sel cnl"></span><select class="cns" data-ck="mode" aria-label="show a day, a week or a month"><option value="day">day</option><option value="week">week</option><option value="month">month</option></select></span><button class="cnb" data-ck="next">'+I.chevr+'</button></div><button class="audit unk" data-ck="audit"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
+  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev" type="button">'+I.chevl+'</button><button class="cnl" data-ck="now" type="button">'+CNR+'<span class="cnt"></span></button><button class="cnb" data-ck="next" type="button">'+I.chevr+'</button></div><span class="cseg" role="group" aria-label="show a day, a week or a month"><i class="cpill"></i><button class="csb" data-ck="mode" data-m="day" type="button" title="day" aria-label="day">D</button><button class="csb" data-ck="mode" data-m="week" type="button" title="week" aria-label="week">W</button><button class="csb" data-ck="mode" data-m="month" type="button" title="month" aria-label="month">M</button></span><button class="audit unk" data-ck="audit"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
   const bar=$('.calbar',el),box=$('.calscroll',el);let shown=[];
   calNav(bar,calData); /* show the saved range at once, not the first option until data arrives */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('.cseg',bar).classList.add('on'))); /* the pill is placed without moving; it glides only from the first tap */
   const paint=d=>{
-    const now=NOW(),today=etP(now).iso,[lo,hi]=rngBounds(calMode,calOff,today),st=box.scrollTop;
+    const now=NOW(),today=etP(now).iso,[lo,hi]=rngBounds(calMode,calBase(calMode,calAnchor)),st=box.scrollTop;
     const ev=d.events.filter(e=>e.d>=lo&&e.d<=hi&&(e.hol||e.imp===3));
     const nx=ev.find(e=>e.t>now&&e.src!=='feed'&&!e.hol),nxT=nx?nx.t:null;let h='',last='';shown=[]; /* every official event due at the same minute as the next one is highlighted, as in the countdown card */
     ev.forEach(e=>{
@@ -2160,11 +2196,14 @@ const cal=el=>{
     ab.title=[provTxt(d),skewTxt()].filter(Boolean).join(' · ')||'Open the schedule check';
   };
   CALP.fn=paint;CALP.el=el;
-  bar.onclick=e=>{const b=e.target.closest('button[data-ck]');if(!b||!calData)return;const k=b.dataset.ck;
-    if(k==='audit'){showAudit(calData);return}
+  bar.onclick=e=>{const b=e.target.closest('button[data-ck]');if(!b)return;const k=b.dataset.ck;
+    if(k==='audit'){if(calData)showAudit(calData);return}
     if(b.disabled)return;
-    if(k==='prev'||k==='next'){calOff+=k==='next'?1:-1;paint(calData)}};
-  bar.onchange=e=>{const sl=e.target.closest('select[data-ck]');if(!sl||!['day','week','month'].includes(sl.value))return;calMode=sl.value;calOff=0;LS.s(KEY+'cal_mode',calMode);calNav(bar,calData);if(calData)paint(calData)};
+    if(k==='prev'||k==='next')calGo(k==='next'?1:-1);
+    else if(k==='now')calSet(''); /* the label, while away from now */
+    else if(k==='mode'){if(b.dataset.m===calMode)calSet(''); /* tapping the active letter returns to now */ else{calModeTo(b.dataset.m);LS.s(KEY+'cal_mode',calMode)}}
+    else return;
+    if(calData)paint(calData);else calNav(bar,calData)};
   const open=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&shown[+tr.dataset.i])showRelease(shown[+tr.dataset.i])};
   box.onclick=open;
   box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('tr[data-i]')){e.preventDefault();open(e)}}};
@@ -3217,6 +3256,7 @@ function gxcPaint(b,t,d,bad){
   const stamp=(okTs?ts.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'time n/a')+(oid?' \u00b7 OI '+gxDayS(oid):'')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed':'');
   const full=(okTs?'snapshot '+ts.toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}):'snapshot time unknown')+(oid?' \u00b7 open interest as of '+gxDay(oid):'')+' \u00b7 spot = '+(gxcSrc(t)==='tradingview'?'live from TradingView':open?'live (Yahoo)':'last close')+(d.stale?' \u00b7 stale':'')+(bad?' \u00b7 refresh failed, showing the last copy':'');
   const wkTip=v.wkA===v.wkB?gxDay(v.wkA):gxDay(v.wkA)+' to '+gxDay(v.wkB);
+  const prevGrp=[...b.querySelectorAll('.gq-grp')].map(g=>{const on=$('.gq-c.on',g),gl=$('.glider',g);if(!on||!gl)return null;const r=g.getBoundingClientRect(),ar=on.getBoundingClientRect();return{x:ar.left-r.left,y:ar.top-r.top,w:ar.width,h:ar.height}}); /* where each pill sat before the rebuild, so its new pill glides from there */
   b.innerHTML='<div class="gq"><div class="gq-top">'
     +cell('net gex',gxS(net),'call '+gxM(v.C)+' \u00b7 put '+gxM(-v.P),net>=0?'gq-g':'gq-r')
     +lv(v.pw,'put wall')+lv(v.dn,GXC_LBL.dn)+lv(v.up,GXC_LBL.up)+lv(v.cw,'call wall')
@@ -3227,7 +3267,7 @@ function gxcPaint(b,t,d,bad){
   const cv=$('canvas',b),tip=$('.gq-tip',b),wrap=cv.parentNode,redraw=()=>gxcDraw(cv,v,GXC.hov);
   GXC.hov=-1;
   $('.gq-bar',b).addEventListener('click',e=>{const x=e.target.closest('[data-g]');if(!x)return;GXC[x.dataset.g]=x.dataset.v;LS.s(KEY+'gxc_'+x.dataset.g,x.dataset.v);gxcPaint(b,t,d,bad)});
-  b.querySelectorAll('.gq-grp').forEach(glide);
+  b.querySelectorAll('.gq-grp').forEach((g,i)=>{glide(g);const p=prevGrp[i],gl=$('.glider',g);if(!p||!gl)return;gl.classList.add('snap');gl.style.transform='translate('+p.x+'px,'+p.y+'px)';gl.style.width=p.w+'px';gl.style.height=p.h+'px';void gl.offsetWidth;gl.classList.remove('snap');glide(g);});
   const move=e=>{
     const r=cv.getBoundingClientRect(),g=cv._g,x=e.clientX-r.left,i=g?Math.floor((x-g.L)/g.bw):-1,ok=g&&i>=0&&i<g.n;
     if(!ok){tip.hidden=true;if(GXC.hov!==-1){GXC.hov=-1;redraw()}return}
@@ -3247,7 +3287,7 @@ function gxcShow(){
   const e=GXC.cache[t];
   try{
     if(e&&e.d)gxcPaint(b,t,e.d,!!GXC.err[t]);
-    else{gxcStop();note(b,GXC.err[t]?'No data for '+esc(t)+' ('+esc(GXC.err[t])+'). The card tries again every 5 minutes, or press refresh.':'Loading\u2026')}
+    else{gxcStop();note(b,GXC.err[t]?'No data for '+esc(t)+' ('+esc(GXC.err[t])+'). The card tries again every 5 minutes, or press the refresh button at the top right.':'Loading\u2026')}
   }catch(x){gxcStop();note(b,'This card failed to draw.')}
 }
 async function gxcLoad(fresh){
@@ -3345,7 +3385,7 @@ for(const k in C){
   const keys=Object.keys(c.src);
   s.innerHTML='<div class="ch"><span class="plbl">'+c.t+'</span>'+(c.lead||'')
     +(keys.length>1?'<div class="seg">'+keys.map(i=>'<button class="pbtn" data-s="'+i+'">'+c.src[i].l+'</button>').join('')+'</div>':'')
-    +'<div class="acts"><button class="topicon" data-a="r" aria-label="refresh" data-tt="refresh">'+I.refresh+'</button>'
+    +'<div class="acts">'
     +(c.alert?'<button class="topicon al" data-a="al" aria-label="alerts" aria-pressed="false">'+I.belloff+'</button>':'')
     +(c.noexp?'':'<button class="topicon" data-a="f" aria-label="expand" data-tt="expand to full height">'+I.expand+'</button>')+'<button class="topicon" data-a="c" aria-label="collapse" data-tt="collapse (or double-click the header)">'+I.fold+'</button></div></div>'
     +(c.tb?'<form class="tb"><input aria-label="ticker" maxlength="16" autocomplete="off" spellcheck="false" value="'+sym+'"><button class="btn">look up</button><a class="btn" id="est" target="_blank" rel="noopener" href="'+estUrl()+'">estimize '+I.open+'</a></form>':'')
@@ -3409,7 +3449,6 @@ document.addEventListener('click',e=>{
   if(sb){if(k==='heat'&&c.cur===sb.dataset.s)hmHome();c.cur=sb.dataset.s;LS.s(KEY+'src_'+k,c.cur);draw(k)}
   if(!ab)return;
   const a=ab.dataset.a;
-  if(a==='r')cardRefresh(k,ab);
   if(a==='al')setAlert(c.alert,!(ALERT[c.alert]&&ALERT[c.alert].get&&ALERT[c.alert].get()));
   if(a==='f')setTall(k,!card.classList.contains('tall'));
   if(a==='c')setClosed(k,!card.classList.contains('closed'));
@@ -3419,29 +3458,6 @@ document.addEventListener('dblclick',e=>{
   const b=e.target.closest('button,input,a');if(b&&!b.matches('[data-a="f"]'))return;
   setClosed(card.id,!card.classList.contains('closed'));
 });
-/* Card refresh (the arrow in each card's header): asks the Worker for a new answer where the card has one (?fresh=1), redraws the card, and spins the arrow
-   until that is done, at least 0.8 s so it is always seen and at most 15 s. Embedded widgets (iframes) have no answer to wait for: the arrow spins until the new frame has loaded. */
-const cardBusy=new Set();
-async function cardRefresh(k,btn){
-  if(cardBusy.has(k))return;cardBusy.add(k);
-  const t0=Date.now(),c=C[k];btn.classList.add('spin');btn.setAttribute('aria-busy','true');
-  try{
-    const jobs=[];
-    if(LIVE[k])jobs.push(LIVE[k].load(true));
-    if(k==='fvnews')jobs.push(fvLoad(true));
-    if(k==='heat')jobs.push(hmLoad(true));
-    if(k==='econ'){calFailAt=0;jobs.push(nxtLoad(true))} /* a failed calendar request is retried at once, as the header refresh does */
-    if(k==='news'&&c.cur==='fj')jobs.push(feedLoad(true));
-    await Promise.race([Promise.allSettled(jobs),sleep(15000)]);
-    draw(k);
-    const fr=$('iframe',c.el);
-    if(fr)await Promise.race([new Promise(r=>fr.addEventListener('load',r,{once:true})),sleep(5000)]);
-  }catch(e){}
-  finally{
-    const rest=800-(Date.now()-t0);if(rest>0)await sleep(rest);
-    btn.classList.remove('spin');btn.removeAttribute('aria-busy');cardBusy.delete(k);
-  }
-}
 let pty=0,ptx=0,ptr=0,pull=false,ptrEl=null;
 function pullSet(px,on){
   if(!ptrEl){ptrEl=document.createElement('div');ptrEl.id='ptr';ptrEl.setAttribute('aria-hidden','true');ptrEl.innerHTML='<i></i>';document.body.appendChild(ptrEl)}
@@ -3463,10 +3479,13 @@ async function refreshAll(){ /* header refresh = hard refresh: forgets every cac
     try{localStorage.removeItem(KEY+'mk_last')}catch(e){}
     for(const k in LIVE)if(LIVE[k].reset)LIVE[k].reset();
     const jobs=[loadMarket(true),nxtLoad(true),feedLoad(true)]; /* the manual refresh asks the Worker for new builds (?fresh=1); no timer ever does */
+    jobs.push(fvLoad(true),erRefresh(true)); /* Finviz news and next earnings */
     for(const k in LIVE)jobs.push(LIVE[k].load(true));
     if(HM.el)jobs.push(hmLoad(true));
-    for(const k in C)draw(k);
+    for(const k in C)draw(k); /* rebuild every card and every embedded frame */
     await Promise.race([Promise.allSettled(jobs),sleep(15000)]);
+    for(const k in C)draw(k); /* paint the fresh answers the jobs brought back */
+    requestAnimationFrame(glideAll);
   }catch(e){}
   finally{
     const rest=800-(Date.now()-t0);if(rest>0)await sleep(rest); /* long enough to be seen even when everything answers at once */
@@ -3501,8 +3520,7 @@ const toastBox=document.createElement('div');toastBox.id='toasts';document.body.
 /* ---- alert center (25 Nov; stacked single toasts 18 Dec, J) ----
    ONE place for every alert the page shows: FinancialJuice posts, release, reminder and correction alerts, and the alerts you may have missed.
    Every alert is its own toast card. A new alert stacks on top of the older ones: the pile shows the newest toast and a "N more notifications" ledge.
-   A click on the pile expands it into the single toasts. Each toast has its own 30 s (AC_CLOSE_MS): its thin bar counts the time down, a resting mouse
-   over a toast pauses that toast's timer until it leaves, and x closes just that toast. Esc closes all. Third-party text goes in with textContent only (R32). */
+   A click on the pile expands it into the single toasts, grouped by source (FinancialJuice, Dashboard alerts, Economic calendar). Each toast has its own 30 s (AC_CLOSE_MS): its thin bar counts the time down, a resting mouse (desktop) or a held finger (phone) pauses that toast's timer until it leaves, and x closes just that toast. An expanded list has a close-all x on its top right. Esc closes all. Third-party text goes in with textContent only (R32). */
 const AC_KEEP=30,AC_CLOSE_MS=30000;
 const AC={items:[],expanded:false,wrap:null,tick:0,open:new Set(),seen:new Set()};
 const acN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -3518,14 +3536,23 @@ function acRemove(a){
   if(a.el)a.el.remove();
   if(!AC.items.length)acClose();else acRender();
 }
-function acStartBar(a,restart){ /* the bar restarts at the time this toast has left (a rerender moves the element, which restarts its animation) */
+function acPause(a){ /* a resting mouse (desktop) or a held finger (phone) pauses this toast's timer in place */
+  if(a.paused||a.msg)return;
+  a.rem=Math.max(0,a.rem-(Date.now()-a.at));a.paused=true;
+  if(a.bar)a.bar.classList.add('pause');
+}
+function acResume(a){
+  if(!a.paused)return;
+  a.at=Date.now();a.paused=false;
+  if(a.bar)a.bar.classList.remove('pause');
+}
+function acStartBar(a){ /* draw the bar at the time this toast has left (a DOM move restarts its animation) */
   const bar=a.bar;if(!bar)return;
-  if(a.paused){bar.classList.remove('run');bar.style.animation='none';bar.style.transform='scaleX('+Math.max(0,a.rem/AC_CLOSE_MS)+')';return}
-  if(!restart)return;
-  const now=Date.now(),left=Math.max(0,a.rem-(now-a.at));
-  a.rem=left;a.at=now;
-  bar.style.animation='';bar.style.transform='';bar.classList.remove('run');void bar.offsetWidth;
-  bar.style.animationDuration=left+'ms';bar.classList.add('run');
+  const left=Math.max(0,Math.min(AC_CLOSE_MS,a.paused?a.rem:a.rem-(Date.now()-a.at)));
+  bar.style.animation='none';bar.style.transform='scaleX('+(left/AC_CLOSE_MS)+')';void bar.offsetWidth;
+  bar.style.transform='';bar.style.animationDuration=AC_CLOSE_MS+'ms';bar.style.animationDelay='-'+Math.round(AC_CLOSE_MS-left)+'ms';
+  bar.classList.remove('pause');bar.classList.add('run');
+  if(a.paused)bar.classList.add('pause');
 }
 function acBody(a){ /* headline, text, read more, Read and similar, per toast; rebuilt alone so the bar animation keeps running */
   const wi=a.el&&$('.wi',a.el);if(!wi)return;wi.textContent='';
@@ -3558,11 +3585,17 @@ function acCard(a){ /* one toast card with its own timer */
   if(a.msg||!a.src){srcEl.remove();a.ageEl=null} /* a reminder toast is just its one line */
   else{srcEl.appendChild(acMk('span','',a.src+' \u00b7 '));a.ageEl=acMk('span','','');srcEl.appendChild(a.ageEl)}
   $('.x',el).onclick=e=>{e.stopPropagation();acRemove(a)};
-  el.onmouseenter=()=>{if(a.paused||a.msg)return;const now=Date.now();a.rem=Math.max(0,a.rem-(now-a.at));a.paused=true;if(a.bar)a.bar.classList.add('pause')}; /* a resting mouse pauses this toast's timer */
-  el.onmouseleave=()=>{if(!a.paused)return;a.at=Date.now();a.paused=false;if(a.bar){a.bar.classList.remove('pause');a.bar.style.animation='';a.bar.style.transform='';a.bar.classList.remove('run');void a.bar.offsetWidth;a.bar.style.animationDuration=a.rem+'ms';a.bar.classList.add('run')}};
+  /* the timer pauses only while a mouse rests on the toast (desktop) or a finger holds it (phone); a touch tap, a scroll or a sticky hover never leaves it paused */
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')acPause(a)});
+  el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')acResume(a)});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')acPause(a)});
+  el.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')acResume(a)});
+  el.addEventListener('pointercancel',e=>{if(e.pointerType!=='mouse')acResume(a)});
   acBody(a);
   a.rem=AC_CLOSE_MS;a.at=Date.now();a.paused=false;
 }
+const AC_GRP=[['fj','FinancialJuice'],['dash','Dashboard alerts'],['cal','Economic calendar']];
+const acGroup=a=>a.cat==='cal'?'cal':a.cat==='news'&&/financialjuice/i.test(a.src||'')?'fj':'dash';
 function acRender(){
   if(!AC.items.length){acClose();return}
   if(!AC.wrap||!AC.wrap.isConnected){AC.wrap=document.createElement('div');AC.wrap.id='acwrap';toastBox.insertBefore(AC.wrap,toastBox.firstChild);}
@@ -3571,20 +3604,32 @@ function acRender(){
   for(const a of AC.items){
     if(!a.el)acCard(a);
     if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
+    const m=$('.acmore',a.el);if(m)m.remove(); /* the pile footer is rebuilt below when the pile is closed */
   }
   const w=AC.wrap;w.textContent='';w.className=AC.expanded?'aclst':'acstk';
   if(AC.expanded){
-    for(const a of AC.items)w.appendChild(a.el);
+    /* expanded: a close-all button on the top right, then one group per source, newest first inside each group */
+    const hd=acMk('div','achede');hd.appendChild(acMk('span','','notifications'));
+    const xb=acMk('button','acx','\u00d7');xb.type='button';xb.setAttribute('aria-label','close all notifications');xb.title='close all notifications';
+    xb.onclick=e=>{e.stopPropagation();acClose()};
+    hd.appendChild(xb);w.appendChild(hd);
+    for(const [g,label] of AC_GRP){
+      const list=AC.items.filter(a=>acGroup(a)===g).sort((a,b)=>b.t-a.t);
+      if(!list.length)continue;
+      w.appendChild(acMk('div','acgh',label));
+      for(const a of list)w.appendChild(a.el);
+    }
   }else{
-    w.appendChild(AC.items[0].el); /* the newest stays on top of the pile */
+    const top=AC.items[0];w.appendChild(top.el); /* the newest stays on top of the pile */
     if(AC.items.length>1){
-      const b=document.createElement('button');b.className='acmore';b.textContent=(AC.items.length-1)+' more notification'+(AC.items.length-1===1?'':'s');
+      const n=AC.items.length-1,b=acMk('button','acmore',n+' more notification'+(n===1?'':'s'));b.type='button';
+      b.setAttribute('aria-label','show all '+AC.items.length+' notifications');
       b.onclick=e=>{e.stopPropagation();AC.expanded=true;acRender()};
-      w.appendChild(b);
+      top.el.appendChild(b); /* inside the card itself, so it disappears when the pile opens */
     }
   }
   w.onclick=e=>{if(AC.expanded||e.target.closest('button,a'))return;AC.expanded=true;acRender()}; /* a click on the pile opens the single toasts */
-  for(const a of AC.items)acStartBar(a,true);
+  for(const a of AC.items)acStartBar(a);
 }
 function acSweep(){ /* each toast expires on its own 30 s */
   const now=Date.now(),dead=[];
