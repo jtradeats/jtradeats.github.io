@@ -713,7 +713,7 @@ html.mobile .tu b{font-size:22px}
 .toast.ac .acg+.wi{border-top:0;padding-top:3px}
 .toast.ac .acm{display:block;margin:6px 0 0}
 .toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:0}
-.toast.ac.arm .bar{opacity:.55;transform:scaleX(0);transition:transform 15s linear}
+.toast.ac.arm .bar{opacity:.55;transform:scaleX(0);transition:transform 30s linear}
 #rel{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .relc{background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--radl);max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:14px 18px 16px;line-height:1.5}
 .relh{display:flex;justify-content:space-between;align-items:center;border-bottom:.5px solid var(--bd);padding-bottom:8px;margin-bottom:10px}
@@ -3471,8 +3471,9 @@ const toastBox=document.createElement('div');toastBox.id='toasts';document.body.
    ONE panel for every alert the page shows: FinancialJuice posts as they arrive, release, reminder and correction alerts, and the alerts you may have missed.
    Alerts are grouped by kind (AC_CAT: add a line when a new kind of alert is built), and one that is already in the panel, or was shown and closed, is not added twice
    (they are matched by the Worker's alert id, then by their text). The panel shows AC_SHOW at a time. It stays until it is closed: the x, the Esc key, or AC_CLOSE_MS after
-   a click or tap anywhere on the page outside it (the thin bar counts the time down; touching the panel stops it). Third-party text goes in with textContent only (R32). */
-const AC_CAT={news:'News',cal:'Calendar',other:'Other'},AC_SHOW=5,AC_KEEP=30,AC_CLOSE_MS=15000;
+   the panel itself: 18 Dec (J), it disappears 30 s after it appears (the thin bar counts the time down); a new alert restarts the 30 s, and a resting mouse over it pauses the
+   countdown until it leaves. Third-party text goes in with textContent only (R32). */
+const AC_CAT={news:'News',cal:'Calendar',other:'Other'},AC_SHOW=5,AC_KEEP=30,AC_CLOSE_MS=30000;
 const AC={el:null,items:[],open:new Set(),more:false,msg:'',timer:0,tick:0,seen:new Set()};
 const acN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const acKeys=a=>{const k=(a.keys||[]).map(String);k.push(a.cat+'|'+(a.cat==='news'?'':acN(a.tag)+'|')+acN(a.h||a.s));return k};
@@ -3520,9 +3521,10 @@ function acDraw(keep){
   if(!AC.el||!AC.el.isConnected){
     const el=document.createElement('div');el.className='toast ac';
     el.innerHTML='<button class="x" aria-label="dismiss">\u00d7</button><b class="src"></b><div class="wbody"></div><div class="bar"></div>';
-    $('.x',el).onclick=acClose;el.onmouseenter=acDisarm;
+    $('.x',el).onclick=acClose;el.onmouseenter=acDisarm;el.onmouseleave=()=>{if(AC.el===el)acArm()}; /* a resting mouse pauses the countdown, leaving resumes it */
     toastBox.insertBefore(el,toastBox.firstChild);AC.el=el;
     AC.tick=setInterval(()=>{if(AC.el)acDraw(true)},30000); /* the ages */
+    acArm(); /* 18 Dec: the countdown starts when the panel appears (it used to wait for a click outside) */
   }
   const body=$('.wbody',AC.el),top=body.scrollTop;
   $('.src',AC.el).textContent='Dashboard alerts'+(AC.items.length?' ('+AC.items.length+')':'');
@@ -3592,9 +3594,8 @@ function acAdd(list,o){
   AC.items=fresh.concat(AC.items).sort((a,b)=>b.t-a.t).slice(0,AC_KEEP);
   AC.msg=o.msg||'';
   acDraw(!fresh.length);
-  if(fresh.length)acDisarm(); /* something new: it has not been seen yet, so the countdown restarts with the next click */
+  if(fresh.length)acArm(); /* something new: restart the 30 s so the newest alert gets its time */
 }
-document.addEventListener('pointerdown',e=>{if(!AC.el)return;AC.el.contains(e.target)?acDisarm():acArm()},true);
 function toast(a){ /* release, reminder and correction alerts: the calendar's alerts. a.key is the Worker's alert id for the same alert (rem|, rel|, fix|), so the phone's catch-up does not repeat it */
   if(!masterOn)return;
   acAdd([{cat:'cal',keys:a.key?[a.key]:[],t:NOW(),src:a.src,tag:a.tag,h:a.h,s:a.s,ev:a.rel?a.ev:null}]);
