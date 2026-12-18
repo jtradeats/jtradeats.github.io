@@ -3609,9 +3609,11 @@ function acRender(){
     if(!a.el)acCard(a);
     if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
   }
+  /* when every section is minimized the list goes back to the compressed pile (one stacked toast), not an empty list of headers */
+  if(AC.expanded&&AC_GRP.filter(([g])=>AC.items.some(a=>acGroup(a)===g)).every(([g])=>AC.collapsed.has(g))){AC.expanded=false;AC.collapsed.clear()}
   const w=AC.wrap;w.textContent='';w.className=AC.expanded?'aclst':'acstk';
   if(AC.expanded){
-    /* expanded: a plain close-all cross on the top right, then one group per source; a click on a source header minimizes that section, a click again shows it */
+    /* expanded: a plain close-all cross on the top right, then one group per source; a click on a source header minimizes that section, a click again shows it; minimizing the last open section returns to the compressed pile */
     const hd=acMk('div','achede');
     const xb=acMk('button','acx','\u00d7');xb.type='button';xb.setAttribute('aria-label','close all notifications');xb.title='close all notifications';
     xb.onclick=e=>{e.stopPropagation();acClose()};
