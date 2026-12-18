@@ -738,7 +738,7 @@ html[data-theme="dark"] #acwrap{--ach:#f9e3d3}
 #acwrap .acpile .toast.ac{position:relative;z-index:3}
 #acwrap .acback{position:relative;z-index:2;height:12px;margin:-7px 12px 0;border-radius:0 0 10px 10px;background:#f1d7c4;border:.5px solid #e9c7ae;border-top:0;box-shadow:0 5px 12px rgba(0,0,0,.25)}
 #acwrap .acback.b2{z-index:1;height:10px;margin:-7px 24px 0;background:#e8cab5}
-.toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:.55}
+.toast.ac .bar{position:absolute;left:10px;right:10px;bottom:3px;height:2px;background:#b24a1c;border-radius:2px;transform-origin:left;opacity:.55} /* inside the card, clear of the rounded corners */
 .toast.ac .bar.run{animation:acbar var(--acd,30s) linear forwards}
 .toast.ac .bar.pause{animation-play-state:paused}
 @keyframes acbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -3554,7 +3554,8 @@ function acStartBar(a){ /* draw the bar at the time this toast has left (a DOM m
   const bar=a.bar;if(!bar)return;
   const left=Math.max(0,Math.min(AC_CLOSE_MS,a.paused?a.rem:a.rem-(Date.now()-a.at)));
   bar.style.animation='none';bar.style.transform='scaleX('+(left/AC_CLOSE_MS)+')';void bar.offsetWidth;
-  bar.style.transform='';bar.style.animationDuration=AC_CLOSE_MS+'ms';bar.style.animationDelay='-'+Math.round(AC_CLOSE_MS-left)+'ms';
+  bar.style.transform='';bar.style.animation=''; /* clear the inline "none" so the .run class animation (acbar) plays again */
+  bar.style.animationDuration=AC_CLOSE_MS+'ms';bar.style.animationDelay='-'+Math.round(AC_CLOSE_MS-left)+'ms';
   bar.classList.remove('pause');bar.classList.add('run');
   if(a.paused)bar.classList.add('pause');
 }
@@ -3587,7 +3588,7 @@ function acCard(a){ /* one toast card with its own timer */
   el.innerHTML='<button class="x" aria-label="dismiss">\u00d7</button><div class="src"></div><div class="wi"></div><div class="bar"></div>';
   a.bar=$('.bar',el);const srcEl=$('.src',el);
   if(a.msg||!a.src){srcEl.remove();a.ageEl=null} /* a reminder toast is just its one line */
-  else{srcEl.appendChild(acMk('span','',a.src+' \u00b7 '));a.ageEl=acMk('span','','');srcEl.appendChild(a.ageEl)}
+  else{a.ageEl=acMk('span','','');srcEl.appendChild(a.ageEl)} /* only the time: the group header already names the source (18 Dec, J) */
   $('.x',el).onclick=e=>{e.stopPropagation();acRemove(a)};
   /* the timer pauses only while a mouse rests on the toast (desktop) or a finger holds it (phone); a touch tap, a scroll or a sticky hover never leaves it paused */
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')acPause(a)});
