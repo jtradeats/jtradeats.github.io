@@ -73,10 +73,12 @@ export function parseVotes(html) {
   const flat = dec(h.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ');
   const tally = /by an?\s+(\d+)\s*[\-\u2013]\s*(\d+)\s+vote/i.exec(flat);
   if (tally && +tally[2] === 0) return { n: 0, dirs: {} };
-  if (!/Voting for the monetary policy action/i.test(h)) return null;   // not the statement (or its layout changed)
-  const i = h.search(/Voting against this action/i);
-  if (i < 0) return { n: 0, dirs: {} };   // the voting paragraph is there and nobody voted against
-  const para = dec(h.slice(i).split(/<\/p>/i)[0].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().replace(/^Voting against this action (?:was|were)\s*/i, '');
+  // 18 Dec: a short statement can carry only the "Voting against" paragraph (the 28 Oct 2026 page has no "Voting for" sentence), so either wording marks the voting paragraph.
+  const hasFor = /Voting for the monetary policy action/i.test(h);
+  if (!hasFor && !/Voting against the monetary policy action/i.test(h)) return null;   // not the statement (or its layout changed)
+  const i = h.search(/Voting against (?:this action|the monetary policy action)/i);
+  if (i < 0) return hasFor ? { n: 0, dirs: {} } : null;   // the voting paragraph is there and nobody voted against
+  const para = dec(h.slice(i).split(/<\/p>/i)[0].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().replace(/^Voting against (?:this action|the monetary policy action) (?:was|were)\s*/i, '');
   const dirs = {}; let n = 0;
   for (const cl of para.replace(/\.$/, '').split(/;\s*(?:and\s+)?/)) {
     const m = /^(.*?),?\s+who\s+(?:preferred|favored|favoured)\s+(.*)$/i.exec(cl.trim());

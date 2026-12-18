@@ -105,6 +105,8 @@ test('parseVotes: unanimous, one dissenter, mixed preferences, and anything it c
   assert.equal(parseVotes('<html>not the statement</html>'), null);
   assert.equal(parseVotes(FOR + '<p>Voting against this action were A and B.</p>'), null);
   assert.equal(parseVotes(FOR + '<p>Voting against this action was A, who preferred something unclear.</p>'), null);
+  // 18 Dec: a short statement can carry only the "Voting against" paragraph (the 28 Oct 2026 page has no "Voting for" sentence)
+  assert.deepEqual(parseVotes('<p>Voting against the monetary policy action were Lisa D. Cook and Beth M. Hammack, who preferred to raise the target range for the federal funds rate by 1/4 percentage point at this meeting.</p>'), { n: 2, dirs: { hike: 2 } });
   assert.equal(parseVotes(''), null);
 });
 
