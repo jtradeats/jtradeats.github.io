@@ -705,15 +705,19 @@ html.mobile .tu b{font-size:22px}
 .toast.apan .wbody{max-height:min(52vh,460px)}
 .toast .wi .at{font-size:10px;color:#8a6a55;letter-spacing:.04em}
 .toast .wi .none{color:#6b4f3d}
-.toast.ac{padding:10px 12px}
-.toast.ac .src{font-size:var(--fbase);padding-right:22px;color:#b24a1c}
-.toast.ac .wbody{max-height:min(52vh,460px);overflow:auto;overscroll-behavior:contain;margin-top:4px}
-.toast.ac .acg{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#b24a1c;font-weight:700;margin:8px 0 0}
-.toast.ac .acg:first-child{margin-top:2px}
-.toast.ac .acg+.wi{border-top:0;padding-top:3px}
-.toast.ac .acm{display:block;margin:6px 0 0}
-.toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:0}
-.toast.ac.arm .bar{opacity:.55;transform:scaleX(0);transition:transform 30s linear}
+#acwrap{display:flex;flex-direction:column;pointer-events:none}
+#acwrap.acstk .toast.ac{margin-bottom:8px}
+#acwrap.aclst{gap:8px}
+.toast.ac{padding:10px 30px 10px 12px}
+.toast.ac .src{font-size:10px;letter-spacing:.04em;color:#8a6a55;padding-right:22px;margin:0 0 2px;min-height:0}
+.toast.ac .src:empty{display:none}
+.toast.ac .wi{padding:0;border-top:0}
+.toast.ac .wi .bk{display:block;margin:0 0 2px}
+#acwrap .acmore{pointer-events:auto;display:block;width:calc(100% - 16px);margin:-2px auto 0;border:.5px solid #e9c7ae;border-radius:10px;background:#f1d2bc;color:#2a1d14;padding:7px 12px 8px;font:inherit;font-size:var(--fsm);text-align:left;cursor:pointer;box-shadow:0 3px 0 -1px #f1d2bc,0 3px 0 0 #e9c7ae,0 6px 0 -2px #f1d2bc,0 6px 0 0 #e9c7ae}
+.toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:.55}
+.toast.ac .bar.run{animation:acbar var(--acd,30s) linear forwards}
+.toast.ac .bar.pause{animation-play-state:paused}
+@keyframes acbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #rel{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .relc{background:var(--surface);color:var(--t);border:.5px solid var(--bdm);border-radius:var(--radl);max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:14px 18px 16px;line-height:1.5}
 .relh{display:flex;justify-content:space-between;align-items:center;border-bottom:.5px solid var(--bd);padding-bottom:8px;margin-bottom:10px}
@@ -2360,7 +2364,7 @@ function lclkPaint(){const el=$('#lclk');if(el)el.innerHTML='CME '+(futClosed()?
    Only fires while this page is open (a hidden tab is fine). Each reminder fires once per event, remembered per browser. Push to the phone needs the Worker cron (plan 4.5). ---- */
 /* (4 Dec) the times follow the phone reminder switches (GET /alerts/settings, "Reminders before a high-impact release"), so the page and the phone remind at the same times.
    Until this browser has read them (it needs the pairing key) the old 15 / 5 / at-release set is used; remSync re-reads them every 30 min and the Alerts panel passes them on each change */
-let REM=[15,5,0];const REM_WINDOW=150000;
+let REM=[15,5];const REM_WINDOW=150000;
 try{const v=JSON.parse(LS.g(KEY+'rem_mins','null'));if(Array.isArray(v)&&v.every(n=>Number.isFinite(n)))REM=v}catch(e){}
 const remWords=()=>!REM.length?'no reminder times are switched on':REM.slice().sort((a,b)=>b-a).map(m=>m===0?'at release':m%60===0?m/60+' h before':m+' min before').join(', ');
 function remApply(j){
@@ -2406,29 +2410,25 @@ function setAlert(key,on){
 }
 function toggleRem(){setAlert('cal',!remOn)}
 function notify(title,body){if(!masterOn||LS.g(KEY+'pushon','0')==='1')return;try{if(document.hidden&&typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body:body})}catch(e){}}
-/* release alerts: the first time an actual appears for a high-impact release (within 45 min of the print), one alert per release with
-   actual vs forecast vs previous and a line on what it usually means. A report with several rows (jobs, CPI) is one alert. */
+/* release alerts: the first time an actual appears for a high-impact release (within 45 min of the print), one toast per event (18 Dec, J):
+   "Title · actual x · forecast x · previous x". Nothing is sent at the release moment itself; the alert waits for the actual. */
 let relFired=[];try{relFired=JSON.parse(LS.g(KEY+'rel_fired','[]'))||[]}catch(e){}
 function relCheck(){
   if(!remOn||!calData)return;
-  const now=NOW(),by=new Map();
-  calData.events.forEach(e=>{
-    if(e.src==='feed'||e.hol||e.imp!==3||e.ac==null||e.t>now+60000||e.t<now-45*60000||relFired.includes(e.id))return;
-    const g=e.k+'|'+e.d;if(!by.has(g))by.set(g,[]);by.get(g).push(e);
-  });
+  const now=NOW();
   calData.events.forEach(e=>{   /* the official number differed from the wire's first figure: say so once */
     if(!e.wfix||e.ac==null||e.t<now-6*36e5||relFired.includes(e.id+'|fix'))return;
     relFired.push(e.id+'|fix');
     toast({key:'fix|'+e.id,src:'Release \u00b7 '+(e.agency||'USD'),tag:'CORRECTED \u00b7 OFFICIAL FIGURE',h:e.title,s:(e.wsrc||'The wire')+' showed '+e.wfix+'. The official figure is '+e.ac+(e.fc?' (forecast '+e.fc+')':'')+'.',rel:true,ev:e,ms:90000});
     notify('Corrected: '+e.title,(e.wsrc||'Wire')+' '+e.wfix+' \u2192 official '+e.ac);
   });
-  if(!by.size){LS.s(KEY+'rel_fired',JSON.stringify(relFired));return}
-  for(const list of by.values()){
-    list.forEach(e=>relFired.push(e.id));
-    const f=list[0],lines=list.slice(0,4).map(x=>x.title+': '+x.ac+(x.sr&&x.sr.ac==='FJ'?(x.cf?' (FinancialJuice, confirmed by Finviz)':' (FinancialJuice, unconfirmed)'):x.sr&&x.sr.ac==='Finviz'?' (Finviz, unconfirmed)':'')+(x.fc?' vs '+x.fc+' forecast':'')+(x.pv?' \u00b7 previous '+x.pv:'')),tk=takeaway(f),hd=relHead(f);
-    toast({key:'rel|'+f.k+'|'+f.d,src:'Release \u00b7 '+(f.agency||'USD'),tag:'RELEASED \u00b7 ACTUAL VS FORECAST',h:hd.h,s:lines.join('\n')+(tk?'\n'+tk.slice(0,280):''),rel:true,ev:f,ms:90000});
-    notify(hd.h,lines.join('\n'));
-  }
+  calData.events.forEach(e=>{   /* one alert per event (18 Dec, J), and only once the actual is out */
+    if(e.src==='feed'||e.hol||e.imp!==3||e.ac==null||e.t>now+60000||e.t<now-45*60000||relFired.includes(e.id))return;
+    relFired.push(e.id);
+    const h=e.title+' \u00b7 actual '+e.ac+(e.fc?' \u00b7 forecast '+e.fc:'')+(e.pv?' \u00b7 previous '+e.pv:'');
+    toast({key:'rel|'+e.id,src:'Release \u00b7 '+(e.agency||'USD'),tag:'',h,s:'',rel:true,ev:e});
+    notify(h,h);
+  });
   const keep=etP(now-3*864e5).iso;
   relFired=relFired.filter(id=>String(id).split('|')[1]>=keep);LS.s(KEY+'rel_fired',JSON.stringify(relFired));
 }
@@ -2437,13 +2437,14 @@ function remCheck(){
   const now=NOW(),by=new Map();let dirty=false;
   calData.events.forEach(e=>{if(e.imp===3&&e.src!=='feed'){if(!by.has(e.t))by.set(e.t,[]);by.get(e.t).push(e)}});
   for(const [t,list] of by)for(const r of REM){
+    if(r<=0)continue; /* nothing at the release moment: the release alert waits for the actual */
     const at=t-r*60000,k=t+'|'+r;
     if(now<at||now>at+REM_WINDOW||fired.includes(k))continue; /* too late to be useful: skip, never replay old ones */
-    if(r===0&&list.some(x=>x.ac!=null))continue; /* the actual is already in: the release alert carries it */
     fired.push(k);dirty=true;
-    const one=list.length===1?list[0]:null,mins=now-at<45e3?r:Math.max(1,Math.ceil((t-now)/60000)); /* the lead that was set when on time; the real minutes left when a sleeping tab woke late (same rule as alerts.js) */
-    toast({key:'rem|'+t+'|'+r,src:'Calendar \u00b7 USD',tag:'HIGH IMPACT \u00b7 '+(r?'RELEASE IN '+mins+' MIN':'RELEASE NOW'),h:list.map(x=>x.title).join(' \u00b7 '),rel:true,ev:list[0],
-      s:list.slice(0,4).map(x=>(one?'':x.title+': ')+(x.fc?'Forecast '+x.fc:'No forecast yet')+(x.pv?' \u00b7 previous '+x.pv:'')).join('\n'),ms:60000});
+    const mins=now-at<45e3?r:Math.max(1,Math.ceil((t-now)/60000)); /* the lead that was set when on time; the real minutes left when a sleeping tab woke late (same rule as alerts.js) */
+    const titles=list.map(x=>x.title); /* short wording (18 Dec, J): titles and the countdown only */
+    toast({key:'rem|'+t+'|'+r,src:'',tag:'',h:titles.join(', ')+' \u00b7 release in '+mins+'m',s:'',rel:true,ev:list[0]});
+    notify(titles.join(', '),'Release in '+mins+'m');
   }
   if(dirty){fired=fired.filter(k=>+k.split('|')[0]>now-2*864e5);LS.s(KEY+'rem_fired',JSON.stringify(fired))}
 }
@@ -3467,81 +3468,108 @@ $('.tb').addEventListener('submit',e=>{
 
 /* ---- alert toasts + release card ---- */
 const toastBox=document.createElement('div');toastBox.id='toasts';document.body.appendChild(toastBox);
-/* ---- alert center (25 Nov) ----
-   ONE panel for every alert the page shows: FinancialJuice posts as they arrive, release, reminder and correction alerts, and the alerts you may have missed.
-   Alerts are grouped by kind (AC_CAT: add a line when a new kind of alert is built), and one that is already in the panel, or was shown and closed, is not added twice
-   (they are matched by the Worker's alert id, then by their text). The panel shows AC_SHOW at a time. It stays until it is closed: the x, the Esc key, or AC_CLOSE_MS after
-   the panel itself: 18 Dec (J), it disappears 30 s after it appears (the thin bar counts the time down); a new alert restarts the 30 s, and a resting mouse over it pauses the
-   countdown until it leaves. Third-party text goes in with textContent only (R32). */
-const AC_CAT={news:'News',cal:'Calendar',other:'Other'},AC_SHOW=5,AC_KEEP=30,AC_CLOSE_MS=30000;
-const AC={el:null,items:[],open:new Set(),more:false,msg:'',timer:0,tick:0,seen:new Set()};
+/* ---- alert center (25 Nov; stacked single toasts 18 Dec, J) ----
+   ONE place for every alert the page shows: FinancialJuice posts, release, reminder and correction alerts, and the alerts you may have missed.
+   Every alert is its own toast card. A new alert stacks on top of the older ones: the pile shows the newest toast and a "N more notifications" ledge.
+   A click on the pile expands it into the single toasts. Each toast has its own 30 s (AC_CLOSE_MS): its thin bar counts the time down, a resting mouse
+   over a toast pauses that toast's timer until it leaves, and x closes just that toast. Esc closes all. Third-party text goes in with textContent only (R32). */
+const AC_KEEP=30,AC_CLOSE_MS=30000;
+const AC={items:[],expanded:false,wrap:null,tick:0,open:new Set(),seen:new Set()};
 const acN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const acKeys=a=>{const k=(a.keys||[]).map(String);k.push(a.cat+'|'+(a.cat==='news'?'':acN(a.tag)+'|')+acN(a.h||a.s));return k};
-function acDisarm(){clearTimeout(AC.timer);AC.timer=0;if(AC.el)AC.el.classList.remove('arm')}
-function acArm(){
-  if(!AC.el)return;
-  acDisarm();void AC.el.offsetWidth; /* restart the bar */
-  AC.el.classList.add('arm');AC.timer=setTimeout(acClose,AC_CLOSE_MS);
-}
+const acMk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 function acClose(){
-  acDisarm();clearInterval(AC.tick);AC.tick=0;
-  if(AC.el)AC.el.remove();
-  AC.el=null;AC.items=[];AC.open.clear();AC.more=false;AC.msg='';
+  clearInterval(AC.tick);AC.tick=0;
+  if(AC.wrap){AC.wrap.remove();AC.wrap=null}
+  AC.items=[];AC.expanded=false;AC.open.clear();
 }
-function acRemove(a){AC.items=AC.items.filter(x=>x!==a);if(AC.items.length)acDraw(true);else acClose()}
-function acItem(a,showSrc){
-  const mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
-  const it=mk('div','wi'),id=a.k[0],open=AC.open.has(id),top=mk('div',''),h=a.h||a.s,hc=(a.hot||/^\s*[\u2757\u203C]/.test(h))?'hd hot':'hd';
-  if(a.tag)top.appendChild(mk('span','bk',a.tag));
-  else if(showSrc&&a.src)top.appendChild(mk('span','at',a.src+' \u00b7 '));
-  if(a.t)top.appendChild(mk('span','at',fmtAge(NOW()-a.t)+' ago'));
-  if(top.firstChild)it.appendChild(top);
-  const flip=()=>{open?AC.open.delete(id):AC.open.add(id);acDraw(true)};
+function acRemove(a){
+  AC.items=AC.items.filter(x=>x!==a);
+  if(a.el)a.el.remove();
+  if(!AC.items.length)acClose();else acRender();
+}
+function acStartBar(a,restart){ /* the bar restarts at the time this toast has left (a rerender moves the element, which restarts its animation) */
+  const bar=a.bar;if(!bar)return;
+  if(a.paused){bar.classList.remove('run');bar.style.animation='none';bar.style.transform='scaleX('+Math.max(0,a.rem/AC_CLOSE_MS)+')';return}
+  if(!restart)return;
+  const now=Date.now(),left=Math.max(0,a.rem-(now-a.at));
+  a.rem=left;a.at=now;
+  bar.style.animation='';bar.style.transform='';bar.classList.remove('run');void bar.offsetWidth;
+  bar.style.animationDuration=left+'ms';bar.classList.add('run');
+}
+function acBody(a){ /* headline, text, read more, Read and similar, per toast; rebuilt alone so the bar animation keeps running */
+  const wi=a.el&&$('.wi',a.el);if(!wi)return;wi.textContent='';
+  if(a.msg){wi.appendChild(acMk('div','none',a.msg));return}
+  const id=a.k[0],open=AC.open.has(id),h=a.h||a.s,hc=(a.hot||/^\s*[\u2757\u203C]/.test(h))?'hd hot':'hd';
+  if(a.tag)wi.appendChild(acMk('div','bk',a.tag));
+  const flip=()=>{open?AC.open.delete(id):AC.open.add(id);acBody(a)};
   const hn=acN(h.replace(/\u2026$/,'')),sn=acN(a.s);
-  if(!a.s||sn===hn)it.appendChild(mk('div',hc,h)); /* a body that only repeats the headline is not shown */
+  if(!a.s||sn===hn)wi.appendChild(acMk('div',hc,h)); /* a body that only repeats the headline is not shown */
   else if(sn.startsWith(hn)){ /* the headline is the start of the text: opening it shows the whole text instead */
-    it.appendChild(mk('div',open?'full':hc,open?a.s:h));
-    const b=mk('button','rd',open?'show less':'\u2026 read more');b.onclick=flip;it.appendChild(b);
+    wi.appendChild(acMk('div',open?'full':hc,open?a.s:h));
+    const b=acMk('button','rd',open?'show less':'\u2026 read more');b.onclick=e=>{e.stopPropagation();flip()};wi.appendChild(b);
   }else{
-    it.appendChild(mk('div',hc,h));
+    wi.appendChild(acMk('div',hc,h));
     const long=a.s.length>WH_CUT;
-    it.appendChild(mk('div','full',long&&!open?a.s.slice(0,WH_CUT).replace(/\s+$/,'')+'\u2026':a.s));
-    if(long){const b=mk('button','rd',open?'show less':'\u2026 read more');b.onclick=flip;it.appendChild(b)}
+    wi.appendChild(acMk('div','full',long&&!open?a.s.slice(0,WH_CUT).replace(/\s+$/,'')+'\u2026':a.s));
+    if(long){const b=acMk('button','rd',open?'show less':'\u2026 read more');b.onclick=e=>{e.stopPropagation();flip()};wi.appendChild(b)}
   }
-  if(a.ev){const b=mk('button','rd','Read');b.onclick=()=>{acRemove(a);showRelease(a.ev)};it.appendChild(b)}
+  if(a.ev){const b=acMk('button','rd','Read');b.onclick=e=>{e.stopPropagation();acRemove(a);showRelease(a.ev)};wi.appendChild(b)}
   if(a.sim&&a.sim.length){
-    const sk='s'+id,so=AC.open.has(sk),b=mk('button','rd',so?'hide similar':'+'+a.sim.length+' similar');
-    b.onclick=()=>{so?AC.open.delete(sk):AC.open.add(sk);acDraw(true)};it.appendChild(b);
-    if(so){const l=mk('div','sim');for(const x of a.sim)l.appendChild(mk('div','',x));it.appendChild(l)}
+    const sk='s'+id,so=AC.open.has(sk),b=acMk('button','rd',so?'hide similar':'+'+a.sim.length+' similar');
+    b.onclick=e=>{e.stopPropagation();so?AC.open.delete(sk):AC.open.add(sk);acBody(a)};wi.appendChild(b);
+    if(so){const l=acMk('div','sim');for(const x of a.sim)l.appendChild(acMk('div','',x));wi.appendChild(l)}
   }
-  return it;
 }
-function acDraw(keep){
-  const mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
-  if(!AC.el||!AC.el.isConnected){
-    const el=document.createElement('div');el.className='toast ac';
-    el.innerHTML='<button class="x" aria-label="dismiss">\u00d7</button><b class="src"></b><div class="wbody"></div><div class="bar"></div>';
-    $('.x',el).onclick=acClose;el.onmouseenter=acDisarm;el.onmouseleave=()=>{if(AC.el===el)acArm()}; /* a resting mouse pauses the countdown, leaving resumes it */
-    toastBox.insertBefore(el,toastBox.firstChild);AC.el=el;
-    AC.tick=setInterval(()=>{if(AC.el)acDraw(true)},30000); /* the ages */
-    acArm(); /* 18 Dec: the countdown starts when the panel appears (it used to wait for a click outside) */
+function acCard(a){ /* one toast card with its own timer */
+  const el=acMk('div','toast ac');a.el=el;
+  el.innerHTML='<button class="x" aria-label="dismiss">\u00d7</button><div class="src"></div><div class="wi"></div><div class="bar"></div>';
+  a.bar=$('.bar',el);const srcEl=$('.src',el);
+  if(a.msg||!a.src){srcEl.remove();a.ageEl=null} /* a reminder toast is just its one line */
+  else{srcEl.appendChild(acMk('span','',a.src+' \u00b7 '));a.ageEl=acMk('span','','');srcEl.appendChild(a.ageEl)}
+  $('.x',el).onclick=e=>{e.stopPropagation();acRemove(a)};
+  el.onmouseenter=()=>{if(a.paused||a.msg)return;const now=Date.now();a.rem=Math.max(0,a.rem-(now-a.at));a.paused=true;if(a.bar)a.bar.classList.add('pause')}; /* a resting mouse pauses this toast's timer */
+  el.onmouseleave=()=>{if(!a.paused)return;a.at=Date.now();a.paused=false;if(a.bar){a.bar.classList.remove('pause');a.bar.style.animation='';a.bar.style.transform='';a.bar.classList.remove('run');void a.bar.offsetWidth;a.bar.style.animationDuration=a.rem+'ms';a.bar.classList.add('run')}};
+  acBody(a);
+  a.rem=AC_CLOSE_MS;a.at=Date.now();a.paused=false;
+}
+function acRender(){
+  if(!AC.items.length){acClose();return}
+  if(!AC.wrap||!AC.wrap.isConnected){AC.wrap=document.createElement('div');AC.wrap.id='acwrap';toastBox.insertBefore(AC.wrap,toastBox.firstChild);}
+  if(!AC.tick)AC.tick=setInterval(acSweep,250);
+  const now=Date.now();
+  for(const a of AC.items){
+    if(!a.el)acCard(a);
+    if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
   }
-  const body=$('.wbody',AC.el),top=body.scrollTop;
-  $('.src',AC.el).textContent='Dashboard alerts'+(AC.items.length?' ('+AC.items.length+')':'');
-  body.textContent='';
-  if(!AC.items.length)body.appendChild(mk('div','wi none',AC.msg||'Nothing was sent in the last 3 hours.'));
-  const groups=new Map();
-  for(const a of (AC.more?AC.items:AC.items.slice(0,AC_SHOW))){if(!groups.has(a.cat))groups.set(a.cat,[]);groups.get(a.cat).push(a)}
-  for(const [cat,list] of groups){
-    if(groups.size>1)body.appendChild(mk('div','acg',AC_CAT[cat]||cat)); /* kinds are named only when there is more than one */
-    const many=new Set(list.map(a=>a.src)).size>1;
-    for(const a of list)body.appendChild(acItem(a,many));
+  const w=AC.wrap;w.textContent='';w.className=AC.expanded?'aclst':'acstk';
+  if(AC.expanded){
+    for(const a of AC.items)w.appendChild(a.el);
+  }else{
+    w.appendChild(AC.items[0].el); /* the newest stays on top of the pile */
+    if(AC.items.length>1){
+      const b=document.createElement('button');b.className='acmore';b.textContent=(AC.items.length-1)+' more notification'+(AC.items.length-1===1?'':'s');
+      b.onclick=e=>{e.stopPropagation();AC.expanded=true;acRender()};
+      w.appendChild(b);
+    }
   }
-  if(AC.items.length>AC_SHOW){const b=mk('button','rd acm',AC.more?'Show fewer':'Show '+(AC.items.length-AC_SHOW)+' more');b.onclick=()=>{AC.more=!AC.more;acDraw(true)};body.appendChild(b)}
-  body.scrollTop=keep?top:0;
+  w.onclick=e=>{if(AC.expanded||e.target.closest('button,a'))return;AC.expanded=true;acRender()}; /* a click on the pile opens the single toasts */
+  for(const a of AC.items)acStartBar(a,true);
+}
+function acSweep(){ /* each toast expires on its own 30 s */
+  const now=Date.now(),dead=[];
+  for(const a of AC.items){
+    if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
+    if(a.msg)continue;
+    if(!a.paused&&now-a.at>=a.rem)dead.push(a);
+  }
+  if(!dead.length)return;
+  AC.items=AC.items.filter(a=>!dead.includes(a));
+  for(const a of dead)if(a.el)a.el.remove();
+  if(!AC.items.length)acClose();else acRender();
 }
 /* ---- read aloud (10 Dec): the browser's own voice, free and with no key. Spoken: calendar alerts (reminders, releases, corrections) and FinancialJuice posts
-   marked red. Only what is newly added to the panel and under 5 minutes old, so the catch-up never reads old news. Off until switched on in the alerts panel
+   marked red. Only what is newly added and under 5 minutes old, so the catch-up never reads old news. Off until switched on in the alerts panel
    (saved on this device); the master mute silences it too. ---- */
 const SAY=KEY+'say',SAY_FRESH=5*6e4;
 let sayOn=LS.g(SAY,'0')==='1';
@@ -3553,6 +3581,7 @@ const sayWanted=a=>a.cat==='cal'||(a.cat==='news'&&(a.hot===true||/^\s*[❗‼]/
 function sayText(a){
   if(a.cat==='news')return sayWords(a.h||a.s);
   const tag=String(a.tag||''),title=a.h||'',body=String(a.s||'').split('\n').filter(x=>x&&!x.includes('Stocks: ')); /* the takeaway paragraph is for reading, not listening */
+  if(a.kind==='remind'||/release in \d+m$/i.test(title))return sayWords(title.replace(/\brelease in (\d+)m\b/i,'release in $1 minutes'));
   const parts=/RELEASE (IN|NOW)/.test(tag)?[tag.replace(/^HIGH IMPACT · /,'').toLowerCase(),title]:/^CORRECTED/.test(tag)?['Correction',title,...body]:[title,...body];
   return parts.map(sayWords).filter(Boolean).map(x=>x.replace(/[.:]+$/,'')).join('. ');
 }
@@ -3575,7 +3604,7 @@ function sayAlerts(list){ /* oldest first, so a burst is heard in the order it h
   list.filter(a=>NOW()-a.t<SAY_FRESH&&sayWanted(a)).sort((a,b)=>a.t-b.t).forEach(a=>sayNow(sayText(a)));
 }
 if(sayOK())document.addEventListener('click',()=>{if(sayOn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}},{capture:true,once:true}); /* iPhone speaks only after a tap on the page */
-/* list: [{cat, keys, t, src, tag, h, s, ev, sim}] newest first. show: open the panel even when nothing is new (a tapped notification). A closed alert is not brought back unless show is set. */
+/* list: [{cat, keys, t, src, tag, h, s, ev, sim}] newest first. Each one becomes its own toast with its own 30 s. show: also show a message when nothing is new (a tapped notification). A closed alert is not brought back unless show is set. */
 function acAdd(list,o){
   o=o||{};
   const have=new Set();AC.items.forEach(a=>a.k.forEach(x=>have.add(x)));
@@ -3591,14 +3620,13 @@ function acAdd(list,o){
   if(!fresh.length&&!o.show)return;
   if(!o.show)sayAlerts(fresh);
   if(AC.seen.size>600)AC.seen.clear();
-  AC.items=fresh.concat(AC.items).sort((a,b)=>b.t-a.t).slice(0,AC_KEEP);
-  AC.msg=o.msg||'';
-  acDraw(!fresh.length);
-  if(fresh.length)acArm(); /* something new: restart the 30 s so the newest alert gets its time */
-}
-function toast(a){ /* release, reminder and correction alerts: the calendar's alerts. a.key is the Worker's alert id for the same alert (rem|, rel|, fix|), so the phone's catch-up does not repeat it */
-  if(!masterOn)return;
-  acAdd([{cat:'cal',keys:a.key?[a.key]:[],t:NOW(),src:a.src,tag:a.tag,h:a.h,s:a.s,ev:a.rel?a.ev:null}]);
+  if(fresh.length){
+    AC.items=fresh.concat(AC.items).sort((a,b)=>b.t-a.t).slice(0,AC_KEEP);
+    acRender();
+  }else if(!AC.items.length){
+    AC.items=[{cat:'other',k:['msg|'+Date.now()],t:NOW(),msg:o.msg||'Nothing was sent in the last 3 hours.'}];
+    acRender();
+  }
 }
 const anyAlertOn=()=>{try{return Object.values(ALERT).some(a=>a.get())}catch(e){return false}};
 function paintMaster(){ /* the one alerts button: bell = this page, small green dot = this phone */
@@ -3700,7 +3728,7 @@ async function phoneDisable(){
   LS.s(PON,'0');paintPhone();
 }
 const PHONE_KINDS=[['fj','FinancialJuice posts'],['remind','Reminders before a high-impact release'],['release','Releases: actual vs forecast'],['fix','Corrections to a released figure'],['mw','Market warnings: the top bar\u2019s levels, again at each market open while one holds']]; /* the kinds the Worker can switch (plan P8.34 stage 4); the same five as PREF_KINDS in alerts.js. A test alert always arrives. */
-const REM_DEF=[15,5,0]; /* on until ticked more; the times on offer come from the Worker (remindMins, REMIND_MINS in pushctl.js), these three are what an older Worker offers */
+const REM_DEF=[15,5]; /* on until ticked more; the times on offer come from the Worker (remindMins, REMIND_MINS in pushctl.js), these two are what an older Worker offers */
 const remLabel=m=>m===0?'at the release':m%60===0?(m===60?'1 hour':m/60+' hours')+' before':m+' minutes before';
 const remOnAt=(j,m)=>{const v=(j.remind||{})[m];return typeof v==='boolean'?v:REM_DEF.includes(m)};
 const pMk=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -3823,7 +3851,7 @@ const ALVIS=KEY+'alvis',AL_BACK=3*36e5,AL_MAX=8;
 const alShown=new Set(),AL_KIND={fj:'FINANCIALJUICE',remind:'REMINDER',release:'RELEASE',fix:'CORRECTION'},AL_CAT={fj:'news',remind:'cal',release:'cal',fix:'cal'};
 let alBusy=false,alPending=true;
 const alNorm=a=>{const h=String(a.h||a.title||a.nt||'').trim(),cat=AL_CAT[a.kind]||'other';
-  return{id:String(a.id!=null?a.id:(a.t+'|'+h)),t:+a.t||0,cat,src:String(a.src||''),
+  return{id:String(a.id!=null?a.id:(a.t+'|'+h)),t:+a.t||0,kind:String(a.kind||''),cat,src:String(a.src||''),
     tag:cat==='news'?'':String(a.tag||AL_KIND[a.kind]||''),hot:a.hot===true,h,s:String(a.s||a.body||'').trim()}; /* the notification body (nb) is the headline again, so it is not used */
 };
 function alertPop(list,msg,show){ /* list newest first */

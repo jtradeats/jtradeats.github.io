@@ -63,16 +63,16 @@ test('FinancialJuice posts from D1 (marked or not) become alerts, Walter Bloombe
   assert.deepEqual(r3.j.alerts.map(a => a.id).filter(i => /^(dm|fj):/.test(i)), ['fj:903']);
 });
 
-test('a high-impact release: reminders at 15 and 5 minutes and at the release, each once per moment, gone when too late', async () => {
+test('a high-impact release: reminders at 15 and 5 minutes, each once per moment, nothing at the release moment itself, gone when too late', async () => {
   assert.ok(first, 'the schedule file has an upcoming high-impact release');
   const env = { DB: d1() }, t = first.t;
   const at = async (tag, ms) => (await call(tag, iso(ms), '/alerts', env)).j.alerts.filter(a => a.kind === 'remind');
   const a15 = await at('b1', t - 15 * 60e3 + 30e3);
-  assert.equal(a15.length, 1); assert.equal(a15[0].id, 'rem|' + t + '|15'); assert.match(a15[0].tag, /RELEASE IN 15 MIN|RELEASE IN 14 MIN/); assert.equal(a15[0].src, 'Calendar · USD');
+  assert.equal(a15.length, 1); assert.equal(a15[0].id, 'rem|' + t + '|15'); assert.match(a15[0].h, / · release in 1[45]m$/); assert.equal(a15[0].tag, ''); assert.equal(a15[0].s, '');
   const again = await at('b1', t - 15 * 60e3 + 50e3);
   assert.equal(again[0].id, a15[0].id, 'the same id on every call, so a client shows it once');
   const a5 = await at('b1', t - 5 * 60e3 + 30e3); assert.equal(a5[0].id, 'rem|' + t + '|5');
-  const a0 = await at('b1', t + 20e3); assert.equal(a0[0].id, 'rem|' + t + '|0'); assert.equal(a0[0].tag, 'HIGH IMPACT · RELEASE NOW');
+  assert.equal((await at('b1', t + 20e3)).length, 0, 'nothing at the release moment itself');
   assert.equal((await at('b1', t - 9 * 60e3)).length, 0, 'between the moments, nothing');
   assert.equal((await at('b1', t + 20 * 60e3)).filter(a => a.id.startsWith('rem|' + t)).length, 0, 'long after, nothing');
 });

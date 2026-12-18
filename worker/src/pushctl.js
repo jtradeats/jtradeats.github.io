@@ -1,5 +1,5 @@
 // pushctl.js: the push control center (25 Nov). Three things, all shared by every phone because they live in the Worker, not in a device:
-//   1. a master switch for push alerts, and a choice of which release reminders (15 min, 5 min, at the release) are sent;
+//   1. a master switch for push alerts, and a choice of which release reminders (15 min, 5 min, and more) are sent;
 //   2. applySettings(list, settings), the filter index.js puts in front of pushNew and GET /alerts;
 //   3. the list of devices that are registered for push (from the subscription rows push.js keeps), with the labels and warnings the page shows, and removal.
 // Settings are one small KV key (push:settings), written only when something changes. The kind switches (fj, remind, release, fix) stay in push.js (loadPrefs, savePrefs).
@@ -8,8 +8,8 @@
 import { REM, REM_MENU } from './alerts.js';
 
 export const SET_KV = 'push:settings';
-export const REMIND_MINS = REM_MENU;     // the reminder times the control center offers (alerts.js): 60, 30, 15, 10, 5 and 2 minutes before, and at the release
-export const REMIND_DEFAULT = REM;       // the ones that are on until someone ticks more: 15 minutes before, 5 minutes before, and at the release
+export const REMIND_MINS = REM_MENU;     // the reminder times the control center offers (alerts.js): 60, 30, 15, 10, 5 and 2 minutes before (no 0: nothing is sent at the release moment)
+export const REMIND_DEFAULT = REM;       // the ones that are on until someone ticks more: 15 minutes before and 5 minutes before
 
 const fresh = () => ({ v: 1, master: true, payload: false, remind: Object.fromEntries(REMIND_MINS.map(m => [m, REMIND_DEFAULT.includes(m)])), from: {}, at: 0 });
 function norm(j) {

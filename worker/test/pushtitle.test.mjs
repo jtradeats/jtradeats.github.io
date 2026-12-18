@@ -27,5 +27,5 @@ test('the page toast fields are unchanged (the source line still names Financial
 test('other kinds keep their titles', () => {
   const ev = [{ id: 'x', t: NOW + 10 * 60_000, imp: 3, title: 'CPI m/m', k: 'cpi', d: '2026-11-25', fc: '0.3%', pv: '0.4%' }];
   const r = buildAlerts({ now: NOW + 10 * 60_000 - 5 * 60_000 + 1000, events: ev, wire: false }).find(a => a.kind === 'remind');
-  assert.ok(r && /^High impact/.test(r.pt));
+  assert.equal(r.pt, 'Release in 5m'); assert.equal(r.h, 'CPI m/m · release in 5m');
 });

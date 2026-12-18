@@ -179,7 +179,7 @@ test('a reminder 15 minutes before a release: the quiet tick builds the calendar
   await cron(w, 'c1', iso, env, CAL);
   assert.equal(w.pushes.length, 1, 'the reminder is pushed');
   const list = (await call(w, 'c1b', iso, env, '/alerts')).j.alerts.filter(a => a.kind === 'remind');
-  assert.equal(list.length, 1); assert.match(list[0].pt, /^High impact · release in 1[45] min$/); assert.equal(list[0].pb.split('\n')[0], first.title);
+  assert.equal(list.length, 1); assert.match(list[0].pt, /^Release in 1[45]m$/); assert.ok(list[0].pb.split(', ').includes(first.title)); assert.match(list[0].h, / · release in 1[45]m$/);
   await cron(w, 'c1', new Date(at + 120e3).toISOString(), env, CAL);
   assert.equal(w.pushes.length, 1, 'already sent: not again');
   const quiet = await call(w, 'c1c', '2026-11-24T05:03:00Z', env, '/health'); assert.equal(quiet.status, 200);

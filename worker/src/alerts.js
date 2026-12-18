@@ -19,8 +19,8 @@
 import { etParts } from './schedule.js';   // New York time by arithmetic (the cash session of the index warnings)
 
 export const GROUP_MS = 120000, GROUP_SIM = 0.6, WH_CUT = 160;   // same values as the page
-export const REM = [15, 5, 0];                                   // minutes before a high-impact release: the defaults, and what the page's own toasts use
-export const REM_MENU = [60, 30, 15, 10, 5, 2, 0];               // every reminder time the phone can choose from (pushctl.js REMIND_MINS is this list); only REM is on until the user ticks more
+export const REM = [15, 5];                                      // minutes before a high-impact release: the defaults, and what the page's own toasts use
+export const REM_MENU = [60, 30, 15, 10, 5, 2];                  // every reminder time the phone can choose from (pushctl.js REMIND_MINS is this list); only REM is on until the user ticks more. No alert at 0: nothing is sent at the release moment until the actual is out (18 Dec, J)
 export const TTL = {
   wire: 15 * 60e3,     // a post older than this is not an alert any more
   rem: 5 * 60e3,       // the page fires within 150 s of the moment; here the poller may be a minute or two late
@@ -108,30 +108,26 @@ function fjAlerts(fj, now, ttl = TTL) {   // FinancialJuice: every post, one ale
   }
   return out;
 }
-function reminderAlerts(events, now, mins = REM) {   // high-impact USD releases: 15 min and 5 min before, and at the release
+function reminderAlerts(events, now, mins = REM) {   // high-impact USD releases: 15 min and 5 min before (no alert at the release moment itself, 18 Dec J)
   const by = new Map();
   for (const e of events || []) if (e.imp === 3 && e.src !== 'feed') { if (!by.has(e.t)) by.set(e.t, []); by.get(e.t).push(e); }
   const out = [];
   for (const [t, list] of by) for (const r of mins) {
+    if (r <= 0) continue;   // nothing at the release: the release alert waits until the actual is out
     const at = t - r * 60000;
     if (now < at || now > at + TTL.rem) continue;
-    const one = list.length === 1 ? list[0] : null, mins = now - at < 45e3 ? r : Math.max(1, Math.ceil((t - now) / 60000));   // (4 Dec) the time that was ticked, when sent on its minute; the real minutes left when it went out late. Same rule as the page's remCheck
-    const tag = 'HIGH IMPACT · ' + (r ? 'RELEASE IN ' + mins + ' MIN' : 'RELEASE NOW'), h = list.map(x => x.title).join(' · ');
-    const s = list.slice(0, 4).map(x => (one ? '' : x.title + ': ') + (x.fc ? 'Forecast ' + x.fc : 'No forecast yet') + (x.pv ? ' \u00b7 previous ' + x.pv : '')).join('\n');   // same text as the page's remCheck (news.html), at the release too: forecast and previous, never a claim about the actual
-    out.push({ id: 'rem|' + t + '|' + r, kind: 'remind', t: at, src: 'Calendar · USD', tag, h, s, nt: h, nb: (r ? 'Release in ' + mins + ' min' : 'Release now') + '\n' + s });
+    const mins = now - at < 45e3 ? r : Math.max(1, Math.ceil((t - now) / 60000));   // (4 Dec) the time that was ticked, when sent on its minute; the real minutes left when it went out late. Same rule as the page's remCheck
+    const titles = list.map(x => x.title), h = titles.join(', ') + ' · release in ' + mins + 'm';   // short wording (18 Dec, J): titles and the countdown only, no forecast or previous
+    out.push({ id: 'rem|' + t + '|' + r, kind: 'remind', t: at, src: '', tag: '', h, s: '', nt: h, nb: titles.join(', '), pt: 'Release in ' + mins + 'm', pb: titles.join(', ') });
   }
   return out;
 }
-function releaseAlerts(events, fams, seen, now, ttl = TTL) {   // actual vs forecast vs previous, one alert per report
-  const by = new Map(), out = [];
+function releaseAlerts(events, fams, seen, now, ttl = TTL) {   // actual vs forecast vs previous, one alert per event
+  const out = [];
   for (const e of events || []) {
     if (e.src === 'feed' || e.hol || e.imp !== 3 || e.ac == null || e.t > now + 60000 || e.t < now - ttl.rel) continue;
-    const g = e.k + '|' + e.d; if (!by.has(g)) by.set(g, []); by.get(g).push(e);
-  }
-  for (const [g, list] of by) {
-    const f = list[0], t = Math.min(...list.map(x => (seen && seen[x.id]) || x.t));
-    const lines = list.slice(0, 4).map(x => x.title + ': ' + x.ac + (x.sr && x.sr.ac === 'FJ' ? (x.cf ? ' (FinancialJuice, confirmed by Finviz)' : ' (FinancialJuice, unconfirmed)') : x.sr && x.sr.ac === 'Finviz' ? ' (Finviz, unconfirmed)' : '') + (x.fc ? ' vs ' + x.fc + ' forecast' : '') + (x.pv ? ' · previous ' + x.pv : '')), tk = takeaway(f, fams), hd = relHead(f, now);
-    out.push({ id: 'rel|' + g, kind: 'release', t, src: 'Release · ' + (f.agency || 'USD'), tag: 'RELEASED · ACTUAL VS FORECAST', h: hd.h, s: lines.join('\n') + (tk ? '\n' + tk.slice(0, 280) : ''), nt: hd.h, nb: lines.join('\n') });
+    const t = (seen && seen[e.id]) || e.t, h = e.title + ' · actual ' + e.ac + (e.fc ? ' · forecast ' + e.fc : '') + (e.pv ? ' · previous ' + e.pv : '');   // short wording (18 Dec, J), one toast per event
+    out.push({ id: 'rel|' + e.id, kind: 'release', t, src: 'Release · ' + (e.agency || 'USD'), tag: '', h, s: '', nt: h, nb: h, pt: e.title, pb: 'Actual ' + e.ac + (e.fc ? ' · forecast ' + e.fc : '') + (e.pv ? ' · previous ' + e.pv : '') });
   }
   for (const e of events || []) {   // the official number differed from the wire's first figure
     if (!e.wfix || e.ac == null || e.t < now - TTL.fix) continue;
@@ -157,7 +153,7 @@ export function buildAlerts({ now, dm = [], fj = [], events = [], fams = {}, see
 export function reminderIdsDue(events, now, mins = REM) {   // mins: the reminder times worth waiting for (the ticked ones); an unticked time never gets pushed, so it must not keep the poller building the calendar
   const ts = new Set(), out = [];
   for (const e of events || []) if (e && e.imp === 3 && e.src !== 'feed' && Number.isFinite(e.t)) ts.add(e.t);
-  for (const t of ts) for (const r of mins) { const at = t - r * 60000; if (now >= at && now <= at + TTL.rem) out.push('rem|' + t + '|' + r); }
+  for (const t of ts) for (const r of mins) { if (r <= 0) continue; const at = t - r * 60000; if (now >= at && now <= at + TTL.rem) out.push('rem|' + t + '|' + r); }
   return out;
 }
 // the test alert behind the page's "send a test" button

@@ -60,7 +60,7 @@ const kv = (alerts, k) => alerts.filter(a => a.kind === k);
 test('the page and the Worker use the same constants', { skip }, () => {
   const P = page();
   assert.equal(P.GROUP_MS, GROUP_MS);
-  assert.match(html, /GROUP_SIM=0\.6/); assert.match(html, /WH_CUT=160/); assert.match(html, /REM=\[15,5,0\]/); assert.match(html, /relFired\.includes\(e\.id\)/);
+  assert.match(html, /GROUP_SIM=0\.6/); assert.match(html, /WH_CUT=160/); assert.match(html, /REM=\[15,5\]/); assert.match(html, /relFired\.includes\(e\.id\)/);
 });
 
 test('Walter Bloomberg: every new post is an alert, with the page headline; the notification is the newest post', { skip }, () => {
@@ -106,21 +106,23 @@ test('FinancialJuice: every post (marked or not), one alert per story, same grou
   assert.equal(later.id, a.find(x => x.h.startsWith('US CPI')).id);
 });
 
-test('reminders: 15 min, 5 min and at the release; identical text to the page, one alert per moment', { skip }, () => {
+test('reminders: 15 min and 5 min (nothing at the release moment); identical short text to the page, one alert per moment', { skip }, () => {
   const P = page();
   const rel = Date.parse('2026-11-25T13:30:00Z');
   const ev = (o) => ({ id: 'e' + (o.title || 'x'), t: rel, imp: 3, src: 'sched', title: 'Core PCE Price Index m/m', fc: '0.2%', pv: '0.3%', agency: 'BEA', k: 'pce', d: '2026-11-25', ...o });
   for (const [label, events, now] of [
     ['15 min, one release', [ev({})], rel - 15 * 60e3 + 20e3],
     ['5 min, one release with no forecast', [ev({ fc: '', title: 'Goods Trade Balance' })], rel - 5 * 60e3 + 40e3],
-    ['at the release, two releases', [ev({}), ev({ title: 'Unemployment Claims', fc: '225K', pv: '220K' })], rel + 30e3],
     ['at 15 min, two releases', [ev({}), ev({ title: 'Unemployment Claims', fc: '225K', pv: '220K' })], rel - 15 * 60e3 + 90e3],
   ]) {
     P.set(now, { events }); P.remCheck();
     const a = kv(buildAlerts({ now, events }), 'remind');
     assert.equal(a.length, P.TOASTS.length, label + ': one alert');
+    assert.match(a[0].h, / · release in \d+m$/); assert.equal(a[0].s, ''); assert.equal(a[0].tag, '');
     assert.equal(a[0].tag, P.TOASTS[0].tag, label); assert.equal(a[0].h, P.TOASTS[0].h, label); assert.equal(a[0].s, P.TOASTS[0].s, label); assert.equal(a[0].src, P.TOASTS[0].src, label);
   }
+  // nothing at the release moment itself: the release alert waits for the actual (18 Dec, J)
+  { const evs = [ev({}), ev({ title: 'Unemployment Claims', fc: '225K', pv: '220K' })]; P.set(rel + 30e3, { events: evs }); P.remCheck(); assert.equal(P.TOASTS.length, 0); assert.equal(kv(buildAlerts({ now: rel + 30e3, events: evs }), 'remind').length, 0); }
   // outside the page's 150 s the page stays quiet; the Worker waits up to TTL.rem for a poller that is a little late
   P.set(rel - 15 * 60e3 + 200e3, { events: [ev({})] }); P.remCheck(); assert.equal(P.TOASTS.length, 0);
   assert.equal(kv(buildAlerts({ now: rel - 15 * 60e3 + 200e3, events: [ev({})] }), 'remind').length, 1);
@@ -158,16 +160,18 @@ test('release alerts: every family, every scenario, every direction: headline, l
   assert.ok(checked > 100, 'compared ' + checked + ' alerts');
 });
 
-test('release alerts: a report with several rows is one alert listing up to four rows; FJ-sourced figures say so', { skip }, () => {
+test('release alerts: a report with several rows gives one toast per event (18 Dec, J), each with the short wording', { skip }, () => {
   const P = page(), now = T0 + 60e3;
   const mk = (i, o = {}) => ({ id: 'c' + i, t: T0, imp: 3, src: 'sched', title: 'CPI part ' + i, ac: (0.2 + i / 10).toFixed(1) + '%', fc: '0.2%', pv: '0.1%', fam: 'infl', dir: 'infl', k: 'cpi', d: '2026-11-25', agency: 'BLS', sr: { ac: 'FRED' }, ...o });
   const events = [mk(1), mk(2, { sr: { ac: 'FJ' } }), mk(3), mk(4), mk(5)];
   P.set(now, { events, fams: IND.fams }); P.relCheck();
   const a = kv(buildAlerts({ now, events, fams: IND.fams }), 'release');
-  assert.equal(a.length, 1); assert.equal(P.TOASTS.length, 1);
-  assert.equal(a[0].s, P.TOASTS[0].s); assert.equal(a[0].s.split('\n').length, 4 + 1, 'four rows and the takeaway');
-  assert.match(a[0].s, /CPI part 2: 0\.4% \(FinancialJuice, unconfirmed\)/);
-  assert.equal(a[0].id, 'rel|cpi|2026-11-25');
+  assert.equal(a.length, 5); assert.equal(P.TOASTS.length, 5);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(a[i].id, 'rel|c' + (i + 1));
+    assert.equal(a[i].h, 'CPI part ' + (i + 1) + ' · actual ' + (0.2 + (i + 1) / 10).toFixed(1) + '% · forecast 0.2% · previous 0.1%');
+    assert.equal(a[i].h, P.TOASTS[i].h); assert.equal(a[i].s, ''); assert.equal(a[i].tag, '');
+  }
 });
 
 test('release alerts: not for a row that is not an official release, has no actual, is older than 45 min or is not high impact', { skip }, () => {
