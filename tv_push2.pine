@@ -5,8 +5,9 @@
 //                          a delayed bar is stored as DELAYED (symbols.json "tvDelay"), a real-time one is used as live, with no change needed here.
 //   XLK ... XLRE        -> the eleven SPDR sector ETFs (10 Dec), so the Sector ETFs card is live instead of delayed. The Worker already accepts them
 //                          (symbols.json has "tv": true on the sectors, and /sectors lays a pushed price over Yahoo's); only this script was missing them.
-// 16 Dec: all the ETFs here (QQQ, SPY, DIA, GLD and the eleven sectors) read the EXTENDED session for the last price and bar time, so premarket (from
-// 04:00 ET) and after-hours (to 20:00 ET) prints reach the page. The three volatility indices stay regular session. Overnight the ETFs do not trade.
+// 18 Dec (v5): all the ETFs here (QQQ, SPY, DIA, GLD and the eleven sectors) read TradingView's named 24-hour session ("24h") for the last price and bar
+// time: premarket (from 04:00 ET), regular, after-hours (to 20:00 ET) AND the overnight session (20:00-04:00 ET). session.extended stops at 20:00 ET and
+// missed the overnight bars. The three volatility indices stay regular session.
 // Message: {"v":1,"id":2,"s":"<secret>","ts":<ms>,"lag":<ms>,"q":{"QQQ":[last, prior daily close, last 1-minute bar's open time in ms], ...}}
 // "id":2 is what keeps it in its own D1 row: without it this push would replace the first script's prices.
 // Put it on a 1-minute chart of NQ1! (the same as the first script; the chart trades round the clock, so the alert fires every minute) and create ONE alert:
@@ -26,11 +27,12 @@ tickT(string label, string sym) =>
     bt = request.security(sym, "1", time, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     na(c) or na(bt) ? "" : '"' + label + '":[' + str.tostring(c, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
 
-// ETFs: the last price and the 1-minute bar time come from the EXTENDED session (premarket and after-hours); the prior daily close is the regular close.
-// The alert still fires only while the NQ chart trades (Sunday 18:00 to Friday 17:00 ET, with the 17:00-18:00 break), so 17:00-18:00 ET after-hours is not sent.
+// ETFs: the last price and the 1-minute bar time come from the 24-hour session "24h" (premarket, regular, after-hours and overnight); the prior daily close is the regular close.
+// "24h" is TradingView's named session for the whole trading day including overnight (Chart information: syminfo.session is "24h" on a 24-hour equity chart).
+// The alert still fires only while the NQ chart trades (Sunday 18:00 to Friday 17:00 ET, with the 17:00-18:00 break).
 tickE(string label, string sym) =>
     pc = request.security(sym, "D", close[1], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [lc, bt] = request.security(ticker.modify(sym, session = session.extended), "1", [close, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [lc, bt] = request.security(ticker.modify(sym, session = "24h"), "1", [close, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     na(lc) or na(bt) ? "" : '"' + label + '":[' + str.tostring(lc, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
 
 // Labels must match the Worker's (GEX_TICKERS in gex.js; VIX, VXN, VIXEQ in symbols.json). A symbol TradingView does not recognise is skipped: check /tv "second" after creating the alert.

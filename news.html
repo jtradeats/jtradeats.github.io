@@ -1104,7 +1104,9 @@ function nyHM(){
   const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(NOW()));
   const g=k=>p.find(x=>x.type===k).value;return{d:g('weekday'),m:+g('hour')*60+ +g('minute')};
 }
-function cashExtClosed(){const q=nyHM();return q.d==='Sat'||q.d==='Sun'||q.m<240||q.m>=1200}
+function cashExtClosed(){const q=nyHM();return q.d==='Sat'||q.d==='Sun'||q.m<240||q.m>=1200}   /* VIX, MOVE: 04:00-20:00 ET */
+/* 18 Dec: US stocks and ETFs also trade overnight (20:00-04:00 ET, Sunday 20:00 to Friday 20:00), so an ETF is shut only from Friday 20:00 ET to Sunday 20:00 ET. */
+function cashEtfClosed(){const q=nyHM();if(q.d==='Sat')return true;if(q.d==='Sun')return q.m<1200;if(q.d==='Fri')return q.m>=1200;return false}
 function fxClosed(){const q=nyHM();if(q.d==='Sat')return true;if(q.d==='Sun')return q.m<1020;if(q.d==='Fri')return q.m>=1020;return false}
 function cashOpen(){
   const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(NOW()));
@@ -1122,7 +1124,7 @@ function fresh(it){
     tip.push('end-of-day value'+(it.t!=null?' for '+new Date(it.t).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}):''));
   }else if(it.t!=null){
     /* (10 Dec) the session that matters is the item's own: cash stocks and ETFs (VIX, VXN and the sector ETFs included) close at 20:00 ET, not at the futures' 17:00 break */
-    const age=Date.now()-it.t,shut=age>OLD&&(it.kind==='etf'||it.kind==='idx'?!cashExtClosed():it.kind==='fx'?fxClosed():futClosed());
+    const age=Date.now()-it.t,shut=age>OLD&&(it.kind==='etf'?cashEtfClosed():it.kind==='idx'?cashExtClosed():it.kind==='fx'?fxClosed():futClosed());
     if(!tag)tag=shut?'closed':fmtAge(age);
     if(age>OLD&&!shut)dim=true;
     tip.push((shut?'\u{1F319} last quote ':'as of ')+asOf(it.t));
@@ -2632,7 +2634,7 @@ function cardStamp(b,d,bad,shut,live,total,idle){
   if(!el){el=document.createElement('span');el.className='stamp';ch.insertBefore(el,ch.querySelector('.acts'))}
   const its=d.items||[],ts=its.filter(i=>i.p!=null&&!i.stale&&i.cls!=='prior'&&i.t!=null).map(i=>i.t),stl=its.filter(i=>i.stale).length;
   const n=ts.length?Math.max(...ts):null,age=n!=null?Date.now()-n:null,old=age!=null&&age>OLD;
-  const rest=its.filter(i=>!i.live),closed=rest.filter(i=>i.t!=null&&Date.now()-i.t>OLD&&(i.kind==='etf'?!cashOpen():futClosed())).length;   // the tile's own rule (see fresh)
+  const rest=its.filter(i=>!i.live),closed=rest.filter(i=>i.t!=null&&Date.now()-i.t>OLD&&(i.kind==='etf'?cashEtfClosed():i.kind==='idx'?cashExtClosed():futClosed())).length;   // the tile's own rule (see fresh)
   let t;
   if(live&&live===total)t='live'+(age!=null?' \u00b7 '+ago(age):'');
   else if(live){
@@ -2671,7 +2673,7 @@ function secPaint(b,d,bad){
   };
   b.innerHTML='<div class="sct s12">'+rows.map(tile).join('')+'</div>';
   const sl=(d.items||[]).filter(i=>i.live).length,sn=(d.items||[]).length;   // ETFs the TradingView push covers while their bars are fresh
-  cardStamp(b,d,bad,()=>!cashOpen(),sl,sn,'delayed');
+  cardStamp(b,d,bad,cashEtfClosed,sl,sn,'delayed');
 }
 function wkoPaint(b,d,bad){
   const its=d.items||[];

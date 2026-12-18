@@ -40,9 +40,9 @@ test('a non-future without a bar time, or with one from the future, is refused',
   assert.ok(r.out.rejected.some(x => x.startsWith('MOVE') && x.includes('future')));
 });
 
-test('a stale bar is listed as late and not stored as live: 3 minutes for yields/DXY/FX, 10 for ETFs', async () => {
+test('a stale bar is listed as late and not stored as live: 3 minutes for yields/DXY/FX, 15 for ETFs', async () => {
   const { env, st } = mkEnv();
-  const r = await post(env, { 'ES1!': [6800, 6790], 'USD30Y': [4.7, 4.69, NOW - 4 * 60000], 'TLT': [92, 91.5, NOW - 8 * 60000], 'IEF': [95, 94.8, NOW - 11 * 60000], 'USDJPY': [155, 154.5, NOW - 2 * 60000] });
+  const r = await post(env, { 'ES1!': [6800, 6790], 'USD30Y': [4.7, 4.69, NOW - 4 * 60000], 'TLT': [92, 91.5, NOW - 8 * 60000], 'IEF': [95, 94.8, NOW - 16 * 60000], 'USDJPY': [155, 154.5, NOW - 2 * 60000] });
   assert.deepEqual(r.out.late.sort(), ['IEF', 'USD30Y']);
   assert.deepEqual(Object.keys(JSON.parse(st.row).q).sort(), ['ES1!', 'TLT', 'USDJPY']);
   assert.deepEqual(tvHealth(JSON.parse(st.row), env, NOW).late.sort(), ['IEF', 'USD30Y']);

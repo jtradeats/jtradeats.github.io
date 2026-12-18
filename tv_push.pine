@@ -1,7 +1,8 @@
 //@version=6
 // tv_push v4 (16 Dec): one alert() per 1-minute bar close carrying the tape futures AND the live non-futures as JSON, sent to the Worker's POST /ingest.
-// v4: the five bond ETFs (TIP, TLT, IEF, HYG, LQD) now read the EXTENDED session for the last price and bar time, so premarket (from 04:00 ET) and
-// after-hours (to 20:00 ET) prints reach the page. Overnight the ETFs do not trade. The prior daily close stays the regular-session close.
+// v5 (18 Dec): the five bond ETFs (TIP, TLT, IEF, HYG, LQD) read TradingView's named 24-hour session ("24h") for the last price and bar time: premarket
+// (from 04:00 ET), regular, after-hours (to 20:00 ET) AND the overnight session (20:00-04:00 ET). session.extended stops at 20:00 ET and missed the overnight bars.
+// The prior daily close stays the regular-session close.
 // Put it on a 1-minute chart of a liquid future (NQ1! or ES1!). The alert's lag is measured against that chart's bar.
 // Message: {"v":1,"s":"<secret>","ts":<ms>,"lag":<ms>,
 //           "q":{"NQ1!":[last, prior daily close], "USD10Y":[last, prior daily close, last 1-minute bar's open time in ms], ...},
@@ -27,11 +28,12 @@ tickT(string label, string sym) =>
     bt = request.security(sym, "1", time, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     na(c) or na(bt) ? "" : '"' + label + '":[' + str.tostring(c, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
 
-// ETFs: the last price and the 1-minute bar time come from the EXTENDED session (premarket and after-hours); the prior daily close is the regular close.
-// The alert still fires only while the NQ/ES chart trades (Sunday 18:00 to Friday 17:00 ET, with the 17:00-18:00 break), so 17:00-18:00 ET after-hours is not sent.
+// ETFs: the last price and the 1-minute bar time come from the 24-hour session "24h" (premarket, regular, after-hours and overnight); the prior daily close is the regular close.
+// "24h" is TradingView's named session for the whole trading day including overnight (Chart information: syminfo.session is "24h" on a 24-hour equity chart).
+// The alert still fires only while the NQ/ES chart trades (Sunday 18:00 to Friday 17:00 ET, with the 17:00-18:00 break).
 tickE(string label, string sym) =>
     pc = request.security(sym, "D", close[1], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [lc, bt] = request.security(ticker.modify(sym, session = session.extended), "1", [close, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [lc, bt] = request.security(ticker.modify(sym, session = "24h"), "1", [close, time], lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     na(lc) or na(bt) ? "" : '"' + label + '":[' + str.tostring(lc, "#.####") + ',' + (na(pc) ? "null" : str.tostring(pc, "#.####")) + ',' + str.tostring(bt, "#") + ']'
 
 // Week open: the open of the current weekly bar (the first trade after the Sunday reopen) and its time.
