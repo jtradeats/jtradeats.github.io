@@ -10,13 +10,31 @@
 // spot, and VXN. Each script keeps its own D1 row (id 1 and id 2) and its own freshness, so one going quiet never voids the other. VXN is delayed on TradingView:
 // symbols.json "tvDelay" (minutes) lets such an item through while its bar is within that age, as a DELAYED price (never live), used only when it is newer than Yahoo's.
 
+import { etParts, etToMs } from './schedule.js';   // New York time for the ETF session check (18 Dec)
+
 export const TV_SCHEMA = 'CREATE TABLE IF NOT EXISTS tv_latest (id INTEGER PRIMARY KEY, body TEXT NOT NULL, f INTEGER NOT NULL)';
 export const TV_STALE_MS = 150000;     // no push for 2.5 min (the alert fires every 60 s, so two missed): fall back to Yahoo
 export const TV_MAX_LAG_MS = 120000;   // alert fired more than 2 min after its bar closed: the feed is delayed, never call it live
 const TV_MAX_BODY = 4096;
 const TV_MAX_TS_SKEW = 10 * 60000;     // the alert's own clock may differ from ours by this much at most
 const TV_MAX_MOVE = 0.30;              // one symbol more than 30% from its prior close is dropped as garbage (that symbol only)
-const TV_BAR_MAX = { etf: 15 * 60000, other: 3 * 60000 };   // newest bar a non-future may rest on: an ETF can go minutes between trades (more so in the overnight session), the rest tick every few seconds
+const TV_BAR_MAX = { etf: 15 * 60000, other: 3 * 60000 };   // newest bar a non-future may rest on in regular hours: an ETF can go minutes between trades, the rest tick every few seconds
+// (18 Dec) Outside regular hours an ETF's bar may be any trade since its current extended session began (premarket 04:00 ET, after-hours 16:00 ET, overnight 20:00 ET).
+// Overnight and after-hours trades are thin, so a fixed few-minute limit kept DIA and most sector ETFs out of the live layer all night. The ETF market is shut
+// from Friday 20:00 to Sunday 20:00 ET (the same rule as the page's cashEtfClosed): nothing is accepted then.
+export function etfBarOk(ts, bt) {
+  const p = etParts(ts), m = p.h * 60 + p.mi, d = p.dow;
+  if (d >= 1 && d <= 5 && m >= 570 && m < 960) return ts - bt <= TV_BAR_MAX.etf;   // regular session: 15 minutes
+  if (d === 6 || (d === 0 && m < 1200) || (d === 5 && m >= 1200)) return false;     // weekend: shut
+  const day = Date.UTC(p.y, p.mo - 1, p.d);
+  let sd = day, sh;
+  if (m >= 1200) sh = 20;            // 20:00-24:00: overnight session
+  else if (m < 240) { sd = day - 864e5; sh = 20; }   // 00:00-04:00: overnight from the day before at 20:00 (Monday from Sunday 20:00)
+  else if (m < 570) sh = 4;          // 04:00-09:30: premarket
+  else sh = 16;                      // 16:00-20:00: after-hours
+  const st = etToMs(new Date(sd).toISOString().slice(0, 10) + 'T' + String(sh).padStart(2, '0') + ':00');
+  return st != null && bt >= st;
+}
 const TV_MAX_YIELD = 25;               // a yield above 25 % is the x10 quirk (^TNX style) or garbage: refused, not rescaled
 const TV_WEEK_MAX_AGE = 8 * 86400000;  // a week open older than 8 days is not this week's
 const TV_READ_MEMO = 10000;            // /market builds at most every 30 s, so a 10 s memo of the D1 row is plenty
@@ -71,7 +89,7 @@ export async function tvIngest(req, env, labels, now = Date.now(), ranges = null
         if (bt === null) { rej.push(`${label}: needs its bar time (ms) as the third value`); continue; }
         if (bt > ts + 60000) { rej.push(`${label}: bar time is in the future`); continue; }
         if (kind === 'yield' && p > TV_MAX_YIELD) { rej.push(`${label}: ${p} is too big for a yield (send it in percent)`); continue; }
-        if (ts - bt > (kind === 'etf' ? TV_BAR_MAX.etf : TV_BAR_MAX.other)) {
+        if (kind === 'etf' ? !etfBarOk(ts, bt) : ts - bt > TV_BAR_MAX.other) {
           const dl = delays && delays[label];
           if (dl && ts - bt <= dl) { q[label] = [p, pv, bt, 1]; continue; }   // a delayed feed (VXN): kept with its bar time, marked delayed (fourth value)
           late.push(label); continue;

@@ -48,6 +48,21 @@ test('a stale bar is listed as late and not stored as live: 3 minutes for yields
   assert.deepEqual(tvHealth(JSON.parse(st.row), env, NOW).late.sort(), ['IEF', 'USD30Y']);
 });
 
+test('outside regular hours an ETF bar counts while it is from its current extended session: premarket, after-hours or overnight; weekend is shut (18 Dec)', async () => {
+  const { env } = mkEnv();
+  const night = Date.parse('2026-11-18T07:00:00Z');   // Wed 02:00 ET (overnight session began Tue 20:00 ET)
+  const ext = async (ts, q) => { const r = await tvIngest({ text: async () => JSON.stringify({ s: 's3', v: 1, ts, lag: 3000, q }) }, env, LABELS, ts); return r.out; };
+  const a = await ext(night, { DIA: [490, 489, Date.parse('2026-11-18T03:30:00Z')], XLE: [90, 89, Date.parse('2026-11-18T01:00:00Z')], XLF: [50, 49, Date.parse('2026-11-17T20:00:00Z')] });
+  assert.deepEqual(a.late, ['XLF'], 'a bar from the regular close (Tue 15:00 ET) is not overnight');
+  assert.ok(!a.late.includes('DIA') && !a.late.includes('XLE'));
+  const pm = Date.parse('2026-11-18T13:00:00Z');     // Wed 08:00 ET (premarket began 04:00 ET)
+  const b = await ext(pm, { XLF: [50, 49, Date.parse('2026-11-18T12:00:00Z')], XLI: [140, 139, Date.parse('2026-11-18T08:00:00Z')] });
+  assert.deepEqual(b.late, ['XLI'], 'a premarket bar before 04:00 ET is not this session');
+  const sat = Date.parse('2026-11-21T15:00:00Z');    // Saturday: shut
+  const c = await ext(sat, { XLK: [300, 299, Date.parse('2026-11-21T14:59:00Z')] });
+  assert.deepEqual(c.late, ['XLK']);
+});
+
 test('a push where only the closed-market items are late is stored (it clears older live values), not refused', async () => {
   const { env, st } = mkEnv();
   const r = await post(env, { 'TLT': [92, 91.5, NOW - 3 * 3600e3] });
