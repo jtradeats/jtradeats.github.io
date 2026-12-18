@@ -436,23 +436,21 @@ html.mobile .card.stretch .stk{position:static;height:100%}
 .sel{appearance:none;-webkit-appearance:none;font-family:var(--sans);font-size:var(--fsm);font-weight:600;color:var(--pbsel);background:var(--pbselbg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8a83' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 7px center;background-size:10px;border:.5px solid var(--pbselbd);border-radius:calc(var(--rad) - 1px);padding:3px 24px 3px 9px;cursor:pointer}
 .sel option{color:var(--t);background:var(--surface);font-weight:400}
 .calnav{display:inline-flex;align-items:center;gap:4px}
-.cnb{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--pbsel);background:var(--pbselbg);border:.5px solid var(--pbselbd);border-radius:calc(var(--rad) - 1px);cursor:pointer}
+.cnb{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--t2);background:transparent;border:.5px solid transparent;border-radius:calc(var(--rad) - 1px);cursor:pointer;transition:color .25s ease} /* arrows: no box, like the inactive letters */
+.cnb:hover:not(:disabled){color:var(--t)}
 .cnb svg{width:14px;height:14px;display:block}
 .cnb:disabled{opacity:.35;cursor:default}
 .cnb[hidden]{display:none}
-.cnl{box-sizing:border-box;height:26px;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;background:none;border:0;border-radius:calc(var(--rad) - 1px);font-family:var(--sans);font-size:var(--fsm);font-weight:600;color:var(--pbsel);cursor:default} /* plain text at now; amber with a back mark when away, and then it is the way back */
-.cnl .cnr{display:none;width:12px;height:12px;flex:none}
-.cnl.away{color:var(--ysel);cursor:pointer}
-.cnl.away .cnr{display:block}
-.cnl.away:hover .cnt,.cnl:focus-visible .cnt{text-decoration:underline}
-.cnt.cnf{animation:cnfade .18s ease-out}
-@keyframes cnfade{from{opacity:0}to{opacity:1}}
-.cseg{position:relative;display:inline-grid;grid-template-columns:repeat(3,28px);box-sizing:border-box;height:26px;padding:2px;flex:none;background:var(--pbselbg);border:.5px solid var(--pbselbd);border-radius:calc(var(--rad) - 1px)} /* D | W | M: three 28px slots and one pill behind them */
-.cpill{position:absolute;top:2px;bottom:2px;left:2px;width:28px;border-radius:calc(var(--rad) - 3px);background:var(--pbselbd);transform:translateX(calc(var(--ci,0)*28px))}
-.cseg.on .cpill{transition:transform .2s cubic-bezier(.2,.8,.2,1)} /* .on is added a frame after the build, so the first placement does not glide */
-.csb{position:relative;z-index:1;padding:0;border:0;background:none;font-family:var(--sans);font-size:var(--fxs);font-weight:600;color:var(--t3);cursor:pointer;transition:color .2s}
-.csb[aria-pressed="true"]{color:var(--t)}
-@media (prefers-reduced-motion:reduce){.cseg.on .cpill,.csb{transition:none}.cnt.cnf{animation:none}}
+.cseg{display:inline-flex;align-items:center;gap:2px;flex:none} /* D | W | M: no track, no border; glide() adds .gl and the one moving box behind the .on letter */
+.csb{box-sizing:border-box;width:30px;height:26px;padding:0;border-radius:calc(var(--rad) - 1px);border:.5px solid transparent;background:transparent;font-family:var(--sans);font-size:var(--fsm);font-weight:500;color:var(--t2);cursor:pointer;transition:color .25s ease}
+.csb:hover:not(.on){color:var(--t)}
+.csb.lbl{width:auto;padding:0 10px;white-space:nowrap} /* the active letter, once an arrow has moved off now, holds the range: November '26, Dec 7 - 13, Thu, 17 Dec */
+.csb.on{font-weight:600;background:var(--pbselbg);color:var(--pbsel);border-color:var(--pbselbd)} /* shown until the glider exists */
+.cseg.away .csb.on{background:var(--yselbg);color:var(--ysel);border-color:var(--yselbd)} /* off now: yellow */
+.cseg.gl .csb{position:relative;z-index:1}
+.cseg.gl .csb.on{background:transparent;border-color:transparent} /* the glider carries the box, and its colour, from here */
+.cseg .tabsep{font-size:var(--fsm)}
+@media (prefers-reduced-motion:reduce){.cseg>.glider,.csb{transition:none}}
 .topicon.al.on{color:var(--pc1)}
 .scs{display:grid;gap:8px;margin:6px 0}
 .sc{border:.5px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--s2)}
@@ -2114,7 +2112,6 @@ const provTxt=d=>{
    Weeks run Monday to Sunday, and from Sunday (New York time) "now" in week view is already the following week.
    Reachable window, the same for day, week and month: the 1st of last month to the end of next month. */
 const WK=864e5,isoOf=x=>new Date(x).toISOString().slice(0,10),calUtc=iso=>+new Date(iso+'T00:00:00Z');
-const CNR=ico('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>').replace('<svg ','<svg class="cnr" aria-hidden="true" '); /* the "back to now" mark inside the label */
 function rngBounds(mode,base){ /* [first, last] date of the day, week (Mon-Sun) or month that holds base */
   const d=new Date(calUtc(base)),t=+d;
   if(mode==='day')return[base,base];
@@ -2152,20 +2149,25 @@ function calModeTo(m){ /* change mode but keep the place: today if the range bei
 const dLbl=(iso,o)=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o));
 function rngLabel(mode,lo,hi,now,todayIso){ /* the words for now, dates for anything else */
   if(now)return mode==='month'?'this month':mode==='week'?'this week':'today';
-  if(mode==='month')return dLbl(lo,{month:'long',year:'numeric'});
-  const yr=iso=>iso.slice(0,4)!==todayIso.slice(0,4);
-  if(mode==='day')return dLbl(lo,Object.assign({weekday:'short',month:'short',day:'numeric'},yr(lo)?{year:'numeric'}:{}));
+  const y2=iso=>" '"+iso.slice(2,4),yr=iso=>iso.slice(0,4)!==todayIso.slice(0,4); /* November '26, Thu, 17 Dec, Dec 7 - 13; the year shows on days only when it is not this year, never on weeks */
+  if(mode==='month')return dLbl(lo,{month:'long'})+y2(lo);
+  if(mode==='day')return dLbl(lo,{weekday:'short'})+', '+(+lo.slice(8))+' '+dLbl(lo,{month:'short'})+(yr(lo)?y2(lo):'');
   const same=lo.slice(0,7)===hi.slice(0,7);
-  return dLbl(lo,{month:'short',day:'numeric'})+' \u2013 '+(same?String(+hi.slice(8)):dLbl(hi,{month:'short',day:'numeric'}))+(yr(hi)?', '+hi.slice(0,4):'');
+  return dLbl(lo,{month:'short',day:'numeric'})+' - '+(same?String(+hi.slice(8)):dLbl(hi,{month:'short',day:'numeric'}));
 }
-function calNav(bar,d){ /* label, pill and arrow state; an arrow is off when the step would land outside the window or past the dates the schedule holds */
-  const today=etP(NOW()).iso,base=calBase(calMode,calAnchor),[lo,hi]=rngBounds(calMode,base),now=!calAnchor,[wl,wh]=calWin();
-  const lb=$('.cnl',bar),tx=$('.cnt',bar),txt=rngLabel(calMode,lo,hi,now,today),back='back to '+rngLabel(calMode,lo,hi,true,today);
-  if(tx.textContent!==txt){const had=tx.textContent!=='';tx.textContent=txt;if(had){tx.classList.remove('cnf');void tx.offsetWidth;tx.classList.add('cnf')}} /* the label fades in when it changes */
-  lb.classList.toggle('away',!now);lb.title=now?'':back;lb.setAttribute('aria-label',now?txt:back);
-  const seg=$('.cseg',bar),ix=['day','week','month'].indexOf(calMode);
-  seg.style.setProperty('--ci',ix); /* the pill slides to this slot (CSS transition) */
-  seg.querySelectorAll('.csb').forEach((b,i)=>b.setAttribute('aria-pressed',i===ix?'true':'false'));
+function calNav(bar,d){ /* active letter, pill colour, tooltips and arrow state; an arrow is off when the step would land outside the window or past the dates the schedule holds */
+  const today=etP(NOW()).iso,base=calBase(calMode,calAnchor),[lo,hi]=rngBounds(calMode,base),away=!!calAnchor,[wl,wh]=calWin();
+  const seg=$('.cseg',bar),rng=rngLabel(calMode,lo,hi,false,today);
+  seg.classList.toggle('away',away); /* purple at now, yellow once an arrow has moved the range (glide() reads this class) */
+  seg.querySelectorAll('.csb').forEach(b=>{
+    const m=b.dataset.m,on=m===calMode,nowTxt=rngLabel(m,'','',true,''); /* "today" / "this week" / "this month" */
+    const lbl=on&&away,t=lbl?rng:{day:'D',week:'W',month:'M'}[m]; /* the active letter becomes the range while off now, and the letter again at now */
+    if(b.textContent!==t)b.textContent=t;
+    b.classList.toggle('on',on);b.classList.toggle('lbl',lbl);b.setAttribute('aria-pressed',on?'true':'false');
+    const tip=on?(away?rng+' \u00b7 back to '+nowTxt:rng):'go to '+nowTxt;
+    b.title=tip;b.setAttribute('aria-label',tip);
+  });
+  glide(seg); /* the page's own pill glider: slides to the .on letter, purple or yellow */
   const pv=$('[data-ck="prev"]',bar),nx=$('[data-ck="next"]',bar);
   let a='',z='';
   if(d&&d.events)for(const e of d.events){if(!e.d)continue;if(!a||e.d<a)a=e.d;if(!z||e.d>z)z=e.d}
@@ -2176,10 +2178,9 @@ function calNav(bar,d){ /* label, pill and arrow state; an arrow is off when the
   pv.setAttribute('aria-label','previous '+calMode);nx.setAttribute('aria-label','next '+calMode);
 }
 const cal=el=>{
-  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev" type="button">'+I.chevl+'</button><button class="cnl" data-ck="now" type="button">'+CNR+'<span class="cnt"></span></button><button class="cnb" data-ck="next" type="button">'+I.chevr+'</button></div><span class="cseg" role="group" aria-label="show a day, a week or a month"><i class="cpill"></i><button class="csb" data-ck="mode" data-m="day" type="button" title="day" aria-label="day">D</button><button class="csb" data-ck="mode" data-m="week" type="button" title="week" aria-label="week">W</button><button class="csb" data-ck="mode" data-m="month" type="button" title="month" aria-label="month">M</button></span><button class="audit unk" data-ck="audit"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
+  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev" type="button">'+I.chevl+'</button><span class="cseg gl" role="group" aria-label="show a day, a week or a month"><button class="csb" data-ck="mode" data-m="day" type="button">D</button><span class="tabsep">|</span><button class="csb" data-ck="mode" data-m="week" type="button">W</button><span class="tabsep">|</span><button class="csb" data-ck="mode" data-m="month" type="button">M</button></span><button class="cnb" data-ck="next" type="button">'+I.chevr+'</button></div><button class="audit unk" data-ck="audit"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
   const bar=$('.calbar',el),box=$('.calscroll',el);let shown=[];
   calNav(bar,calData); /* show the saved range at once, not the first option until data arrives */
-  requestAnimationFrame(()=>requestAnimationFrame(()=>$('.cseg',bar).classList.add('on'))); /* the pill is placed without moving; it glides only from the first tap */
   const paint=d=>{
     const now=NOW(),today=etP(now).iso,[lo,hi]=rngBounds(calMode,calBase(calMode,calAnchor)),st=box.scrollTop;
     const ev=d.events.filter(e=>e.d>=lo&&e.d<=hi&&(e.hol||e.imp===3));
@@ -2203,7 +2204,6 @@ const cal=el=>{
     if(k==='audit'){if(calData)showAudit(calData);return}
     if(b.disabled)return;
     if(k==='prev'||k==='next')calGo(k==='next'?1:-1);
-    else if(k==='now')calSet(''); /* the label, while away from now */
     else if(k==='mode'){if(b.dataset.m===calMode)calSet(''); /* tapping the active letter returns to now */ else{calModeTo(b.dataset.m);LS.s(KEY+'cal_mode',calMode)}}
     else return;
     if(calData)paint(calData);else calNav(bar,calData)};
@@ -3414,13 +3414,13 @@ function glide(gr){
   if(!g){g=document.createElement('span');g.className='glider snap';g.setAttribute('aria-hidden','true');gr.insertBefore(g,gr.firstChild)}
   const b=[...gr.children].find(x=>x!==g&&x.classList&&x.classList.contains('on'));
   if(!b||!b.offsetWidth){g.style.opacity='0';return}
-  const cls='glider'+(gr.classList.contains('tabs')?([...gr.querySelectorAll('.tab')].indexOf(b)%2?' tb':' ta'):gr.classList.contains('gq-grp')?' yb':' pb');
+  const cls='glider'+(gr.classList.contains('tabs')?([...gr.querySelectorAll('.tab')].indexOf(b)%2?' tb':' ta'):gr.classList.contains('gq-grp')||gr.classList.contains('away')?' yb':' pb'); /* .away: a range group that is off now is yellow */
   const first=g.style.opacity!=='1';
   g.className=cls+(first?' snap':'');
   g.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';g.style.width=b.offsetWidth+'px';g.style.height=b.offsetHeight+'px';g.style.opacity='1';
   if(first)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(g.parentNode===gr)g.classList.remove('snap')}));
 }
-function glideAll(){document.querySelectorAll('.tabs,.seg,.gq-grp').forEach(glide)}
+function glideAll(){document.querySelectorAll('.tabs,.seg,.gq-grp,.cseg').forEach(glide)}
 window.addEventListener('resize',()=>requestAnimationFrame(glideAll));
 function showPage(p){
   tab=p;LS.s(KEY+'tab',p);
