@@ -723,18 +723,21 @@ html.mobile .tu b{font-size:22px}
 .toast.apan .wbody{max-height:min(52vh,460px)}
 .toast .wi .at{font-size:10px;color:#8a6a55;letter-spacing:.04em}
 .toast .wi .none{color:#6b4f3d}
-#acwrap{display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#acwrap{display:flex;flex-direction:column;gap:8px;pointer-events:none;--ach:#b24a1c} /* source headers and the close-all cross: plain text, deep orange on the light page, cream pastel on the dark page (18 Dec, J) */
+html[data-theme="dark"] #acwrap{--ach:#f9e3d3}
 .toast.ac{padding:10px 30px 10px 12px}
 .toast.ac .src{font-size:10px;letter-spacing:.04em;color:#8a6a55;padding-right:22px;margin:0 0 2px;min-height:0}
 .toast.ac .src:empty{display:none}
 .toast.ac .wi{padding:0;border-top:0}
 .toast.ac .wi .bk{display:block;margin:0 0 2px}
-.toast.ac .acmore{pointer-events:auto;display:block;width:100%;margin:7px 0 0;padding:6px 0 0;border:0;border-top:.5px solid #e9c7ae;background:none;color:#8a6a55;font-family:var(--sans);font-size:var(--fsm);text-align:left;cursor:pointer}
-.toast.ac .acmore:hover{color:#2a1d14}
-#acwrap .achede{pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
-#acwrap .achede span{pointer-events:auto;padding:2px 8px;border-radius:99px;background:rgba(249,227,211,.94);color:#6b4f3d;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-#acwrap .acx{pointer-events:auto;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:.5px solid #e9c7ae;border-radius:99px;background:rgba(249,227,211,.94);color:#2a1d14;font-size:17px;line-height:1;cursor:pointer;padding:0}
-#acwrap .acgh{align-self:flex-start;margin:2px 0 -2px;padding:2px 8px;border-radius:99px;background:rgba(249,227,211,.94);color:#6b4f3d;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#acwrap .achede{pointer-events:none;display:flex;justify-content:flex-end;padding:0 2px}
+#acwrap .acx{pointer-events:auto;background:none;border:0;border-radius:0;padding:0 2px;color:var(--ach);font-family:var(--sans);font-size:19px;font-weight:600;line-height:1;cursor:pointer}
+#acwrap .acgh{pointer-events:auto;align-self:flex-start;display:inline-flex;align-items:center;margin:2px 0 0;padding:1px 2px;border:0;border-radius:0;background:none;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ach);cursor:pointer}
+#acwrap .acgh:hover{opacity:.8}
+#acwrap .acpile{display:flex;flex-direction:column}
+#acwrap .acpile .toast.ac{position:relative;z-index:3}
+#acwrap .acback{position:relative;z-index:2;height:12px;margin:-7px 12px 0;border-radius:0 0 10px 10px;background:#f1d7c4;border:.5px solid #e9c7ae;border-top:0;box-shadow:0 5px 12px rgba(0,0,0,.25)}
+#acwrap .acback.b2{z-index:1;height:10px;margin:-7px 24px 0;background:#e8cab5}
 .toast.ac .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#b24a1c;border-radius:0 0 10px 10px;transform-origin:left;opacity:.55}
 .toast.ac .bar.run{animation:acbar var(--acd,30s) linear forwards}
 .toast.ac .bar.pause{animation-play-state:paused}
@@ -3519,17 +3522,18 @@ $('.tb').addEventListener('submit',e=>{
 const toastBox=document.createElement('div');toastBox.id='toasts';document.body.appendChild(toastBox);
 /* ---- alert center (25 Nov; stacked single toasts 18 Dec, J) ----
    ONE place for every alert the page shows: FinancialJuice posts, release, reminder and correction alerts, and the alerts you may have missed.
-   Every alert is its own toast card. A new alert stacks on top of the older ones: the pile shows the newest toast and a "N more notifications" ledge.
-   A click on the pile expands it into the single toasts, grouped by source (FinancialJuice, Dashboard alerts, Economic calendar). Each toast has its own 30 s (AC_CLOSE_MS): its thin bar counts the time down, a resting mouse (desktop) or a held finger (phone) pauses that toast's timer until it leaves, and x closes just that toast. An expanded list has a close-all x on its top right. Esc closes all. Third-party text goes in with textContent only (R32). */
+   Every alert is its own toast card. Compressed (18 Dec, J): a plain source header with the whole count, e.g. FINANCIAL JUICE (7), then the newest toast with the older cards stacked behind it.
+   A click on the pile expands it into the single toasts, grouped by source (FinancialJuice, Dashboard alerts, Economic calendar), each header plain uppercase text with its count.
+   Clicking a group header minimizes that whole section; clicking it again shows it. Each toast has its own 30 s (AC_CLOSE_MS): its thin bar counts the time down, a resting mouse (desktop) or a held finger (phone) pauses that toast's timer until it leaves, and x closes just that toast. An expanded list has a plain close-all cross on its top right. Esc closes all. Third-party text goes in with textContent only (R32). */
 const AC_KEEP=30,AC_CLOSE_MS=30000;
-const AC={items:[],expanded:false,wrap:null,tick:0,open:new Set(),seen:new Set()};
+const AC={items:[],expanded:false,wrap:null,tick:0,open:new Set(),seen:new Set(),collapsed:new Set()};
 const acN=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const acKeys=a=>{const k=(a.keys||[]).map(String);k.push(a.cat+'|'+(a.cat==='news'?'':acN(a.tag)+'|')+acN(a.h||a.s));return k};
 const acMk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 function acClose(){
   clearInterval(AC.tick);AC.tick=0;
   if(AC.wrap){AC.wrap.remove();AC.wrap=null}
-  AC.items=[];AC.expanded=false;AC.open.clear();
+  AC.items=[];AC.expanded=false;AC.open.clear();AC.collapsed.clear();
 }
 function acRemove(a){
   AC.items=AC.items.filter(x=>x!==a);
@@ -3595,38 +3599,41 @@ function acCard(a){ /* one toast card with its own timer */
   a.rem=AC_CLOSE_MS;a.at=Date.now();a.paused=false;
 }
 const AC_GRP=[['fj','FinancialJuice'],['dash','Dashboard alerts'],['cal','Economic calendar']];
+const AC_LBL=Object.fromEntries(AC_GRP);
 const acGroup=a=>a.cat==='cal'?'cal':a.cat==='news'&&/financialjuice/i.test(a.src||'')?'fj':'dash';
 function acRender(){
   if(!AC.items.length){acClose();return}
   if(!AC.wrap||!AC.wrap.isConnected){AC.wrap=document.createElement('div');AC.wrap.id='acwrap';toastBox.insertBefore(AC.wrap,toastBox.firstChild);}
   if(!AC.tick)AC.tick=setInterval(acSweep,250);
-  const now=Date.now();
   for(const a of AC.items){
     if(!a.el)acCard(a);
     if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
-    const m=$('.acmore',a.el);if(m)m.remove(); /* the pile footer is rebuilt below when the pile is closed */
   }
   const w=AC.wrap;w.textContent='';w.className=AC.expanded?'aclst':'acstk';
   if(AC.expanded){
-    /* expanded: a close-all button on the top right, then one group per source, newest first inside each group */
-    const hd=acMk('div','achede');hd.appendChild(acMk('span','','notifications'));
+    /* expanded: a plain close-all cross on the top right, then one group per source; a click on a source header minimizes that section, a click again shows it */
+    const hd=acMk('div','achede');
     const xb=acMk('button','acx','\u00d7');xb.type='button';xb.setAttribute('aria-label','close all notifications');xb.title='close all notifications';
     xb.onclick=e=>{e.stopPropagation();acClose()};
     hd.appendChild(xb);w.appendChild(hd);
     for(const [g,label] of AC_GRP){
       const list=AC.items.filter(a=>acGroup(a)===g).sort((a,b)=>b.t-a.t);
       if(!list.length)continue;
-      w.appendChild(acMk('div','acgh',label));
-      for(const a of list)w.appendChild(a.el);
+      const open=!AC.collapsed.has(g),t=(open?'minimize ':'show ')+label;
+      const gh=acMk('button','acgh',label+' ('+list.length+')');gh.type='button';gh.setAttribute('aria-expanded',String(open));gh.setAttribute('aria-label',t);gh.title=t;
+      gh.onclick=e=>{e.stopPropagation();open?AC.collapsed.add(g):AC.collapsed.delete(g);acRender()};
+      w.appendChild(gh);
+      if(open)for(const a of list)w.appendChild(a.el);
     }
   }else{
-    const top=AC.items[0];w.appendChild(top.el); /* the newest stays on top of the pile */
-    if(AC.items.length>1){
-      const n=AC.items.length-1,b=acMk('button','acmore',n+' more notification'+(n===1?'':'s'));b.type='button';
-      b.setAttribute('aria-label','show all '+AC.items.length+' notifications');
-      b.onclick=e=>{e.stopPropagation();AC.expanded=true;acRender()};
-      top.el.appendChild(b); /* inside the card itself, so it disappears when the pile opens */
-    }
+    /* compressed: the plain source header with the whole count, e.g. FINANCIAL JUICE (7), then the newest toast with the older cards stacked behind it */
+    const top=AC.items[0],n=AC.items.length;
+    const gh=acMk('button','acgh',AC_LBL[acGroup(top)]+' ('+n+')');gh.type='button';gh.setAttribute('aria-label','show all '+n+' notification'+(n===1?'':'s'));gh.title='show all notifications';
+    gh.onclick=e=>{e.stopPropagation();AC.expanded=true;acRender()};
+    w.appendChild(gh);
+    const pile=acMk('div','acpile');pile.appendChild(top.el); /* only the newest card shows its content */
+    for(let i=0;i<Math.min(2,n-1);i++)pile.appendChild(acMk('div','acback'+(i?' b2':''))); /* the older cards peek out below */
+    w.appendChild(pile);
   }
   w.onclick=e=>{if(AC.expanded||e.target.closest('button,a'))return;AC.expanded=true;acRender()}; /* a click on the pile opens the single toasts */
   for(const a of AC.items)acStartBar(a);
