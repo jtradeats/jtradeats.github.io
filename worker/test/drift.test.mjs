@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import calWorker from '../src/cal.js';
+import standaloneWorker from '../cal-standalone.js';
 import { driftRoute, normalizeSyncKey, safeIcsUrl, CHUNK_CHARS } from '../src/drift.js';
 
 // Small D1 adapter over Node's built-in SQLite so these tests exercise the real SQL and transactions.
@@ -247,5 +248,16 @@ test('separate cal worker entry dispatches /drift routes and rejects unknown pat
   const no = await calWorker.fetch(new Request(BASE + '/other'), env, {});
   assert.equal(no.status, 404);
   const pre = await calWorker.fetch(new Request(BASE + '/other', { method: 'OPTIONS' }), env, {});
+  assert.equal(pre.status, 204);
+});
+
+test('single-file standalone worker matches the module worker for browser deploy', async () => {
+  const env = makeEnv();
+  const res = await standaloneWorker.fetch(new Request(BASE + '/drift/sync?head=1', { headers: AUTH }), env, {});
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { exists: false });
+  const noKey = await standaloneWorker.fetch(new Request(BASE + '/drift/sync?head=1'), env, {});
+  assert.equal(noKey.status, 401);
+  const pre = await standaloneWorker.fetch(new Request(BASE + '/other', { method: 'OPTIONS' }), env, {});
   assert.equal(pre.status, 204);
 });
