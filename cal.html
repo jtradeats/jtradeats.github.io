@@ -933,6 +933,28 @@ html.mobile .tgb .tge .tm{display:none}
 @media (hover:none){.tge .tgrz::after{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.art .tw,.art .fly,.art .hk{animation:none}.leaf .shade{animation:none}}
 
+
+/* round 3: header safe area, one button gap, headings, pull to refresh, currency */
+:root{--btn-gap:6px}
+html{overscroll-behavior-y:contain}
+.topwrap{padding-top:env(safe-area-inset-top,0px)}
+.button-row,.copy-row,.ch,.modal-foot,.modal-foot .right,.topbaracts,html.mobile .topbaracts{gap:var(--btn-gap)}
+.yearpill{margin-right:0}
+html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
+.btn-icon{width:26px;padding:0;justify-content:center}
+.ch:last-child{border-bottom:none}
+.plbl{font-size:var(--fbase);font-weight:600;color:var(--t2);letter-spacing:.08em}
+.curbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.curlist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.curopt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:.5px solid var(--bd);border-radius:var(--rad);cursor:pointer;font-size:var(--fbase)}
+.curopt>span:first-of-type{flex:1}
+.curopt .curs{color:var(--t3)}
+.curopt input{accent-color:var(--jade)}
+.ptr{position:fixed;left:50%;top:0;z-index:70;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--surface);border:.5px solid var(--bdm);display:grid;place-items:center;opacity:0;pointer-events:none;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.ptr i{width:16px;height:16px;border-radius:50%;border:2px solid var(--jade);border-top-color:transparent;display:block}
+.ptr.ready i{border-top-color:var(--jade)}
+.ptr.spin i{animation:ptrspin .7s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1028,7 +1050,7 @@ const TYPES = {
   birthday:  {label:'Birthday',  symbol:'✦', color:'rose'},
   trip:      {label:'Trip',      symbol:'■', color:'burgundy'},
   routine:   {label:'Routine',   symbol:'↻', color:'sage'},
-  bill:      {label:'Bill',      symbol:'$', color:'gold'},
+  bill:      {label:'Bill',      get symbol(){ return curSym(); }, color:'gold'},
   income:    {label:'Income',    symbol:'+', color:'jade'}
 };
 const TYPE_KEYS = Object.keys(TYPES);
@@ -1234,10 +1256,29 @@ function ymLabel(ym) {
 }
 
 /* ---------- Money ---------- */
+const CUR_BASE = ['MYR', 'AUD', 'USD', 'SGD', 'JPY'];
+const CUR_SYM = {MYR:'RM', AUD:'A$', SGD:'S$', USD:'$', JPY:'¥'};
+function curCode() { try { const c = state && state.currency; return /^[A-Z]{3}$/.test(c) ? c : 'USD'; } catch (e) { return 'USD'; } }
+function curSym(c) {
+  c = c || curCode();
+  if (CUR_SYM[c] != null) return CUR_SYM[c];
+  try {
+    const p = new Intl.NumberFormat('en-US', {style:'currency', currency:c, currencyDisplay:'narrowSymbol'}).formatToParts(0).find(x => x.type === 'currency');
+    const s = p ? p.value : c;
+    return /^[A-Za-z]{3}$/.test(s) ? s + '\u00a0' : s;
+  } catch (e) { return c + '\u00a0'; }
+}
+function curDigits(c) {
+  if (c === 'JPY') return 0;
+  try { return new Intl.NumberFormat('en-US', {style:'currency', currency:c}).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
+}
+function curName(c) { try { return new Intl.DisplayNames(['en'], {type:'currency'}).of(c) || ''; } catch (e) { return ''; } }
 function money(n) {
   const v = Number.isFinite(Number(n)) ? Number(n) : 0;
-  const frac = Math.abs(v - Math.round(v)) > 0.004;
-  return new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:frac ? 2 : 0, maximumFractionDigits:2}).format(v);
+  const c = curCode(), d = curDigits(c);
+  const frac = d > 0 && Math.abs(v - Math.round(v)) > 0.004;
+  const num = new Intl.NumberFormat('en-US', {minimumFractionDigits:frac ? d : 0, maximumFractionDigits:d}).format(Math.abs(v));
+  return (v < 0 ? '-' : '') + curSym(c) + num;
 }
 function signedMoney(n) {
   const v = Number(n) || 0;
@@ -1301,7 +1342,7 @@ function defaultPlan(year) {
 }
 function newState(year) {
   const y = year || DEFAULT_YEAR;
-  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}};
+  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:'USD', currencies:[]};
 }
 function ensureYear(year) {
   const key = String(year);
@@ -2239,7 +2280,7 @@ function normalizeSubscriptions(raw) {
 }
 function normalizeState(raw) {
   const year = clamp(Math.round(finiteOr(raw.year, DEFAULT_YEAR)), MIN_YEAR, MAX_YEAR);
-  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}};
+  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:'USD', currencies:[]};
   const usedIds = new Set();
   raw.entries.forEach(r => {
     const e = normalizeEntry(r);
@@ -2275,6 +2316,8 @@ function normalizeState(raw) {
   out.txns = normalizeTxns(raw.txns);
   out.budgets = normalizeBudgets(raw.budgets);
   out.prio = normalizePrio(raw.prio);
+  out.currency = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : 'USD';
+  out.currencies = Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c) && CUR_BASE.indexOf(c) < 0))).slice(0, 12);
   return out;
 }
 
@@ -2482,9 +2525,9 @@ function compactMoney(n) {
   const v = Number(n) || 0;
   const a = Math.abs(v);
   const sign = v < 0 ? '-' : '';
-  if (a >= 1000000) return sign + '$' + (a / 1000000).toFixed(a >= 10000000 ? 0 : 1).replace(/\.0$/, '') + 'm';
-  if (a >= 1000) return sign + '$' + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
-  return sign + '$' + Math.round(a);
+  if (a >= 1000000) return sign + curSym() + (a / 1000000).toFixed(a >= 10000000 ? 0 : 1).replace(/\.0$/, '') + 'm';
+  if (a >= 1000) return sign + curSym() + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  return sign + curSym() + Math.round(a);
 }
 function lowerMonth(m) { return MONTH_NAMES[m]; }
 function plural(n, one, many) { return `${n} ${n === 1 ? one : (many || one + 's')}`; }
@@ -3500,7 +3543,7 @@ function gridFocusScroll(dates, gs) {
 function planItemsForDay(ds) { return (occsByDate(ds, ds)[ds] || []); }
 function habitTickList(ds) {
   const hs = habitList(false);
-  if (!hs.length) return `<div class="small faint" style="padding:6px 0">no habits yet. <button type="button" class="linkbtn" data-action="set-view" data-view="habits">add some</button></div>`;
+  if (!hs.length) return '';
   const future = ds > todayStr();
   return hs.map(h => {
     const on = habitDone(h, ds), s = habitStreak(h);
@@ -3537,11 +3580,11 @@ function renderPlan() {
     <div class="daygrid">
       <section class="card tgcard">${timeGridHTML(dates)}</section>
       <div class="col">
-        <section class="card"><div class="ch"><span class="plbl">top priorities</span></div><div class="prio">${[0, 1, 2].map(i => `<input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" placeholder="priority ${i + 1}" aria-label="Priority ${i + 1} for ${esc(fmtShortDate(ds))}">`).join('')}</div></section>
+        ${prioCardHTML(ds, pr)}</section>
         <section class="card"><div class="ch"><span class="plbl">tasks &amp; bills</span><button type="button" class="btn btn-sm" data-action="add-entry" data-date="${ds}" data-type="task">${icon('plus')} add</button></div><div class="cb tight"><div class="alist">${tasks.length ? tasks.map(o => agendaItemHTML(o)).join('') : `<div class="small faint" style="padding:8px 0">nothing to tick off on this day.</div>`}</div></div></section>
       </div>
       <div class="col">
-        <section class="card"><div class="ch"><span class="plbl">habits</span><button type="button" class="linkbtn" data-action="set-view" data-view="habits">all habits</button></div><div class="cb tight">${habitTickList(ds)}</div></section>
+        <section class="card"><div class="ch"><span class="plbl">habits</span>${hs.length ? '<button type="button" class="linkbtn" data-action="set-view" data-view="habits">all habits</button>' : ''}<button type="button" class="btn btn-sm btn-icon" data-action="habit-add" aria-label="Add a habit" data-tt="add habit">${icon('plus')}</button></div>${hs.length ? `<div class="cb tight">${habitTickList(ds)}</div>` : ''}</section>
         ${(() => { const r = routineBlock(ds, ['morning', 'evening']); return r ? `<section class="card rcard"><div class="rh"><span class="plbl">routines</span></div>${r}</section>` : ''; })()}
       </div>
     </div>`;
@@ -3718,6 +3761,9 @@ function extraAction(action, el, ev) {
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderYear(); return true; }
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
+    case 'prio-add': ui.prioAdd = el.dataset.date; renderPlan(); { const inp = $('[data-prio-new]'); if (inp) inp.focus(); } return true;
+    case 'currency-pick': openCurrencyModal(); return true;
+    case 'currency-add': addCurrencyFromForm(el.closest('form')); return true;
     case 'habit-add': openHabitModal(null, ''); return true;
     case 'habit-idea': openHabitModal(null, HABIT_IDEAS[Number(el.dataset.i)] || ''); return true;
     case 'habit-edit': openHabitModal(el.dataset.id, ''); return true;
@@ -3737,13 +3783,18 @@ function extraChange(t) {
     const parts = t.dataset.prio.split('|'), ds = parts[0], i = Number(parts[1]);
     if (!isDateStr(ds) || !(i >= 0 && i < 3)) return true;
     const v = (t.value || '').trim().slice(0, 120);
+    const wasNew = t.hasAttribute('data-prio-new');
     commit('Edit priority', () => {
       if (!state.prio) state.prio = {};
-      const a = (state.prio[ds] || []).slice(0, 3);
+      let a = (state.prio[ds] || []).slice(0, 3);
       while (a.length < 3) a.push('');
       a[i] = v;
+      a = a.filter(Boolean);   // keep them packed, first to last
+      while (a.length < 3) a.push('');
       if (a.every(x => !x)) delete state.prio[ds]; else state.prio[ds] = a;
     }, {silent:true});
+    ui.prioAdd = null;
+    if (!v || wasNew) renderPlan();
     return true;
   }
   if (t.id === 'habitFreq') { const f = t.closest('form'); if (f) f.dataset.freq = t.value; return true; }
@@ -3754,6 +3805,7 @@ function extraSubmit(form, ev) {
   if (form.id === 'routineForm') { ev.preventDefault(); submitRoutineForm(form); return true; }
   if (form.id === 'txnForm') { ev.preventDefault(); submitTxnForm(form); return true; }
   if (form.id === 'budgetForm') { ev.preventDefault(); submitBudgetForm(form); return true; }
+  if (form.id === 'currencyForm') { ev.preventDefault(); submitCurrencyForm(form); return true; }
   return false;
 }
 /* ---------- Habits ---------- */
@@ -3919,14 +3971,14 @@ function renderMoney() {
   for (let i = 0; i < firstDow; i++) cal += `<div class="d out"></div>`;
   for (let d = 1; d <= dim; d++) {
     const ds = dateOf(year, m, d);
-    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp">−${compactMoney(dsp[ds])}</span>` : ''}${(by[ds] || []).map(o => `<span class="bl${o.entry.type === 'income' ? ' in' : ''}" title="${esc(o.entry.title)}">${o.entry.type === 'income' ? '+' : '$'} ${esc(o.entry.title)}</span>`).join('')}</div>`;
+    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp">−${compactMoney(dsp[ds])}</span>` : ''}${(by[ds] || []).map(o => `<span class="bl${o.entry.type === 'income' ? ' in' : ''}" title="${esc(o.entry.title)}">${o.entry.type === 'income' ? '+' : esc(curSym().trim())} ${esc(o.entry.title)}</span>`).join('')}</div>`;
   }
   const tail = (firstDow + dim) % 7;
   if (tail) for (let i = tail; i < 7; i++) cal += `<div class="d out"></div>`;
   const moneyIn = mm.income.map(o => billRow(o)).join('') + mm.txIn.map(t => txnRow(t)).join('');
   const spendList = mm.txOut.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(t => txnRow(t)).join('');
   const first = dateOf(year, m, 1), addDate = isCur ? today : first;
-  root.innerHTML = hero + `<div class="mgrid2">
+  root.innerHTML = `<div class="curbar"><button type="button" class="btn btn-sm" data-action="currency-pick" data-tt="change currency">${curCode()} · change</button></div>` + hero + `<div class="mgrid2">
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">includes bills you ticked as paid</span></div>${bars}<div style="height:10px"></div></section>
       <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()}</span><button type="button" class="btn btn-sm" data-action="budget-edit">${icon('pencil')} set budget</button></div>${budgetCard}</section>
@@ -3946,7 +3998,7 @@ function openTxnModal(id, kind) {
   const e = t || {kind:kind === 'in' ? 'in' : 'out', amount:'', cat:'other', date:defDate, note:''};
   const form = `<form id="txnForm" data-id="${t ? esc(t.id) : ''}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="form-grid"><div class="field"><label for="txnKind">Type</label><select class="input" id="txnKind" name="kind"><option value="out"${e.kind === 'out' ? ' selected' : ''}>Spent</option><option value="in"${e.kind === 'in' ? ' selected' : ''}>Money in</option></select></div>
-    <div class="field"><label for="txnAmount">Amount (USD)</label><input class="input" id="txnAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount}" inputmode="decimal" data-autofocus></div>
+    <div class="field"><label for="txnAmount">Amount (${curCode()})</label><input class="input" id="txnAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount}" inputmode="decimal" data-autofocus></div>
     <div class="field"><label for="txnCat">Category</label><select class="input" id="txnCat" name="cat">${MONEY_CATS.map(c => `<option value="${c.k}"${e.cat === c.k ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
     <div class="field"><label for="txnDate">Date</label><input class="input" id="txnDate" name="date" type="date" value="${e.date}"></div>
     <div class="field full"><label for="txnNote">Note <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="txnNote" name="note" maxlength="120" value="${esc(e.note)}" placeholder="e.g. Lunch with Sam"></div></div>
@@ -4115,7 +4167,7 @@ function openEntryModal(id, defaults) {
         <div class="field"><label for="entryEnd">End date</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required></div>
         <div class="field"><label for="entryStartTime">Start time <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="entryStartTime" name="startTime" type="time" value="${e.startTime}"></div>
         <div class="field"><label for="entryEndTime">End time <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="entryEndTime" name="endTime" type="time" value="${e.endTime}"></div>
-        <div class="field full amtfield"><label for="entryAmount">Amount (USD)</label><input class="input" id="entryAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount || ''}" inputmode="decimal" placeholder="0.00"><span class="hint">Tick it off in To do, Month, Plan or Money to mark it paid or received.</span></div>
+        <div class="field full amtfield"><label for="entryAmount">Amount (${curCode()})</label><input class="input" id="entryAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount || ''}" inputmode="decimal" placeholder="0.00"><span class="hint">Tick it off in To do, Month, Plan or Money to mark it paid or received.</span></div>
         <div class="field full"><label for="entryLocation">Location <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(e.location)}" placeholder="Where?"></div>
         <div class="field full"><label for="entryNotes">Notes <span class="muted" style="font-weight:500">(optional, never shared in prompts)</span></label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
@@ -4245,7 +4297,7 @@ function openResultModal(ym) {
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
       <div class="info-box result"><span class="sym">▲</span><span><b>Actual result for ${MONTH_NAMES[month]} ${year}.</b> This is money you really made or lost. Saving it moves the amber line and water meter once. Planned work and completed actions stay as they are.</span></div>
-      <div class="field"><label for="resultAmount">Actual trading profit for ${MONTH_NAMES[month]} (USD)</label><input class="input" id="resultAmount" name="amount" type="number" step="0.01" value="${r ? r.amount : ''}" placeholder="0" inputmode="decimal" data-autofocus><span class="hint">A loss is a negative number, for example -250. The ${p.goal.targetMode === 'total' ? 'cumulative' : 'monthly'} target for this month is ${money(tgt)}${p.goal.targetMode === 'monthly' ? '' : ' cumulative'}.</span></div>
+      <div class="field"><label for="resultAmount">Actual trading profit for ${MONTH_NAMES[month]} (${curCode()})</label><input class="input" id="resultAmount" name="amount" type="number" step="0.01" value="${r ? r.amount : ''}" placeholder="0" inputmode="decimal" data-autofocus><span class="hint">A loss is a negative number, for example -250. The ${p.goal.targetMode === 'total' ? 'cumulative' : 'monthly'} target for this month is ${money(tgt)}${p.goal.targetMode === 'monthly' ? '' : ' cumulative'}.</span></div>
       <div class="field"><label for="resultNote">Note <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="resultNote" name="note" type="text" maxlength="1000" value="${r ? esc(r.note || '') : ''}" placeholder="e.g. Net after commissions, three trades"></div>
       ${hist}
     </div>
@@ -4298,7 +4350,7 @@ function openExpenseModal(id) {
       <div class="info-box"><span class="sym">◆</span><span>Track courses, tools, data and subscriptions here. Costs affect <b>Net after costs</b> only. They never change your goal results or progress.</span></div>
       <div class="form-grid">
         <div class="field full"><label for="expenseLabel">What did you pay for?</label><input class="input" id="expenseLabel" name="label" type="text" maxlength="160" value="${esc(x.label)}" placeholder="e.g. Charting platform" data-autofocus></div>
-        <div class="field"><label for="expenseAmount">Amount (USD)</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="expenseAmount">Amount (${curCode()})</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
         <div class="field"><label for="expenseDate">Date</label><input class="input" id="expenseDate" name="date" type="date" value="${x.date}"></div>
         <div class="field full"><label for="expenseCategory">Category</label><select class="input" id="expenseCategory" name="category">${cats.map(c => `<option value="${c}"${x.category === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       </div>
@@ -6604,6 +6656,104 @@ function bindTooltips() {
 }
 
 /* ---------- Global listeners ---------- */
+/* ---------- Round 3 helpers: priorities card, currency picker, pull to refresh ---------- */
+function prioCardHTML(ds, pr) {
+  const have = [0, 1, 2].filter(i => pr[i]);
+  const adding = ui.prioAdd === ds && have.length < 3;
+  const slots = have.slice();
+  if (adding) slots.push([0, 1, 2].find(i => !pr[i]));
+  const rows = slots.map(i => `<input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}>`).join('');
+  const plus = have.length < 3 && !adding ? `<button type="button" class="btn btn-sm btn-icon" data-action="prio-add" data-date="${ds}" aria-label="Add a priority" data-tt="add priority">${icon('plus')}</button>` : '';
+  return `<section class="card"><div class="ch"><span class="plbl">top priorities</span>${plus}</div>${rows ? `<div class="prio">${rows}</div>` : ''}</section>`;
+}
+function openCurrencyModal() {
+  const cur = curCode(), list = CUR_BASE.concat((state.currencies || []).filter(c => CUR_BASE.indexOf(c) < 0));
+  if (list.indexOf(cur) < 0) list.push(cur);
+  const body = `<form id="currencyForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
+    <div class="curlist" role="radiogroup" aria-label="Currency">${list.map(c => `<label class="curopt"><input type="radio" name="cur" value="${c}"${c === cur ? ' checked' : ''}><span><b>${c}</b> ${esc(curName(c))}</span><span class="curs">${esc(curSym(c).trim())}</span></label>`).join('')}</div>
+    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div><div class="hint">Use the 3-letter code. Amounts are shown in the chosen currency. Nothing is converted.</div></div>
+  </div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Use currency</button></div></div></form>`;
+  openModal(modalShell({title:'Currency', body}));
+}
+function submitCurrencyForm(form) {
+  const pick = form.querySelector('input[name="cur"]:checked');
+  if (!pick) { closeModal(); return; }
+  const c = pick.value;
+  if (commit('Change currency', () => { state.currency = c; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
+}
+function addCurrencyFromForm(form) {
+  const code = String(form && form.elements.add.value || '').trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(code)) { toast('Use a 3-letter currency code, for example GBP.', {error:true}); return; }
+  try { if (Intl.supportedValuesOf && Intl.supportedValuesOf('currency').indexOf(code) < 0) { toast(code + ' is not a known currency code.', {error:true}); return; } } catch (e) {}
+  const ok = commit('Add currency', () => {
+    const l = (state.currencies || []).filter(x => x !== code);
+    if (CUR_BASE.indexOf(code) < 0) l.push(code);
+    if (l.length > 12) throw new Error('You can add up to 12 extra currencies.');
+    state.currencies = l; state.currency = code;
+  });
+  if (ok) { closeModal(); toast('Money now shows in ' + code + '.'); }
+}
+function initPullToRefresh() {
+  if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
+  const THRESH = 72, MAX = 120;
+  const ind = document.createElement('div');
+  ind.className = 'ptr'; ind.setAttribute('aria-hidden', 'true'); ind.innerHTML = '<i></i>';
+  document.body.appendChild(ind);
+  let startY = 0, pull = 0, active = false, busy = false;
+  const inScroller = (t) => {
+    if (t.closest && t.closest('dialog, #modal, .tlb, .tge, .vb-item, .vb-viewport, input, textarea, select')) return true;
+    for (let el = t; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true;
+    }
+    return false;
+  };
+  const reset = () => { active = false; pull = 0; if (!busy) { ind.style.transition = 'opacity .2s'; ind.style.opacity = '0'; ind.classList.remove('ready'); } };
+  const place = () => { const h = document.querySelector('.topwrap'); ind.style.top = ((h ? h.getBoundingClientRect().bottom : 0) + 8) + 'px'; };
+  document.addEventListener('touchstart', ev => {
+    if (busy || ev.touches.length !== 1 || (window.scrollY || 0) > 0 || inScroller(ev.target)) { active = false; return; }
+    startY = ev.touches[0].clientY; active = true; pull = 0; ind.style.transition = 'none';
+  }, {passive:true});
+  document.addEventListener('touchmove', ev => {
+    if (!active) return;
+    if ((window.scrollY || 0) > 0) { reset(); return; }
+    const dy = ev.touches[0].clientY - startY;
+    if (dy <= 0) { reset(); return; }
+    pull = Math.min(MAX, dy * 0.5);
+    if (ev.cancelable && dy > 6) ev.preventDefault();
+    place();
+    ind.style.opacity = String(Math.min(1, pull / THRESH));
+    ind.style.transform = `translateY(${pull * 0.6}px) rotate(${pull * 3}deg)`;
+    ind.classList.toggle('ready', pull >= THRESH);
+  }, {passive:false});
+  const finish = async () => {
+    if (!active) return;
+    const go = pull >= THRESH;
+    active = false;
+    if (!go) { reset(); return; }
+    busy = true; ind.classList.add('spin'); ind.style.transition = 'transform .2s'; ind.style.transform = 'translateY(40px)'; ind.style.opacity = '1';
+    const t0 = Date.now(); let offline = !navigator.onLine;
+    try {
+      const jobs = [];
+      if (!offline && syncMeta && syncMeta.key) jobs.push(syncNow({auto:true}));
+      if (!offline && (state.subscriptions || []).length) jobs.push(refreshSubscriptions({manual:false}));
+      await Promise.allSettled(jobs);
+      renderAll();
+    } catch (e) {}
+    const wait = Math.max(0, 700 - (Date.now() - t0));
+    setTimeout(() => {
+      busy = false; ind.classList.remove('spin'); reset();
+      toast(offline ? 'You are offline. Showing the copy saved on this device.' : 'Refreshed.', {ms:1800});
+    }, wait);
+  };
+  document.addEventListener('touchend', finish, {passive:true});
+  document.addEventListener('touchcancel', () => { reset(); }, {passive:true});
+  // an empty new priority row closes again when it loses focus
+  document.addEventListener('focusout', ev => {
+    const t = ev.target;
+    if (t && t.matches && t.matches('[data-prio-new]') && !(t.value || '').trim()) { ui.prioAdd = null; setTimeout(() => { if (ui.view === 'plan') renderPlan(); }, 0); }
+  });
+}
 function bindGlobalEvents() {
   document.addEventListener('click', handleActionClick);
   document.addEventListener('change', handleChange);
@@ -6696,6 +6846,7 @@ function boot(loaded) {
   ui.view = 'year';
   try { const ym = localStorage.getItem(YEARMODE_KEY); ui.yearMode = ym === 'grid' ? 'grid' : 'timeline'; } catch (e) { ui.yearMode = 'timeline'; }
   bindGlobalEvents();
+  initPullToRefresh();
   bindTooltips();
   renderAll();
   if (!loaded.keepOld) persist();

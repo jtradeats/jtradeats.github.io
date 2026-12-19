@@ -46,6 +46,15 @@ This file records what the planner is for, what was built, the design rules, and
 4. **Look.** New line-art scenes, month-page flip, week view, and three new tabs (plan, habits, money).
 5. **Top bar.** The original Drift bar is back (serif wordmark, centred pill nav with the sliding highlight, year pill, icon buttons). It reads "J. planner" with no icon.
 
+### Round 3: phone fixes and small features (19 Dec 2026)
+1. **Top of page cut off on phones.** The sticky header ran under the status bar. It now pads for the safe area (`.topwrap`).
+2. **One button gap.** Every row of buttons uses `--btn-gap` (6px): button rows, card headers, modal footers, copy rows and the top bar icons. Change the one variable to change them all.
+3. **Pull to refresh** (touch devices, at the top of the page only). It syncs, refreshes subscribed calendars and redraws, then says "Refreshed." It is ignored inside modals, scrolling grids, the vision board and while dragging. It is a data refresh, not a page reload.
+4. **Headings.** Card headings (`.plbl`) are now 13px semibold, the same size as the text under them, instead of 11px. Phone text inputs stay at 16px, because iPhones zoom the page when a smaller input is focused.
+5. **Top priorities** has no placeholder rows. A + button in the header adds one (up to three). The card is only a header when empty and grows as priorities are added. Clearing a priority removes it.
+6. **Habits** (plan, day) has no "no habits yet" line. It has a + button that opens the new-habit form. "all habits" shows once habits exist.
+7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. One currency applies to the whole planner. Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. Default is USD.
+
 ## 4. What the planner does
 
 ### Tabs (the pill nav, in order)
@@ -160,6 +169,8 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 
 **IndexedDB cache patch (jsdom with a fake IndexedDB, 37 checks, all passed):** fresh start; migration of an old localStorage copy; reload from the cache; edits, refresh, unsubscribe and undo keep the cache in step; fallback when IndexedDB is missing; sync payload carries no subscribed events; an old cloud copy that still carries them does not pull them in; refetch when the cache is empty but an ETag is remembered; restore keeps cached calendars and the safety copy leaves them out; 12,000 events (4.8 MB as the old format) leave a 3 KB localStorage copy.
 
+**Round 3 (jsdom, 21 checks):** currency formats for MYR, AUD, USD, SGD, JPY and a custom code; bad code rejected; money tab shows the currency button; priorities and habits cards have no placeholder text; + opens one input; adding, clearing and shrinking work. **Not tested on a device:** the safe-area header fix, pull to refresh, the 6px button gap and the new heading size (all need a real phone).
+
 **Not tested:** the cache patch in a real browser (Chrome, Safari, Firefox, phone), IndexedDB quota or eviction on a real device, two tabs open at once, the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
 
 ## 7. Known limits and open items
@@ -259,6 +270,10 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 - Optional `navigator.storage.persist()` to protect the cache from eviction (Firefox shows a prompt).
 - Show cache size separately from the localStorage meter.
 - If it ever matters: move all persistence to IndexedDB (a bigger refactor, because `persist()` is synchronous with rollback).
+
+**Currency follow-ups**
+- Per-entry currencies with conversion (needs exchange rates, so a worker route or manual rates). Today every amount uses the one chosen currency.
+- Maximum-scale viewport tag so phone inputs could match the 13px text (stops the iPhone focus zoom; not tested on a device).
 
 ## 10. Naming rule
 
