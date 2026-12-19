@@ -758,6 +758,7 @@ html[data-theme="dark"] #acwrap{--ach:#f9e3d3}
 .relc th{font-weight:500;color:var(--t3);font-size:var(--fxs);text-align:left;padding:4px 6px;border-bottom:.5px solid var(--bd)}
 .relc td{padding:6px;font-size:15px;font-weight:600}
 .relc p{margin:7px 0}
+@media (prefers-reduced-motion:reduce){.gl>.glider{transition:none}#ptr.on i{animation:none}}
 </style>
 </head>
 <body>
@@ -796,7 +797,7 @@ html[data-theme="dark"] #acwrap{--ach:#f9e3d3}
       </section>
     </div>
     <section class="card" id="nxt">
-      <div class="ch"><span class="plbl">next high-impact event · usd</span><div class="acts"><button class="topicon" id="remb" onclick="toggleRem()"></button></div></div>
+      <div class="ch"><span class="plbl">next high-impact event · usd</span><div class="acts"><button class="topicon" id="remb" type="button" onclick="toggleRem()"></button></div></div>
       <div class="nwrap"><div class="nbody" id="nbody"></div></div>
     </section>
     <section class="card" id="ern">
@@ -831,7 +832,6 @@ const I={
   sun:ico('<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'),
   moon:ico('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
   monitor:ico('<rect x="3" y="4" width="18" height="13" rx="2.5"/><line x1="3" y1="13.5" x2="21" y2="13.5"/><path d="M10 17v3h4v-3"/><line x1="8" y1="20" x2="16" y2="20"/>'),
-  phone:ico('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><line x1="6.5" y1="6" x2="17.5" y2="6"/><line x1="6.5" y1="17" x2="17.5" y2="17"/><circle cx="12" cy="19.3" r=".5" fill="currentColor"/>'),
   refresh:ico('<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>'),
   open:ico('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>'),
   expand:ico('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'),
@@ -1804,9 +1804,7 @@ async function feedLoad(fresh){ /* one request, both wires; fresh = a manual ref
   if(feedBusy)return;feedBusy=true;
   let all=null,err=null;
   try{
-    const r=await fetch(FEED_URL+(fresh?'?fresh=1':''),{cache:'no-store'});
-    if(!r.ok)throw new Error('Worker /feed answered '+r.status);
-    all=await r.json();
+    all=await fj(FEED_URL+(fresh?'?fresh=1':''),12000); /* fj has a timeout, so a hung request cannot leave feedBusy set for the session */
     if(!all||(!all.fj&&!Array.isArray(all.posts)))throw new Error((all&&all.error)||'bad payload');
   }catch(e){err=String(e.message||e)}
   for(const w of WIRES){
@@ -1908,9 +1906,7 @@ const fvVisible=()=>!document.hidden&&tab==='news'&&!!fvRoot()&&!FV.el.closest('
 async function fvLoad(fresh){ /* fresh = a manual refresh (?fresh=1) */
   if(FV.busy)return;FV.busy=true;
   try{
-    const r=await fetch(FV_URL+(fresh?'?fresh=1':''),{cache:'no-store'});
-    if(!r.ok)throw new Error('Worker /finviz answered '+r.status);
-    const d=await r.json();
+    const d=await fj(FV_URL+(fresh?'?fresh=1':''),12000);
     if(!d||!Array.isArray(d.items))throw new Error((d&&d.error)||'bad payload');
     FV.d=d;FV.err=null;
   }catch(e){FV.err=String(e.message||e)}
@@ -2079,7 +2075,7 @@ function acCls(e){
 const SRN={FRED:'FRED, official BLS and DOL series (computed by the Worker)',EIA:'EIA, official US crude stocks (the Worker computes the weekly change from EIA\u2019s stock series)','Fair Economy':'Fair Economy (unofficial feed)',ref:'typed in from the reference calendar','last release':'carried over from the last release, not revised',FJ:'FinancialJuice wire (unofficial, fast); replaced by the official figure when it arrives',Finviz:'Finviz economic calendar (unofficial; Trading Economics consensus and revised previous). An official figure replaces an actual from it'};
 const srTip=(e,f)=>e.sr&&e.sr[f]?' title="'+esc((f==='ac'?'actual':f==='fc'?'forecast':'previous')+': '+(SRN[e.sr[f]]||e.sr[f]))+'"':'';
 const fjDot=e=>e.ac!=null&&e.sr&&(e.sr.ac==='FJ'||e.sr.ac==='Finviz')?(e.cf?'<span class="dt t" title="unofficial figure: the FinancialJuice wire and the Finviz calendar show the same number. It is replaced if an official source covers this release and has its own figure." aria-label="unofficial figure, two sources agree"></span>':'<span class="dt y" title="unofficial figure from one source only ('+(e.sr.ac==='FJ'?'FinancialJuice wire':'Finviz calendar')+'). It is replaced if an official source covers this release and has its own figure." aria-label="unofficial figure, one source"></span>'):'';
-const pvCell=e=>e.pv?(e.pvc?'<span class="rv '+e.pvc+'" title="previous figure was revised">'+esc(e.pv)+'</span>':esc(e.pv)):'';
+const pvCell=e=>e.pv?(e.pvc?'<span class="rv '+esc(e.pvc)+'" title="previous figure was revised">'+esc(e.pv)+'</span>':esc(e.pv)):'';
 /* A Treasury auction's previous is two numbers: the sold high yield (the cell) and the bid-to-cover (e.pvb). The cell keeps the yield
    only; the cover is in the hover text here and in the release dialog (6 Dec, J's request). Every other row reads exactly as before. */
 /* (10 Dec) whose bid-to-cover is it? e.pvbs says: 'FJ' = the wire read it from this auction's own summary, so it belongs beside the actual high yield;
@@ -2137,15 +2133,6 @@ function calSet(a){ /* a date, or '' for now. A date whose range is the current 
   if(a){const n=rngBounds(calMode,calBase(calMode,'')),c=rngBounds(calMode,a);if(n[0]===c[0]&&n[1]===c[1])calAnchor=''}
 }
 function calGo(dir){calSet(calStepBase(calMode,calBase(calMode,calAnchor),dir))}
-function calModeTo(m){ /* change mode but keep the place: today if the range being left holds it, else the middle of a week (its Thursday) or the first day, held inside the window */
-  let a='';
-  if(calAnchor){
-    const today=etP(NOW()).iso,[lo,hi]=rngBounds(calMode,calBase(calMode,calAnchor)),[wl,wh]=calWin();
-    a=today>=lo&&today<=hi?today:calMode==='week'?isoOf(calUtc(lo)+3*WK):lo;
-    a=a<wl?wl:a>wh?wh:a;
-  }
-  calMode=m;calSet(a);
-}
 const dLbl=(iso,o)=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o));
 function rngLabel(mode,lo,hi,now,todayIso){ /* the words for now, dates for anything else */
   if(now)return mode==='month'?'this month':mode==='week'?'this week':'today';
@@ -2165,7 +2152,7 @@ function calNav(bar,d){ /* active letter, pill colour, tooltips and arrow state;
     if(b.textContent!==t)b.textContent=t;
     b.classList.toggle('on',on);b.classList.toggle('lbl',lbl);b.setAttribute('aria-pressed',on?'true':'false');
     const tip=on?(away?rng+' \u00b7 back to '+nowTxt:rng):'go to '+nowTxt;
-    b.title=tip;b.setAttribute('aria-label',tip);
+    b.title=tip;b.setAttribute('aria-label',{day:'day',week:'week',month:'month'}[m]+(on&&away?': '+tip:''));
   });
   glide(seg); /* the page's own pill glider: slides to the .on letter, purple or yellow */
   const pv=$('[data-ck="prev"]',bar),nx=$('[data-ck="next"]',bar);
@@ -2178,7 +2165,7 @@ function calNav(bar,d){ /* active letter, pill colour, tooltips and arrow state;
   pv.setAttribute('aria-label','previous '+calMode);nx.setAttribute('aria-label','next '+calMode);
 }
 const cal=el=>{
-  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev" type="button">'+I.chevl+'</button><span class="cseg gl" role="group" aria-label="show a day, a week or a month"><button class="csb" data-ck="mode" data-m="day" type="button">D</button><span class="tabsep">|</span><button class="csb" data-ck="mode" data-m="week" type="button">W</button><span class="tabsep">|</span><button class="csb" data-ck="mode" data-m="month" type="button">M</button></span><button class="cnb" data-ck="next" type="button">'+I.chevr+'</button></div><button class="audit unk" data-ck="audit"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
+  el.innerHTML='<div class="cal"><div class="calbar"><div class="calnav" role="group" aria-label="date range"><button class="cnb" data-ck="prev" type="button">'+I.chevl+'</button><span class="cseg gl" role="group" aria-label="show a day, a week or a month"><button class="csb" data-ck="mode" data-m="day" type="button">D</button><span class="tabsep" aria-hidden="true">|</span><button class="csb" data-ck="mode" data-m="week" type="button">W</button><span class="tabsep" aria-hidden="true">|</span><button class="csb" data-ck="mode" data-m="month" type="button">M</button></span><button class="cnb" data-ck="next" type="button">'+I.chevr+'</button></div><button class="audit unk" data-ck="audit" type="button"><i></i><span>schedule</span></button></div><div class="calscroll"><p class="note">loading…</p></div></div>';
   const bar=$('.calbar',el),box=$('.calscroll',el);let shown=[];
   calNav(bar,calData); /* show the saved range at once, not the first option until data arrives */
   const paint=d=>{
@@ -2204,7 +2191,7 @@ const cal=el=>{
     if(k==='audit'){if(calData)showAudit(calData);return}
     if(b.disabled)return;
     if(k==='prev'||k==='next')calGo(k==='next'?1:-1);
-    else if(k==='mode'){if(b.dataset.m===calMode)calSet(''); /* tapping the active letter returns to now */ else{calModeTo(b.dataset.m);LS.s(KEY+'cal_mode',calMode)}}
+    else if(k==='mode'){if(b.dataset.m!==calMode){calMode=b.dataset.m;LS.s(KEY+'cal_mode',calMode)}calSet('')} /* any letter, active or not: that range, now (today / this week / this month) */
     else return;
     if(calData)paint(calData);else calNav(bar,calData)};
   const open=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&shown[+tr.dataset.i])showRelease(shown[+tr.dataset.i])};
@@ -2451,7 +2438,7 @@ function paintAlert(k){
 }
 function paintRem(){
   const b=$('#remb');
-  if(b){const t=remOn?ALERT.cal.on:ALERT.cal.off;b.innerHTML=remOn?I.bell:I.belloff;b.classList.toggle('on',remOn);b.setAttribute('aria-label',t);b.setAttribute('data-tt',t)}
+  if(b){const t=remOn?ALERT.cal.on:ALERT.cal.off;b.innerHTML=remOn?I.bell:I.belloff;b.classList.toggle('on',remOn);b.setAttribute('aria-label',t);b.setAttribute('data-tt',t);b.setAttribute('aria-pressed',String(remOn))}
   if(typeof C!=='undefined')for(const k in C)paintAlert(k);
   paintMaster();
 }
@@ -3051,7 +3038,7 @@ const GXC_UP='#22c55e',GXC_DN='#ef4444',GXC_ZG='#f97316'; /* bar green and red (
 const GXC_WB={dark:{up:'#86efac',dn:'#fca5a5'},light:{up:'#15803d',dn:'#b91c1c'}},GXC_WA={dark:1,light:.8}; /* wall outlines: a lighter tint of the bar (light green, light red) in dark mode, a darker shade (green, red) at 80 % in light mode */
 const GXC_LBL={dn:'1st wall \u2193',up:'1st wall \u2191'}; /* header names of the two first walls */
 const GXC_NEAR=.04,GXC_FIRST=.5; /* "near" = strikes within 4 % of spot; a first wall = the nearest strike on that side with at least half of the biggest net bar */
-const gxM=(v,dp)=>{const a=Math.abs(v),s=v<0?'\u2212':'';return s+'$'+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(dp==null?1:dp)+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a))};
+const gxM=(v,dp)=>{const a=Math.abs(v),s=v<0?'\u2212':'';return s+'$'+(a>=999.95e6?(a/1e9).toFixed(2)+'B':a>=999.5e3?(a/1e6).toFixed(dp==null?1:dp)+'M':a>=1e3?Math.round(a/1e3)+'K':Math.round(a))};
 const gxS=v=>(v>0?'+':'')+gxM(v);
 const gxK=k=>String(+k.toFixed(2));
 const gxPx=v=>(Math.round((v+1e-9)*100)/100).toFixed(2); /* 669.665 reads $669.67, as on the site (toFixed alone gives 669.66) */
@@ -3196,7 +3183,7 @@ function gxcDraw(cv,v,hov){
   const sp=hi-lo;if(hi>0)hi+=sp*.14;if(lo<0)lo-=sp*.14;
   const ys=x=>T+(hi-x)/(hi-lo)*H,y0=ys(0),step=gxNice((hi-lo)/4);
   g.font='11px '+ff;g.textAlign='right';g.textBaseline='middle';g.lineWidth=1;
-  for(let q=Math.ceil(lo/step);q<=Math.floor(hi/step);q++){const t=q*step,y=Math.round(ys(t))+.5;g.strokeStyle=t===0?bm:bd;g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillStyle=c3;g.fillText(gxM(t,0),L-6,y)}
+  for(let q=Math.ceil(lo/step);q<=Math.floor(hi/step);q++){const t=q*step,y=Math.round(ys(t))+.5;g.strokeStyle=t===0?bm:bd;g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillStyle=c3;g.fillText(gxM(t,step<1e6?1:0),L-6,y)}
   if(hov>=0){g.fillStyle=bd;g.fillRect(L+hov*bw,T,bw,H)}
   const bwid=Math.max(1,bw*.76);
   rows.forEach((r,i)=>{const x=L+i*bw+(bw-bwid)/2,y=ys(r.n);g.globalAlpha=hov>=0&&hov!==i?.65:1;g.fillStyle=r.n>=0?GXC_UP:GXC_DN;g.fillRect(x,Math.min(y,y0),bwid,Math.max(1,Math.abs(y-y0)))});
@@ -3434,8 +3421,8 @@ $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 function paintCard(k){
   const c=C[k],cl=c.el.classList.contains('closed'),tl=c.el.classList.contains('tall');
   const f=$('[data-a="f"]',c.el),x=$('[data-a="c"]',c.el);
-  if(f)f.setAttribute('data-tt',tl?'back to normal size':'expand to full height');
-  x.setAttribute('data-tt',cl?'open (or double-click the header)':'collapse (or double-click the header)');
+  if(f){f.setAttribute('data-tt',tl?'back to normal size':'expand to full height');f.setAttribute('aria-label',tl?'back to normal size':'expand');f.setAttribute('aria-pressed',String(tl))}
+  x.setAttribute('data-tt',cl?'open (or double-click the header)':'collapse (or double-click the header)');x.setAttribute('aria-label',cl?'open':'collapse');x.setAttribute('aria-expanded',String(!cl));
 }
 function setClosed(k,closed){
   const c=C[k];c.el.classList.toggle('closed',closed);if(closed)c.el.classList.remove('tall');
@@ -3458,7 +3445,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('dblclick',e=>{
   const ch=e.target.closest('.ch'),card=e.target.closest('.card');if(!ch||!card||!C[card.id])return;
-  const b=e.target.closest('button,input,a');if(b&&!b.matches('[data-a="f"]'))return;
+  const b=e.target.closest('button,input,a');if(b)return;
   setClosed(card.id,!card.classList.contains('closed'));
 });
 let pty=0,ptx=0,ptr=0,pull=false,ptrEl=null;
@@ -3467,7 +3454,7 @@ function pullSet(px,on){
   ptrEl.style.height=px+'px';ptrEl.style.opacity=px?Math.min(1,px/50):0;ptrEl.classList.toggle('on',!!on);
 }
 /* pull to refresh (16 Dec): drag down from the very top of the page to run the same refresh as the header button. Touch only. */
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1||window.scrollY>0||hrBusy)return;if(e.target.closest&&e.target.closest('iframe,#toasts,.relc,.tb input'))return;pty=e.touches[0].clientY;ptx=e.touches[0].clientX;ptr=0;pull=true},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1||window.scrollY>0||hrBusy)return;if(e.target.closest&&e.target.closest('iframe,#toasts,.relc,.tb input'))return;for(let n=e.target;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>0)return;pty=e.touches[0].clientY;ptx=e.touches[0].clientX;ptr=0;pull=true},{passive:true});
 document.addEventListener('touchmove',e=>{if(!pull)return;const dy=e.touches[0].clientY-pty,dx=Math.abs(e.touches[0].clientX-ptx);if(window.scrollY>0||dy<=0||dx>Math.abs(dy)){pull=false;pullSet(0);return}ptr=Math.min(84,dy*0.5);pullSet(ptr,ptr>=60);if(e.cancelable)e.preventDefault()},{passive:false});
 function pullEnd(){if(!pull)return;const go=ptr>=60;pull=false;pullSet(0);if(go)refreshAll()}
 document.addEventListener('touchend',pullEnd,{passive:true});
@@ -3514,7 +3501,7 @@ document.addEventListener('pointerdown',tipHide);
 document.addEventListener('scroll',tipHide,true);
 $('.tb').addEventListener('submit',e=>{
   e.preventDefault();
-  const i=$('.tb input'),v=i.value.toUpperCase().replace(/[^A-Z0-9.:\-]/g,'');
+  const i=$('.tb input'),v=i.value.toUpperCase().replace(/[^A-Z0-9.:!=_\-]/g,'');
   if(!v)return;sym=v;i.value=v;LS.s(KEY+'sym',v);$('#est').href=estUrl();draw('look');
 });
 
@@ -3601,6 +3588,8 @@ function acCard(a){ /* one toast card with its own timer */
 }
 const AC_GRP=[['fj','FinancialJuice'],['dash','Dashboard alerts'],['cal','Economic calendar']];
 const AC_LBL=Object.fromEntries(AC_GRP);
+/* the calendar's reminder, release and correction alerts call toast(); it now hands them to the alert center (it was missing since the 18 Dec rewrite, so each call threw) */
+const toast=o=>acAdd([{cat:'cal',keys:[o.key],t:NOW(),src:o.src||'',tag:o.tag||'',h:o.h,s:o.s||'',ev:o.ev,kind:/^rem\|/.test(o.key)?'remind':''}]);
 const acGroup=a=>a.cat==='cal'?'cal':a.cat==='news'&&/financialjuice/i.test(a.src||'')?'fj':'dash';
 function acRender(){
   if(!AC.items.length){acClose();return}
@@ -3631,7 +3620,7 @@ function acRender(){
   }else{
     /* compressed: the plain source header with the whole count, e.g. FINANCIAL JUICE (7), then the newest toast with the older cards stacked behind it */
     const top=AC.items[0],n=AC.items.length;
-    const gh=acMk('button','acgh',AC_LBL[acGroup(top)]+' ('+n+')');gh.type='button';gh.setAttribute('aria-label','show all '+n+' notification'+(n===1?'':'s'));gh.title='show all notifications';
+    const gh=acMk('button','acgh',(new Set(AC.items.map(acGroup)).size>1?'Alerts':AC_LBL[acGroup(top)])+' ('+n+')');gh.type='button';gh.setAttribute('aria-label','show all '+n+' notification'+(n===1?'':'s'));gh.title='show all notifications';
     gh.onclick=e=>{e.stopPropagation();AC.expanded=true;acRender()};
     w.appendChild(gh);
     const pile=acMk('div','acpile');pile.appendChild(top.el); /* only the newest card shows its content */
@@ -3645,7 +3634,7 @@ function acSweep(){ /* each toast expires on its own 30 s */
   const now=Date.now(),dead=[];
   for(const a of AC.items){
     if(a.ageEl)a.ageEl.textContent=fmtAge(NOW()-a.t)+' ago';
-    if(a.msg)continue;
+    if(a.msg){if(!a.mt)a.mt=now;if(now-a.mt>=AC_CLOSE_MS)dead.push(a);continue} /* a plain message closes after 30 s too */
     if(!a.paused&&now-a.at>=a.rem)dead.push(a);
   }
   if(!dead.length)return;
@@ -3708,8 +3697,8 @@ function acAdd(list,o){
   if(fresh.length){
     AC.items=fresh.concat(AC.items).sort((a,b)=>b.t-a.t).slice(0,AC_KEEP);
     acRender();
-  }else if(!AC.items.length){
-    AC.items=[{cat:'other',k:['msg|'+Date.now()],t:NOW(),msg:o.msg||'Nothing was sent in the last 3 hours.'}];
+  }else{
+    AC.items=[{cat:'other',k:['msg|'+Date.now()],t:NOW(),msg:o.msg||'Nothing was sent in the last 3 hours.'}].concat(AC.items);
     acRender();
   }
 }
@@ -3788,7 +3777,7 @@ function swVer(){ /* asks the worker for its version on a private reply port. No
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='ver'){const n=document.getElementById('swv');if(n)n.textContent='Service worker: '+d.v}});
 async function pushCall(path,key,body,method){ /* method: POST (default), or GET and PUT for /alerts/prefs */
-  const m=method||'POST',r=await fetch(PUSH_API+path,{method:m,headers:{'X-Push-Key':key,'Content-Type':'application/json'},body:m==='GET'?undefined:JSON.stringify(body||{})});
+  const m=method||'POST',r=await fetch(PUSH_API+path,{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined,method:m,headers:{'X-Push-Key':key,'Content-Type':'application/json'},body:m==='GET'?undefined:JSON.stringify(body||{})});
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
   return j;
@@ -3933,7 +3922,7 @@ paintPhone();
    up to AL_MAX alerts from the last 3 hours, is shown once. Opened from a notification (#alerts in the address, or a message from sw.js) it always shows the last few,
    whatever the page remembers. The panel stays until it is closed. Third-party text goes in with textContent only (R32). ---- */
 const ALVIS=KEY+'alvis',AL_BACK=3*36e5,AL_MAX=8;
-const alShown=new Set(),AL_KIND={fj:'FINANCIALJUICE',remind:'REMINDER',release:'RELEASE',fix:'CORRECTION'},AL_CAT={fj:'news',remind:'cal',release:'cal',fix:'cal'};
+const alShown=new Set(),AL_KIND={fj:'FINANCIALJUICE',remind:'REMINDER',release:'RELEASE',fix:'CORRECTION',mw:'MARKET WARNING'},AL_CAT={fj:'news',remind:'cal',release:'cal',fix:'cal'};
 let alBusy=false,alPending=true;
 const alNorm=a=>{const h=String(a.h||a.title||a.nt||'').trim(),cat=AL_CAT[a.kind]||'other';
   return{id:String(a.id!=null?a.id:(a.t+'|'+h)),t:+a.t||0,kind:String(a.kind||''),cat,src:String(a.src||''),
@@ -3950,7 +3939,7 @@ async function alertsCatchUp(explicit){
   try{
     if(!explicit&&!last){LS.s(ALVIS,String(stamp));alPending=false;return} /* first run on this device: nothing to compare with */
     const since=explicit?stamp-AL_BACK:Math.max(last,stamp-AL_BACK);
-    const r=await fetch(PUSH_API+'/alerts?back='+AL_BACK+'&since='+Math.floor(since),{cache:'no-store'});
+    const r=await fetch(PUSH_API+'/alerts?back='+AL_BACK+'&since='+Math.floor(since),{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(10000):undefined});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     let list=(Array.isArray(j.alerts)?j.alerts:[]).map(alNorm).filter(a=>a.h||a.s).sort((a,b)=>b.t-a.t);
