@@ -1,6 +1,6 @@
 # Drift planner calendar/sync Worker (cal.html). Separate from the news/market Worker in wrangler.toml.
 # Deploy from the worker folder: npx wrangler deploy -c wrangler.cal.toml
-name = "drift-cal"
+name = "cal"
 main = "src/cal.js"
 compatibility_date = "2025-11-01"
 keep_vars = true

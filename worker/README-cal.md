@@ -13,13 +13,13 @@ This is a separate Worker for `cal.html`. It does not change the news/market Wor
 
 1. Sign in at https://dash.cloudflare.com and open **Workers & Pages**.
 2. Click **Create application** (or **Create**) > **Create Worker**.
-3. Name it `drift-cal` and click **Deploy**. The URL should be `https://drift-cal.jtradeats.workers.dev`.
+3. Name it `cal` and click **Deploy**. The URL should be `https://cal.jtradeats.workers.dev`.
 4. Open the Worker and click **Edit code** (or **Edit Code**).
 5. Select all the starter code, delete it, and paste the whole `cal-standalone.js` file from this folder.
 6. Click **Deploy** (or the arrow next to it, then **Save and Deploy**).
 7. Open **Bindings** (or **Settings > Bindings**) > **Add binding** > **D1 database**.
 8. Set the variable name to `DB` and pick the existing `market-dashboard` database. Click **Add binding** / **Save**.
-9. Open `https://drift-cal.jtradeats.workers.dev/drift/sync?head=1` in the browser.
+9. Open `https://cal.jtradeats.workers.dev/drift/sync?head=1` in the browser.
    - `{"error":"Add a valid Drift sync key to continue."}` means the Worker and database binding work.
    - `Sync storage is not set up on the server yet.` means the `DB` binding is missing or has the wrong variable name.
 
@@ -31,7 +31,7 @@ From the `worker` folder:
 npx wrangler deploy -c wrangler.cal.toml
 ```
 
-The Worker URL is `https://drift-cal.jtradeats.workers.dev`. `cal.html` already uses that base URL.
+The Worker URL is `https://cal.jtradeats.workers.dev`. `cal.html` already uses that base URL.
 
 The D1 binding reuses the existing `market-dashboard` database. The Worker creates its own tables with the `drift_` prefix (`drift_sync`, `drift_chunks`, `drift_revs`) on first use. To use a separate database, create one with `npx wrangler d1 create drift-cal` and replace `database_name` and `database_id` in `wrangler.cal.toml`.
 
