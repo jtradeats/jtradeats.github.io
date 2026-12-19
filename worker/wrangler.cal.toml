@@ -1,4 +1,5 @@
-# Drift planner calendar/sync Worker (cal.html). Separate from the news/market Worker in wrangler.toml.
+# J. planner sync/calendar Worker for cal.html, served at https://cal.jtradeats.workers.dev.
+# Separate from the news/market Worker in wrangler.toml.
 # Deploy from the worker folder: npx wrangler deploy -c wrangler.cal.toml
 name = "cal"
 main = "src/cal.js"
@@ -7,7 +8,7 @@ keep_vars = true
 
 # Tables are created on first use and all start with drift_ (drift_sync, drift_chunks, drift_revs).
 # This binding reuses the existing D1 database so no new database has to be created. To use a separate
-# database instead, run: npx wrangler d1 create drift-cal, then replace database_name and database_id.
+# database instead, run: npx wrangler d1 create planner-cal, then replace database_name and database_id.
 [[d1_databases]]
 binding = "DB"
 database_name = "market-dashboard"

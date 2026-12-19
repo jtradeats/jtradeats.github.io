@@ -1,4 +1,5 @@
-// Drift planner calendar/sync Worker entry (separate from the news/market Worker in src/index.js).
+// J. planner (cal.html) sync/calendar Worker entry, served at https://cal.jtradeats.workers.dev.
+// Separate from the news/market Worker in src/index.js.
 // Deploy this Worker with: npx wrangler deploy -c wrangler.cal.toml
 import { driftRoute } from './drift.js';
 
@@ -18,7 +19,7 @@ export default {
         }
       });
     }
-    return new Response(JSON.stringify({ ok: true, service: 'drift-cal', routes: '/drift/*' }), {
+    return new Response(JSON.stringify({ ok: true, service: 'cal', routes: '/drift/*' }), {
       status: 404,
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });

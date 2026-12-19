@@ -1,0 +1,225 @@
+# J. planner (cal.html) — project plan and record
+
+Last updated: 19 Dec 2026
+Page title: `planner`. Header: **J. planner**. File name: `cal.html`.
+Live address of its worker: `https://cal.jtradeats.workers.dev`
+
+This file records what the planner is for, what was built, the design rules, and every file that belongs to it. It sits next to the dashboard project because both share the same `worker/` folder, so the shared parts are marked clearly in section 8.
+
+---
+
+## 1. Intention
+
+- One personal planner page that matches the other three pages in the repo (`index.html`, `live.html`, `news.html`): minimalist, calm, one file, works offline, same theme switch.
+- It replaces the first `cal.html` ("Drift"), which felt cluttered, off-palette and not minimalist.
+- It should plan a whole life, not only a calendar: dates, to-dos, habits, routines, money, goals and a vision board, all in one place and all reading from the same data.
+- Anything with a date must appear on the calendar and be tickable as done, wherever it is added from.
+- It should look finished and a bit playful (line-art landscapes, a sun, a hiker), not like a plain grid.
+- Data stays in the browser first. Cloud sync through the worker is optional.
+
+## 2. Context
+
+- **Repo pages:** `index.html`, `live.html`, `news.html` (market dashboard side) and `cal.html` (planner). The dashboard pages were only read for style and behaviour. They were not changed.
+- **Shared with the other pages:** the theme key `wss_theme` (default dark) and the layout key `wss_viewmode`, so switching theme on one page carries over.
+- **Worker:** the planner has its own Worker (`cal`) that lives in the same `worker/` folder as the dashboard Worker and uses the same D1 database (see section 8).
+- **Inspiration material supplied:**
+  - `Daymark_2027_Planner_Reel_-_Consolidated.md`: breakdown of a planner reel (year, month, vision board and goal tabs; contour-line mountains, sun on an orbit, hiker with a % marker, a scene per month, 365-day timeline, serif display type plus small sans labels).
+  - `drift_complete_colour_palette.md`: the colour palette (section 5 below).
+  - A 19-image WhatsApp folder: the Daymark reel frames. Used for the art, the month scenes, the week view and the month flip.
+  - An 11-image Project folder: the "Life Planner" reel. Used for plan (day/week by days or hours), habits, routines, money, your year and goals.
+  - `news.html`: how its favicon is done (PNG with real transparency, swapped for the theme).
+  - A screenshot of the original Drift top bar, which the user wanted kept.
+- **Not inferred from the reels:** the reels show screens only. The code, data model and sync were written here, not copied.
+
+## 3. What was done
+
+### Round 1: restyle
+- Restyled `cal.html` to match the other pages, using the Drift palette.
+- Favicon: calendar glyph only (no circle), green, fully transparent, same method as `news.html`. Embedded as a data URI so the file still works from disk.
+- Renamed to **planner**, with a "J." brand line above the heading.
+- Checked then: 29 UI checks and 8 worker tests passed.
+
+### Round 2: rebuild
+1. **Worker name.** All files point at `cal.jtradeats.workers.dev`. The old name `drift-cal` is gone from every file.
+2. **Consistency.** One type scale, one sans font plus one serif for display, colours only from variables, one shared tick circle for every "mark done" control.
+3. **Everything dated is an entry**, so it shows everywhere (section 4).
+4. **Look.** New line-art scenes, month-page flip, week view, and three new tabs (plan, habits, money).
+5. **Top bar.** The original Drift bar is back (serif wordmark, centred pill nav with the sliding highlight, year pill, icon buttons). It reads "J. planner" with no icon.
+
+## 4. What the planner does
+
+### Tabs (the pill nav, in order)
+| Tab | What it is |
+|---|---|
+| year | Hero scene, "today and up next" list, 365-day timeline with busy-day tint. Year mode switch. |
+| month | Month page in a book. Flips like a page (arrow buttons, ← / → keys, swipe, "turn page"). Month scene art and a theme line. |
+| plan | Day or week. Week can be by hours (time grid) or by days (7 cards). Day has the schedule, top 3 priorities, tasks, habits, routines. |
+| to do | List of tasks and reminders with dates, filters, tick to complete. |
+| habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
+| money | "Left to spend" hero, spent per month, budgets, bills, money in, spending list. |
+| goal | Goals with a hero scene (sun and hiker with %). Goal actions link to the calendar. |
+| vision | Vision board. |
+
+The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
+
+### Entries and ticking done
+- Entry types include event, task, reminder, goal action, routine, and two new ones: **bill** (has an amount, gold) and **income** (has an amount, jade).
+- Task, reminder, goal action, bill and income can be ticked done. For a bill, done means paid. For income, done means received.
+- The same tick circle is used on month, plan, to do, the year "today" list and money. Ticking in one place updates all of them.
+
+### Several things on the same day
+- **Year:** each day is tinted by how busy it is. Each month shows at most 4 bars, then "+N more · show all". One-day items are narrow symbols. Bills and income stay hidden until picked in the legend.
+- **Month:** up to 3 chips per day, then a clickable "+N more" that opens that day's full list. On phones it shows colour dots; tap the day for a tickable list.
+- **Week by hours:** overlapping events are packed side by side. All-day items sit in a sticky row at the top.
+- **Plan grid:** drag a block to move it, drag the edge to resize (15-minute steps, mouse only). Click an empty slot to add an entry with that time filled in. Repeating entries change time only when dragged.
+
+### Habits, routines, money (new data)
+- `habits`, `habitLog` (done days per habit), `routines`, `routineLog` (ticks per week or day), `txns` (spending), `budgets` (per category), `prio` (top three priorities per date).
+- Weeks start on Sunday.
+- Money: left = received − spent − still due. Paid bills count as spent.
+
+### Storage and sync
+- Saved to the browser first (`drift_planner_v1`). Sync to the worker is optional and merges three ways, so edits on two devices do not overwrite each other. New data types merge the same way (tested).
+- Backup export and restore includes all the new data.
+- Internal names kept on purpose so old keys, cloud copies and calendar feed links keep working: storage key `drift_planner_v1`, routes `/drift/*`, sync keys starting `DRIFT-`, tables `drift_*`.
+
+## 5. Colour palette
+
+Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep ocean, jade green, burgundy, dusty rose, champagne gold. Light mode is parchment, dark mode is deep ocean green.
+
+### Foundation
+| Role | Light | Dark |
+|---|---|---|
+| Background | `#F4EFE5` | `#112A27` |
+| Surface | `#FFFCF6` | `#18332F` |
+| Surface 2 | `#EAE5D9` | `#1B3732` |
+| Elevated | `#FFFFFF` | `#25423A` |
+| Text | `#263D35` | `#F1E9DC` |
+| Text 2 | `#788078` | `#A8B9AD` |
+| Text 3 (muted) | `#A5A79D` | `#7E9589` |
+| Border | `#DDD9CE` | `#30483F` |
+| Border strong | `#C7CEC2` | `#466257` |
+| Ocean (structure) | `#21443D` | `#112A27` |
+| Overlay | `rgba(23,38,34,.55)` | `rgba(7,22,21,.66)` |
+
+### Accents (pop = icons and dots, highlight = soft background, shade = pressed, text = readable on highlight)
+| Accent | Light pop / highlight / shade / text | Dark pop / highlight / shade / text | Used for |
+|---|---|---|---|
+| Jade | `#0D897B` / `#DCEDE5` / `#075E55` / `#315B49` | `#69D4C4` / `#19463F` / `#9ADFD0` / `#C5EEE4` | Brand, buttons, active nav, goals, income |
+| Burgundy | `#A34F68` / `#F1DEE4` / `#713247` / `#793B50` | `#C77F98` / `#4A303C` / `#E5A2B3` / `#F0C6D1` | Important personal items, special events |
+| Rose | `#C77F91` / `#F5E5E9` / `#934F64` / `#874B60` | `#E5A2B3` / `#4B303B` / `#F0C1CE` / `#F2DCE2` | Relationships, lifestyle |
+| Coral | `#E98778` / `#F8E5DF` / `#B85A4C` / `#9D4D42` | `#F09A89` / `#4B3028` / `#FFB6A5` / `#FFD0C5` | Urgent, priority |
+| Gold | `#C69B4D` / `#F3E9D3` / `#92702E` / `#866322` | `#E9C77F` / `#594A2E` / `#F4DDA5` / `#F5E6BF` | Milestones, bills (used sparingly) |
+| Blue | `#648BA7` / `#E1EAF0` / `#3D617C` / `#405E76` | `#91BEDB` / `#263F4D` / `#B5D6E9` / `#D0E5F0` | Calendar, appointments |
+| Lavender | `#927DB8` / `#ECE7F3` / `#68548B` / `#64517F` | `#BBA5E0` / `#382D4A` / `#D2C2ED` / `#E2D7F2` | Ideas, creative, notes |
+| Sage | `#77966A` / `#E7EDDF` / `#4D6845` / `#506844` | `#A7CB8C` / `#33442C` / `#C3DDAA` / `#D5E8C6` | Habits, routines, wellbeing |
+
+### Semantic
+| | Light | Dark |
+|---|---|---|
+| Success | `#27846A` | `#78C9A4` |
+| Warning | `#B67B26` | `#E8BD70` |
+| Danger | `#B95C50` | `#F08E83` |
+| Info | `#547C98` | `#91BEDB` |
+
+### Rules followed
+- Balance target from the palette file: about 60% neutral, 25% jade and ocean, 15% accents.
+- Category meanings are the same in light and dark.
+- Gold is for milestones and money only. Pastel highlight backgrounds always take the "text" shade, never pale text.
+- Colours outside the variables are deliberate only: the vision board paper (`--paper`), the full-screen dialog and the `#ffbf00` toggle.
+- Added to the palette file's values: `--paper` (`#FBF6EA` light, `#F3ECDD` dark) for the vision board, and `--pill-bg` / `--pill-tx` for the nav pill (ocean on light, cream on dark).
+
+### Type
+- Scale: 10 / 11 / 12 / 13 / 15 / 20 / 28 px (`--f2xs` to `--fxl`). No other sizes, except the 16px phone input (stops iOS zoom) and the vision-board `cqw` sizes.
+- Sans: system font stack (labels, UI). Serif: Iowan Old Style, Palatino, Georgia (display headings, month names, "J. planner"). `--mono` is just an alias of sans.
+- Radii 8px and 12px.
+
+### Art
+- White/ocean line art on the surface colour, colour follows the theme. Scenes: year/goal hero (contour mountains, sun on an orbit, hiker with %), 12 month scenes, day arc, sprout (habits), tide (money).
+- Motion respects "reduce motion".
+
+### Favicon
+- Calendar glyph only, flat green `#6FA888`, transparent background (corner alpha 0). PNG, not SVG, so browsers do not draw it on a white tile.
+- Embedded as a data URI in `cal.html`. `apple-touch-icon` is also embedded (home screen icon from the supplied image).
+- Theme colour meta: `#112A27` dark, `#F4EFE5` light.
+
+## 6. Tested
+
+- 8 worker tests (`node --test test/drift.test.mjs`): sync key rules, create / head / pull / old revision / feed, conflicts and pruning, feed token rotation and delete, oversize handling, subscription URL guard and `.ics` proxy, cal entry dispatch, standalone file matches module worker. All passed.
+- About 50 browser checks (headless Chrome, Playwright): title and header, all 8 tabs, dated to-do shows on month and week and ticks in sync, overlap packing, drag and undo, "+N more", month flip, year density and lane cap, habits, routines, bills, budget, theme, backup and restore, no page errors.
+- 10 merge and repair checks: habits, ticks, spending, budgets, routine ticks, bill amounts and priorities merge across two copies; remote deletes; bad data is repaired or dropped.
+- Sync client checked against a **mock** worker only: requests go only to `cal.jtradeats.workers.dev/drift/...`.
+- Screenshots reviewed, dark and light, desktop and phone.
+
+**Not tested:** the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
+
+## 7. Known limits and open items
+
+- Reminders only fire while the tab is open.
+- Grid drag is mouse only. On touch the grid scrolls.
+- Bills and income are hidden in the year timeline until chosen in the legend.
+- The file is still called `cal.html`, and internal names still start with `drift` (kept for old data and links).
+- Phone money card: stat labels sit slightly over the wave lines. Readable, not changed.
+- The reels do not show how the originals were built, so the layout of plan, habits and money is an interpretation of the screens, not a copy.
+- Not built: the "Reset" screen from the Life Planner reel (no separate reset flow yet). Other ideas: push notifications, touch drag.
+
+## 8. Files
+
+### 8.1 Repo root (pages)
+| File | Status | Notes |
+|---|---|---|
+| `cal.html` | **Rebuilt (this project)** | The planner. About 6,570 lines, one file, no external requests except the optional worker. |
+| `index.html`, `live.html`, `news.html` | Unchanged | Read only, for style and behaviour. `news.html` is the favicon reference. |
+
+### 8.2 `worker/` folder (shared with the dashboard)
+The folder holds two Workers that do not touch each other's code. They share one D1 database.
+
+| File | Belongs to | Status | Notes |
+|---|---|---|---|
+| `worker/src/cal.js` | Planner | Changed | Entry point for the `cal` Worker. Sends `/drift/*` to `driftRoute`. Replies 404 JSON otherwise. |
+| `worker/src/drift.js` | Planner | Changed | Sync, private calendar feed (`.ics`), and guarded `.ics` subscription proxy. |
+| `worker/cal-standalone.js` | Planner | Changed | `cal.js` + `drift.js` as one file, to paste into the Cloudflare dashboard editor. Generated, so edit `src/` first. |
+| `worker/wrangler.cal.toml` | Planner | Changed | Worker name is `cal`. Binds D1 as `DB`. |
+| `worker/README-cal.md` | Planner | Changed | Deploy steps (browser and terminal), routes, test command. |
+| `worker/test/drift.test.mjs` | Planner | Changed | 8 tests against a local SQLite stand-in for D1. |
+| `worker/src/index.js` | Dashboard | Not touched | Dashboard Worker entry. Named in the README; not opened here. |
+| `worker/wrangler.toml` | Dashboard | Not touched | Dashboard Worker config. Named in the README; not opened here. |
+
+### 8.3 What the two projects share
+- **Same D1 database** (`market-dashboard`), bound as `DB` in both configs. The planner only creates and uses tables starting with `drift_`: `drift_sync`, `drift_chunks`, `drift_revs`. Do not reuse that prefix for dashboard tables.
+- **Same repo and the same browser keys** for theme and layout (`wss_theme`, `wss_viewmode`).
+- **Different Workers and addresses:** dashboard Worker via `wrangler.toml`; planner Worker `cal` via `wrangler.cal.toml` (always pass `-c wrangler.cal.toml`, or you will deploy the dashboard config).
+- `keep_vars = true` is set, so variables added in the Cloudflare dashboard survive a deploy.
+- Deploy planner: from `worker/`, `npx wrangler deploy -c wrangler.cal.toml` (or paste `cal-standalone.js` in the editor and add the `DB` binding).
+- Quick check after deploy: open `https://cal.jtradeats.workers.dev/drift/sync?head=1`. Expect `{"error":"Add a valid Drift sync key to continue."}`. If it says "Sync storage is not set up", the `DB` binding is missing or misnamed.
+- The old `drift-cal` Worker, if it was ever deployed, can be deleted once `cal` answers that check. The data is in the same tables, so a device keeps its sync key.
+
+### 8.4 Routes (planner Worker)
+- `GET /drift/sync?head=1` quick head check (bearer key)
+- `GET /drift/sync` latest copy · `GET /drift/sync?rev=N` older copy for merging
+- `PUT /drift/sync` save a new revision
+- `POST /drift/sync/delete` delete the cloud copy
+- `POST /drift/feed/rotate` new calendar feed token
+- `GET /drift/calendar/<token>.ics` private read-only feed (calendar name "J. planner")
+- `GET /drift/ics?url=<https link>` guarded read-only proxy for subscribing to other calendars
+
+### 8.5 Favicon and previews
+| File | Notes |
+|---|---|
+| `favicon/planner-favicon-32.png` | 32×32, transparent, green. Tab icon (already embedded in `cal.html`). |
+| `favicon/planner-favicon-512.png` | 512×512 master. Re-export other sizes from this. |
+| `planner-preview-month.png`, `planner-preview-plan.png`, `planner-preview-habits.png` | Dark desktop screenshots. |
+| `cal-plan.md` | This file. |
+
+### 8.6 Source and test files used to build (not part of the repo)
+These lived in the build workspace only and were **not delivered**. `cal.html` is the built result of them. If you want to keep editing by pieces instead of editing the single file, ask for them to be packaged.
+- Build: `assemble.py`, `a_head.html`, `a_css2.css`, `b_consts.js`, `b_icon.js`, `c_art.js`, `d_render.js`, `e_init.js`, `f_model.js`, `g_views.js`, `h_views.js`.
+- Tests and previews: `seed.py` (sample data), `shot3.py` (screenshots), `func3.py` (browser checks), `sync.py` (mock worker), `cal_hook.html` (merge tests).
+- Inputs: the earlier `cal.html` ("Drift" version) and the files and zips listed in section 2.
+
+## 9. Housekeeping
+
+- Everything is stored in the browser. The page has no passwords, keys or tokens in it. The sync key is typed in by the user and stays in the browser.
+- The D1 database id in `wrangler.cal.toml` is not copied into this file. Keep it out of anything shared.
+- Keep work or customer data out of this planner. It is a personal tool, not a company system.
+- Before relying on it, get a human review and a basic security check of the worker (key handling, the `.ics` proxy guard, feed tokens).

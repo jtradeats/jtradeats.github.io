@@ -32,7 +32,7 @@ function makeD1() {
   };
 }
 
-const BASE = 'https://market-dashboard.jtradeats.workers.dev';
+const BASE = 'https://cal.jtradeats.workers.dev';
 const KEY = 'DRIFT-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH';
 const AUTH = { Authorization: `Bearer ${KEY}` };
 

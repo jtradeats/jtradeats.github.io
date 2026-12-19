@@ -1,4 +1,4 @@
-// Drift planner cloud sync + calendar feed + external .ics subscription proxy.
+// J. planner (cal.html) cloud sync + calendar feed + external .ics subscription proxy.
 //
 // Design goals:
 // - No account or email. A device creates a random 160-bit key. The key is the bearer secret;
@@ -50,7 +50,7 @@ const CORS = {
   'Access-Control-Expose-Headers': 'ETag, Last-Modified, X-Sync-Rev'
 };
 const JSON_HEADERS = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
-const UA = 'DriftPlanner/1.0 (calendar subscription refresh)';
+const UA = 'JPlanner/1.0 (calendar subscription refresh)';
 
 const readyBy = new WeakMap();
 const dbOf = env => (env && env.DB && typeof env.DB.prepare === 'function' ? env.DB : null);
@@ -125,7 +125,7 @@ function headOut(head, withPayload) {
 }
 
 function emptyCalendar() {
-  return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Drift Planner//EN\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:Drift Planner\r\nEND:VCALENDAR\r\n';
+  return 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//J. planner//EN\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:J. planner\r\nEND:VCALENDAR\r\n';
 }
 
 function etagMatches(header, etag) {
@@ -220,7 +220,7 @@ export async function driftRoute(req, env, ctx, url) {
       const headers = {
         ...CORS,
         'Content-Type': 'text/calendar; charset=utf-8',
-        'Content-Disposition': 'inline; filename="drift-calendar.ics"',
+        'Content-Disposition': 'inline; filename="planner-calendar.ics"',
         'Cache-Control': 'public, max-age=30, must-revalidate',
         ETag: etag,
         'Last-Modified': new Date(when || Date.now()).toUTCString()
