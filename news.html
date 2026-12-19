@@ -1153,7 +1153,7 @@ function fresh(it){
     if(age>OLD&&!shut)dim=true;
     tip.push((shut?'\u{1F319} last quote ':'as of ')+asOf(it.t));
   }else tip.push('source gives no timestamp');
-  if(it.rolledAt&&Date.now()-it.rolledAt<864e5){tip.push('contract rolled '+ago(Date.now()-it.rolledAt));tag=tag?'rolled '+tag:'rolled'}
+  if(it.rolledAt&&Date.now()-it.rolledAt<864e5){tip.push('contract rolled '+ago(Date.now()-it.rolledAt))}   /* (19 Dec) a roll shows on hover only, never as a tag on the tile */
   return {tag,dim,tip};
 }
 function paintStamp(msg){
@@ -2720,9 +2720,9 @@ function wkoPaint(b,d,bad){
   const fr=new Map(its.map(it=>[it,it.p!=null?fresh(it):{tag:'',dim:false,tip:[]}]));
   /* (19 Dec) The session state (closed, 9h, stale ...) and a roll are two different things. hideCommonTag compares ONLY the state, so a card where every tile is closed says it once in the header.
      A roll or a check flag belongs to one tile, so it always prints on that tile. They used to be one string ('rolled closed'): four rolled tiles then outvoted two plain 'closed' ones, and those two got the moon.
-     rolled: the Worker saw a contract change this week; adj: it also adjusted the week open, so the change is like for like */
+     a roll shows in the tooltip only (it.rolled: contract changed this week; it.adj: the Worker also adjusted the week open, so the change is like for like) */
   const hid=hideCommonTag(its.map(it=>fr.get(it).tag));   /* 18 Dec: no repeated 9h or <1m on every tile when the header already says it */
-  const mkOf=it=>it.rolled||it.adj?'rolled':it.flag?'check':'';
+  const mkOf=it=>it.flag?'check':'';   /* (19 Dec) no 'rolled' tag: the tooltip says so */
   const tile=it=>{
     const has=it.p!=null,f=fr.get(it);
     const ok=has&&!it.rolled&&it.open!=null&&it.c!=null,up=ok?(it.c>0?'up':it.c<0?'dn':''):'';
