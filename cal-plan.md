@@ -53,7 +53,7 @@ This file records what the planner is for, what was built, the design rules, and
 4. **Headings.** Card headings (`.plbl`) are now 13px semibold, the same size as the text under them, instead of 11px. Phone text inputs stay at 16px, because iPhones zoom the page when a smaller input is focused.
 5. **Top priorities** has no placeholder rows. A + button in the header adds one (up to three). The card is only a header when empty and grows as priorities are added. Clearing a priority removes it.
 6. **Habits** (plan, day) has no "no habits yet" line. It has a + button that opens the new-habit form. "all habits" shows once habits exist.
-7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. One currency applies to the whole planner. Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. Default is USD.
+7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. One currency applies to the whole planner. Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. The default was USD until round 5 (see below).
 
 ### Round 4: calendar colours (19 Dec 2026)
 - Each subscribed calendar has its own colour (the same eight palette colours as events). New subscriptions start with a colour no other calendar uses. Calendars from before this change get a distinct colour the first time the page opens.
@@ -61,6 +61,23 @@ This file records what the planner is for, what was built, the design rules, and
 - A coloured dot sits beside the calendar name, and an event's detail line now shows its calendar name instead of "subscribed".
 - Planner-made events still use their own type colours. Edits to an individual event's colour are not possible yet (subscribed events are read-only; see section 9).
 - Tested in jsdom (7 checks). Not tested on a device.
+
+### Round 5: currency default, subscribed-calendar updates, week-by-days on phones (19 Dec 2026)
+No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js` are as before), so nothing needs redeploying.
+1. **Currency default from the device.** A new planner starts in the currency of where the device is. Order: the device time zone (about 530 zones in a table in the page), then the region in the language settings (for example en-AU), then USD. No permission prompt, works offline. It is picked **once** and then kept, so amounts already entered are never relabelled just because the phone travels. Change it from the money tab; that choice is marked `currencyPinned`.
+   - Planner data saved before this change stored USD for everyone with nothing to say whether it was chosen. Unmarked USD is treated as the old default and replaced by the device currency the first time it loads. A currency other than USD is kept as it was. USD chosen on purpose from now on is kept.
+   - The money tab button shows the code with a note that it was set from the device until a currency is picked. A detected currency that is not in the built-in five (for example GBP) is listed in the picker.
+2. **Subscribed calendars did not follow deletes, moves and renames.** Causes found in the code and reproduced with a test feed:
+   - A moved or renamed single date of a repeating event arrives as a second event with the same UID. The page used the UID as the only key, so that one date overwrote the whole series (in the test the series was replaced by the single moved date).
+   - Deleted single dates (`EXDATE`) and cancelled events (`STATUS:CANCELLED`) were ignored, so they stayed on the calendar.
+   - A series that ends after N times (`COUNT`) repeated forever.
+   - Undo restored the calendar copy from before the last refresh, and the refresh then answered "not modified", so the old events stayed until the source changed again.
+   - Fixes: a moved or renamed date becomes its own one-off entry (uid `UID#original-date`) and the series skips the original date; entries can now carry `exdates` (dates a repeating entry skips); cancelled events are dropped; `COUNT` ends the series on its Nth date (when there is no `BYDAY`, or only one day); undo no longer touches subscribed events; "not modified" is trusted for 30 minutes at most (the whole file is read after that), and the refresh button and pull to refresh always read the whole file.
+   - Still depends on the source calendar: Google, Outlook and iCloud publish their feeds with their own delay, so a change made there can take a while to show in any subscribed copy.
+3. **Plan, week, "days" showed empty cards on phones.** The phone rule that hides event chips in the month grid (it shows dots there) used the same class as the week-by-days cards and the all-day row of the hours grid, so on phones the chips were present but hidden. The rule now applies to month cells only. Desktop was never affected.
+
+### Round 6: top of the page on phones (19 Dec 2026)
+- The sticky header was 90% see-through with a 12px blur, and the status-bar area above it is part of that header, so cards scrolling underneath showed blurred behind the clock. The header is now solid (`--bg`, no blur), and a fixed strip of the same colour covers the safe area at the very top (`body::before`). Checked for page errors in jsdom only; the look has to be confirmed on the phone.
 
 ## 4. What the planner does
 
@@ -178,11 +195,15 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 
 **Round 3 (jsdom, 21 checks):** currency formats for MYR, AUD, USD, SGD, JPY and a custom code; bad code rejected; money tab shows the currency button; priorities and habits cards have no placeholder text; + opens one input; adding, clearing and shrinking work. **Not tested on a device:** the safe-area header fix, pull to refresh, the 6px button gap and the new heading size (all need a real phone).
 
+**Round 5 (jsdom: 39 checks in the main suite, plus 13 detection runs, 5 week-view checks and 4 smoke checks, all passed):** currency detection in 13 cases (9 time zones, 4 language-only cases), migration of old data (unmarked USD, kept AUD, pinned USD), picker pins a choice, a fresh state counts as fresh, money format; a test feed with a repeating event (one date deleted, one moved and renamed, one cancelled), a cancelled event and a normal one: first apply, same feed again (no changes reported), then deletes, renames and a moved date reach the calendar, exdates survive the cache reload, the one-time `.ics` import handles the same feed; ETag is sent soon after a full read and not after a manual refresh, a pull to refresh, or 30 minutes; undo keeps the refreshed calendar and still restores an unsubscribed one; every tab renders on desktop and phone layout; week-by-days chips are not matched by the phone rule. The same feed through the previous `cal.html` shows the bug (cancelled event still there, series replaced by the moved date). jsdom has no layout, so the phone result was checked by selector, not by pixels.
+
 **Not tested:** the cache patch in a real browser (Chrome, Safari, Firefox, phone), IndexedDB quota or eviction on a real device, two tabs open at once, the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
 
 ## 7. Known limits and open items
 
 - Reminders only fire while the tab is open.
+- **Subscribed calendar parsing:** repeating events with several weekdays (`BYDAY=MO,WE`) still show only on the start weekday. Times written in UTC (ending in `Z`, which Google feeds use) are shown at the UTC clock time and are not converted to the device time zone; the page reads the flag but does not use it. Time zone names (`TZID`) are not converted either. `RANGE=THISANDFUTURE` edits are not handled.
+- Round 5 changes were tested in jsdom only, not on a phone, not against a live calendar feed, and not through the live worker.
 - Grid drag is mouse only. On touch the grid scrolls.
 - Bills and income are hidden in the year timeline until chosen in the legend.
 - The file is still called `cal.html`, and internal names still start with `drift` (kept for old data and links).
@@ -251,6 +272,7 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest builds on it. Order below is the suggested build order.
 
 **Editing subscribed events (local only, never written back to the source calendar)**
+(Round 5 note: subscribed entries can now carry `exdates`, and a moved or renamed single date is its own entry with uid `UID#original-date`. The override layer below should key on those uids and treat `exdates` as part of the upstream state.)
 1. **Override layer.** A small map keyed by `subId | uid | original date`, holding only the changed fields, applied when drawing. Refreshes keep updating the base event and the override stays on top.
    - Delete: a hidden flag (a "tombstone"). Undo already exists.
    - Edit date and time, name and location: store only what changed, plus a hash of the upstream event at edit time. Show a "changed upstream" badge if the source later changes. "Reset to original" removes the override.
@@ -284,7 +306,7 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 
 ## 10. Naming rule
 
-Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. New files created from now on start with `cal` (for example `cal-overrides.js`), so the planner and the dashboard/news Worker never pick up each other's files. Every file that belongs to the planner is listed in section 8; add new ones there.
+Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. **Every Worker file for the planner must have `cal` in its name** (confirmed 19 Dec 2026), for example `cal-alert.js` or `cal-overrides.js`, so the planner and the news Worker never pull each other's files. Use `cal-` with the hyphen: the news Worker already has `fvcal.js` and a `POLL_CAL` job, and `cal-` cannot be mistaken for those. The one existing planner Worker file without it is `src/drift.js` (imported only by `cal.js`; the news Worker's `index.js` does not import it). Renaming it to `cal-drift.js` would also mean changing the import in `cal.js`, the test import, `README-cal.md` and regenerating `cal-standalone.js`; not done unless asked. Every file that belongs to the planner is listed in section 8; add new ones there.
 
 ## 11. Housekeeping
 

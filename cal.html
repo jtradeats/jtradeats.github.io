@@ -592,7 +592,7 @@ html.mobile .mday{min-height:58px;padding:3px 2px}
 html.mobile .mcw span{padding:6px 2px;text-align:center}
 html.mobile .mday-top{justify-content:center}
 html.mobile .madd{display:none}
-html.mobile .mchip{display:none}
+html.mobile .mday .mchip{display:none}
 html.mobile .mmore{display:none}
 html.mobile .mdots{display:flex;justify-content:center}
 html.mobile .mtop{grid-template-columns:1fr}
@@ -938,6 +938,9 @@ html.mobile .tgb .tge .tm{display:none}
 :root{--btn-gap:6px}
 html{overscroll-behavior-y:contain}
 .topwrap{padding-top:env(safe-area-inset-top,0px)}
+/* round 6: the status-bar area and header are solid (no translucency or blur), so scrolled cards never show blurred behind the clock */
+.topwrap{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:61;pointer-events:none}
 .button-row,.copy-row,.ch,.modal-foot,.modal-foot .right,.topbaracts,html.mobile .topbaracts{gap:var(--btn-gap)}
 .yearpill{margin-right:0}
 html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
@@ -1263,7 +1266,39 @@ function ymLabel(ym) {
 /* ---------- Money ---------- */
 const CUR_BASE = ['MYR', 'AUD', 'USD', 'SGD', 'JPY'];
 const CUR_SYM = {MYR:'RM', AUD:'A$', SGD:'S$', USD:'$', JPY:'¥'};
-function curCode() { try { const c = state && state.currency; return /^[A-Z]{3}$/.test(c) ? c : 'USD'; } catch (e) { return 'USD'; } }
+/* Default currency comes from where the device is: its time zone first (works offline and asks for no permission),
+   then the region in its language settings, then USD. It is picked once for a new planner and then kept, so amounts
+   already entered are never relabelled just because the device travels. Change it from the money tab. */
+const CUR_TZ = {AED:'Asia/Dubai',AFN:'Asia/Kabul',ALL:'Europe/Tirane',AMD:'Asia/Yerevan',ANG:'America/Curacao America/Lower_Princes',AOA:'Africa/Luanda',ARS:'America/Argentina/Buenos_Aires America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Argentina/Cordoba America/Argentina/Jujuy America/Argentina/La_Rioja America/Argentina/Mendoza America/Argentina/Rio_Gallegos America/Argentina/Salta America/Argentina/San_Juan America/Argentina/San_Luis America/Argentina/Tucuman America/Argentina/Ushuaia America/Buenos_Aires America/Catamarca America/Cordoba America/Jujuy America/Mendoza America/Rosario',AUD:'Antarctica/Macquarie Australia/ACT Australia/Adelaide Australia/Brisbane Australia/Broken_Hill Australia/Canberra Australia/Currie Australia/Darwin Australia/Eucla Australia/Hobart Australia/LHI Australia/Lindeman Australia/Lord_Howe Australia/Melbourne Australia/NSW Australia/North Australia/Perth Australia/Queensland Australia/South Australia/Sydney Australia/Tasmania Australia/Victoria Australia/West Australia/Yancowinna Indian/Christmas Indian/Cocos Pacific/Enderbury Pacific/Funafuti Pacific/Kanton Pacific/Kiritimati Pacific/Nauru Pacific/Norfolk Pacific/Tarawa',AWG:'America/Aruba',AZN:'Asia/Baku',BAM:'Europe/Sarajevo',BBD:'America/Barbados',BDT:'Asia/Dacca Asia/Dhaka',BHD:'Asia/Bahrain',BIF:'Africa/Bujumbura',BMD:'Atlantic/Bermuda',BND:'Asia/Brunei',BOB:'America/La_Paz',BRL:'America/Araguaina America/Bahia America/Belem America/Boa_Vista America/Campo_Grande America/Cuiaba America/Eirunepe America/Fortaleza America/Maceio America/Manaus America/Noronha America/Porto_Acre America/Porto_Velho America/Recife America/Rio_Branco America/Santarem America/Sao_Paulo Brazil/Acre Brazil/DeNoronha Brazil/East Brazil/West',BSD:'America/Nassau',BTN:'Asia/Thimbu Asia/Thimphu',BWP:'Africa/Gaborone',BYN:'Europe/Minsk',BZD:'America/Belize',CAD:'America/Atikokan America/Blanc-Sablon America/Cambridge_Bay America/Coral_Harbour America/Creston America/Dawson America/Dawson_Creek America/Edmonton America/Fort_Nelson America/Glace_Bay America/Goose_Bay America/Halifax America/Inuvik America/Iqaluit America/Moncton America/Montreal America/Nipigon America/Pangnirtung America/Rainy_River America/Rankin_Inlet America/Regina America/Resolute America/St_Johns America/Swift_Current America/Thunder_Bay America/Toronto America/Vancouver America/Whitehorse America/Winnipeg America/Yellowknife Canada/Atlantic Canada/Central Canada/Eastern Canada/Mountain Canada/Newfoundland Canada/Pacific Canada/Saskatchewan Canada/Yukon',CDF:'Africa/Kinshasa Africa/Lubumbashi',CHF:'Europe/Vaduz Europe/Zurich',CLP:'America/Coyhaique America/Punta_Arenas America/Santiago Chile/Continental Chile/EasterIsland Pacific/Easter',CNY:'Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Kashgar Asia/Shanghai Asia/Urumqi PRC',COP:'America/Bogota',CRC:'America/Costa_Rica',CUP:'America/Havana Cuba',CVE:'Atlantic/Cape_Verde',CZK:'Europe/Prague',DJF:'Africa/Djibouti',DKK:'America/Danmarkshavn America/Godthab America/Nuuk America/Scoresbysund America/Thule Atlantic/Faeroe Atlantic/Faroe Europe/Copenhagen',DOP:'America/Santo_Domingo',DZD:'Africa/Algiers',EGP:'Africa/Cairo Egypt',ERN:'Africa/Asmara Africa/Asmera',ETB:'Africa/Addis_Ababa',EUR:'Africa/Ceuta America/Cayenne America/Guadeloupe America/Marigot America/Martinique America/Miquelon America/St_Barthelemy Asia/Famagusta Asia/Nicosia Atlantic/Azores Atlantic/Canary Atlantic/Madeira Eire Europe/Amsterdam Europe/Andorra Europe/Athens Europe/Berlin Europe/Bratislava Europe/Brussels Europe/Busingen Europe/Dublin Europe/Helsinki Europe/Lisbon Europe/Ljubljana Europe/Luxembourg Europe/Madrid Europe/Malta Europe/Mariehamn Europe/Monaco Europe/Nicosia Europe/Paris Europe/Podgorica Europe/Riga Europe/Rome Europe/San_Marino Europe/Sofia Europe/Tallinn Europe/Vatican Europe/Vienna Europe/Vilnius Europe/Zagreb Indian/Kerguelen Indian/Mayotte Indian/Reunion Portugal',FJD:'Pacific/Fiji',FKP:'Atlantic/Stanley',GBP:'Atlantic/South_Georgia Europe/Belfast Europe/Guernsey Europe/Isle_of_Man Europe/Jersey Europe/London GB GB-Eire',GEL:'Asia/Tbilisi',GHS:'Africa/Accra',GIP:'Europe/Gibraltar',GMD:'Africa/Banjul',GNF:'Africa/Conakry',GTQ:'America/Guatemala',GYD:'America/Guyana',HKD:'Asia/Hong_Kong Hongkong',HNL:'America/Tegucigalpa',HTG:'America/Port-au-Prince',HUF:'Europe/Budapest',IDR:'Asia/Jakarta Asia/Jayapura Asia/Makassar Asia/Pontianak Asia/Ujung_Pandang',ILS:'Asia/Gaza Asia/Hebron Asia/Jerusalem Asia/Tel_Aviv Israel',INR:'Asia/Calcutta Asia/Kolkata',IQD:'Asia/Baghdad',IRR:'Asia/Tehran Iran',ISK:'Atlantic/Reykjavik Iceland',JMD:'America/Jamaica Jamaica',JOD:'Asia/Amman',JPY:'Asia/Tokyo Japan',KES:'Africa/Nairobi',KGS:'Asia/Bishkek',KHR:'Asia/Phnom_Penh',KMF:'Indian/Comoro',KPW:'Asia/Pyongyang',KRW:'Asia/Seoul ROK',KWD:'Asia/Kuwait',KYD:'America/Cayman',KZT:'Asia/Almaty Asia/Aqtau Asia/Aqtobe Asia/Atyrau Asia/Oral Asia/Qostanay Asia/Qyzylorda',LAK:'Asia/Vientiane',LBP:'Asia/Beirut',LKR:'Asia/Colombo',LRD:'Africa/Monrovia',LSL:'Africa/Maseru',LYD:'Africa/Tripoli Libya',MAD:'Africa/Casablanca Africa/El_Aaiun',MDL:'Europe/Chisinau Europe/Tiraspol',MGA:'Indian/Antananarivo',MKD:'Europe/Skopje',MMK:'Asia/Rangoon Asia/Yangon',MNT:'Asia/Choibalsan Asia/Hovd Asia/Ulaanbaatar Asia/Ulan_Bator',MOP:'Asia/Macao Asia/Macau',MRU:'Africa/Nouakchott',MUR:'Indian/Mauritius',MVR:'Indian/Maldives',MWK:'Africa/Blantyre',MXN:'America/Bahia_Banderas America/Cancun America/Chihuahua America/Ciudad_Juarez America/Ensenada America/Hermosillo America/Matamoros America/Mazatlan America/Merida America/Mexico_City America/Monterrey America/Ojinaga America/Santa_Isabel America/Tijuana Mexico/BajaNorte Mexico/BajaSur Mexico/General',MYR:'Asia/Kuala_Lumpur Asia/Kuching',MZN:'Africa/Maputo',NAD:'Africa/Windhoek',NGN:'Africa/Lagos',NIO:'America/Managua',NOK:'Arctic/Longyearbyen Atlantic/Jan_Mayen Europe/Oslo',NPR:'Asia/Kathmandu Asia/Katmandu',NZD:'NZ NZ-CHAT Pacific/Auckland Pacific/Chatham Pacific/Fakaofo Pacific/Niue Pacific/Pitcairn Pacific/Rarotonga',OMR:'Asia/Muscat',PEN:'America/Lima',PGK:'Pacific/Bougainville Pacific/Port_Moresby',PHP:'Asia/Manila',PKR:'Asia/Karachi',PLN:'Europe/Warsaw Poland',PYG:'America/Asuncion',QAR:'Asia/Qatar',RON:'Europe/Bucharest',RSD:'Europe/Belgrade',RUB:'Asia/Anadyr Asia/Barnaul Asia/Chita Asia/Irkutsk Asia/Kamchatka Asia/Khandyga Asia/Krasnoyarsk Asia/Magadan Asia/Novokuznetsk Asia/Novosibirsk Asia/Omsk Asia/Sakhalin Asia/Srednekolymsk Asia/Tomsk Asia/Ust-Nera Asia/Vladivostok Asia/Yakutsk Asia/Yekaterinburg Europe/Astrakhan Europe/Kaliningrad Europe/Kirov Europe/Moscow Europe/Samara Europe/Saratov Europe/Ulyanovsk Europe/Volgograd W-SU',RWF:'Africa/Kigali',SAR:'Asia/Riyadh',SBD:'Pacific/Guadalcanal',SCR:'Indian/Mahe',SDG:'Africa/Khartoum',SEK:'Europe/Stockholm',SGD:'Asia/Singapore Singapore',SHP:'Atlantic/St_Helena',SLE:'Africa/Freetown',SOS:'Africa/Mogadishu',SRD:'America/Paramaribo',SSP:'Africa/Juba',STN:'Africa/Sao_Tome',SYP:'Asia/Damascus',SZL:'Africa/Mbabane',THB:'Asia/Bangkok',TJS:'Asia/Dushanbe',TMT:'Asia/Ashgabat Asia/Ashkhabad',TND:'Africa/Tunis',TOP:'Pacific/Tongatapu',TRY:'Asia/Istanbul Europe/Istanbul Turkey',TTD:'America/Port_of_Spain',TWD:'Asia/Taipei ROC',TZS:'Africa/Dar_es_Salaam',UAH:'Europe/Kiev Europe/Kyiv Europe/Simferopol Europe/Uzhgorod Europe/Zaporozhye',UGX:'Africa/Kampala',USD:'America/Adak America/Anchorage America/Atka America/Boise America/Chicago America/Denver America/Detroit America/El_Salvador America/Fort_Wayne America/Grand_Turk America/Guayaquil America/Indiana/Indianapolis America/Indiana/Knox America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Tell_City America/Indiana/Vevay America/Indiana/Vincennes America/Indiana/Winamac America/Indianapolis America/Juneau America/Kentucky/Louisville America/Kentucky/Monticello America/Knox_IN America/Kralendijk America/Los_Angeles America/Louisville America/Menominee America/Metlakatla America/New_York America/Nome America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem America/Panama America/Phoenix America/Puerto_Rico America/Shiprock America/Sitka America/St_Thomas America/Tortola America/Virgin America/Yakutat Asia/Dili Indian/Chagos Kwajalein Navajo Pacific/Chuuk Pacific/Galapagos Pacific/Guam Pacific/Honolulu Pacific/Johnston Pacific/Kosrae Pacific/Kwajalein Pacific/Majuro Pacific/Midway Pacific/Pago_Pago Pacific/Palau Pacific/Pohnpei Pacific/Ponape Pacific/Saipan Pacific/Samoa Pacific/Truk Pacific/Wake Pacific/Yap US/Alaska US/Aleutian US/Arizona US/Central US/East-Indiana US/Eastern US/Hawaii US/Indiana-Starke US/Michigan US/Mountain US/Pacific US/Samoa',UYU:'America/Montevideo',UZS:'Asia/Samarkand Asia/Tashkent',VES:'America/Caracas',VND:'Asia/Ho_Chi_Minh Asia/Saigon',VUV:'Pacific/Efate',WST:'Pacific/Apia',XAF:'Africa/Bangui Africa/Brazzaville Africa/Douala Africa/Libreville Africa/Malabo Africa/Ndjamena',XCD:'America/Anguilla America/Antigua America/Dominica America/Grenada America/Montserrat America/St_Kitts America/St_Lucia America/St_Vincent',XOF:'Africa/Abidjan Africa/Bamako Africa/Bissau Africa/Dakar Africa/Lome Africa/Niamey Africa/Ouagadougou Africa/Porto-Novo Africa/Timbuktu',XPF:'Pacific/Gambier Pacific/Marquesas Pacific/Noumea Pacific/Tahiti Pacific/Wallis',YER:'Asia/Aden',ZAR:'Africa/Johannesburg',ZMW:'Africa/Lusaka',ZWG:'Africa/Harare'};
+const CUR_REGION = {AED:'AE',AFN:'AF',ALL:'AL',AMD:'AM',ANG:'CW SX',AOA:'AO',ARS:'AR',AUD:'AU CX CC NF KI NR TV HM',AWG:'AW',AZN:'AZ',BAM:'BA',BBD:'BB',BDT:'BD',BHD:'BH',BIF:'BI',BMD:'BM',BND:'BN',BOB:'BO',BRL:'BR',BSD:'BS',BTN:'BT',BWP:'BW',BYN:'BY',BZD:'BZ',CAD:'CA',CDF:'CD',CHF:'CH LI',CLP:'CL',CNY:'CN',COP:'CO',CRC:'CR',CUP:'CU',CVE:'CV',CZK:'CZ',DJF:'DJ',DKK:'DK GL FO',DOP:'DO',DZD:'DZ',EGP:'EG',ERN:'ER',ETB:'ET',EUR:'AD AT AX BE BG BL CY DE EE ES FI FR GF GP GR HR IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT',FJD:'FJ',FKP:'FK',GBP:'GB GG IM JE GS',GEL:'GE',GHS:'GH',GIP:'GI',GMD:'GM',GNF:'GN',GTQ:'GT',GYD:'GY',HKD:'HK',HNL:'HN',HTG:'HT',HUF:'HU',IDR:'ID',ILS:'IL PS',INR:'IN',IQD:'IQ',IRR:'IR',ISK:'IS',JMD:'JM',JOD:'JO',JPY:'JP',KES:'KE',KGS:'KG',KHR:'KH',KMF:'KM',KPW:'KP',KRW:'KR',KWD:'KW',KYD:'KY',KZT:'KZ',LAK:'LA',LBP:'LB',LKR:'LK',LRD:'LR',LSL:'LS',LYD:'LY',MAD:'EH MA',MDL:'MD',MGA:'MG',MKD:'MK',MMK:'MM',MNT:'MN',MOP:'MO',MRU:'MR',MUR:'MU',MVR:'MV',MWK:'MW',MXN:'MX',MYR:'MY',MZN:'MZ',NAD:'NA',NGN:'NG',NIO:'NI',NOK:'NO SJ BV',NPR:'NP',NZD:'NZ CK NU TK PN',OMR:'OM',PEN:'PE',PGK:'PG',PHP:'PH',PKR:'PK',PLN:'PL',PYG:'PY',QAR:'QA',RON:'RO',RSD:'RS',RUB:'RU',RWF:'RW',SAR:'SA',SBD:'SB',SCR:'SC',SDG:'SD',SEK:'SE',SGD:'SG',SHP:'SH',SLE:'SL',SOS:'SO',SRD:'SR',SSP:'SS',STN:'ST',SYP:'SY',SZL:'SZ',THB:'TH',TJS:'TJ',TMT:'TM',TND:'TN',TOP:'TO',TRY:'TR',TTD:'TT',TWD:'TW',TZS:'TZ',UAH:'UA',UGX:'UG',USD:'US AS GU MP PR UM VI EC SV PA TL FM MH PW TC VG BQ IO',UYU:'UY',UZS:'UZ',VES:'VE',VND:'VN',VUV:'VU',WST:'WS',XAF:'CF CG CM GA GQ TD',XCD:'AG AI DM GD KN LC MS VC',XOF:'BF BJ CI GW ML NE SN TG',XPF:'NC PF WF',YER:'YE',ZAR:'ZA',ZMW:'ZM',ZWG:'ZW'};
+let curGuess = '', curTzMap = null;
+function detectCurrency() {
+  if (curGuess) return curGuess;
+  let found = '';
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz) {
+      if (!curTzMap) { curTzMap = {}; Object.keys(CUR_TZ).forEach(c => CUR_TZ[c].split(' ').forEach(z => { curTzMap[z] = c; })); }
+      found = curTzMap[tz] || '';
+    }
+  } catch (e) {}
+  if (!found) {
+    try {
+      const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      for (const l of langs) {
+        const reg = String(l).split(/[-_]/).slice(1).find(x => /^[A-Za-z]{2}$/.test(x));
+        if (!reg) continue;
+        const R = reg.toUpperCase();
+        const c = Object.keys(CUR_REGION).find(k => (' ' + CUR_REGION[k] + ' ').indexOf(' ' + R + ' ') >= 0);
+        if (c) { found = c; break; }
+      }
+    } catch (e) {}
+  }
+  if (found) { try { new Intl.NumberFormat('en', {style:'currency', currency:found}); } catch (e) { found = ''; } }
+  curGuess = found || 'USD';
+  return curGuess;
+}
+function curCode() { try { const c = state && state.currency; return /^[A-Z]{3}$/.test(c) ? c : detectCurrency(); } catch (e) { return 'USD'; } }
 function curSym(c) {
   c = c || curCode();
   if (CUR_SYM[c] != null) return CUR_SYM[c];
@@ -1347,7 +1382,7 @@ function defaultPlan(year) {
 }
 function newState(year) {
   const y = year || DEFAULT_YEAR;
-  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:'USD', currencies:[]};
+  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
 }
 function ensureYear(year) {
   const key = String(year);
@@ -1421,6 +1456,13 @@ function reattachSubs(st, subEntries) {
     used.add(e.id); st.entries.push(e);
   });
   return st;
+}
+// Undo must not put a subscribed calendar back to an older copy than its last refresh (the refresh would then say "not modified" and never fix it).
+function keepLiveSubs(restored, live) {
+  const valid = new Set((restored.subscriptions || []).map(x => x.id));
+  const liveSubs = (live.entries || []).filter(e => isSubEntry(e) && valid.has(e.subId));
+  const liveIds = new Set(liveSubs.map(e => e.subId));
+  restored.entries = restored.entries.filter(e => !(isSubEntry(e) && liveIds.has(e.subId))).concat(liveSubs);
 }
 function subsNeedingFetch() {
   const have = new Set(state.entries.filter(isSubEntry).map(e => e.subId));
@@ -1621,6 +1663,7 @@ function undo() {
   const item = undoStack.pop();
   const current = deepCopy(state);
   state = item.state;
+  keepLiveSubs(state, current);
   if (!persist(current)) {
     state = current;
     undoStack.push(item);
@@ -1967,6 +2010,7 @@ function occurrenceListForEntry(e, rangeStart, rangeEnd) {
   const interval = Math.max(1, Math.round(rec.interval || 1));
   const push = (date) => {
     if (date > rangeEnd || date > limit) return false;
+    if (e.exdates && e.exdates.length && e.exdates.indexOf(date) >= 0) return true;   // this date was deleted or moved in the source calendar
     const end = addDays(date, dur);
     if (end >= rangeStart) out.push({entryId:e.id, entry:e, date, end, key:e.id + '@' + date, recurring:true});
     return true;
@@ -2154,7 +2198,8 @@ function normalizeEntry(raw) {
   let source = raw.source === 'ics' ? 'ics' : (raw.source === 'ics-sub' ? 'ics-sub' : '');
   const subId = source === 'ics-sub' && typeof raw.subId === 'string' ? raw.subId.slice(0, 80) : '';
   const doneOn = Array.isArray(raw.doneOn) ? Array.from(new Set(raw.doneOn.filter(isDateStr))).sort().slice(0, 1500) : [];
-  return {
+  const exdates = Array.isArray(raw.exdates) ? Array.from(new Set(raw.exdates.filter(isDateStr))).sort().slice(0, 1500) : [];
+  return Object.assign({
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim().slice(0, 90) : uid('e'),
     title: strOr(raw.title, 'Untitled', 200).trim() || 'Untitled',
     type,
@@ -2174,7 +2219,7 @@ function normalizeEntry(raw) {
     source,
     subId,
     uid: typeof raw.uid === 'string' ? raw.uid.slice(0, 220) : ''
-  };
+  }, exdates.length ? {exdates} : {});
 }
 function normalizePlan(raw, year) {
   const fallback = defaultPlan(year);
@@ -2285,7 +2330,7 @@ function normalizeSubscriptions(raw) {
 }
 function normalizeState(raw) {
   const year = clamp(Math.round(finiteOr(raw.year, DEFAULT_YEAR)), MIN_YEAR, MAX_YEAR);
-  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:'USD', currencies:[]};
+  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
   const usedIds = new Set();
   raw.entries.forEach(r => {
     const e = normalizeEntry(r);
@@ -2321,7 +2366,10 @@ function normalizeState(raw) {
   out.txns = normalizeTxns(raw.txns);
   out.budgets = normalizeBudgets(raw.budgets);
   out.prio = normalizePrio(raw.prio);
-  out.currency = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : 'USD';
+  // Before the device default existed, USD was stored for everyone and nothing recorded whether it was chosen. Unmarked USD counts as that old default.
+  const rawCur = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : '';
+  out.currency = rawCur && !(rawCur === 'USD' && raw.currencyPinned === undefined) ? rawCur : detectCurrency();
+  out.currencyPinned = raw.currencyPinned === true;
   out.currencies = Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c) && CUR_BASE.indexOf(c) < 0))).slice(0, 12);
   return out;
 }
@@ -2444,6 +2492,7 @@ function parseICS(text) {
     const rawKey = line.slice(0, idx);
     const key = rawKey.split(';')[0].toUpperCase();
     const val = line.slice(idx + 1);
+    if (key === 'EXDATE') { (cur._ex || (cur._ex = [])).push(val); return; }
     if (!(key in cur)) cur[key] = {value:val, params:rawKey};
   });
   return events;
@@ -2475,6 +2524,10 @@ function parseICSRows(text, allowEmpty) {
     }
     const summary = unescapeICS(ev.SUMMARY && ev.SUMMARY.value) || 'Calendar event';
     const location = unescapeICS(ev.LOCATION && ev.LOCATION.value).slice(0, 180);
+    const cancelled = String(ev.STATUS && ev.STATUS.value || '').trim().toUpperCase() === 'CANCELLED';
+    const ridRaw = ev['RECURRENCE-ID'] ? parseICSDate(ev['RECURRENCE-ID'].value) : null;
+    const exdates = [];
+    (ev._ex || []).forEach(v => String(v).split(',').forEach(x => { const d = parseICSDate(x); if (d && exdates.indexOf(d.date) < 0) exdates.push(d.date); }));
     const uidRaw = ev.UID ? String(ev.UID.value).trim() : `${summary}|${st.date}|${st.time}|${end}`;
     let rrule = {freq:'none', interval:1, until:''};
     if (ev.RRULE && ev.RRULE.value) {
@@ -2483,17 +2536,36 @@ function parseICSRows(text, allowEmpty) {
       const freqMap = {WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly'};
       if (freqMap[parts.FREQ]) {
         const u = parts.UNTIL ? /^(\d{4})(\d{2})(\d{2})/.exec(parts.UNTIL) : null;
-        const until = u && isDateStr(`${u[1]}-${u[2]}-${u[3]}`) ? `${u[1]}-${u[2]}-${u[3]}` : '';
-        rrule = {freq:freqMap[parts.FREQ], interval:clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52), until:until >= st.date ? until : ''};
+        let until = u && isDateStr(`${u[1]}-${u[2]}-${u[3]}`) ? `${u[1]}-${u[2]}-${u[3]}` : '';
+        const interval = clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52);
+        const count = Math.round(finiteOr(parts.COUNT, 0));
+        if (!until && count >= 1 && count <= 2000 && (!parts.BYDAY || parts.BYDAY.split(',').length === 1)) {
+          // a series that stops after N times ends on its Nth date instead of repeating forever
+          until = parts.FREQ === 'WEEKLY' ? addDays(st.date, (count - 1) * 7 * interval) : addMonths(st.date, (count - 1) * interval * (parts.FREQ === 'YEARLY' ? 12 : 1));
+        }
+        rrule = {freq:freqMap[parts.FREQ], interval, until:until >= st.date ? until : ''};
       }
     }
-    parsed.push({summary, location, st, end, endTime, rrule, uidRaw});
+    parsed.push({summary, location, st, end, endTime, rrule, uidRaw, baseUid:uidRaw, rid:ridRaw ? ridRaw.date : '', cancelled, exdates});
   });
-  if (!parsed.length) {
+  // A moved or renamed single date of a repeating event comes as its own VEVENT (same UID plus RECURRENCE-ID).
+  // It becomes a one-off entry, and the original date is skipped on the series. A deleted date is an EXDATE or a cancelled VEVENT.
+  const masters = new Map();
+  parsed.forEach(p => { if (!p.rid && !masters.has(p.baseUid)) masters.set(p.baseUid, p); });
+  parsed.forEach(p => {
+    if (!p.rid) return;
+    const m = masters.get(p.baseUid);
+    if (m && m.exdates.indexOf(p.rid) < 0) m.exdates.push(p.rid);
+    p.uidRaw = p.baseUid.slice(0, 190) + '#' + p.rid;
+    p.rrule = {freq:'none', interval:1, until:''};
+  });
+  parsed.forEach(p => p.exdates.sort());
+  const rows = parsed.filter(p => !p.cancelled);
+  if (!rows.length) {
     if (allowEmpty) return [];
     throw new Error('The calendar file has no usable event dates.');
   }
-  return parsed;
+  return rows;
 }
 function importICS(text) {
   const parsed = parseICSRows(text, false);
@@ -2506,6 +2578,7 @@ function importICS(text) {
       existing.startTime = p.st.time; existing.endTime = p.endTime;
       existing.location = p.location;
       existing.recurrence = p.rrule;
+      if (p.exdates.length) existing.exdates = p.exdates.slice(); else delete existing.exdates;
       updated.push(existing.id);
     } else {
       const type = icsTypeFor(p.summary);
@@ -2516,7 +2589,8 @@ function importICS(text) {
         startTime:p.st.time, endTime:p.endTime, location:p.location,
         notes:'Imported from a calendar file. Re-import the file to update it.',
         color:TYPES[type].color, goalAction:false, done:false, doneOn:[],
-        recurrence:p.rrule, source:'ics', subId:'', uid:p.uidRaw.slice(0, 220)
+        recurrence:p.rrule, source:'ics', subId:'', uid:p.uidRaw.slice(0, 220),
+        ...(p.exdates.length ? {exdates:p.exdates.slice()} : {})
       });
       added.push(id);
     }
@@ -3983,7 +4057,7 @@ function renderMoney() {
   const moneyIn = mm.income.map(o => billRow(o)).join('') + mm.txIn.map(t => txnRow(t)).join('');
   const spendList = mm.txOut.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(t => txnRow(t)).join('');
   const first = dateOf(year, m, 1), addDate = isCur ? today : first;
-  root.innerHTML = `<div class="curbar"><button type="button" class="btn btn-sm" data-action="currency-pick" data-tt="change currency">${curCode()} · change</button></div>` + hero + `<div class="mgrid2">
+  root.innerHTML = `<div class="curbar"><button type="button" class="btn btn-sm" data-action="currency-pick" data-tt="${state.currencyPinned ? 'change currency' : 'set from this device’s location, tap to change'}">${curCode()} · change</button></div>` + hero + `<div class="mgrid2">
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">includes bills you ticked as paid</span></div>${bars}<div style="height:10px"></div></section>
       <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()}</span><button type="button" class="btn btn-sm" data-action="budget-edit">${icon('pencil')} set budget</button></div>${budgetCard}</section>
@@ -6153,9 +6227,14 @@ function applySubscriptionRows(sub, rows) {
     seen.add(uidRaw);
     const existing = state.entries.find(e => e.source === 'ics-sub' && e.subId === sub.id && e.uid === uidRaw);
     if (existing) {
-      const fields = {title:p.summary.slice(0, 200), start:p.st.date, end:p.end, startTime:p.st.time, endTime:p.endTime, location:p.location, recurrence:p.rrule};
+      const fields = {title:p.summary.slice(0, 200), start:p.st.date, end:p.end, startTime:p.st.time, endTime:p.endTime, location:p.location, recurrence:p.rrule, exdates:p.exdates.slice()};
       let changed = false;
-      Object.keys(fields).forEach(k => { if (JSON.stringify(existing[k]) !== JSON.stringify(fields[k])) { existing[k] = fields[k]; changed = true; } });
+      Object.keys(fields).forEach(k => {
+        const had = k === 'exdates' ? (existing.exdates || []) : existing[k];
+        if (JSON.stringify(had) === JSON.stringify(fields[k])) return;
+        if (k === 'exdates' && !fields[k].length) delete existing.exdates; else existing[k] = fields[k];
+        changed = true;
+      });
       if (changed) updated++;
     } else {
       let id = 'sub-' + hashText(sub.id + '|' + uidRaw);
@@ -6166,7 +6245,8 @@ function applySubscriptionRows(sub, rows) {
         startTime:p.st.time, endTime:p.endTime, location:p.location,
         notes:`From subscribed calendar “${sub.name}”. Read-only refresh.`,
         color:sub.color || TYPES[type].color, goalAction:false, done:false, doneOn:[],
-        recurrence:p.rrule, source:'ics-sub', subId:sub.id, uid:uidRaw
+        recurrence:p.rrule, source:'ics-sub', subId:sub.id, uid:uidRaw,
+        ...(p.exdates.length ? {exdates:p.exdates.slice()} : {})
       });
       added++;
     }
@@ -6184,6 +6264,8 @@ async function fetchOneSubscription(sub, force) {
   const st = subStatus[sub.id] || (subStatus[sub.id] = {});
   const headers = {};
   if (!force && !state.entries.some(e => isSubEntry(e) && e.subId === sub.id)) force = true;   // cache empty or cleared: always fetch the full file
+  // Some calendar servers keep answering "not modified" after events were deleted or moved, so the whole file is read at least every 30 minutes.
+  if (!force && !(st.fullAt && Date.now() - Date.parse(st.fullAt) < 30 * 60 * 1000)) force = true;
   if (st.etag && !force) headers['X-ICS-ETag'] = st.etag;
   if (st.lastModified && !force) headers['X-ICS-Modified'] = st.lastModified;
   const res = await fetchWithTimeout(`${SYNC_BASE}/drift/ics?url=${encodeURIComponent(sub.url)}`, {headers, cache:'no-store'}, 18000);
@@ -6200,7 +6282,7 @@ async function fetchOneSubscription(sub, force) {
   const rows = parseICSRows(text, true);
   const result = applySubscriptionRows(sub, rows);
   if (!result) throw new Error('Browser storage is full. The calendar could not be saved.');
-  st.lastFetchAt = new Date().toISOString(); st.lastError = '';
+  st.lastFetchAt = new Date().toISOString(); st.lastError = ''; st.fullAt = st.lastFetchAt;
   if (res.headers.get('ETag')) st.etag = res.headers.get('ETag');
   if (res.headers.get('Last-Modified')) st.lastModified = res.headers.get('Last-Modified');
   saveSubStatus();
@@ -6223,7 +6305,7 @@ async function refreshSubscriptions(opts) {
   for (const sub of targets) {
     const st = subStatus[sub.id] || (subStatus[sub.id] = {});
     try {
-      const r = await fetchOneSubscription(sub, !!o.force);
+      const r = await fetchOneSubscription(sub, !!(o.force || o.manual));
       added += r.added || 0; updated += r.updated || 0; removed += r.removed || 0;
     } catch (e) {
       failed++;
@@ -6695,10 +6777,11 @@ function prioCardHTML(ds, pr) {
 }
 function openCurrencyModal() {
   const cur = curCode(), list = CUR_BASE.concat((state.currencies || []).filter(c => CUR_BASE.indexOf(c) < 0));
+  if (list.indexOf(detectCurrency()) < 0) list.push(detectCurrency());
   if (list.indexOf(cur) < 0) list.push(cur);
   const body = `<form id="currencyForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="curlist" role="radiogroup" aria-label="Currency">${list.map(c => `<label class="curopt"><input type="radio" name="cur" value="${c}"${c === cur ? ' checked' : ''}><span><b>${c}</b> ${esc(curName(c))}</span><span class="curs">${esc(curSym(c).trim())}</span></label>`).join('')}</div>
-    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div><div class="hint">Use the 3-letter code. Amounts are shown in the chosen currency. Nothing is converted.</div></div>
+    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div><div class="hint">Use the 3-letter code. Amounts are shown in the chosen currency. Nothing is converted.${state.currencyPinned ? '' : ' Started from this device’s location.'}</div></div>
   </div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Use currency</button></div></div></form>`;
   openModal(modalShell({title:'Currency', body}));
 }
@@ -6706,7 +6789,7 @@ function submitCurrencyForm(form) {
   const pick = form.querySelector('input[name="cur"]:checked');
   if (!pick) { closeModal(); return; }
   const c = pick.value;
-  if (commit('Change currency', () => { state.currency = c; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
+  if (commit('Change currency', () => { state.currency = c; state.currencyPinned = true; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
 }
 function addCurrencyFromForm(form) {
   const code = String(form && form.elements.add.value || '').trim().toUpperCase();
@@ -6716,7 +6799,7 @@ function addCurrencyFromForm(form) {
     const l = (state.currencies || []).filter(x => x !== code);
     if (CUR_BASE.indexOf(code) < 0) l.push(code);
     if (l.length > 12) throw new Error('You can add up to 12 extra currencies.');
-    state.currencies = l; state.currency = code;
+    state.currencies = l; state.currency = code; state.currencyPinned = true;
   });
   if (ok) { closeModal(); toast('Money now shows in ' + code + '.'); }
 }
@@ -6763,7 +6846,7 @@ function initPullToRefresh() {
     try {
       const jobs = [];
       if (!offline && syncMeta && syncMeta.key) jobs.push(syncNow({auto:true}));
-      if (!offline && (state.subscriptions || []).length) jobs.push(refreshSubscriptions({manual:false}));
+      if (!offline && (state.subscriptions || []).length) jobs.push(refreshSubscriptions({manual:false, force:true}));
       await Promise.allSettled(jobs);
       renderAll();
     } catch (e) {}
