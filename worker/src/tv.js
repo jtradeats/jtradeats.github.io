@@ -178,6 +178,19 @@ export function tvOverlay(it, tv, now, quote) {
   return o;
 }
 
+// (19 Dec) The start of the current trading week: the latest Sunday 18:00 ET (CME reopen) at or before ts, in ms, or null. No holiday calendar needed.
+function weekStart(ts) {
+  const p = etParts(ts);
+  let day = Date.UTC(p.y, p.mo - 1, p.d) - p.dow * 864e5;
+  if (p.dow === 0 && p.h < 18) day -= 7 * 864e5;
+  return etToMs(new Date(day).toISOString().slice(0, 10) + 'T18:00');
+}
+// A push older than TV_STALE_MS is normal when the futures are shut (the alert fires on new bars, so it stops at the close: weekends, holidays, early closes)
+// and abnormal when the alert has failed. Either way its week open is still this week's, and it is the only back-adjusted one: weekly.js voids the open of a
+// rolled future, so falling back to it shows "n/a, contract changed" until the next push. So tvWeekly keeps using a stale push for as long as it is from the
+// current trading week. The tile is marked live:false and carries the push's own time, so the page tags its age, dims it, and the card header says
+// "last quotes" (market shut) or "TradingView feed stopped" (market open).
+
 // Lays the pushed price and the pushed week open over the /weekly card. `body` is the route's JSON string; `map` is weekly label -> tape label
 // (from symbols.json "roll"). The push is used only when it is fresh and not delayed. Per item:
 //  - price and week open both pushed: both replace weekly.js's. The pushed week open is back-adjusted for contract changes (ticker.modify in
@@ -189,7 +202,9 @@ export function tvOverlay(it, tv, now, quote) {
 //    keep a delayed Yahoo price as well).
 //  - anything else is left exactly as weekly.js produced it.
 export function tvWeekly(body, tv, now, map) {
-  if (!tv || !tv.q || now - tv.f > TV_STALE_MS || tv.lag > TV_MAX_LAG_MS) return body;
+  if (!tv || !tv.q || tv.lag > TV_MAX_LAG_MS) return body;
+  const live = now - tv.f <= TV_STALE_MS;   // false: the last push of this trading week, held (see sameWeek)
+  if (!live) { const ws = weekStart(now); if (ws == null || tv.f < ws) return body; }   // a push from before the latest Sunday reopen is last week's: weekly.js starts the new week
   let j;
   try { j = JSON.parse(body); } catch (e) { return body; }
   if (!j || !Array.isArray(j.items)) return body;
@@ -201,12 +216,12 @@ export function tvWeekly(body, tv, now, map) {
       if (!it.rolled) return it;   // not rolled: weekly.js's open and the Yahoo price belong together, leave the tile alone
       const { late, flag, stale, unv, why, ...base } = it;
       hit++;
-      return { ...base, p: +q[0].toFixed(4), t: tv.ts, f: tv.f, src: 'tv', live: true, lag_ms: tv.lag };
+      return { ...base, p: +q[0].toFixed(4), t: tv.ts, f: tv.f, src: 'tv', live, lag_ms: tv.lag };
     }
     const { late, flag, was, rolled, rollAt, stale, unv, why, ...base } = it;
     const c = +(q[0] - w[0]).toFixed(4), pc = +((q[0] - w[0]) / w[0] * 100).toFixed(3);
     hit++;
-    const out = { ...base, p: +q[0].toFixed(4), open: w[0], ot: w[1], c, pc, t: tv.ts, f: tv.f, src: 'tv', live: true, lag_ms: tv.lag };
+    const out = { ...base, p: +q[0].toFixed(4), open: w[0], ot: w[1], c, pc, t: tv.ts, f: tv.f, src: 'tv', live, lag_ms: tv.lag };
     if (rolled) out.adj = rollAt || true;
     return out;
   });
