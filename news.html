@@ -2718,12 +2718,15 @@ function secPaint(b,d,bad){
 function wkoPaint(b,d,bad){
   const its=d.items||[];
   const fr=new Map(its.map(it=>[it,it.p!=null?fresh(it):{tag:'',dim:false,tip:[]}]));
-  const tgOf=(it,f)=>it.rolled?'rolled':it.adj?('rolled '+f.tag).trim():it.flag?'check':f.tag;   /* adj: the Worker adjusted the week open for a contract change, so the change is like for like */
-  const hid=hideCommonTag(its.map(it=>tgOf(it,fr.get(it))));   /* 18 Dec: no repeated 9h or <1m on every tile when the header already says it */
+  /* (19 Dec) The session state (closed, 9h, stale ...) and a roll are two different things. hideCommonTag compares ONLY the state, so a card where every tile is closed says it once in the header.
+     A roll or a check flag belongs to one tile, so it always prints on that tile. They used to be one string ('rolled closed'): four rolled tiles then outvoted two plain 'closed' ones, and those two got the moon.
+     rolled: the Worker saw a contract change this week; adj: it also adjusted the week open, so the change is like for like */
+  const hid=hideCommonTag(its.map(it=>fr.get(it).tag));   /* 18 Dec: no repeated 9h or <1m on every tile when the header already says it */
+  const mkOf=it=>it.rolled||it.adj?'rolled':it.flag?'check':'';
   const tile=it=>{
     const has=it.p!=null,f=fr.get(it);
     const ok=has&&!it.rolled&&it.open!=null&&it.c!=null,up=ok?(it.c>0?'up':it.c<0?'dn':''):'';
-    const tag=tgOf(it,f);
+    const mk=mkOf(it);
     const chg=ok?sg(it.c)+fmt(Math.abs(it.c),2)+' ('+sg(it.pc)+fmt(Math.abs(it.pc),2)+'%)':it.rolled?'n/a, contract changed':'\u00a0';
     const tip=[it.name,
       it.open!=null&&it.ot?'week open '+fmt(it.open,2)+' at '+new Date(it.ot).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'}):'',
@@ -2732,7 +2735,7 @@ function wkoPaint(b,d,bad){
       it.adj?'open adjusted for the contract change'+(it.adj>1?' '+ago(Date.now()-it.adj):'')+', so the change compares the same contract':'',
       it.flag?'check: '+it.flag:''].concat(f.tip).filter(Boolean).join(' \u00b7 ');
     const cls='ti'+(f.dim?' old':'')+(it.stale?' stale':'');
-    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+(hid.has(tag)?'':tagHtml(tag))+'</span></div>'
+    return '<div class="'+cls+'"'+(tip?' data-tt="'+esc(tip)+'"':'')+'><div class="l"><span>'+esc(it.label)+'</span><span class="a">'+[mk?esc(mk):'',hid.has(f.tag)?'':tagHtml(f.tag)].filter(Boolean).join(' ')+'</span></div>'
       +'<div class="p">'+(has?fmt(it.p,2):'\u2014')+'</div><div class="c '+up+'">'+chg+'</div><div class="o">open '+(it.open!=null?fmt(it.open,2):'n/a')+'</div></div>';
   };
   const down=(d.items||[]).filter(i=>i.c!=null&&i.c<0&&!i.rolled).length,upn=(d.items||[]).filter(i=>i.c!=null&&i.c>0&&!i.rolled).length,half=(d.items||[]).length/2;
