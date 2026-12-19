@@ -55,6 +55,13 @@ This file records what the planner is for, what was built, the design rules, and
 6. **Habits** (plan, day) has no "no habits yet" line. It has a + button that opens the new-habit form. "all habits" shows once habits exist.
 7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. One currency applies to the whole planner. Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. Default is USD.
 
+### Round 4: calendar colours (19 Dec 2026)
+- Each subscribed calendar has its own colour (the same eight palette colours as events). New subscriptions start with a colour no other calendar uses. Calendars from before this change get a distinct colour the first time the page opens.
+- Change it in the sync and calendar dialog: a row of swatches under each calendar. Every event from that calendar changes at once, and it syncs to other devices.
+- A coloured dot sits beside the calendar name, and an event's detail line now shows its calendar name instead of "subscribed".
+- Planner-made events still use their own type colours. Edits to an individual event's colour are not possible yet (subscribed events are read-only; see section 9).
+- Tested in jsdom (7 checks). Not tested on a device.
+
 ## 4. What the planner does
 
 ### Tabs (the pill nav, in order)

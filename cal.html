@@ -955,6 +955,11 @@ html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
 .ptr.ready i{border-top-color:var(--jade)}
 .ptr.spin i{animation:ptrspin .7s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+
+.swatch{width:22px;height:22px;border-radius:50%;background:var(--ec);border:2px solid var(--surface);box-shadow:0 0 0 .5px var(--bdm);padding:0;cursor:pointer}
+.swatch.on{box-shadow:0 0 0 1.5px var(--t)}
+.sub-colors{display:flex;flex-wrap:wrap;gap:var(--btn-gap);margin-top:8px}
+.subdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ec);margin-right:6px;vertical-align:baseline}
 </style>
 </head>
 <body>
@@ -2274,7 +2279,7 @@ function normalizeSubscriptions(raw) {
     while (used.has(id)) id = uid('s');
     used.add(id);
     let name = strOr(sub.name, '', 80).trim() || 'Calendar';
-    out.push({id, name, url});
+    out.push({id, name, url, color: COLOR_NAMES.indexOf(sub.color) >= 0 ? sub.color : ''});
   });
   return out.slice(0, 20);
 }
@@ -2882,7 +2887,7 @@ function agendaItemHTML(o, opts) {
     meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : ''));
   }
   if (e.location) meta.push(e.location);
-  if (e.source === 'ics-sub') meta.push('subscribed');
+  if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
   const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}">
     <span class="chk">${completable ? ckBtn(o) : `<span class="dot" aria-hidden="true"></span>`}</span>
@@ -5307,6 +5312,7 @@ function handleActionClick(ev) {
     case 'sub-refresh': refreshSubscriptions({manual:true, forceId:el.dataset.id}); break;
     case 'subs-refresh-all': refreshSubscriptions({manual:true}); break;
     case 'sub-remove': removeSubscription(el.dataset.id); break;
+    case 'sub-color': setSubColor(el.dataset.id, el.dataset.color); break;
     case 'jump-month': jumpToMonth(Number(el.dataset.month)); break;
     case 'open-day': {
       const ds = el.dataset.date;
@@ -5953,6 +5959,7 @@ function applyMergedState(next, opts) {
     const keepSubs = state.entries.filter(isSubEntry);
     state = normalizeState(next);
     reattachSubs(state, keepSubs);
+    ensureSubColors();
     ensureYear(state.year);
     const real = new Date();
     if (state.year === real.getFullYear()) ui.month = real.getMonth();
@@ -6158,7 +6165,7 @@ function applySubscriptionRows(sub, rows) {
         id, title:p.summary.slice(0, 200), type, start:p.st.date, end:p.end,
         startTime:p.st.time, endTime:p.endTime, location:p.location,
         notes:`From subscribed calendar “${sub.name}”. Read-only refresh.`,
-        color:TYPES[type].color, goalAction:false, done:false, doneOn:[],
+        color:sub.color || TYPES[type].color, goalAction:false, done:false, doneOn:[],
         recurrence:p.rrule, source:'ics-sub', subId:sub.id, uid:uidRaw
       });
       added++;
@@ -6320,6 +6327,25 @@ function feedSectionHtml() {
     <div class="button-row" style="margin-top:9px"><button class="btn btn-sm" type="button" data-action="sync-feed-rotate">Reset feed link</button></div>
     <p class="small muted" style="margin-top:8px">Keep the link private: anyone with it can read the feed. The feed includes events, tasks, routines and milestones made in the planner. Subscribed external calendars stay read-only in the planner and are not re-published. Calendar times use floating local time.</p>`;
 }
+/* ---------- Calendar colours ---------- */
+function nextSubColor() {
+  const used = new Set((state.subscriptions || []).map(s => s.color).filter(Boolean));
+  return COLOR_NAMES.find(c => !used.has(c)) || COLOR_NAMES[(state.subscriptions || []).length % COLOR_NAMES.length];
+}
+function applySubColors() {
+  const col = new Map((state.subscriptions || []).filter(s => s.color).map(s => [s.id, s.color]));
+  state.entries.forEach(e => { if (isSubEntry(e) && col.has(e.subId) && e.color !== col.get(e.subId)) e.color = col.get(e.subId); });
+}
+function ensureSubColors() {   // calendars made before colours existed get a distinct one
+  (state.subscriptions || []).forEach(s => { if (!s.color) s.color = nextSubColor(); });
+  applySubColors();
+}
+function setSubColor(id, color) {
+  if (COLOR_NAMES.indexOf(color) < 0) return;
+  const sub = (state.subscriptions || []).find(s => s.id === id);
+  if (!sub || sub.color === color) return;
+  if (commit('Change calendar colour', () => { sub.color = color; applySubColors(); })) renderSyncModalAll();
+}
 function subsListHtml() {
   const subs = state.subscriptions || [];
   if (!subs.length) return '<p class="small muted" style="margin-top:8px">No subscribed calendars yet.</p>';
@@ -6330,8 +6356,9 @@ function subsListHtml() {
     if (st.lastError) statusBits.push(st.lastError);
     const status = statusBits.length ? statusBits.join(' · ') : 'Not checked yet';
     return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
-      <div class="sub-info"><b>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
+      <div class="sub-info"><b><i class="subdot c-${esc(sub.color || 'blue')}"></i>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
       <div class="sub-actions"><button class="btn btn-sm" type="button" data-action="sub-refresh" data-id="${esc(sub.id)}">Refresh</button><button class="btn btn-sm btn-ghost" type="button" data-action="sub-remove" data-id="${esc(sub.id)}">Remove</button></div>
+      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}</div>
     </div>`;
   }).join('') + '</div>';
 }
@@ -6547,7 +6574,7 @@ async function addSubscriptionFromForm() {
   let finalName = name.slice(0, 80);
   if (!finalName) { try { finalName = new URL(url).host.replace(/^www\./, ''); } catch (e) { finalName = 'Calendar'; } }
   const id = uid('s');
-  const ok = commit('Subscribe to calendar', () => { if (!Array.isArray(state.subscriptions)) state.subscriptions = []; state.subscriptions.push({id, name:finalName, url}); });
+  const ok = commit('Subscribe to calendar', () => { if (!Array.isArray(state.subscriptions)) state.subscriptions = []; state.subscriptions.push({id, name:finalName, url, color:nextSubColor()}); });
   if (!ok) return;
   if (nameEl) nameEl.value = ''; if (urlEl) urlEl.value = '';
   const err = $('#subError'); if (err) { err.textContent = ''; err.classList.remove('show'); }
@@ -6841,6 +6868,7 @@ function boot(loaded) {
   // open on the real current year when it is planned for, otherwise the saved year
   const real = new Date();
   if (real.getFullYear() >= MIN_YEAR && real.getFullYear() <= MAX_YEAR && state.years[String(real.getFullYear())]) state.year = real.getFullYear();
+  ensureSubColors();
   ensureYear(state.year);
   ui.month = (state.year === real.getFullYear()) ? real.getMonth() : 0;
   ui.view = 'year';
