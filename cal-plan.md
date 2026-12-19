@@ -81,6 +81,13 @@ The original page had four tabs (year, month, goal, vision). Plan, to do (as its
 ### Storage and sync
 - Saved to the browser first (`drift_planner_v1`). Sync to the worker is optional and merges three ways, so edits on two devices do not overwrite each other. New data types merge the same way (tested).
 - Backup export and restore includes all the new data.
+- **Subscribed-calendar cache (IndexedDB).** Events from subscribed `.ics` links are no longer saved in localStorage or sent in the cloud sync payload. They live in IndexedDB (database `drift_planner_cache_v1`, store `subs`, one record per subscription) and are loaded into memory at start-up, so every view reads them exactly as before. localStorage keeps only your own data, the subscription links and the sub status. Each device refetches subscribed events itself. The pre-restore safety copy also leaves them out. A normal backup export still includes them.
+  - Old data moves over by itself: the first load after this change copies subscribed events from localStorage into IndexedDB, and only after that write is confirmed does localStorage stop holding them.
+  - If IndexedDB is unavailable or too slow to open (1.5 s), the page falls back to the old behaviour for that session (`subCache.mode = 'ls'`) and nothing is lost.
+  - A refresh that only changes the cache no longer triggers a cloud sync, because the saved copy did not change.
+  - If the cache is empty but a remembered ETag exists, the refresh ignores the ETag and fetches the full file instead of accepting a 304.
+  - A calendar added on another device arrives through sync as a link only. This device then fetches its events itself.
+  - The footer reads `local copy N KB · N calendar events cached`.
 - Internal names kept on purpose so old keys, cloud copies and calendar feed links keep working: storage key `drift_planner_v1`, routes `/drift/*`, sync keys starting `DRIFT-`, tables `drift_*`.
 
 ## 5. Colour palette
@@ -151,7 +158,9 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Sync client checked against a **mock** worker only: requests go only to `cal.jtradeats.workers.dev/drift/...`.
 - Screenshots reviewed, dark and light, desktop and phone.
 
-**Not tested:** the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
+**IndexedDB cache patch (jsdom with a fake IndexedDB, 37 checks, all passed):** fresh start; migration of an old localStorage copy; reload from the cache; edits, refresh, unsubscribe and undo keep the cache in step; fallback when IndexedDB is missing; sync payload carries no subscribed events; an old cloud copy that still carries them does not pull them in; refetch when the cache is empty but an ETag is remembered; restore keeps cached calendars and the safety copy leaves them out; 12,000 events (4.8 MB as the old format) leave a 3 KB localStorage copy.
+
+**Not tested:** the cache patch in a real browser (Chrome, Safari, Firefox, phone), IndexedDB quota or eviction on a real device, two tabs open at once, the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
 
 ## 7. Known limits and open items
 
@@ -159,6 +168,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Grid drag is mouse only. On touch the grid scrolls.
 - Bills and income are hidden in the year timeline until chosen in the legend.
 - The file is still called `cal.html`, and internal names still start with `drift` (kept for old data and links).
+- **Cache patch limits:** subscribed events still sit in the undo snapshots and in `deepCopy(state)` on every edit, so very large calendars cost memory and time per edit (not a storage problem). Two tabs open together each keep their own copy of the cache and the last write wins. If IndexedDB writes fail, a toast says so and the calendars refetch next time. Backup export still includes subscribed events, so a large subscription makes a large backup file. Browsers can evict IndexedDB under disk pressure; the page then refetches.
 - Phone money card: stat labels sit slightly over the wave lines. Readable, not changed.
 - The reels do not show how the originals were built, so the layout of plan, habits and money is an interpretation of the screens, not a copy.
 - Not built: the "Reset" screen from the Life Planner reel (no separate reset flow yet). Other ideas: push notifications, touch drag.
@@ -168,7 +178,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 ### 8.1 Repo root (pages)
 | File | Status | Notes |
 |---|---|---|
-| `cal.html` | **Rebuilt (this project)** | The planner. About 6,570 lines, one file, no external requests except the optional worker. |
+| `cal.html` | **Rebuilt (this project)** | The planner. About 6,700 lines, one file, no external requests except the optional worker. Includes the IndexedDB subscription cache (section 4). |
 | `index.html`, `live.html`, `news.html` | Unchanged | Read only, for style and behaviour. `news.html` is the favicon reference. |
 
 ### 8.2 `worker/` folder (shared with the dashboard)
@@ -210,6 +220,7 @@ The folder holds two Workers that do not touch each other's code. They share one
 | `favicon/planner-favicon-512.png` | 512×512 master. Re-export other sizes from this. |
 | `planner-preview-month.png`, `planner-preview-plan.png`, `planner-preview-habits.png` | Dark desktop screenshots. |
 | `cal-plan.md` | This file. |
+| `cal-idb.patch` | The IndexedDB cache change as a diff against the previous `cal.html` (about 170 changed lines). Already applied in the current `cal.html`; kept for review. |
 
 ### 8.6 Source and test files used to build (not part of the repo)
 These lived in the build workspace only and were **not delivered**. `cal.html` is the built result of them. If you want to keep editing by pieces instead of editing the single file, ask for them to be packaged.
@@ -217,7 +228,43 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 - Tests and previews: `seed.py` (sample data), `shot3.py` (screenshots), `func3.py` (browser checks), `sync.py` (mock worker), `cal_hook.html` (merge tests).
 - Inputs: the earlier `cal.html` ("Drift" version) and the files and zips listed in section 2.
 
-## 9. Housekeeping
+## 9. Parked (planned, not built)
+
+Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest builds on it. Order below is the suggested build order.
+
+**Editing subscribed events (local only, never written back to the source calendar)**
+1. **Override layer.** A small map keyed by `subId | uid | original date`, holding only the changed fields, applied when drawing. Refreshes keep updating the base event and the override stays on top.
+   - Delete: a hidden flag (a "tombstone"). Undo already exists.
+   - Edit date and time, name and location: store only what changed, plus a hash of the upstream event at edit time. Show a "changed upstream" badge if the source later changes. "Reset to original" removes the override.
+   - Repeating events: first version covers "this occurrence" (delete, rename, location, time of day, move one date). Whole-series edits and moving a series start come later.
+   - Orphaned overrides (the source dropped or renamed the event) are kept for about 30 days, then removed.
+   - Overrides are tiny, so they live in localStorage and go in the sync payload.
+2. **"Copy to my planner".** Turns a subscribed event into a normal local entry and hides the original. Escape hatch for anything the override layer cannot do.
+3. **Local-only extras** on subscribed events: notes, done tick, colour or type, reminders.
+4. **Merged read path.** Before step 1, audit every place that reads `state.entries` directly, so overrides apply everywhere (month, plan, year, to do, reminders, feed).
+
+**Creating events**
+- Creating already works and makes a normal planner entry. It does not belong to the subscribed calendar and the source never sees it.
+- Open question: an optional tag so a new entry takes a subscribed calendar's colour and filter group. Still local only.
+- Open question: whether edited subscribed events should appear in the planner's own outgoing feed (default: no).
+
+**Other ways to get calendar data (decide later)**
+- One-time `.ics` import (already built). Check first how re-importing treats edited events before relying on it.
+- Two-way sync for one calendar you own: CalDAV (iCloud, Fastmail, Nextcloud; app password) or the Google Calendar API (OAuth, token kept on the worker). Microsoft Graph for Outlook (work accounts often block it). Only worth it for a specific calendar you must edit at the source.
+- Planner feed subscribed from Google or Apple Calendar: already available, one way, planner to phone.
+
+**Cache follow-ups**
+- Keep subscribed events out of the undo snapshots and out of `deepCopy(state)`.
+- Cross-tab handling for the cache.
+- Optional `navigator.storage.persist()` to protect the cache from eviction (Firefox shows a prompt).
+- Show cache size separately from the localStorage meter.
+- If it ever matters: move all persistence to IndexedDB (a bigger refactor, because `persist()` is synchronous with rollback).
+
+## 10. Naming rule
+
+Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. New files created from now on start with `cal` (for example `cal-overrides.js`), so the planner and the dashboard/news Worker never pick up each other's files. Every file that belongs to the planner is listed in section 8; add new ones there.
+
+## 11. Housekeeping
 
 - Everything is stored in the browser. The page has no passwords, keys or tokens in it. The sync key is typed in by the user and stays in the browser.
 - The D1 database id in `wrangler.cal.toml` is not copied into this file. Keep it out of anything shared.

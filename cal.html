@@ -992,6 +992,8 @@ const DEFAULT_YEAR = 2027;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
 const QUOTA_GUIDE = 5 * 1024 * 1024;
+const SUBCACHE_DB = 'drift_planner_cache_v1';   // IndexedDB: subscribed-calendar events (refetchable, kept out of localStorage and sync)
+const SUBCACHE_STORE = 'subs';
 const UNDO_LIMIT = 24;
 const BOARD_W = 1000, BOARD_H = 700;
 
@@ -1346,8 +1348,137 @@ let suppressClickUntil = 0;
 let saveTimer = null;
 
 function storageBytes(obj) {
-  try { return new Blob([JSON.stringify(obj || state)]).size; }
-  catch (e) { return JSON.stringify(obj || state).length * 2; }
+  const src = persistable(obj || state);
+  try { return new Blob([JSON.stringify(src)]).size; }
+  catch (e) { return JSON.stringify(src).length * 2; }
+}
+
+/* ---------- Subscribed-calendar cache (IndexedDB) ----------
+   Events from subscribed .ics links are refetchable, so they do not belong in the 5 MB localStorage copy
+   or in the cloud sync payload. They stay in state.entries in memory (every view reads them as before),
+   are saved to IndexedDB, and are stripped from localStorage, sync, and the pre-restore safety copy.
+   If IndexedDB is unavailable the planner falls back to the old behaviour (mode 'ls'): nothing is lost. */
+const subCache = {mode:'ls', db:null, last:new Map(), timer:null, chain:Promise.resolve(), warned:false};
+function isSubEntry(e) { return !!e && e.source === 'ics-sub' && typeof e.subId === 'string' && !!e.subId; }
+function stripSubs(st) {
+  if (!st || !Array.isArray(st.entries)) return st;
+  return Object.assign({}, st, {entries: st.entries.filter(e => !isSubEntry(e))});
+}
+function persistable(st) { return subCache.mode === 'idb' ? stripSubs(st) : st; }
+function reattachSubs(st, subEntries) {
+  if (!st || !Array.isArray(st.entries) || !subEntries || !subEntries.length) return st;
+  const valid = new Set((st.subscriptions || []).map(s => s.id));
+  const have = new Set(st.entries.filter(isSubEntry).map(e => e.subId));
+  const used = new Set(st.entries.map(e => e.id));
+  subEntries.forEach(e => {
+    if (!isSubEntry(e) || !valid.has(e.subId) || have.has(e.subId) || used.has(e.id)) return;
+    used.add(e.id); st.entries.push(e);
+  });
+  return st;
+}
+function subsNeedingFetch() {
+  const have = new Set(state.entries.filter(isSubEntry).map(e => e.subId));
+  return (state.subscriptions || []).some(s => !have.has(s.id));
+}
+function kickSubRefresh() {
+  if (!navigator.onLine || !subsNeedingFetch()) return;
+  setTimeout(() => { if (typeof refreshSubscriptions === 'function' && !subRefreshing) refreshSubscriptions({manual:false}); }, 400);
+}
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+    let req;
+    try { req = indexedDB.open(SUBCACHE_DB, 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(SUBCACHE_STORE)) db.createObjectStore(SUBCACHE_STORE, {keyPath:'subId'}); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+    req.onblocked = () => reject(new Error('IndexedDB blocked'));
+  });
+}
+function idbReadAll(db) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(SUBCACHE_STORE, 'readonly').objectStore(SUBCACHE_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error || new Error('IndexedDB read failed'));
+  });
+}
+function idbWrite(db, puts, deletes) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(SUBCACHE_STORE, 'readwrite');
+    const os = tx.objectStore(SUBCACHE_STORE);
+    puts.forEach(r => os.put(r));
+    deletes.forEach(id => os.delete(id));
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
+  });
+}
+function subGroups() {
+  const m = new Map();
+  state.entries.forEach(e => { if (isSubEntry(e)) { let a = m.get(e.subId); if (!a) m.set(e.subId, a = []); a.push(e); } });
+  return m;
+}
+// Writes only the subscriptions whose events changed since the last write; removes records of unsubscribed calendars.
+function saveSubCacheNow() {
+  if (subCache.mode !== 'idb' || !subCache.db) return Promise.resolve(true);
+  subCache.chain = subCache.chain.then(async () => {
+    if (subCache.mode !== 'idb' || !subCache.db) return true;
+    const groups = subGroups();
+    const valid = new Set((state.subscriptions || []).map(s => s.id));
+    const puts = [], deletes = [], nextLast = new Map(subCache.last);
+    groups.forEach((list, id) => {
+      if (!valid.has(id)) return;
+      const json = JSON.stringify(list);
+      if (subCache.last.get(id) !== json) { puts.push({subId:id, savedAt:new Date().toISOString(), entries:list}); nextLast.set(id, json); }
+    });
+    subCache.last.forEach((_, id) => { if (!groups.has(id) || !valid.has(id)) { deletes.push(id); nextLast.delete(id); } });
+    if (!puts.length && !deletes.length) return true;
+    try { await idbWrite(subCache.db, puts, deletes); subCache.last = nextLast; return true; }
+    catch (e) {
+      if (!subCache.warned) { subCache.warned = true; try { toast('Subscribed calendars could not be cached on this device. They will reload from the web next time.', {error:true, ms:5000}); } catch (e2) {} }
+      return false;
+    }
+  }).catch(() => false);
+  return subCache.chain;
+}
+function scheduleSubCacheSave() {
+  if (subCache.mode !== 'idb') return;
+  clearTimeout(subCache.timer);
+  subCache.timer = setTimeout(() => { subCache.timer = null; saveSubCacheNow(); }, 400);
+}
+// Start-up: open the cache, load saved calendars into state.entries, and move any old localStorage copies across.
+async function hydrateSubCache(loaded) {
+  if (loaded && loaded.keepOld) { subCache.mode = 'ls'; return; }   // saved plans unreadable: touch nothing
+  let db, recs;
+  try { db = await withTimeout(idbOpen(), 1500); recs = await withTimeout(idbReadAll(db), 3000); }
+  catch (e) { subCache.mode = 'ls'; return; }
+  const valid = new Set((state.subscriptions || []).map(s => s.id));
+  const legacy = new Set(state.entries.filter(isSubEntry).map(e => e.subId));   // old versions kept these in localStorage
+  const used = new Set(state.entries.map(e => e.id));
+  const orphans = [];
+  recs.forEach(rec => {
+    if (!rec || typeof rec.subId !== 'string') return;
+    if (!valid.has(rec.subId)) { orphans.push(rec.subId); return; }
+    if (legacy.has(rec.subId)) return;   // the localStorage copy is the one to keep; it is written below
+    const list = [];
+    (Array.isArray(rec.entries) ? rec.entries : []).forEach(r => {
+      const e = normalizeEntry(r);
+      if (!e || e.source !== 'ics-sub' || e.subId !== rec.subId || used.has(e.id)) return;
+      used.add(e.id); list.push(e);
+    });
+    list.forEach(e => state.entries.push(e));
+    subCache.last.set(rec.subId, JSON.stringify(list));
+  });
+  subCache.db = db; subCache.mode = 'idb';
+  if (orphans.length) { try { await idbWrite(db, [], orphans); } catch (e) {} }
+  if (legacy.size) {
+    // Only after this write is confirmed does persist() stop keeping the events in localStorage.
+    const ok = await saveSubCacheNow();
+    if (!ok) { subCache.mode = 'ls'; subCache.db = null; }
+  }
 }
 function readTheme() {
   try { const saved = localStorage.getItem(THEME_KEY); if (saved === 'light' || saved === 'dark') return saved; } catch (e) {}
@@ -1364,11 +1495,16 @@ function applyTheme(theme) {
     btn.setAttribute('aria-label', t); btn.setAttribute('data-tt', t);
   }
 }
+let lastPersistedJson = '';
 function persist(rollbackState) {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    const json = JSON.stringify(persistable(state));
+    localStorage.setItem(STORE_KEY, json);
+    const changed = json !== lastPersistedJson;   // a calendar refresh that only touches the cache needs no cloud sync
+    lastPersistedJson = json;
     updateStorageWarning(false);
-    if (typeof syncOnLocalChange === 'function') syncOnLocalChange();
+    scheduleSubCacheSave();
+    if (changed && typeof syncOnLocalChange === 'function') syncOnLocalChange();
     return true;
   } catch (e) {
     if (rollbackState) state = rollbackState;
@@ -1381,7 +1517,7 @@ function updateStorageWarning(failed) {
   if (!wrap) return;
   const bytes = storageBytes();
   const ratio = bytes / QUOTA_GUIDE;
-  const foot = $('#footStorage'); if (foot) foot.textContent = `local copy ${Math.max(1, Math.round(bytes / 1024))} KB`;
+  const foot = $('#footStorage'); if (foot) { const nSub = subCache.mode === 'idb' ? state.entries.filter(isSubEntry).length : 0; foot.textContent = `local copy ${Math.max(1, Math.round(bytes / 1024))} KB` + (nSub ? ` · ${nSub} calendar events cached` : ''); }
   if (failed || ratio >= 0.8) {
     const pct = Math.round(Math.min(ratio, 9.99) * 100);
     wrap.hidden = false;
@@ -2181,8 +2317,9 @@ function restoreFromBackupObject(obj) {
   const restored = normalizeState(obj.data);
   restored.years[String(restored.year)] = restored.years[String(restored.year)] || defaultPlan(restored.year);
   const current = state;
+  reattachSubs(restored, current.entries.filter(isSubEntry));   // keep cached calendars the backup does not carry
   // Keep a dated copy of the existing plans before replacing anything.
-  const safety = {app:APP, version:VERSION, exportedAt:new Date().toISOString(), savedAt:new Date().toISOString(), data:deepCopy(current)};
+  const safety = {app:APP, version:VERSION, exportedAt:new Date().toISOString(), savedAt:new Date().toISOString(), data:deepCopy(stripSubs(current))};
   try {
     localStorage.setItem(SAFETY_KEY, JSON.stringify(safety));
   } catch (e) {
@@ -2205,12 +2342,14 @@ function restoreFromBackupObject(obj) {
   ui.visionSelected = null;
   ui.visionCrop = false;
   renderAll();
+  kickSubRefresh();
   return {entries:state.entries.length, year:state.year};
 }
 function undoRestore() {
   const safety = readSafetyCopy();
   if (!safety) { toast('No pre-restore copy is available.', {error:true}); return; }
   const restored = normalizeState(safety.data);
+  reattachSubs(restored, state.entries.filter(isSubEntry));
   const current = deepCopy(state);
   state = restored;
   if (!persist(current)) {
@@ -5716,7 +5855,7 @@ async function syncApi(path, opts) {
 }
 async function pushSnapshot(baseRev) {
   const packedRev = syncLocalRev;
-  const packed = await packPlanner(state);
+  const packed = await packPlanner(stripSubs(state));   // subscribed events are refetched on each device
   const feedIcs = buildICS(state);
   const res = await syncApi('/drift/sync', {
     method:'PUT', timeout:28000,
@@ -5741,7 +5880,7 @@ async function fetchRemoteRev(rev) {
     if (res.status === 404) return null;
     const data = await parseJsonSafe(res);
     if (!res.ok || typeof data.payload !== 'string') return null;
-    return normalizeState(await unpackPlanner(data.payload, data.enc || 'json'));
+    return stripSubs(normalizeState(await unpackPlanner(data.payload, data.enc || 'json')));
   } catch (e) { return null; }
 }
 function applyFeedInfo(info) {
@@ -5759,7 +5898,9 @@ function applyMergedState(next, opts) {
   const o = opts || {};
   syncApplyDepth++;
   try {
+    const keepSubs = state.entries.filter(isSubEntry);
     state = normalizeState(next);
+    reattachSubs(state, keepSubs);
     ensureYear(state.year);
     const real = new Date();
     if (state.year === real.getFullYear()) ui.month = real.getMonth();
@@ -5772,6 +5913,7 @@ function applyMergedState(next, opts) {
     renderAll();
     if (o.toastText) toast(o.toastText, {ms:3500});
   } finally { syncApplyDepth--; }
+  kickSubRefresh();   // a calendar added on another device arrives as a link only; fetch its events here
 }
 function renderVisionBoardIfNeeded() {
   // A merged copy may remove the selected vision item.
@@ -5873,7 +6015,8 @@ async function syncNow(opts) {
         const revAtFetch = syncLocalRev;
         const remoteFull = await fetchRemoteLatest();
         applyFeedInfo(remoteFull);
-        const remoteState = normalizeState(await unpackPlanner(remoteFull.payload, remoteFull.enc || 'json'));
+        const remoteState = stripSubs(normalizeState(await unpackPlanner(remoteFull.payload, remoteFull.enc || 'json')));   // older cloud copies may still carry them
+        const localState = stripSubs(state);
         const localDirty = !!syncMeta.dirty;
         const localFresh = isFreshState(state);
         let base = null;
@@ -5885,10 +6028,10 @@ async function syncNow(opts) {
         if (!localDirty && localFresh) merged = remoteState;
         else {
           const preferLocal = localDirty && !(joining && syncMeta.baseRev === 0);
-          merged = mergePlannerStates(base, state, remoteState, preferLocal);
+          merged = mergePlannerStates(base, localState, remoteState, preferLocal);
         }
         if (syncLocalRev !== revAtFetch) { continue; } // local edits arrived while fetching; fetch head again
-        const changedLocal = JSON.stringify(merged) !== JSON.stringify(state);
+        const changedLocal = JSON.stringify(merged) !== JSON.stringify(localState);
         if (changedLocal) {
           applyMergedState(merged, {fromRemote:true, toastText: joining ? 'Connected. Plans from this device and the cloud were merged.' : 'Merged changes from another device.'});
         }
@@ -5981,6 +6124,7 @@ async function fetchOneSubscription(sub, force) {
   if (!navigator.onLine) throw new Error('Offline');
   const st = subStatus[sub.id] || (subStatus[sub.id] = {});
   const headers = {};
+  if (!force && !state.entries.some(e => isSubEntry(e) && e.subId === sub.id)) force = true;   // cache empty or cleared: always fetch the full file
   if (st.etag && !force) headers['X-ICS-ETag'] = st.etag;
   if (st.lastModified && !force) headers['X-ICS-Modified'] = st.lastModified;
   const res = await fetchWithTimeout(`${SYNC_BASE}/drift/ics?url=${encodeURIComponent(sub.url)}`, {headers, cache:'no-store'}, 18000);
@@ -6541,6 +6685,9 @@ function init() {
   $('#syncBtn').innerHTML = icon('cloud') + '<span class="sdot" aria-hidden="true"></span>';
   const loaded = loadInitialState();
   state = loaded.state;
+  hydrateSubCache(loaded).catch(() => { subCache.mode = 'ls'; }).then(() => boot(loaded));
+}
+function boot(loaded) {
   // open on the real current year when it is planned for, otherwise the saved year
   const real = new Date();
   if (real.getFullYear() >= MIN_YEAR && real.getFullYear() <= MAX_YEAR && state.years[String(real.getFullYear())]) state.year = real.getFullYear();
@@ -6558,7 +6705,7 @@ function init() {
   if (loaded.warning) setTimeout(() => toast(loaded.warning, {error:true, ms:9000}), 150);
   checkReminders();
   setInterval(checkReminders, 30000);
-  const flush = () => { clearTimeout(journalTimer); if (loaded.keepOld && !undoStack.length) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+  const flush = () => { clearTimeout(journalTimer); if (loaded.keepOld && !undoStack.length) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(persistable(state))); } catch (e) {} saveSubCacheNow(); };
   window.addEventListener('beforeunload', flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { checkReminders(); if (ui.view === 'todo') renderTodo(); } });
 }
