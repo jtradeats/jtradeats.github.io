@@ -107,9 +107,17 @@ test('the other futures behave as before (price and open from the push, no adj f
   assert.equal(r.CL.p, 83.4); assert.equal(r.CL.c, -0.05);
 });
 
-test('a stale or delayed push changes nothing', () => {
-  assert.equal(tvWeekly(BODY, push({ f: NOW - 200000 }), NOW, MAP), BODY);
+test('a stale push from this trading week is held: prices apply as not live', () => {
+  const f = NOW - 200000;
+  const r = items(tvWeekly(BODY, push({ f, ts: f }), NOW, MAP));
+  assert.equal(r.NQ.p, 26960); assert.equal(r.NQ.open, 26824.75); assert.equal(r.NQ.src, 'tv');
+  assert.equal(r.NQ.live, false); assert.equal(r.NQ.f, f); assert.equal(r.NQ.t, f);
+  assert.equal(r.CL.p, 83.4); assert.equal(r.CL.live, false);
+});
+
+test('a delayed push, a stale push from before the Sunday reopen, or no push changes nothing', () => {
   assert.equal(tvWeekly(BODY, push({ lag: 130000 }), NOW, MAP), BODY);
+  assert.equal(tvWeekly(BODY, push({ f: RO - 1, ts: RO - 1 }), NOW, MAP), BODY);
   assert.equal(tvWeekly(BODY, null, NOW, MAP), BODY);
 });
 

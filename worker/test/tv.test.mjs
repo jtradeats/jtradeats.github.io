@@ -122,9 +122,17 @@ await t('weekly: a rolled item the push does not cover stays as weekly.js made i
   const o = JSON.parse(tvWeekly(wbody([wi('DOW', { rolled: true, open: null, c: null })]), wtv(), NOW, map));
   assert.equal(o.items[0].p, 100); assert.equal(o.items[0].live, undefined); assert.equal(o.items[0].rolled, true);
 });
-await t('weekly: stale, delayed, no w, no push, bad json -> body returned as is', async () => {
+await t('weekly: a stale push from the current trading week is held: prices apply as not live', async () => {
   const b = wbody([wi('NQ')]);
-  assert.equal(tvWeekly(b, wtv({ f: NOW - TV_STALE_MS - 1 }), NOW, map), b);
+  const f = NOW - TV_STALE_MS - 1;
+  const nq = JSON.parse(tvWeekly(b, wtv({ f, ts: f }), NOW, map)).items[0];
+  assert.equal(nq.p, 21000); assert.equal(nq.open, 20800); assert.equal(nq.c, 200); assert.equal(nq.src, 'tv');
+  assert.equal(nq.live, false); assert.equal(nq.f, f); assert.equal(nq.t, f); assert.equal(nq.lag_ms, 800);
+});
+await t('weekly: delayed, last-week stale, no w, no push, bad json -> body returned as is', async () => {
+  const b = wbody([wi('NQ')]);
+  const ws = NOW - (4 * 86400000 + 9 * 3600000);   // Sunday 18:00 ET before Fri 15 Jan 2027 08:00 UTC
+  assert.equal(tvWeekly(b, wtv({ f: ws - 1, ts: ws - 1 }), NOW, map), b);
   assert.equal(tvWeekly(b, wtv({ lag: TV_MAX_LAG_MS + 1 }), NOW, map), b);
   const nw = wtv(); delete nw.w; assert.equal(tvWeekly(b, nw, NOW, map), b);
   assert.equal(tvWeekly(b, null, NOW, map), b);
