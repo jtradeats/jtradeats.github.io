@@ -1,7 +1,7 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 19 Dec 2026
-Page title: `planner`. Header: **J. planner**. File name: `cal.html`.
+Last updated: 20 Dec 2026 (round 8)
+Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
 This file records what the planner is for, what was built, the design rules, and every file that belongs to it. It sits next to the dashboard project because both share the same `worker/` folder, so the shared parts are marked clearly in section 8.
@@ -87,18 +87,39 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 
 - **Two currencies (round 6).** The trading goal side is always **USD**: goal target and starting point, monthly targets and chart, results, learning and tools costs, net after costs, the year hero, and the suggestion and AI-prompt text. The money tab, bills and income entries, spending, and the "left to spend" figures use the planner currency, which starts from the device location and is changed from the money tab (round 5, item 1). The currency picker says so. The goal currency is fixed at USD in the code (`usd()`), with no setting; making it changeable would need a stored field and a picker. Nothing is converted between them. Checked in jsdom with a Kuala Lumpur and a Sydney device: goal views show `$` only, money views show RM or A$.
 
+### Round 7: restructure, to-do columns, swipe, real alerts (20 Dec 2026)
+1. **Header.** Wordmark is "J." with "PLANNER" underneath, on phones too.
+2. **Segmented buttons** (timeline/grid, day/week/month, hours/days, list switcher): active colour is dusty pink in dark mode and mauve/maroon in light mode (`--seg-bg/--seg-bd/--seg-tx`).
+3. **Tabs are now planner, calendar, to-do, habits, money, vision.** *Planner* replaces year, month and goal: hero, year timeline/grid, the selected month (target, actual, actions, log result, priority and checkpoints, theme, journal) with its own month arrows, then the goal chart, month table and costs. The month book-flip is gone. *Calendar* replaces plan and has a month mode next to day and week (grid plus the picked day's list and habits); subscribed calendars, reminders and tasks all show there.
+4. **To-do is three columns** (a switcher on phones): reminders, to-do, grocery list. Sections: overdue, today, this week, next week, later, done. A repeating item shows **one open date**; ticking it brings up the next. Items from earlier than the grace window (6 days weekly, 27 monthly, 60 yearly) are skipped, not piled up. Reminders = entries with the bell on; to-do = other tickable entries (tasks, bills, goal actions). The grocery list is `state.grocery` (id, text, done), merged by id in sync and included in backups.
+5. **Swipe actions** on every list row (to-do, reminders, grocery, calendar day lists, planner next action): drag right or left to reveal buttons; pull past about half the row to run the first one. Choose them with the sliders button (calendar and to-do bars): up to three per side, from done, edit, delete, remind, snooze (to tomorrow), goal ◆. Stored per device (`cal_swipe_v1`). Not on month-grid chips, timeline bars or week cards (they are tap and drag targets).
+6. **Inputs** are 12px everywhere (`--finput`); the 16px phone rule is removed. The mobile layout already sets `maximum-scale=1`, which stops the iPhone focus zoom, but it has not been checked on a device.
+7. **Minimal text.** Hints, explanatory boxes, empty-state sentences, counts like "0 plans", "no result logged yet", foot notes and dialog subtitles removed. Warnings that report a problem stay.
+8. **Alignment.** The year timeline target column is a grid: ◆ in a fixed slot, amounts right-aligned in tabular figures, actual below in the same column. The inline ◆ in list rows is gone (the ◆ button and swipe action show it) so titles line up; legend symbols have a fixed slot.
+9. **Alerts when the page is closed** (item 7 of the old open list, now built). Details in `worker/README-cal.md`. Needs a sync key, the VAPID variables on the Worker, and an outside timer calling `/drift/push/tick` (Cloudflare cron is not available). In-page toasts still work as before.
+10. Start date moving the end date was already in round 6; checked again: a new entry's end follows the start date.
+- Tested: 14 worker tests (8 old, 6 new: encryption decrypted the way a phone does it, VAPID signature, endpoint allow-list, routes, one-time sending, tick auth); browser runs (Chromium, dark and light, desktop and 390px phone) over all tabs, dialogs, swipe gestures with a mouse, to-do rules, grocery add/tick/delete, alert enable flow against a mock Worker. **Not tested:** real touch swipes, a real push to a real device, iPhone Home Screen install, the live Worker.
+
+### Round 8: patch applied (20 Dec 2026)
+Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the newer code and were redone by hand with the same intent (list-row amounts, to-do zone handling, week days layout, entry form time zone field, start-up timers).
+- **Time zones.** A timed entry stores the zone it was made in (`tz`) and shows in the zone this device is in now. The entry form has a Time zone field; a location it recognises (city, country or airport code in capitals) switches it. Checks every minute and on return to the page; alerts are re-sent when the zone changes. Ticks on repeating entries are stored against the date in the entry's own zone. Subscribed calendars are re-read when the zone changes.
+- **Habits.** One chart of all habits for the month, then one calendar grid per habit. Frequencies: every day, 1 to 6 times a week, once a month.
+- **Money.** Amounts always show full decimals (S$5.00, not S$5); compact amounts show two decimals (S$1.23k). List rows show the full amount.
+- **Subscriptions.** Full reads use a throwaway query value to dodge stale caches; a reply that is not a calendar no longer clears events; leftover events from removed calendars are dropped.
+- **Week (days).** Add button beside the date; empty days collapse.
+- Checked: all earlier browser checks again (0 errors), plus zone conversion (New York 09:00 shows 22:00 in Singapore, London 09:00 shows 17:00), weekly series in another zone, location to zone, monthly habit, money format, week and habits at desktop and phone width.
+- Note: the patch adds small hint lines (time zone field, habit frequency, year heat map caption). They are kept as supplied.
+
 ## 4. What the planner does
 
 ### Tabs (the pill nav, in order)
 | Tab | What it is |
 |---|---|
-| year | Hero scene, "today and up next" list, 365-day timeline with busy-day tint. Year mode switch. |
-| month | Month page in a book. Flips like a page (arrow buttons, ← / → keys, swipe, "turn page"). Month scene art and a theme line. |
-| plan | Day or week. Week can be by hours (time grid) or by days (7 cards). Day has the schedule, top 3 priorities, tasks, habits, routines. |
-| to do | List of tasks and reminders with dates, filters, tick to complete. |
+| planner | Hero, 365-day timeline or grid, the selected month (numbers, results, checkpoints, theme, journal), goal chart, month table, costs. |
+| calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
+| to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
 | money | "Left to spend" hero, spent per month, budgets, bills, money in, spending list. |
-| goal | Goals with a hero scene (sun and hiker with %). Goal actions link to the calendar. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -209,7 +230,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 
 ## 7. Known limits and open items
 
-- Reminders only fire while the tab is open.
+- Reminders fire in the page while it is open. With alerts turned on (round 7) they also arrive when it is closed, if the timer and Worker variables are set up. Alerts cover the next 30 days and are refreshed whenever the planner is opened or changed.
 - **Subscribed calendar parsing:** repeating events with several weekdays (`BYDAY=MO,WE`) still show only on the start weekday. A repeating event keeps the clock time of its first date converted to the device zone, so across a daylight-saving change in the source zone the converted time can be an hour off. A time zone name the page does not know (not IANA, not in its Windows-name table, no `(UTC+hh:mm)` in it) is shown as written. `RANGE=THISANDFUTURE` edits are not handled.
 - Round 5 changes were tested in jsdom only, not on a phone, not against a live calendar feed, and not through the live worker.
 - Grid drag is mouse only. On touch the grid scrolls.
@@ -233,9 +254,16 @@ The folder holds two Workers that do not touch each other's code. They share one
 
 | File | Belongs to | Status | Notes |
 |---|---|---|---|
-| `worker/src/cal.js` | Planner | Changed | Entry point for the `cal` Worker. Sends `/drift/*` to `driftRoute`. Replies 404 JSON otherwise. |
-| `worker/src/drift.js` | Planner | Changed | Sync, private calendar feed (`.ics`), and guarded `.ics` subscription proxy. |
-| `worker/cal-standalone.js` | Planner | Changed | `cal.js` + `drift.js` as one file, to paste into the Cloudflare dashboard editor. Generated, so edit `src/` first. |
+| `worker/src/cal.js` | Planner | Changed | Entry point for the `cal` Worker. Sends `/drift/push/*` to `alertRoute`, the rest of `/drift/*` to `driftRoute`. Replies 404 JSON otherwise. |
+| `worker/src/drift.js` | Planner | Changed | Sync, private calendar feed (`.ics`), and guarded `.ics` subscription proxy. Round 7: exports three helpers for the alert code. |
+| `worker/src/cal-alert.js` | Planner | **New** | Alert subscriptions, reminder-time list, due-alert sender, `/drift/push/*` routes. |
+| `worker/src/cal-push.js` | Planner | **New** | Web Push encryption and VAPID signing. |
+| `worker/cal-build-standalone.mjs` | Planner | **New** | Rebuilds `cal-standalone.js`. |
+| `worker/cal-vapid-keys.mjs` | Planner | **New** | Makes the alert key pair. |
+| `worker/test/cal-alert.test.mjs` | Planner | **New** | Alert and push tests. |
+| `cal-sw.js`, `cal.webmanifest` | Planner | **New** (repo root) | Service worker (alerts only, scope `/cal.html`) and install manifest. |
+| `.github/workflows/cal-alerts.yml` | Planner | **New** (optional) | Timer that calls the tick route every 5 minutes. |
+| `worker/cal-standalone.js` | Planner | Changed | `cal.js`, `drift.js`, `cal-alert.js` and `cal-push.js` as one file, to paste into the Cloudflare dashboard editor. Generated, so edit `src/` first. |
 | `worker/wrangler.cal.toml` | Planner | Changed | Worker name is `cal`. Binds D1 as `DB`. |
 | `worker/README-cal.md` | Planner | Changed | Deploy steps (browser and terminal), routes, test command. |
 | `worker/test/drift.test.mjs` | Planner | Changed | 8 tests against a local SQLite stand-in for D1. |
@@ -255,6 +283,7 @@ The folder holds two Workers that do not touch each other's code. They share one
 - `GET /drift/sync?head=1` quick head check (bearer key)
 - `GET /drift/sync` latest copy · `GET /drift/sync?rev=N` older copy for merging
 - `PUT /drift/sync` save a new revision
+- `GET /drift/push/key` public alert key · `PUT /drift/push/subscription` · `POST /drift/push/unsubscribe` · `PUT /drift/push/alerts` · `POST /drift/push/test` (bearer key) · `POST /drift/push/tick` (bearer `CAL_TICK_SECRET`)
 - `POST /drift/sync/delete` delete the cloud copy
 - `POST /drift/feed/rotate` new calendar feed token
 - `GET /drift/calendar/<token>.ics` private read-only feed (calendar name "J. planner")
@@ -276,6 +305,12 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 - Inputs: the earlier `cal.html` ("Drift" version) and the files and zips listed in section 2.
 
 ## 9. Parked (planned, not built)
+
+**KIV: log from the iPhone (raised 20 Dec 2026, not built)**
+- Triple-tap on the back of the phone (Settings > Accessibility > Touch > Back Tap) runs an iOS Shortcut that logs a to-do, reminder or spending with the phone's date, time and location, and the currency from the country.
+- Needs: a Worker route (for example `POST /drift/quick`, bearer key) that adds items to a small inbox table, which the page merges on its next sync; the Shortcut sends text, amount, date/time and coordinates; the country to currency lookup runs on the Worker (the page's time zone table is the model).
+- Widgets: iOS widgets from a Shortcut, Scriptable, or a native app. A web page cannot make a Home Screen widget.
+
 
 Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest builds on it. Order below is the suggested build order.
 
@@ -314,7 +349,7 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 
 ## 10. Naming rule
 
-Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. **Every Worker file for the planner must have `cal` in its name** (confirmed 19 Dec 2026), for example `cal-alert.js` or `cal-overrides.js`, so the planner and the news Worker never pull each other's files. Use `cal-` with the hyphen: the news Worker already has `fvcal.js` and a `POLL_CAL` job, and `cal-` cannot be mistaken for those. The one existing planner Worker file without it is `src/drift.js` (imported only by `cal.js`; the news Worker's `index.js` does not import it). Renaming it to `cal-drift.js` would also mean changing the import in `cal.js`, the test import, `README-cal.md` and regenerating `cal-standalone.js`; not done unless asked. Every file that belongs to the planner is listed in section 8; add new ones there.
+Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. **Every Worker file for the planner must have `cal` in its name** (confirmed 19 Dec 2026), for example `cal-alert.js` or `cal-overrides.js`, so the planner and the news Worker never pull each other's files. Use `cal-` with the hyphen: the news Worker already has `fvcal.js` and a `POLL_CAL` job, and `cal-` cannot be mistaken for those. New files in round 7 follow it (`cal-alert.js`, `cal-push.js`, `cal-build-standalone.mjs`, `cal-vapid-keys.mjs`, `cal-alert.test.mjs`). The one existing planner Worker file without it is `src/drift.js` (imported only by `cal.js`; the news Worker's `index.js` does not import it). Renaming it to `cal-drift.js` would also mean changing the import in `cal.js`, the test import, `README-cal.md` and regenerating `cal-standalone.js`; not done unless asked. Every file that belongs to the planner is listed in section 8; add new ones there.
 
 ## 11. Housekeeping
 
