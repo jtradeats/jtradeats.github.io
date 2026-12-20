@@ -941,6 +941,11 @@ html{overscroll-behavior-y:contain}
 /* round 6: the status-bar area and header are solid (no translucency or blur), so scrolled cards never show blurred behind the clock */
 .topwrap{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:61;pointer-events:none}
+/* round 6: dialogs sit inside the safe area, so their title is never under the status bar (that is where the blur and the snap-back came from) and the page behind cannot be dragged while one is open */
+dialog{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}
+.modal-card{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)}
+dialog.fullscreen{top:0;bottom:0}
+html:has(dialog[open]){overflow:hidden}
 .button-row,.copy-row,.ch,.modal-foot,.modal-foot .right,.topbaracts,html.mobile .topbaracts{gap:var(--btn-gap)}
 .yearpill{margin-right:0}
 html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
@@ -1313,9 +1318,12 @@ function curDigits(c) {
   try { return new Intl.NumberFormat('en-US', {style:'currency', currency:c}).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
 }
 function curName(c) { try { return new Intl.DisplayNames(['en'], {type:'currency'}).of(c) || ''; } catch (e) { return ''; } }
-function money(n) {
+/* Two currencies: the money tab, bills and income use the planner currency (from the device, changeable); the trading goal,
+   results and learning costs are always USD, since they are not budget money. */
+function usd(n) { return money(n, 'USD'); }
+function money(n, cur) {
   const v = Number.isFinite(Number(n)) ? Number(n) : 0;
-  const c = curCode(), d = curDigits(c);
+  const c = cur || curCode(), d = curDigits(c);
   const frac = d > 0 && Math.abs(v - Math.round(v)) > 0.004;
   const num = new Intl.NumberFormat('en-US', {minimumFractionDigits:frac ? d : 0, maximumFractionDigits:d}).format(Math.abs(v));
   return (v < 0 ? '-' : '') + curSym(c) + num;
@@ -1464,6 +1472,7 @@ function keepLiveSubs(restored, live) {
   const liveIds = new Set(liveSubs.map(e => e.subId));
   restored.entries = restored.entries.filter(e => !(isSubEntry(e) && liveIds.has(e.subId))).concat(liveSubs);
 }
+const ICS_PARSER_V = 2;   // raise when the feed parser changes, so saved subscriptions are re-read once
 function subsNeedingFetch() {
   const have = new Set(state.entries.filter(isSubEntry).map(e => e.subId));
   return (state.subscriptions || []).some(s => !have.has(s.id));
@@ -2467,12 +2476,58 @@ function undoRestore() {
 function unescapeICS(v) {
   return String(v || '').replace(/\\n/gi, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim();
 }
-function parseICSDate(value) {
+/* Times in a calendar feed are in UTC (ending in Z), or in a named zone (TZID, often a Windows name such as "Central Standard Time"
+   from Outlook), or floating. UTC and named zones are converted to this device's time zone, which is what the Calendar app shows. */
+const WIN_TZ = {
+  'UTC':'UTC','GMT Standard Time':'Europe/London','Greenwich Standard Time':'Atlantic/Reykjavik','W. Europe Standard Time':'Europe/Berlin','Romance Standard Time':'Europe/Paris',
+  'Central Europe Standard Time':'Europe/Budapest','Central European Standard Time':'Europe/Warsaw','GTB Standard Time':'Europe/Bucharest','FLE Standard Time':'Europe/Kiev',
+  'E. Europe Standard Time':'Europe/Chisinau','Russian Standard Time':'Europe/Moscow','Turkey Standard Time':'Europe/Istanbul','Israel Standard Time':'Asia/Jerusalem',
+  'Egypt Standard Time':'Africa/Cairo','South Africa Standard Time':'Africa/Johannesburg','Arab Standard Time':'Asia/Riyadh','Arabian Standard Time':'Asia/Dubai','Iran Standard Time':'Asia/Tehran',
+  'Pakistan Standard Time':'Asia/Karachi','India Standard Time':'Asia/Kolkata','Sri Lanka Standard Time':'Asia/Colombo','Bangladesh Standard Time':'Asia/Dhaka','SE Asia Standard Time':'Asia/Bangkok',
+  'China Standard Time':'Asia/Shanghai','Taipei Standard Time':'Asia/Taipei','Singapore Standard Time':'Asia/Singapore','Malay Peninsula Standard Time':'Asia/Kuala_Lumpur',
+  'W. Australia Standard Time':'Australia/Perth','Tokyo Standard Time':'Asia/Tokyo','Korea Standard Time':'Asia/Seoul','AUS Eastern Standard Time':'Australia/Sydney',
+  'E. Australia Standard Time':'Australia/Brisbane','Cen. Australia Standard Time':'Australia/Adelaide','AUS Central Standard Time':'Australia/Darwin','Tasmania Standard Time':'Australia/Hobart',
+  'New Zealand Standard Time':'Pacific/Auckland','Hawaiian Standard Time':'Pacific/Honolulu','Alaskan Standard Time':'America/Anchorage','Pacific Standard Time':'America/Los_Angeles',
+  'US Mountain Standard Time':'America/Phoenix','Mountain Standard Time':'America/Denver','Central Standard Time':'America/Chicago','Canada Central Standard Time':'America/Regina',
+  'Central Standard Time (Mexico)':'America/Mexico_City','Mexico Standard Time':'America/Mexico_City','Eastern Standard Time':'America/New_York','US Eastern Standard Time':'America/Indianapolis',
+  'Atlantic Standard Time':'America/Halifax','Newfoundland Standard Time':'America/St_Johns','E. South America Standard Time':'America/Sao_Paulo','Argentina Standard Time':'America/Buenos_Aires'
+};
+const tzFmtCache = {};
+function icsZone(params) {
+  const m = /TZID=("[^"]*"|[^;:]*)/i.exec(String(params || ''));
+  if (!m) return '';
+  const name = m[1].replace(/^"|"$/g, '').trim();
+  if (!name) return '';
+  const cand = WIN_TZ[name] || name;
+  try { Intl.DateTimeFormat('en-US', {timeZone: cand}); return cand; } catch (e) {}
+  const off = /UTC\s*([+-])(\d{1,2}):?(\d{2})?/i.exec(name);   // "(UTC+08:00) Kuala Lumpur, Singapore"
+  if (off) return (off[1] === '-' ? -1 : 1) * (+off[2] * 60 + (+off[3] || 0));
+  return '';
+}
+function tzOffsetMs(ms, zone) {
+  const f = tzFmtCache[zone] || (tzFmtCache[zone] = new Intl.DateTimeFormat('en-US', {timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}));
+  const p = {}; f.formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+function icsToDevice(m, zone) {
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  let utc;
+  if (typeof zone === 'number') utc = wall - zone * 60000;
+  else { utc = wall - tzOffsetMs(wall, zone); utc = wall - tzOffsetMs(utc, zone); }
+  const d = new Date(utc), p2 = n => String(n).padStart(2, '0');
+  return {date: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, time: `${p2(d.getHours())}:${p2(d.getMinutes())}`};
+}
+function parseICSDate(value, params) {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/.exec(String(value || '').trim());
   if (!m) return null;
-  const date = `${m[1]}-${m[2]}-${m[3]}`;
+  let date = `${m[1]}-${m[2]}-${m[3]}`;
   if (!isDateStr(date)) return null;
-  return {date, time: m[4] ? `${m[4]}:${m[5]}` : '', allDay: !m[4], utc: !!m[7]};
+  let time = m[4] ? `${m[4]}:${m[5]}` : '';
+  if (m[4]) {
+    const zone = m[7] ? 'UTC' : icsZone(params);
+    if (zone !== '') { try { const c = icsToDevice(m, zone); date = c.date; time = c.time; } catch (e) {} }
+  }
+  return {date, time, allDay: !m[4], utc: !!m[7]};
 }
 function hashText(str) {
   let h = 2166136261;
@@ -2487,12 +2542,13 @@ function parseICS(text) {
     if (line === 'BEGIN:VEVENT') { cur = {}; return; }
     if (line === 'END:VEVENT') { if (cur && cur.DTSTART) events.push(cur); cur = null; return; }
     if (!cur) return;
-    const idx = line.indexOf(':');
+    let idx = -1, inQ = false;   // the first colon outside quotes ends the name and parameters (a quoted TZID can contain one)
+    for (let i = 0; i < line.length; i++) { const ch = line[i]; if (ch === '"') inQ = !inQ; else if (ch === ':' && !inQ) { idx = i; break; } }
     if (idx < 1) return;
     const rawKey = line.slice(0, idx);
     const key = rawKey.split(';')[0].toUpperCase();
     const val = line.slice(idx + 1);
-    if (key === 'EXDATE') { (cur._ex || (cur._ex = [])).push(val); return; }
+    if (key === 'EXDATE') { (cur._ex || (cur._ex = [])).push({value:val, params:rawKey}); return; }
     if (!(key in cur)) cur[key] = {value:val, params:rawKey};
   });
   return events;
@@ -2511,9 +2567,9 @@ function parseICSRows(text, allowEmpty) {
   }
   const parsed = [];
   rawEvents.forEach(ev => {
-    const st = parseICSDate(ev.DTSTART && ev.DTSTART.value);
+    const st = parseICSDate(ev.DTSTART && ev.DTSTART.value, ev.DTSTART && ev.DTSTART.params);
     if (!st) return;
-    const en = parseICSDate(ev.DTEND && ev.DTEND.value);
+    const en = parseICSDate(ev.DTEND && ev.DTEND.value, ev.DTEND && ev.DTEND.params);
     let end = st.date, endTime = '';
     if (en) {
       end = en.date;
@@ -2521,13 +2577,15 @@ function parseICSRows(text, allowEmpty) {
       if ((en.allDay || endsAtMidnight) && end > st.date) end = addDays(end, -1);
       if (end < st.date) end = st.date;
       if (!en.allDay) endTime = en.time;
+      // a timed event that ends exactly at midnight ends at the very end of its last day, not at 00:00 of the first
+      if (endsAtMidnight && st.time && end === st.date) endTime = '23:59';
     }
     const summary = unescapeICS(ev.SUMMARY && ev.SUMMARY.value) || 'Calendar event';
     const location = unescapeICS(ev.LOCATION && ev.LOCATION.value).slice(0, 180);
     const cancelled = String(ev.STATUS && ev.STATUS.value || '').trim().toUpperCase() === 'CANCELLED';
-    const ridRaw = ev['RECURRENCE-ID'] ? parseICSDate(ev['RECURRENCE-ID'].value) : null;
+    const ridRaw = ev['RECURRENCE-ID'] ? parseICSDate(ev['RECURRENCE-ID'].value, ev['RECURRENCE-ID'].params) : null;
     const exdates = [];
-    (ev._ex || []).forEach(v => String(v).split(',').forEach(x => { const d = parseICSDate(x); if (d && exdates.indexOf(d.date) < 0) exdates.push(d.date); }));
+    (ev._ex || []).forEach(x0 => String(x0.value).split(',').forEach(x => { const d = parseICSDate(x, x0.params); if (d && exdates.indexOf(d.date) < 0) exdates.push(d.date); }));
     const uidRaw = ev.UID ? String(ev.UID.value).trim() : `${summary}|${st.date}|${st.time}|${end}`;
     let rrule = {freq:'none', interval:1, until:''};
     if (ev.RRULE && ev.RRULE.value) {
@@ -2535,8 +2593,8 @@ function parseICSRows(text, allowEmpty) {
       ev.RRULE.value.split(';').forEach(p => { const kv = p.split('='); if (kv.length === 2) parts[kv[0].toUpperCase()] = kv[1]; });
       const freqMap = {WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly'};
       if (freqMap[parts.FREQ]) {
-        const u = parts.UNTIL ? /^(\d{4})(\d{2})(\d{2})/.exec(parts.UNTIL) : null;
-        let until = u && isDateStr(`${u[1]}-${u[2]}-${u[3]}`) ? `${u[1]}-${u[2]}-${u[3]}` : '';
+        const ud = parts.UNTIL ? parseICSDate(parts.UNTIL, ev.DTSTART && ev.DTSTART.params) : null;   // UNTIL in UTC is converted like the start time
+        let until = ud ? ud.date : '';
         const interval = clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52);
         const count = Math.round(finiteOr(parts.COUNT, 0));
         if (!until && count >= 1 && count <= 2000 && (!parts.BYDAY || parts.BYDAY.split(',').length === 1)) {
@@ -2546,7 +2604,7 @@ function parseICSRows(text, allowEmpty) {
         rrule = {freq:freqMap[parts.FREQ], interval, until:until >= st.date ? until : ''};
       }
     }
-    parsed.push({summary, location, st, end, endTime, rrule, uidRaw, baseUid:uidRaw, rid:ridRaw ? ridRaw.date : '', cancelled, exdates});
+    parsed.push({mod:String(ev['LAST-MODIFIED'] && ev['LAST-MODIFIED'].value || ''), summary, location, st, end, endTime, rrule, uidRaw, baseUid:uidRaw, rid:ridRaw ? ridRaw.date : '', cancelled, exdates});
   });
   // A moved or renamed single date of a repeating event comes as its own VEVENT (same UID plus RECURRENCE-ID).
   // It becomes a one-off entry, and the original date is skipped on the series. A deleted date is an EXDATE or a cancelled VEVENT.
@@ -2600,13 +2658,13 @@ function importICS(text) {
 
 
 /* ---------- Shared bits for the views ---------- */
-function compactMoney(n) {
+function compactMoney(n, cur) {
   const v = Number(n) || 0;
   const a = Math.abs(v);
   const sign = v < 0 ? '-' : '';
-  if (a >= 1000000) return sign + curSym() + (a / 1000000).toFixed(a >= 10000000 ? 0 : 1).replace(/\.0$/, '') + 'm';
-  if (a >= 1000) return sign + curSym() + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
-  return sign + curSym() + Math.round(a);
+  if (a >= 1000000) return sign + curSym(cur) + (a / 1000000).toFixed(a >= 10000000 ? 0 : 1).replace(/\.0$/, '') + 'm';
+  if (a >= 1000) return sign + curSym(cur) + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  return sign + curSym(cur) + Math.round(a);
 }
 function lowerMonth(m) { return MONTH_NAMES[m]; }
 function plural(n, one, many) { return `${n} ${n === 1 ? one : (many || one + 's')}`; }
@@ -2744,7 +2802,7 @@ function renderYear() {
       <div class="plbl">one goal</div>
       <div class="display">${year}</div>
       <div class="gname">${esc(p.goal.name)}</div>
-      <div class="hv">${money(hl.value)}<small>of ${money(hl.target)} ${hl.unit}</small></div>
+      <div class="hv">${usd(hl.value)}<small>of ${usd(hl.target)} ${hl.unit}</small></div>
       <div class="ptrack"><div class="pfill${pulse ? ' anim' : ''}" style="--pct:${hl.pct.toFixed(1)}%"></div></div>
       <div class="bsub">${Math.round(hl.raw)}%${hl.lastMonth ? ` · last logged ${MONTH_SHORT[hl.lastMonth.i]}` : ' · no result logged yet'} · ${loggedMonths}/12 months logged${summary.noTime.length ? ` · <span style="color:var(--coral-tx)">no goal time in ${summary.noTime.length} ${summary.noTime.length === 1 ? 'month' : 'months'}</span>` : ''}</div>
     </div>
@@ -2787,7 +2845,7 @@ function renderYear() {
       rows += `<div class="tlr" data-tl-month="${m}">
         <button type="button" class="tlm" data-action="jump-month" data-month="${m}" aria-label="Open ${MONTH_NAMES[m]}" data-tt="open ${MONTH_NAMES[m]}">${MONTH_SHORT[m]}</button>
         <div class="tlbody"><div class="tlcells tldays">${cells}</div><div class="tlbars">${bars}</div>${more}</div>
-        <span class="tlt" data-tt="${esc(`${MONTH_NAMES[m]} ${p.goal.targetMode === 'total' ? 'cumulative target' : 'target'} ${money(tgt)}${actual != null ? ' · actual ' + money(actual) : ''}`)}"><b><span class="sy">◆</span>${compactMoney(tgt)}</b>${actual != null ? `<i>${compactMoney(actual)}</i>` : ''}</span>
+        <span class="tlt" data-tt="${esc(`${MONTH_NAMES[m]} ${p.goal.targetMode === 'total' ? 'cumulative target' : 'target'} ${usd(tgt)}${actual != null ? ' · actual ' + usd(actual) : ''}`)}"><b><span class="sy">◆</span>${compactMoney(tgt, 'USD')}</b>${actual != null ? `<i>${compactMoney(actual, 'USD')}</i>` : ''}</span>
       </div>`;
     }
     body = `<div class="tlscroll" tabindex="0" aria-label="${year} timeline, scrolls sideways"><div class="tl${ui.goalMode ? ' goalmode' : ''}">${rows}</div></div>`;
@@ -2822,7 +2880,7 @@ function yearGridHtml(year, p) {
       days += `<button type="button" class="${cls}" data-action="open-day" data-date="${ds}" aria-label="${fmtLongDate(ds)}${mk ? ', has plans' : ''}">${d}</button>`;
     }
     const theme = (p.themes && p.themes[m]) || '';
-    out += `<div class="mini"><div class="mh"><button type="button" data-action="jump-month" data-month="${m}">${MONTH_NAMES[m]}</button><span data-tt="${esc(theme || 'target')}">${theme ? esc(theme) : '◆ ' + compactMoney(monthTarget(p, m))}</span></div>
+    out += `<div class="mini"><div class="mh"><button type="button" data-action="jump-month" data-month="${m}">${MONTH_NAMES[m]}</button><span data-tt="${esc(theme || 'target')}">${theme ? esc(theme) : '◆ ' + compactMoney(monthTarget(p, m), 'USD')}</span></div>
       <div class="mw" aria-hidden="true">${DOW_SHORT.map(x => `<span>${x}</span>`).join('')}</div><div class="mdays">${days}</div></div>`;
   }
   return out;
@@ -2849,15 +2907,15 @@ function goalChartSVG(p, year) {
   let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${total ? 'Cumulative' : 'Monthly'} targets and logged results for ${year}">`;
   for (let g = 0; g <= 2; g++) {
     const v = lo + (hi - lo) * (g / 2), gy = y(v);
-    s += `<line x1="${L}" x2="${W - R}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--bd)" stroke-width="1"${g ? ' stroke-dasharray="2 4"' : ''}/><text x="${L - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--t3)">${esc(compactMoney(v))}</text>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--bd)" stroke-width="1"${g ? ' stroke-dasharray="2 4"' : ''}/><text x="${L - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--t3)">${esc(compactMoney(v, 'USD'))}</text>`;
   }
   if (curI >= 0) s += `<line x1="${x(curI).toFixed(1)}" x2="${x(curI).toFixed(1)}" y1="${T}" y2="${T + ih}" stroke="var(--jade)" stroke-width="1" stroke-dasharray="1 3"/>`;
   for (let i = 0; i < 12; i++) s += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="${i === curI ? 'var(--jade)' : 'var(--t3)'}" font-weight="${i === curI ? 700 : 400}">${MONTH_SHORT[i][0]}</text>`;
   s += `<path d="${targets.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--t3)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
-  targets.forEach((v, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"><title>${MONTH_NAMES[i]} target ${money(v)}</title></circle>`; });
+  targets.forEach((v, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"><title>${MONTH_NAMES[i]} target ${usd(v)}</title></circle>`; });
   if (actual.length) {
     if (actual.length > 1) s += `<path d="${actual.map((a, k) => `${k ? 'L' : 'M'}${x(a.i).toFixed(1)} ${y(a.v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    actual.forEach(a => { s += `<circle cx="${x(a.i).toFixed(1)}" cy="${y(a.v).toFixed(1)}" r="4" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"><title>${MONTH_NAMES[a.i]} actual ${money(a.v)}</title></circle>`; });
+    actual.forEach(a => { s += `<circle cx="${x(a.i).toFixed(1)}" cy="${y(a.v).toFixed(1)}" r="4" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"><title>${MONTH_NAMES[a.i]} actual ${usd(a.v)}</title></circle>`; });
   } else {
     s += `<text x="${L + iw / 2}" y="${T + 16}" text-anchor="middle" font-size="${fs}" fill="var(--t3)">no results logged yet</text>`;
   }
@@ -2881,14 +2939,14 @@ function renderGoal() {
   const netAfter = round2(yearIncome - totalCosts);
   const rows = summary.months.map((m, i) => {
     const ym = ymFor(year, i), cmp = m.compare, r = m.result;
-    const actualTxt = total ? (r ? money(cmp.actualValue) : '—') : (r ? money(cmp.actualValue) : '—');
+    const actualTxt = total ? (r ? usd(cmp.actualValue) : '—') : (r ? usd(cmp.actualValue) : '—');
     let vs = '<span class="faint">—</span>';
-    if (r) vs = cmp.delta > 0 ? `<span class="up">+${money(cmp.delta)}</span>` : cmp.delta === 0 ? `<span class="eq">on target</span>` : `<span class="dn">−${money(Math.abs(cmp.delta))}</span>`;
+    if (r) vs = cmp.delta > 0 ? `<span class="up">+${usd(cmp.delta)}</span>` : cmp.delta === 0 ? `<span class="eq">on target</span>` : `<span class="dn">−${usd(Math.abs(cmp.delta))}</span>`;
     const next = m.next ? `<button type="button" data-action="edit-entry" data-id="${esc(m.next.entry.id)}" data-occ-date="${m.next.date}" data-tt="${esc(fmtLongDate(m.next.date))}"><span class="sym-goal">◆</span> ${esc(m.next.entry.title)}</button>` : (m.planned ? '<span class="faint">all done</span>' : `<button type="button" data-action="add-goal-action" data-month="${i}" style="color:var(--coral-tx)">+ no goal time yet</button>`);
     return `<tr class="${now.getFullYear() === year && i === now.getMonth() ? 'cur' : ''}${m.status === 'no-time' ? ' notime' : ''}">
       <td class="mo"><button type="button" data-action="jump-month" data-month="${i}">${MONTH_SHORT[i]}</button></td>
       <td class="pri" data-tt="${esc(p.priorities[i] || '')}">${esc(p.priorities[i] || '')}</td>
-      <td class="n">${money(cmp.targetValue)}</td>
+      <td class="n">${usd(cmp.targetValue)}</td>
       <td class="n">${actualTxt}</td>
       <td class="n">${vs}</td>
       <td class="n hide-m">${m.done}/${m.planned}</td>
@@ -2896,19 +2954,19 @@ function renderGoal() {
       <td class="acts"><button type="button" class="btn btn-sm${r ? '' : ' btn-primary'}" data-action="log-result" data-ym="${ym}">${r ? 'correct' : 'log'}</button> <button type="button" class="btn btn-sm btn-ghost" data-action="edit-month-plan" data-month="${i}" aria-label="Edit ${MONTH_NAMES[i]} plan" data-tt="priority and weekly checkpoints">${icon('pencil')}</button></td>
     </tr>`;
   }).join('');
-  const ledgerRows = yearExpenses.length ? yearExpenses.map(x => `<div class="lrow"><button type="button" class="lm" data-action="edit-expense" data-id="${esc(x.id)}">${esc(x.label)}<span>${esc(fmtShortDate(x.date))} · ${esc(x.category.toLowerCase())}</span></button><span class="la">−${money(x.amount)}</span><button type="button" class="miniact" data-action="delete-expense" data-id="${esc(x.id)}" aria-label="Delete cost ${esc(x.label)}" data-tt="delete">${icon('close')}</button></div>`).join('') : `<div class="small faint" style="padding:6px 0">no costs logged for ${year}. courses, tools, data and subscriptions go here.</div>`;
+  const ledgerRows = yearExpenses.length ? yearExpenses.map(x => `<div class="lrow"><button type="button" class="lm" data-action="edit-expense" data-id="${esc(x.id)}">${esc(x.label)}<span>${esc(fmtShortDate(x.date))} · ${esc(x.category.toLowerCase())}</span></button><span class="la">−${usd(x.amount)}</span><button type="button" class="miniact" data-action="delete-expense" data-id="${esc(x.id)}" aria-label="Delete cost ${esc(x.label)}" data-tt="delete">${icon('close')}</button></div>`).join('') : `<div class="small faint" style="padding:6px 0">no costs logged for ${year}. courses, tools, data and subscriptions go here.</div>`;
   root.innerHTML = `
   <section class="card ghead">
     <div>
       <div class="plbl">${year} · one goal</div>
       <h2 style="margin:4px 0 2px">${esc(p.goal.name)}</h2>
-      <div class="small muted">${money(p.goal.target)} ${total ? 'in total by 31 December' : 'a month by December'} · starting from ${money(p.goal.start)}</div>
+      <div class="small muted">${usd(p.goal.target)} ${total ? 'in total by 31 December' : 'a month by December'} · starting from ${usd(p.goal.start)}</div>
       <div class="heroart" style="height:170px;margin:6px 0">${heroScene({progress:hl.pct / 100, yearT:now.getFullYear() === year ? (now - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1)) : (year < now.getFullYear() ? 1 : 0), month:nowM, pct:Math.round(hl.raw), mob:isMob()})}</div>
       <div class="ptrack"><div class="pfill${pulse ? ' anim' : ''}" style="--pct:${hl.pct.toFixed(1)}%"></div></div>
       <div class="sgrid">
-        <div class="scard"><span>${total ? 'total so far' : 'latest month'}</span><b>${money(hl.value)}</b></div>
+        <div class="scard"><span>${total ? 'total so far' : 'latest month'}</span><b>${usd(hl.value)}</b></div>
         <div class="scard"><span>actions done</span><b>${totalDone} / ${totalPlanned}</b></div>
-        <div class="scard"><span>${total ? 'year target' : 'dec target'}</span><b>${money(total ? p.goal.target : monthTarget(p, 11))}</b></div>
+        <div class="scard"><span>${total ? 'year target' : 'dec target'}</span><b>${usd(total ? p.goal.target : monthTarget(p, 11))}</b></div>
       </div>
       ${hl.raw > 100 ? `<div class="info-box result gap"><span class="sym">▲</span><span>Above target. The bar is full; the real number is shown in full.</span></div>` : ''}
       ${total && hl.totals.targetBelowStart ? `<div class="info-box warn gap"><span class="sym">!</span><span>The target is below the starting point.</span></div>` : ''}
@@ -2930,9 +2988,9 @@ function renderGoal() {
     <div class="cb ledger">
       <div>${ledgerRows}</div>
       <div>
-        <div class="lt"><span>trading profit logged</span><b>${money(yearIncome)}</b></div>
-        <div class="lt"><span>learning &amp; tools</span><b>−${money(totalCosts)}</b></div>
-        <div class="lt net${netAfter < 0 ? ' neg' : ''}"><span>net after costs</span><b>${money(netAfter)}</b></div>
+        <div class="lt"><span>trading profit logged</span><b>${usd(yearIncome)}</b></div>
+        <div class="lt"><span>learning &amp; tools</span><b>−${usd(totalCosts)}</b></div>
+        <div class="lt net${netAfter < 0 ? ' neg' : ''}"><span>net after costs</span><b>${usd(netAfter)}</b></div>
         <div class="tiny faint">context only: goal progress uses the trading results you log.</div>
       </div>
     </div>
@@ -3039,9 +3097,9 @@ function renderMonth() {
   const pctW = hasActual ? clamp(cmp.pct, 0, 100) : 0;
   let status, stCls = '';
   if (!hasActual) status = 'no result logged yet';
-  else if (cmp.delta > 0) { status = `▲ ${money(cmp.delta)} above target`; stCls = 'over'; }
+  else if (cmp.delta > 0) { status = `▲ ${usd(cmp.delta)} above target`; stCls = 'over'; }
   else if (cmp.delta === 0) { status = 'on target'; stCls = 'on'; }
-  else { status = `${money(Math.abs(cmp.delta))} to go`; stCls = 'under'; }
+  else { status = `${usd(Math.abs(cmp.delta))} to go`; stCls = 'under'; }
   const next = sm.next;
   const nextHtml = next ? `<div class="alist" style="margin-top:8px">${agendaItemHTML(next, {showDate:true})}</div>` : `<div class="small faint" style="margin-top:8px">${sm.planned ? 'every goal action this month is done.' : 'no goal action planned this month yet.'} <button type="button" class="linkbtn" data-action="add-goal-action" data-month="${month}">add one</button></div>`;
 
@@ -3067,7 +3125,7 @@ function renderMonth() {
       <section class="card">
         <div class="ch"><span class="plbl">${MONTH_SHORT[month].toLowerCase()} ${total ? 'cumulative target' : 'target'}</span><span class="badge ${statusBadge(sm.status).cls}">${statusBadge(sm.status).text.toLowerCase()}</span></div>
         <div class="cb">
-          <div class="kv"><div><span>target</span><b>${money(cmp.targetValue)}</b></div><div><span>actual</span><b class="g">${hasActual ? money(cmp.actualValue) : '—'}</b></div><div><span>actions</span><b class="j">${sm.done}/${sm.planned}</b></div></div>
+          <div class="kv"><div><span>target</span><b>${usd(cmp.targetValue)}</b></div><div><span>actual</span><b class="g">${hasActual ? usd(cmp.actualValue) : '—'}</b></div><div><span>actions</span><b class="j">${sm.done}/${sm.planned}</b></div></div>
           <div class="ptrack"><div class="pfill gold${pulse ? ' anim' : ''}" style="--pct:${pctW.toFixed(1)}%"></div></div>
           <div class="status ${stCls}">${status}</div>
           <div class="plbl" style="margin-top:12px">next action</div>
@@ -4269,6 +4327,36 @@ function openEntryModal(id, defaults) {
     sub: editing ? `${TYPES[e.type].label} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}` : `For ${MONTH_NAMES[month]} ${year}. Only you see this.`,
     body: form
   }));
+  // Changing the start (date or time) moves the end by the same amount, so the length stays the same.
+  const dlg = $('#modal'), f = dlg.querySelector('form');
+  if (f) {
+    const val = n => f.elements[n].value;
+    const mins = (d, t) => d ? daysBetween('2000-01-01', d) * 1440 + (t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : 0) : null;
+    let last = {start: val('start'), startTime: val('startTime')};
+    const onStart = ev => {
+      const n = ev.target && ev.target.name;
+      if (n !== 'start' && n !== 'startTime') return;
+      const cur = {start: val('start'), startTime: val('startTime')};
+      const a = mins(last.start, last.startTime), b = mins(cur.start, cur.startTime);
+      const timed = !!(last.startTime && cur.startTime);
+      if (a !== null && b !== null && b !== a && (timed || cur.start !== last.start)) {
+        const delta = timed ? b - a : (b - a) - ((b - a) % 1440 || 0);   // date-only change moves whole days
+        const endTime = val('endTime'), endDate = val('end');
+        if (endDate && delta) {
+          if (endTime) {
+            const e2 = mins(endDate, endTime) + delta;
+            f.elements.end.value = addDays('2000-01-01', Math.floor(e2 / 1440));
+            const r = ((e2 % 1440) + 1440) % 1440;
+            f.elements.endTime.value = String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0');
+          } else if (cur.start !== last.start) {
+            f.elements.end.value = addDays(endDate, Math.round(delta / 1440));
+          }
+        }
+      }
+      last = cur;
+    };
+    dlg.oninput = onStart; dlg.onchange = onStart;
+  }
 }
 
 function submitEntryForm(form) {
@@ -4370,13 +4458,13 @@ function openResultModal(ym) {
   const r = resultFor(ym) || null;
   const tgt = monthTarget(p, month);
   const hist = r && Array.isArray(r.history) && r.history.length
-    ? `<div class="small muted"><b>Earlier values:</b> ${r.history.slice(-4).map(h => `${money(h.amount)}${h.at ? ' (' + esc(String(h.at).slice(0, 10)) + ')' : ''}`).join(' → ')}</div>`
+    ? `<div class="small muted"><b>Earlier values:</b> ${r.history.slice(-4).map(h => `${usd(h.amount)}${h.at ? ' (' + esc(String(h.at).slice(0, 10)) + ')' : ''}`).join(' → ')}</div>`
     : '';
   const form = `<form id="resultForm" data-ym="${ym}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
       <div class="info-box result"><span class="sym">▲</span><span><b>Actual result for ${MONTH_NAMES[month]} ${year}.</b> This is money you really made or lost. Saving it moves the amber line and water meter once. Planned work and completed actions stay as they are.</span></div>
-      <div class="field"><label for="resultAmount">Actual trading profit for ${MONTH_NAMES[month]} (${curCode()})</label><input class="input" id="resultAmount" name="amount" type="number" step="0.01" value="${r ? r.amount : ''}" placeholder="0" inputmode="decimal" data-autofocus><span class="hint">A loss is a negative number, for example -250. The ${p.goal.targetMode === 'total' ? 'cumulative' : 'monthly'} target for this month is ${money(tgt)}${p.goal.targetMode === 'monthly' ? '' : ' cumulative'}.</span></div>
+      <div class="field"><label for="resultAmount">Actual trading profit for ${MONTH_NAMES[month]} (USD)</label><input class="input" id="resultAmount" name="amount" type="number" step="0.01" value="${r ? r.amount : ''}" placeholder="0" inputmode="decimal" data-autofocus><span class="hint">A loss is a negative number, for example -250. The ${p.goal.targetMode === 'total' ? 'cumulative' : 'monthly'} target for this month is ${usd(tgt)}${p.goal.targetMode === 'monthly' ? '' : ' cumulative'}.</span></div>
       <div class="field"><label for="resultNote">Note <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="resultNote" name="note" type="text" maxlength="1000" value="${r ? esc(r.note || '') : ''}" placeholder="e.g. Net after commissions, three trades"></div>
       ${hist}
     </div>
@@ -4429,7 +4517,7 @@ function openExpenseModal(id) {
       <div class="info-box"><span class="sym">◆</span><span>Track courses, tools, data and subscriptions here. Costs affect <b>Net after costs</b> only. They never change your goal results or progress.</span></div>
       <div class="form-grid">
         <div class="field full"><label for="expenseLabel">What did you pay for?</label><input class="input" id="expenseLabel" name="label" type="text" maxlength="160" value="${esc(x.label)}" placeholder="e.g. Charting platform" data-autofocus></div>
-        <div class="field"><label for="expenseAmount">Amount (${curCode()})</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="expenseAmount">Amount (USD)</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
         <div class="field"><label for="expenseDate">Date</label><input class="input" id="expenseDate" name="date" type="date" value="${x.date}"></div>
         <div class="field full"><label for="expenseCategory">Category</label><select class="input" id="expenseCategory" name="category">${cats.map(c => `<option value="${c}"${x.category === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       </div>
@@ -4501,7 +4589,7 @@ function openSuggestModal() {
   const isTotal = p.goal.targetMode === 'total';
   const weeks = Array.from({length:12}, (_, i) => weeksInMonth(year, i));
   const body = `<div class="modal-body">
-      <div class="info-box"><span class="sym">◆</span><span><b>Nothing changes until you press “Apply these targets”.</b> Mark busy weeks to soften those months. December still lands on your ${isTotal ? 'annual total' : 'monthly'} target of <b>${money(p.goal.target)}</b>. Edit any number before you apply.</span></div>
+      <div class="info-box"><span class="sym">◆</span><span><b>Nothing changes until you press “Apply these targets”.</b> Mark busy weeks to soften those months. December still lands on your ${isTotal ? 'annual total' : 'monthly'} target of <b>${usd(p.goal.target)}</b>. Edit any number before you apply.</span></div>
       <div><div class="label" style="font-size:var(--fsm);font-weight:700;color:var(--muted);margin-bottom:6px">Busy weeks in each month of ${year}</div><div class="busy-grid" id="busyGrid">${Array.from({length:12}, (_, i) => `<label class="busy-cell">${MONTH_SHORT[i]} <span class="tiny muted" style="font-weight:500">of ${weeks[i]}</span><input type="number" min="0" max="${weeks[i]}" step="1" value="${busy[i]}" data-busy-month="${i}" aria-label="Busy weeks in ${MONTH_NAMES[i]}"></label>`).join('')}</div></div>
       <div class="divider" style="margin:2px 0"></div>
       <div class="target-table" id="targetTable"></div>
@@ -4524,8 +4612,8 @@ function openSuggestModal() {
       html += `<div class="tt-row${busy[i] > 0 ? ' busy' : ''}" data-tt-row="${i}" style="grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 68px" title="${busy[i] > 0 ? busy[i] + ' busy week' + (busy[i] === 1 ? '' : 's') : ''}">
         <span class="mo">${MONTH_SHORT[i]}</span>
         <input type="number" step="10" value="${editable}" data-target-month="${i}" aria-label="${isTotal ? 'Cumulative target' : 'Monthly target'} for ${MONTH_NAMES[i]}">
-        <span class="derived">${money(derived)}</span>
-        <span class="derived" style="padding-right:2px">${change > 0 ? '+' : ''}${money(change)}</span>
+        <span class="derived">${usd(derived)}</span>
+        <span class="derived" style="padding-right:2px">${change > 0 ? '+' : ''}${usd(change)}</span>
       </div>`;
     });
     table.innerHTML = html;
@@ -4590,17 +4678,17 @@ function buildPlanningPrompt(year, month, hours) {
   if (!lines.length) lines.push('- No commitments are entered for this month yet.');
   const planned = occs.filter(o => o.entry.goalAction && !isOccDone(o)).slice(0, 40).map(o => `- ${fmtShortDate(o.date)} — ${o.entry.title} (${o.entry.done ? 'done' : 'unfinished'})`);
   const monthTargetText = p.goal.targetMode === 'total'
-    ? `${money(monthTarget(p, month))} cumulative month-end target (monthly pace about ${money(monthPaces(p)[month])})`
-    : `${money(monthTarget(p, month))} profit target for ${MONTH_NAMES[month]}`;
+    ? `${usd(monthTarget(p, month))} cumulative month-end target (monthly pace about ${usd(monthPaces(p)[month])})`
+    : `${usd(monthTarget(p, month))} profit target for ${MONTH_NAMES[month]}`;
   return `You are helping me plan one month toward one goal. Reply with suggested actions only. Do not give trading advice, market predictions or financial recommendations.
 
 GOAL: ${p.goal.name}
 DEADLINE: 31 December ${year}
-TARGET: ${p.goal.targetMode === 'total' ? money(p.goal.target) + ' cumulative by 31 December ' + year : money(p.goal.target) + ' per month by 31 December ' + year}
-STARTING POINT: ${money(p.goal.start)}
+TARGET: ${p.goal.targetMode === 'total' ? usd(p.goal.target) + ' cumulative by 31 December ' + year : usd(p.goal.target) + ' per month by 31 December ' + year}
+STARTING POINT: ${usd(p.goal.start)}
 THIS MONTH: ${MONTH_NAMES[month]} ${year}
 MONTH TARGET: ${monthTargetText}
-ACTUAL RESULT LOGGED FOR THIS MONTH: ${r ? money(r.amount) : 'not logged yet'}
+ACTUAL RESULT LOGGED FOR THIS MONTH: ${r ? usd(r.amount) : 'not logged yet'}
 AVAILABLE TIME FOR THIS GOAL THIS MONTH: ${hours} hours
 
 EXISTING COMMITMENTS (from my calendar; do not double-book these times):
@@ -4655,7 +4743,7 @@ function openPlanningModal(month) {
   };
 }
 function monTHPlanSummaryText(p, m) {
-  return p.goal.targetMode === 'total' ? `${MONTH_NAMES[m]} cumulative target ${money(monthTarget(p, m))}` : `${MONTH_NAMES[m]} target ${money(monthTarget(p, m))}`;
+  return p.goal.targetMode === 'total' ? `${MONTH_NAMES[m]} cumulative target ${usd(monthTarget(p, m))}` : `${MONTH_NAMES[m]} target ${usd(monthTarget(p, m))}`;
 }
 function preparePlanningReview(month) {
   const m = clamp(Number(month) || 0, 0, 11), year = state.year;
@@ -6266,6 +6354,7 @@ async function fetchOneSubscription(sub, force) {
   if (!force && !state.entries.some(e => isSubEntry(e) && e.subId === sub.id)) force = true;   // cache empty or cleared: always fetch the full file
   // Some calendar servers keep answering "not modified" after events were deleted or moved, so the whole file is read at least every 30 minutes.
   if (!force && !(st.fullAt && Date.now() - Date.parse(st.fullAt) < 30 * 60 * 1000)) force = true;
+  if (st.pv !== ICS_PARSER_V) force = true;
   if (st.etag && !force) headers['X-ICS-ETag'] = st.etag;
   if (st.lastModified && !force) headers['X-ICS-Modified'] = st.lastModified;
   const res = await fetchWithTimeout(`${SYNC_BASE}/drift/ics?url=${encodeURIComponent(sub.url)}`, {headers, cache:'no-store'}, 18000);
@@ -6280,6 +6369,10 @@ async function fetchOneSubscription(sub, force) {
     throw new Error(msg || `Calendar link answered HTTP ${res.status}.`);
   }
   const rows = parseICSRows(text, true);
+  const newest = rows.reduce((a, r) => (r.mod && r.mod > a ? r.mod : a), '');
+  const mm = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z?$/.exec(newest);
+  st.newestEdit = mm ? `${mm[1]}-${mm[2]}-${mm[3]}T${mm[4]}:${mm[5]}:${mm[6]}Z` : '';
+  st.pv = ICS_PARSER_V;
   const result = applySubscriptionRows(sub, rows);
   if (!result) throw new Error('Browser storage is full. The calendar could not be saved.');
   st.lastFetchAt = new Date().toISOString(); st.lastError = ''; st.fullAt = st.lastFetchAt;
@@ -6435,6 +6528,7 @@ function subsListHtml() {
     const st = subStatus[sub.id] || {};
     const statusBits = [];
     if (st.lastFetchAt) statusBits.push('Checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
+    if (st.newestEdit) statusBits.push('latest edit in the feed ' + (subTimeLabel(st.newestEdit) || st.newestEdit));
     if (st.lastError) statusBits.push(st.lastError);
     const status = statusBits.length ? statusBits.join(' · ') : 'Not checked yet';
     return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
@@ -6781,7 +6875,7 @@ function openCurrencyModal() {
   if (list.indexOf(cur) < 0) list.push(cur);
   const body = `<form id="currencyForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="curlist" role="radiogroup" aria-label="Currency">${list.map(c => `<label class="curopt"><input type="radio" name="cur" value="${c}"${c === cur ? ' checked' : ''}><span><b>${c}</b> ${esc(curName(c))}</span><span class="curs">${esc(curSym(c).trim())}</span></label>`).join('')}</div>
-    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div><div class="hint">Use the 3-letter code. Amounts are shown in the chosen currency. Nothing is converted.${state.currencyPinned ? '' : ' Started from this device’s location.'}</div></div>
+    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div><div class="hint">Use the 3-letter code. Amounts are shown in the chosen currency. Money, bills and income only; the trading goal stays in USD. Nothing is converted.${state.currencyPinned ? '' : ' Started from this device’s location.'}</div></div>
   </div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Use currency</button></div></div></form>`;
   openModal(modalShell({title:'Currency', body}));
 }

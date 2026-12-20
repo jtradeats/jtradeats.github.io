@@ -53,7 +53,7 @@ This file records what the planner is for, what was built, the design rules, and
 4. **Headings.** Card headings (`.plbl`) are now 13px semibold, the same size as the text under them, instead of 11px. Phone text inputs stay at 16px, because iPhones zoom the page when a smaller input is focused.
 5. **Top priorities** has no placeholder rows. A + button in the header adds one (up to three). The card is only a header when empty and grows as priorities are added. Clearing a priority removes it.
 6. **Habits** (plan, day) has no "no habits yet" line. It has a + button that opens the new-habit form. "all habits" shows once habits exist.
-7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. One currency applies to the whole planner. Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. The default was USD until round 5 (see below).
+7. **Currency.** MYR, AUD, USD, SGD and JPY are built in. Other 3-letter codes can be added (up to 12) from the money tab's currency button. That currency applies to the money tab, bills and income only (from round 6; see below). Changing it only changes how amounts are shown; nothing is converted. Stored as `currency` and `currencies` in the planner data, so it syncs and backs up. The default was USD until round 5 (see below).
 
 ### Round 4: calendar colours (19 Dec 2026)
 - Each subscribed calendar has its own colour (the same eight palette colours as events). New subscriptions start with a colour no other calendar uses. Calendars from before this change get a distinct colour the first time the page opens.
@@ -78,6 +78,14 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 
 ### Round 6: top of the page on phones (19 Dec 2026)
 - The sticky header was 90% see-through with a 12px blur, and the status-bar area above it is part of that header, so cards scrolling underneath showed blurred behind the clock. The header is now solid (`--bg`, no blur), and a fixed strip of the same colour covers the safe area at the very top (`body::before`). Checked for page errors in jsdom only; the look has to be confirmed on the phone.
+- **Dialogs (backup, sync, entry forms) on phones.** They were centred on the whole screen with 12px margins, so the title sat under the status bar: blurred by the system there, and pulling down showed it, then it snapped back. Dialogs now sit between the top and bottom safe areas (`top`/`bottom` and `max-height` use `env(safe-area-inset-*)`), full-screen dialogs are unchanged, and the page behind cannot scroll while a dialog is open (`html:has(dialog[open])`). jsdom has no layout, so this is untested on a phone.
+
+- **Times in calendar feeds** were shown as written, so UTC times (ending in `Z`: flights from TripIt and similar) were 8 hours out in Kuala Lumpur and Outlook zone names such as `Central Standard Time` were 14 hours out. Both are now converted to the device's time zone (the Calendar app does the same): UTC, IANA names, about 60 Windows names, and `(UTC+hh:mm)` names; also for end times, `EXDATE`, `RECURRENCE-ID` and `UNTIL`. All-day events and times with no zone are untouched. A name with a colon inside quotes used to drop the whole event; fixed. A timed event that ends exactly at midnight now ends at 23:59 of its last day. Saved subscriptions are re-read in full once (`ICS_PARSER_V`), so existing events get corrected times on the next refresh. Checked against the iOS Calendar times from the phone screenshot (flights 12:05, 01:45, Sales Ops 21:00, Q4 23:00) and in three device time zones.
+- **Feed freshness.** Each subscription now shows the newest `LAST-MODIFIED` found in the feed ("latest edit in the feed …") next to "Checked …". If that date is older than a change made in the live calendar, the delay is in the published feed, not in the planner. Worker unchanged (it already sends `no-store`).
+- **Start time moves the end time.** In the add/edit form, changing the start time or date moves the end by the same amount, so the length stays the same. With no end time, only the date follows.
+- Dialogs: see the item above. Tested in jsdom only (no layout, no phone).
+
+- **Two currencies (round 6).** The trading goal side is always **USD**: goal target and starting point, monthly targets and chart, results, learning and tools costs, net after costs, the year hero, and the suggestion and AI-prompt text. The money tab, bills and income entries, spending, and the "left to spend" figures use the planner currency, which starts from the device location and is changed from the money tab (round 5, item 1). The currency picker says so. The goal currency is fixed at USD in the code (`usd()`), with no setting; making it changeable would need a stored field and a picker. Nothing is converted between them. Checked in jsdom with a Kuala Lumpur and a Sydney device: goal views show `$` only, money views show RM or A$.
 
 ## 4. What the planner does
 
@@ -202,7 +210,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 ## 7. Known limits and open items
 
 - Reminders only fire while the tab is open.
-- **Subscribed calendar parsing:** repeating events with several weekdays (`BYDAY=MO,WE`) still show only on the start weekday. Times written in UTC (ending in `Z`, which Google feeds use) are shown at the UTC clock time and are not converted to the device time zone; the page reads the flag but does not use it. Time zone names (`TZID`) are not converted either. `RANGE=THISANDFUTURE` edits are not handled.
+- **Subscribed calendar parsing:** repeating events with several weekdays (`BYDAY=MO,WE`) still show only on the start weekday. A repeating event keeps the clock time of its first date converted to the device zone, so across a daylight-saving change in the source zone the converted time can be an hour off. A time zone name the page does not know (not IANA, not in its Windows-name table, no `(UTC+hh:mm)` in it) is shown as written. `RANGE=THISANDFUTURE` edits are not handled.
 - Round 5 changes were tested in jsdom only, not on a phone, not against a live calendar feed, and not through the live worker.
 - Grid drag is mouse only. On touch the grid scrolls.
 - Bills and income are hidden in the year timeline until chosen in the legend.
