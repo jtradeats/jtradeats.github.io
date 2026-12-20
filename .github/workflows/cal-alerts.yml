@@ -1,0 +1,19 @@
+# Sends due J. planner alerts by calling the cal Worker every 5 minutes.
+# GitHub runs scheduled jobs a few minutes late at busy times. For exact minutes use cron-job.org instead
+# (same URL and header, see worker/README-cal.md). Add the repo secret CAL_TICK_SECRET (same value as the Worker's).
+name: cal-alerts
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the Worker
+        env:
+          CAL_TICK_SECRET: ${{ secrets.CAL_TICK_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 25 -X POST \
+            -H "Authorization: Bearer $CAL_TICK_SECRET" \
+            https://cal.jtradeats.workers.dev/drift/push/tick
