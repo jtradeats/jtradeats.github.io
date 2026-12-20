@@ -202,6 +202,9 @@ async function icsProxy(req, url) {
   return new Response(text, { status: 200, headers: h });
 }
 
+// Small helpers shared with cal-alert.js (the alerts routes use the same bearer key and hashed id).
+export { syncIdOf, bearerKey, jsonReply, dbOf };
+
 export async function driftRoute(req, env, ctx, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const path = url.pathname;

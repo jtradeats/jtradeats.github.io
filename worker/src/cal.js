@@ -1,13 +1,15 @@
-// J. planner (cal.html) sync/calendar Worker entry, served at https://cal.jtradeats.workers.dev.
+// J. planner (cal.html) sync/calendar/alerts Worker entry, served at https://cal.jtradeats.workers.dev.
 // Separate from the news/market Worker in src/index.js.
 // Deploy this Worker with: npx wrangler deploy -c wrangler.cal.toml
 import { driftRoute } from './drift.js';
+import { alertRoute, runDueAlerts } from './cal-alert.js';
 
-export { driftRoute };
+export { driftRoute, alertRoute, runDueAlerts };
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/drift/push/') && req.method !== 'OPTIONS') return alertRoute(req, env, ctx, url);
     if (url.pathname.startsWith('/drift/')) return driftRoute(req, env, ctx, url);
     if (req.method === 'OPTIONS') {
       return new Response(null, {
@@ -23,5 +25,10 @@ export default {
       status: 404,
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
+  },
+  // Optional Cloudflare cron trigger. Not needed: an outside timer can call POST /drift/push/tick instead.
+  async scheduled(event, env, ctx) {
+    const job = runDueAlerts(env).catch(() => null);
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(job); else await job;
   }
 };
