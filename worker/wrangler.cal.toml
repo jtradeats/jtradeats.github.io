@@ -13,3 +13,11 @@ keep_vars = true
 binding = "DB"
 database_name = "market-dashboard"
 database_id = "f60910f8-e46a-4122-a999-b120ba358c6e"
+
+# Alerts: sending due reminders needs a timer. If your account has Cloudflare cron, uncomment this:
+# [triggers]
+# crons = ["* * * * *"]
+# If not, an outside timer calls POST /drift/push/tick (see README-cal.md and .github/workflows/cal-alerts.yml).
+# Worker variables to add in the Cloudflare dashboard (Settings > Variables and Secrets), kept across deploys:
+#   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (secret), VAPID_SUBJECT, CAL_TICK_SECRET (secret).
+# Make the VAPID pair with: node cal-vapid-keys.mjs
