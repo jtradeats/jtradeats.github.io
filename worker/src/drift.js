@@ -40,7 +40,7 @@ export const SYNC_SCHEMA = [
 export const CHUNK_CHARS = 350000;              // base64 chars per D1 row (well under the row limit)
 export const MAX_PAYLOAD_CHARS = 10 * 1024 * 1024; // compressed payload sent by the planner
 export const MAX_FEED_CHARS = 900000;           // calendar feed text kept on the head row
-export const MAX_ICS_CHARS = 2 * 1024 * 1024;   // external subscription feed size limit
+export const MAX_ICS_CHARS = 12 * 1024 * 1024;   // external subscription feed size limit (a Gmail feed with years of history passes 2 MB, and a feed over the limit stopped refreshing, which left deleted events on the calendar)
 export const KEEP_REVS = 8;                     // retained revisions for 3-way merge
 
 const CORS = {
@@ -169,7 +169,8 @@ async function icsProxy(req, url) {
       const headers = { 'User-Agent': UA, Accept: 'text/calendar, text/plain;q=0.8, */*;q=0.5' };
       if (etag) headers['If-None-Match'] = etag;
       if (modified) headers['If-Modified-Since'] = modified;
-      r = await fetch(target, { method: 'GET', headers, redirect: 'manual', signal: AbortSignal.timeout(9000) });
+      // cacheTtl 0: never let Cloudflare's edge hand back an older copy of someone's calendar (deleted events would linger).
+      r = await fetch(target, { method: 'GET', headers, redirect: 'manual', signal: AbortSignal.timeout(25000), cf: { cacheTtl: 0, cacheEverything: false } });
       if ([301, 302, 303, 307, 308].includes(r.status)) {
         const loc = r.headers.get('Location');
         if (!loc) return jsonReply({ error: 'That calendar link redirected without a new address.' }, 502);
@@ -191,10 +192,10 @@ async function icsProxy(req, url) {
   }
   if (!r.ok) return jsonReply({ error: `The calendar link answered HTTP ${r.status}.` }, 502);
   const len = Number(r.headers.get('Content-Length')) || 0;
-  if (len > MAX_ICS_CHARS) return jsonReply({ error: 'That calendar is larger than 2 MB. Export a smaller date range.' }, 413);
+  if (len > MAX_ICS_CHARS) return jsonReply({ error: 'That calendar is larger than 12 MB. Export a smaller date range.' }, 413);
   let text = '';
   try { text = await r.text(); } catch (e) { return jsonReply({ error: 'The calendar file could not be read.' }, 502); }
-  if (text.length > MAX_ICS_CHARS) return jsonReply({ error: 'That calendar is larger than 2 MB. Export a smaller date range.' }, 413);
+  if (text.length > MAX_ICS_CHARS) return jsonReply({ error: 'That calendar is larger than 12 MB. Export a smaller date range.' }, 413);
   if (!/BEGIN:VCALENDAR/i.test(text)) return jsonReply({ error: 'That link did not return a calendar (.ics) file.' }, 502);
   const h = { ...CORS, 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' };
   if (r.headers.get('ETag')) h.ETag = r.headers.get('ETag');
