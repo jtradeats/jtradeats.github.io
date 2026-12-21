@@ -199,10 +199,14 @@ html.mobile .legend .iconsep{display:none}
 .field>label,.field>.label{font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
 .field>label .muted,.field>.label .muted{text-transform:none;letter-spacing:0}
 .field .hint{font-size:var(--fxs);color:var(--t3);line-height:1.4}
-.input,select.input,textarea.input{width:100%;min-height:32px;padding:6px 10px;border-radius:var(--rad);border:.5px solid var(--bdm);background:var(--surface);color:var(--t);outline:none;font-size:var(--finput);line-height:1.35;transition:border-color .15s}
-input.input[type=date],input.input[type=time],input.input[type=month]{-webkit-appearance:none;appearance:none;min-height:32px}
+.input,select.input,textarea.input{width:100%;min-width:0;max-width:100%;min-height:32px;padding:6px 10px;border-radius:var(--rad);border:1px solid var(--bdm);background:var(--surface);color:var(--t);outline:none;font-size:var(--finput);line-height:1.35;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+/* every text box in a form gets a full 1px box line (0.5px lines can drop out on iOS and at some zoom levels) */
+.field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),.field select,.field textarea{border:1px solid var(--bdm);background:var(--surface);border-radius:var(--rad);min-width:0;max-width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--jade)}
+input.input[type=date],input.input[type=time],input.input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-height:32px;width:100%;text-align:left}
 input.input::-webkit-date-and-time-value{text-align:left;min-height:1.35em}
 .input:focus{border-color:var(--jade)}
+.input:disabled,select.input:disabled,textarea.input:disabled{opacity:.55;border-style:solid;border-color:var(--bdm)}
 textarea.input{resize:vertical;min-height:84px;line-height:1.55}
 select.input{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--t3) 50%),linear-gradient(135deg,var(--t3) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -336,6 +340,9 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .mday-top{display:flex;align-items:center;justify-content:space-between;min-height:22px}
 .mnum{min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fsm);font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums;padding:0 5px}
 .mday.today .mnum{background:var(--jade);color:var(--on-jade);font-weight:700}
+.mdl{display:flex;flex-direction:column;align-items:center;min-width:22px;flex:none}
+.mlunar{font-size:var(--f2xs);line-height:1.15;color:var(--t3);white-space:nowrap;letter-spacing:-.02em;margin-top:-1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mday.today .mlunar{color:var(--jade-tx)}
 .madd{border:none;background:none;width:22px;height:22px;border-radius:6px;color:var(--t3);font-size:var(--fmd);line-height:1;opacity:0;display:grid;place-items:center;padding:0}
 .mday:hover .madd,.madd:focus-visible{opacity:1}
 .madd:hover{background:var(--jade-hl);color:var(--jade-tx)}
@@ -536,22 +543,22 @@ dialog.dialog-wide{max-width:800px}
 .repeat-box{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .repeat-box .full{grid-column:1/-1}
 .repeat-box[data-on="false"] .repeat-only{opacity:.4;pointer-events:none}
-.prompt-box{width:100%;min-height:200px;font-family:var(--mono);font-size:var(--fxs);line-height:1.5;border:.5px solid var(--bdm);border-radius:var(--rad);background:var(--s2);padding:10px;color:var(--t);resize:vertical}
+.prompt-box{width:100%;min-height:200px;font-family:var(--mono);font-size:var(--fxs);line-height:1.5;border:1px solid var(--bdm);border-radius:var(--rad);background:var(--s2);padding:10px;color:var(--t);resize:vertical}
 .paste-box{min-height:110px;font-family:var(--mono);font-size:var(--fsm)}
 .sug-review{display:flex;flex-direction:column;gap:4px}
 .sug-row,.sug-head{display:grid;grid-template-columns:24px 136px 62px minmax(0,1fr);gap:6px;align-items:center}
 .sug-row{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:5px}
-.sug-row input[type=text],.sug-row input[type=date],.sug-row input[type=number]{height:30px;border:.5px solid var(--bdm);border-radius:6px;background:var(--surface);padding:3px 7px;font-size:var(--finput);width:100%;min-width:0;outline:none}
+.sug-row input[type=text],.sug-row input[type=date],.sug-row input[type=number]{height:30px;border:1px solid var(--bdm);border-radius:6px;background:var(--surface);padding:3px 7px;font-size:var(--finput);width:100%;min-width:0;outline:none;-webkit-appearance:none;appearance:none}
 .sug-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--jade)}
 .sug-head{padding:0 6px;font-size:var(--f2xs);text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
 .busy-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .busy-cell{display:flex;flex-direction:column;gap:3px;font-size:var(--fxs);color:var(--t3)}
-.busy-cell input{height:30px;font-size:var(--finput);border:.5px solid var(--bdm);border-radius:6px;background:var(--surface);text-align:center;padding:2px}
+.busy-cell input{height:30px;font-size:var(--finput);border:1px solid var(--bdm);border-radius:6px;background:var(--surface);text-align:center;padding:2px;-webkit-appearance:none;appearance:none}
 .target-table{display:flex;flex-direction:column;gap:4px}
 .tt-row{display:grid;gap:6px;align-items:center;font-size:var(--fsm)}
 .tt-row.head{font-size:var(--f2xs);text-transform:uppercase;letter-spacing:.06em;color:var(--t3)}
 .tt-row .mo{font-weight:600}
-.tt-row input{height:30px;border:.5px solid var(--bdm);border-radius:6px;background:var(--surface);padding:3px 7px;font-size:var(--fsm);width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.tt-row input{height:30px;border:1px solid var(--bdm);border-radius:6px;background:var(--surface);padding:3px 7px;font-size:var(--fsm);width:100%;min-width:0;text-align:right;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
 .tt-row .derived{color:var(--t2);text-align:right;font-variant-numeric:tabular-nums}
 .tt-row.busy .mo::after{content:"•";color:var(--coral);margin-left:3px}
 .backup-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -764,6 +771,8 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .tgh>div{padding:7px 6px;text-align:center;border-left:.5px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .tgh>div:first-child{border-left:none}
 .tgh .dw{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.tgh .lun{font-size:var(--f2xs);color:var(--t3);line-height:1.1;white-space:nowrap;margin-top:-2px}
+.tgh .today .lun{color:var(--jade-tx)}
 .tgh .dn{font-size:var(--fmd);font-weight:600;font-variant-numeric:tabular-nums;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:none;background:none;color:var(--t);padding:0}
 .tgh button.dn:hover{background:var(--s3)}
 .tgh .today .dn{background:var(--jade);color:var(--on-jade)}
@@ -1062,6 +1071,14 @@ html.mobile .ch .legend{flex:1 0 100%;order:3}
 /* week day cards: SUN 20 on the left, + on the right */
 .wkd .wh{padding:8px 8px 8px 12px;gap:8px}
 .wkd .wl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.wkd .wl .wlun{text-transform:none;letter-spacing:0;color:var(--t3);font-size:var(--fxs);white-space:nowrap}
+/* day view: Apple-style schedule list (default), with a toggle to the hours grid */
+.daylist .cb{padding:2px 12px 6px}
+.dev{padding:9px 0;align-items:center}
+.dev .swp-in{gap:9px;align-items:center}
+.dev .devbar{width:3px;align-self:stretch;min-height:34px;border-radius:2px;background:var(--ec);flex:none}
+.dev .devtime{flex:none;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;padding-left:4px}
+.dev.done .tl1{text-decoration:line-through;color:var(--t3)}
 .wkd .wplus{width:24px;height:24px;padding:0;display:grid;place-items:center;flex:none}
 .wkd .wplus svg{width:14px;height:14px}
 .wkd .wb{padding:2px 8px 8px}
@@ -1386,6 +1403,37 @@ function ymLabel(ym) {
   const [y, m] = ym.split('-').map(Number);
   return `${MONTH_NAMES[m - 1]} ${y}`;
 }
+
+/* ---------- Chinese lunar calendar (like Apple Calendar) ----------
+   The device's own Chinese calendar (Intl) gives the lunar month and day. Month names follow Apple: 正月, 二月 … 十月,
+   冬月, 腊月 (and 闰… for a leap month). The first day of a lunar month shows the month name; other days show 初二, 十二, 廿一 … */
+const LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+let _lunarFmt = null, _lunarBroken = false;
+const _lunarCache = new Map();
+function lunarParts(ds) {
+  if (_lunarBroken || !isDateStr(ds)) return null;
+  if (_lunarCache.has(ds)) return _lunarCache.get(ds);
+  let out = null;
+  try {
+    if (!_lunarFmt) _lunarFmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {timeZone:'UTC', month:'long', day:'numeric'});
+    const p = {};
+    _lunarFmt.formatToParts(parseDate(ds)).forEach(x => { p[x.type] = x.value; });
+    const m = /^(闰)?(.+月)$/.exec(p.month || '');
+    if (m) {
+      let mon = m[2];
+      if (mon === '十一月') mon = '冬月'; else if (mon === '十二月') mon = '腊月'; else if (mon === '一月') mon = '正月';
+      const day = clamp(Math.round(Number(p.day) || 1), 1, 30);
+      out = {month:(m[1] || '') + mon, day, dayName:LUNAR_DAYS[day - 1] || ''};
+    } else _lunarBroken = true;
+  } catch (e) { _lunarBroken = true; }
+  if (_lunarCache.size > 900) _lunarCache.clear();
+  _lunarCache.set(ds, out);
+  return out;
+}
+// Short label for month cells and week headers: 冬月 on the first day of a lunar month, else 初四 / 十二 / 廿一.
+function lunarShort(ds) { const l = lunarParts(ds); return l ? (l.day === 1 ? l.month : l.dayName) : ''; }
+// Full lunar date for a day heading: 冬月十四, 闰六月初一.
+function lunarFull(ds) { const l = lunarParts(ds); return l ? l.month + l.dayName : ''; }
 
 /* ---------- Money ---------- */
 const CUR_BASE = ['MYR', 'AUD', 'USD', 'SGD', 'JPY'];
@@ -2185,9 +2233,10 @@ function repeatLabel(e) {
   const r = recOf(e);
   if (r.freq === 'none') return '';
   const every = r.interval > 1 ? `every ${r.interval} ` : '';
-  const unit = r.freq === 'daily' ? 'day' : r.freq === 'weekly' ? 'week' : r.freq === 'monthly' ? 'month' : 'year';
+  const unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
+  const once = {daily:'every day', weekly:'every week', monthly:'every month', quarterly:'every quarter', biannual:'every 6 months', yearly:'every year'}[r.freq] || 'every year';
   const count = Math.round(Number(r.count) || 0);
-  return `Repeats ${every}${unit}${r.until ? ' until ' + r.until : (count ? ' · ' + count + (count === 1 ? ' time' : ' times') : ' forever')}`;
+  return `Repeats ${r.interval > 1 ? every + unit + 's' : once}${r.until ? ' until ' + r.until : (count ? ' · ' + count + (count === 1 ? ' time' : ' times') : ' forever')}`;
 }
 // The date of the nth occurrence of a series (used to turn "repeat N times" into an end date).
 function nthRepeatDate(start, freq, interval, count) {
@@ -2195,6 +2244,8 @@ function nthRepeatDate(start, freq, interval, count) {
   if (freq === 'daily') return addDays(start, n * step);
   if (freq === 'weekly') return addDays(start, n * 7 * step);
   if (freq === 'monthly') return addMonths(start, n * step);
+  if (freq === 'quarterly') return addMonths(start, n * 3 * step);
+  if (freq === 'biannual') return addMonths(start, n * 6 * step);
   if (freq === 'yearly') return addMonths(start, n * 12 * step);
   return start;
 }
@@ -2237,7 +2288,7 @@ function occurrenceListForEntry(e0, rangeStart, rangeEnd) {
     }
     return out;
   }
-  const stepMonths = rec.freq === 'yearly' ? interval * 12 : interval;
+  const stepMonths = interval * (rec.freq === 'yearly' ? 12 : rec.freq === 'biannual' ? 6 : rec.freq === 'quarterly' ? 3 : 1);
   const s = parseDate(e.start), r = parseDate(rangeStart);
   const monthsApart = (r.getUTCFullYear() - s.getUTCFullYear()) * 12 + (r.getUTCMonth() - s.getUTCMonth());
   let k = monthsApart > 0 ? Math.floor(monthsApart / stepMonths) : 0;
@@ -2402,7 +2453,7 @@ function normalizeEntry(raw, baseCur) {
   const type = TYPE_KEYS.indexOf(raw.type) >= 0 ? raw.type : 'event';
   const end = isDateStr(raw.end) && raw.end >= raw.start ? raw.end : raw.start;
   const rec = raw.recurrence && typeof raw.recurrence === 'object' ? raw.recurrence : {};
-  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(rec.freq) >= 0 ? rec.freq : 'none';
+  const freq = ['none','daily','weekly','monthly','quarterly','biannual','yearly'].indexOf(rec.freq) >= 0 ? rec.freq : 'none';
   const until = freq !== 'none' && isDateStr(rec.until) && rec.until >= raw.start ? rec.until : '';
   const count = freq !== 'none' && !until ? clamp(Math.round(finiteOr(rec.count, 0)), 0, 999) : 0;
   const interval = freq === 'none' ? 1 : clamp(Math.round(finiteOr(rec.interval, 1)), 1, 52);
@@ -3078,6 +3129,7 @@ function renderPbar() {
     h = nav('plan-prev', 'plan-next', planLabel(), pl.mode)
       + (pl.date !== todayStr() ? `<button type="button" class="pbtoday" data-action="plan-today">today</button>` : '')
       + `<span class="pbsep">|</span>` + seg([['day', 'day'], ['week', 'week'], ['month', 'month']], pl.mode, 'plan-mode', 'mode', 'calendar range')
+      + (pl.mode === 'day' ? seg([['list', 'list'], ['hours', 'hours']], pl.dayStyle === 'hours' ? 'hours' : 'list', 'plan-day-style', 'style', 'day layout') : '')
       + (pl.mode === 'week' ? seg([['hours', 'hours'], ['days', 'days']], pl.style, 'plan-style', 'style', 'week layout') : '')
       + swipeBtn;
   } else if (ui.view === 'todo') {
@@ -3352,9 +3404,9 @@ function agendaItemHTML(o, opts) {
   if (time) meta.push(time);
   if (e._zone && time) meta.push(`set in ${zoneCity(e._zone)}`);
   if (isRepeating(e)) {
-    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', yearly:'year'}[r.freq];
+    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
     const count = Math.round(Number(r.count) || 0);
-    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : unit === 'day' ? 'daily' : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : (count ? ` · ${count} times` : '')));
+    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq === 'daily' ? 'daily' : r.freq === 'biannual' ? 'every 6 months' : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : (count ? ` · ${count} times` : '')));
   }
   if (e.location) meta.push(e.location);
   if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
@@ -3370,6 +3422,30 @@ function agendaItemHTML(o, opts) {
       <button type="button" class="miniact bell${e.remind ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!e.remind}" aria-label="${e.remind ? 'Turn off reminder' : 'Remind me'}" data-tt="${e.remind ? `reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}` : 'remind me'}">${icon('bell')}</button>
       <button type="button" class="miniact${e.goalAction ? ' on' : ''}" data-action="toggle-goal" data-id="${esc(e.id)}" aria-pressed="${!!e.goalAction}" aria-label="${e.goalAction ? 'Remove goal action mark' : 'Mark as goal action'}" data-tt="${e.goalAction ? 'goal action · click to unmark' : 'mark as goal action'}">◆</button>
     </span>`}
+  </div></div>`;
+}
+// Day view, list style (Apple Calendar): each entry of the day with its time on the right; all-day first, then by start time.
+function dayEventRow(o) {
+  const e = o.entry, done = isOccDone(o), comp = completionApplicable(e);
+  const time = e.startTime ? (e.endTime && o.date === o.end ? `${e.startTime}–${e.endTime}` : e.startTime) : 'all-day';
+  const meta = [];
+  if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
+  if (isRepeating(e)) {
+    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
+    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq === 'daily' ? 'daily' : r.freq === 'biannual' ? 'every 6 months' : r.freq));
+  }
+  if (e.location) meta.push(e.location);
+  if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
+  const amt = amtText(e, true);
+  const cls = ['ai', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
+  return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + ' · ' + time)}"><div class="swp-in">
+    <i class="devbar" aria-hidden="true"></i>
+    <span class="chk">${comp ? ckBtn(o) : '<span class="dot" aria-hidden="true"></span>'}</span>
+    <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
+      <span class="tl1"><span>${esc(e.title)}</span>${amt ? `<span class="amt">${esc(amt)}</span>` : ''}</span>
+      ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
+    </button>
+    <span class="devtime">${esc(time)}</span>
   </div></div>`;
 }
 function monthByDate(first, last) {
@@ -3398,8 +3474,9 @@ function monthGridHTML(year, month, selected, byDate) {
     const chips = shownChips.map(o => chipHTML(o, ds)).join('');
     const more = list.length > 3 ? `<button type="button" class="mmore" data-action="select-day" data-date="${ds}" data-tt="show all ${list.length} on ${esc(fmtShortDate(ds))}">+${list.length - 2}</button>` : '';
     const cls = ['mday', dow === 0 || dow === 6 ? 'we' : '', selected === ds ? 'sel' : '', today === ds ? 'today' : ''].filter(Boolean).join(' ');
+    const lun = lunarShort(ds);
     cells += `<div class="${cls}" data-day="${ds}" style="--n:${list.length}">
-      <div class="mday-top"><span class="mnum${list.length > 3 ? ' busy' : ''}">${d}</span><button type="button" class="madd" data-action="add-entry" data-date="${ds}" aria-label="Add on ${fmtLongDate(ds)}" data-tt="add on ${fmtShortDate(ds)}">+</button></div>
+      <div class="mday-top"><div class="mdl"><span class="mnum${list.length > 3 ? ' busy' : ''}">${d}</span>${lun ? `<span class="mlunar">${esc(lun)}</span>` : ''}</div><button type="button" class="madd" data-action="add-entry" data-date="${ds}" aria-label="Add on ${fmtLongDate(ds)}" data-tt="add on ${fmtShortDate(ds)}">+</button></div>
       ${chips}${more}<div class="mdots">${list.slice(0, 5).map(o => `<span class="dot ${entryColourClass(o.entry)}${isOccDone(o) ? ' done' : ''}"></span>`).join('')}</div>
     </div>`;
   }
@@ -3423,7 +3500,7 @@ function calMonthHTML(pl) {
     <div class="book"><div class="bookpage" id="bookpage" role="region" aria-label="${MONTH_NAMES[month]} ${year}">${monthGridHTML(year, month, sel, byDate)}</div></div>
     <aside class="side agenda-panel">
       <section class="card">
-        <div class="ch"><button type="button" class="plbl" data-action="plan-open-day" data-date="${sel}" aria-label="Open the day">${esc(fmtLongDate(sel).toLowerCase())}</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}"`)}</div>
+        <div class="ch"><button type="button" class="plbl" data-action="plan-open-day" data-date="${sel}" aria-label="Open the day">${esc(fmtLongDate(sel).toLowerCase())}${lunarFull(sel) ? ' · ' + esc(lunarFull(sel)) : ''}</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}"`)}</div>
         <div class="cb tight"><div class="alist">${list.map(o => agendaItemHTML(o)).join('')}</div></div>
       </section>
       ${hs.length ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button></div><div class="cb tight">${habitTickList(sel)}</div></section>` : ''}
@@ -3531,7 +3608,7 @@ function todoBuckets(kind) {
 }
 function todoQuickForm(kind) {
   const today = todayStr();
-  const rep = `<select class="input qrep" name="repeat" aria-label="Repeat"><option value="none">once</option><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="yearly">yearly</option></select>`;
+  const rep = `<select class="input qrep" name="repeat" aria-label="Repeat"><option value="none">once</option><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="quarterly">quarterly</option><option value="biannual">bi-annual</option><option value="yearly">yearly</option></select>`;
   return `<form class="qa" id="qf-${kind}" data-kind="${kind}" autocomplete="off" novalidate>
     <input class="input qtitle" name="title" maxlength="200" placeholder="${kind === 'reminders' ? 'new reminder' : 'new to-do'}" aria-label="${kind === 'reminders' ? 'Reminder' : 'To-do'} title">
     <input class="input qdate" name="date" type="date" value="${today}" aria-label="Date">
@@ -3592,7 +3669,7 @@ function submitTodoForm(form) {
   }
   const date = form.elements.date.value;
   const time = form.elements.time ? form.elements.time.value || '' : '';
-  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
+  const freq = ['none','daily','weekly','monthly','quarterly','biannual','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
   if (!title) { form.elements.title.focus(); return; }
   if (!isDateStr(date)) { form.elements.date.focus(); toast('Pick a valid date.', {error:true}); return; }
   if (time && !validTime(time)) { toast('Pick a valid time.', {error:true}); return; }
@@ -3973,13 +4050,14 @@ function occsByDate(first, last) {
 /* ---------- Plan state ---------- */
 function planState() {
   if (!ui.plan) {
-    let mode = isMob() ? 'day' : 'week', style = 'hours';
-    try { const j = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); if (j.mode === 'day' || j.mode === 'week' || j.mode === 'month') mode = j.mode; if (j.style === 'days' || j.style === 'hours') style = j.style; } catch (e) {}
-    ui.plan = {mode, style, date:todayStr()};
+    let mode = isMob() ? 'day' : 'week', style = 'hours', dayStyle = 'list';
+    try { const j = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); if (j.mode === 'day' || j.mode === 'week' || j.mode === 'month') mode = j.mode; if (j.style === 'days' || j.style === 'hours') style = j.style; if (j.dayStyle === 'list' || j.dayStyle === 'hours') dayStyle = j.dayStyle; } catch (e) {}
+    ui.plan = {mode, style, dayStyle, date:todayStr()};
   }
+  if (ui.plan.dayStyle !== 'hours' && ui.plan.dayStyle !== 'list') ui.plan.dayStyle = 'list';
   return ui.plan;
 }
-function savePlanState() { try { localStorage.setItem(PLAN_KEY, JSON.stringify({mode:ui.plan.mode, style:ui.plan.style})); } catch (e) {} }
+function savePlanState() { try { localStorage.setItem(PLAN_KEY, JSON.stringify({mode:ui.plan.mode, style:ui.plan.style, dayStyle:ui.plan.dayStyle})); } catch (e) {} }
 function planDates() {
   const pl = planState();
   if (pl.mode === 'day' || pl.mode === 'month') return [pl.date];
@@ -3989,7 +4067,7 @@ function planDates() {
 function planLabel() {
   if (planState().mode === 'month') { const d0 = planState().date; return `${MONTH_NAMES[Number(d0.slice(5, 7)) - 1]} ${d0.slice(0, 4)}`; }
   const d = planDates(), a = d[0], b = d[d.length - 1];
-  if (d.length === 1) return fmtLongDate(a) + ', ' + a.slice(0, 4);
+  if (d.length === 1) { const lun = lunarFull(a); return fmtLongDate(a) + ', ' + a.slice(0, 4) + (lun ? ' · ' + lun : ''); }
   const sameM = a.slice(0, 7) === b.slice(0, 7);
   return sameM ? `${MONTH_SHORT[Number(a.slice(5, 7)) - 1]} ${Number(a.slice(8))} – ${Number(b.slice(8))}, ${b.slice(0, 4)}` : `${fmtShortDate(a)} – ${fmtShortDate(b)}, ${b.slice(0, 4)}`;
 }
@@ -4053,8 +4131,8 @@ function timeGridHTML(dates) {
   let times = '';
   for (let h = gs; h <= ge; h++) if (h > gs) times += `<span style="top:calc(${h - gs} * ${hh})">${pad2(h % 24)}:00</span>`;
   const head = dates.map(d => {
-    const dow = weekdayOf(d), many = dates.length > 1;
-    return `<div class="${d === today ? 'today' : ''}"><span class="dw">${DOW_3[dow]}</span>${many ? `<button type="button" class="dn" data-action="plan-open-day" data-date="${d}" data-tt="open ${esc(fmtShortDate(d))} as a day">${Number(d.slice(8))}</button>` : `<span class="dn">${Number(d.slice(8))}</span>`}</div>`;
+    const dow = weekdayOf(d), many = dates.length > 1, lun = lunarShort(d);
+    return `<div class="${d === today ? 'today' : ''}">${many ? `<button type="button" class="dn" data-action="plan-open-day" data-date="${d}" data-tt="open ${esc(fmtShortDate(d))} as a day">${Number(d.slice(8))}</button>` : `<span class="dn">${Number(d.slice(8))}</span>`}<span class="dw">${DOW_3[dow]}</span>${lun ? `<span class="lun">${esc(lun)}</span>` : ''}</div>`;
   }).join('');
   const ad = dates.map(d => `<div data-date="${d}">${allday[d].map(o => chipHTML(o, d)).join('')}</div>`).join('');
   const cols = dates.map(d => {
@@ -4119,12 +4197,16 @@ function renderPlan() {
     const doneT = tasks.filter(o => isOccDone(o)).length;
     const hs = habitList(false), doneH = hs.filter(h => habitDone(h, ds)).length;
     const pr = (state.prio && state.prio[ds]) || [];
+    // Day view opens on the schedule list (Apple Calendar style); the hours grid is one tap away.
+    const scheduleCard = pl.dayStyle === 'hours'
+      ? `<section class="card tgcard">${timeGridHTML(dates)}</section>`
+      : `<section class="card daylist"><div class="ch"><span class="plbl">schedule</span><span class="stamp">${list.length ? plural(list.length, 'event') : ''}</span>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}"`)}</div><div class="cb tight"><div class="alist">${list.length ? list.map(o => dayEventRow(o)).join('') : '<div class="small faint" style="padding:10px 2px">nothing planned for this day</div>'}</div></div></section>`;
     html = `<section class="card dayhero">
       ${dayArc(frac, `${fmtLongDate(ds)}: the sun shows how far through the day it is`)}
       <div class="daystat"><span><b>${doneT}/${tasks.length}</b> tasks</span><span><b>${doneH}/${hs.length}</b> habits</span></div>
     </section>
     <div class="daygrid">
-      <section class="card tgcard">${timeGridHTML(dates)}</section>
+      ${scheduleCard}
       <div class="col">
         ${prioCardHTML(ds, pr)}</section>
         <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}" data-type="task"`)}</div><div class="cb tight"><div class="alist">${tasks.length ? tasks.map(o => agendaItemHTML(o)).join('') : ''}</div></div></section>
@@ -4138,7 +4220,7 @@ function renderPlan() {
     const by = occsByDate(dates[0], dates[6]);
     html = `<div class="wkdays">${dates.map(d => {
       const list = by[d] || [];
-      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><span>${DOW_3[weekdayOf(d)]}</span><b>${Number(d.slice(8))}</b></div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
+      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarShort(d) ? `<span class="wlun">${esc(lunarShort(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
     }).join('')}</div>`;
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
@@ -4252,6 +4334,7 @@ function extraAction(action, el, ev) {
     case 'plan-today': planState().date = todayStr(); ui.selectedDate = null; ui.month = new Date().getMonth(); if (state.year !== new Date().getFullYear()) { state.year = clamp(new Date().getFullYear(), MIN_YEAR, MAX_YEAR); ensureYear(state.year); persist(); } renderAll(); return true;
     case 'plan-mode': planState().mode = el.dataset.mode === 'day' ? 'day' : el.dataset.mode === 'month' ? 'month' : 'week'; savePlanState(); renderAll(); return true;
     case 'plan-style': planState().style = el.dataset.style === 'days' ? 'days' : 'hours'; savePlanState(); renderAll(); return true;
+    case 'plan-day-style': planState().dayStyle = el.dataset.style === 'hours' ? 'hours' : 'list'; savePlanState(); renderAll(); return true;
     case 'plan-open-day': { const pl = planState(); pl.mode = 'day'; pl.date = el.dataset.date; savePlanState(); renderAll(); return true; }
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderAll(); return true; }
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
@@ -4720,7 +4803,7 @@ function openEntryModal(id, defaults) {
   const autoPlace = placeForCur(e.cur || curCode());
   const locValue = editing ? e.location : (moneyType ? autoPlace : '');
   const locTouched = !!(editing && e.location && e.location !== autoPlace);
-  const unitFor = f => ({daily:'days', weekly:'weeks', monthly:'months', yearly:'years'}[f] || 'days');
+  const unitFor = f => ({daily:'days', weekly:'weeks', monthly:'months', quarterly:'quarters', biannual:'half-years', yearly:'years'}[f] || 'days');
   const form = `<form id="entryForm" class="entry-form${allDayOn ? ' all-day' : ''}" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" data-loc-auto="${esc(autoPlace)}" data-loc-touched="${locTouched ? 'true' : 'false'}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
@@ -4741,12 +4824,12 @@ function openEntryModal(id, defaults) {
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
       <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}" data-end="${endMode}">
-        <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="daily"${freq === 'daily' ? ' selected' : ''}>Every day ↻</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
+        <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="daily"${freq === 'daily' ? ' selected' : ''}>Every day ↻</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="quarterly"${freq === 'quarterly' ? ' selected' : ''}>Quarterly ↻</option><option value="biannual"${freq === 'biannual' ? ' selected' : ''}>Bi-annual ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
         <div class="field repeat-only"><label for="entryInterval">Every</label><div class="copy-row" style="flex-wrap:nowrap"><input class="input" id="entryInterval" name="interval" type="number" min="1" max="52" step="1" value="${interval}" style="font-family:inherit;font-size:var(--fbase)"${freq === 'none' ? ' disabled' : ''}><span class="every-unit" id="intervalUnit">${unitFor(freq)}</span></div></div>
         <div class="field repeat-only"><label for="entryEndMode">End repeat</label><select class="input" id="entryEndMode" name="endMode"${freq === 'none' ? ' disabled' : ''}><option value="never"${endMode === 'never' ? ' selected' : ''}>Never</option><option value="count"${endMode === 'count' ? ' selected' : ''}>After a number of times</option><option value="date"${endMode === 'date' ? ' selected' : ''}>On a date</option></select></div>
         <div class="field repeat-only end-count"><label for="entryCount">Times</label><input class="input" id="entryCount" name="count" type="number" min="1" max="999" step="1" value="${count || 10}" inputmode="numeric"${freq === 'none' || endMode !== 'count' ? ' disabled' : ''}></div>
         <div class="field repeat-only end-date"><label for="entryUntil">End date</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' || endMode !== 'date' ? ' disabled' : ''}></div>
-        <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly and monthly repeats step from the start date. “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
+        <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly, monthly, quarterly and half-yearly repeats step from the start date (bi-annual means every 6 months). “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
       </div>
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Remind me</b></span></label>
@@ -4835,7 +4918,7 @@ function submitEntryForm(form) {
   const color = safeColor(pickedColor(form), TYPES[type].color);
   const goalAction = !!form.elements.goalAction.checked;
   const remind = !!(form.elements.remind && form.elements.remind.checked);
-  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
+  const freq = ['none','daily','weekly','monthly','quarterly','biannual','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
   const interval = freq === 'none' ? 1 : clamp(Math.round(finiteOr(form.elements.interval.value, 1)), 1, 52);
   const endMode = form.elements.endMode ? form.elements.endMode.value : 'never';
   const until = freq !== 'none' && endMode === 'date' && isDateStr(form.elements.until.value) ? form.elements.until.value : '';
@@ -6201,7 +6284,7 @@ function syncEntryForm(form) {
     const on = rep.value !== 'none';
     box.dataset.on = on ? 'true' : 'false';
     const unit = $('#intervalUnit');
-    if (unit) unit.textContent = {daily:'days', weekly:'weeks', monthly:'months', yearly:'years'}[rep.value] || 'days';
+    if (unit) unit.textContent = {daily:'days', weekly:'weeks', monthly:'months', quarterly:'quarters', biannual:'half-years', yearly:'years'}[rep.value] || 'days';
     const modeEl = form.elements.endMode;
     if (modeEl) { modeEl.disabled = !on; box.dataset.end = on ? modeEl.value : 'never'; }
     if (form.elements.interval) form.elements.interval.disabled = !on;
@@ -6675,8 +6758,10 @@ function eventIcsLines(e) {
     lines.push('DTEND;VALUE=DATE:' + icsCompactDate(addDays(e.end, 1)));
   }
   if (rec.freq && rec.freq !== 'none') {
-    const freq = rec.freq.toUpperCase();
-    const interval = Math.max(1, Math.round(rec.interval || 1));
+    const base = Math.max(1, Math.round(rec.interval || 1));
+    // iCalendar has no quarterly or bi-annual frequency: they go out as MONTHLY with interval 3 or 6.
+    const freq = rec.freq === 'quarterly' || rec.freq === 'biannual' ? 'MONTHLY' : rec.freq.toUpperCase();
+    const interval = rec.freq === 'quarterly' ? base * 3 : rec.freq === 'biannual' ? base * 6 : base;
     let rrule = 'RRULE:FREQ=' + freq + ';INTERVAL=' + interval;
     const count = Math.round(Number(rec.count) || 0);
     if (rec.until) rrule += ';UNTIL=' + icsCompactDate(rec.until) + (timed ? 'T235959' : '');
