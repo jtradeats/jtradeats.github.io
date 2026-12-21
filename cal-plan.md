@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 21 Dec 2026 (round 15)
+Last updated: 22 Dec 2026 (round 16)
 Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -145,6 +145,13 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - **Quarterly and bi-annual repeats.** `quarterly` (every 3 months) and `biannual` (every 6 months) are now repeat choices in the entry form and the quick add form. They work with the Every interval, After N times, On a date and Never ends, and with `nthRepeatDate` and the occurrence list. iCalendar export writes them as `FREQ=MONTHLY` with interval 3 or 6 so other calendars understand them; import of `MONTHLY;INTERVAL=3` keeps working as monthly every 3 months.
 - **Missing box lines.** Text boxes in dialogs and forms used a 0.5px border, which can drop out on iOS and at some zoom levels. All `.input` fields, selects, textareas and `.field` controls now use a solid 1px border, `appearance:none`, and a `:disabled` state that keeps its line. The planning suggestion, busy-week and target inputs also use 1px borders.
 - Checked: `node --check` on all inline scripts; 19 Node checks on the extracted functions (lunar labels for 20 Dec 2026 → 十二, 22 Dec 2026 → 冬月十四, 28 Nov 2027 → 冬月, leap 25 Jul 2025 → 闰六月 / 闰六月初一, 10 Feb 2024 → 正月初一, 6 Feb 2027 → 腊月三十; quarterly and bi-annual occurrence lists, count stops and labels). No browser or jsdom is available in this environment, so the lunar layout, day list, toggle and box lines are not visually verified.
+
+### Round 16: entry details before the form (22 Dec 2026)
+- **A tap opens the details, not the form.** `openEntryModal` now routes an existing entry to `openEntryDetails`; the form is only reached through the edit icon. This covers every place an entry is tapped: calendar day and week lists, month chips, planner timeline and grid, to-do rows, bills and income, and the swipe "edit" action.
+- **The sheet.** A frozen header (`position:sticky` at the top of the dialog) holds the entry name on the left and two icons on the right: edit (pencil) and close (×). Under it, content only: when (date, time, all-day), time zone, type with its colour, done state, amount with its own currency, location, repeat, reminder, the subscribed or imported calendar note, and notes. There is no footer, so nothing competes with the content.
+- **Edit mode.** The same header becomes three icons: save (check), delete (bin) and close (×). Save submits the form, so the field checks and toasts are the same as before. The form has no footer of its own in this mode. A new entry still opens the plain form with Cancel and Add plan.
+- **Delete asks first.** The bin opens a confirmation panel over the sheet ("Delete “Rent”?", Keep it / Delete) before anything is removed. A subscribed entry says in that panel that it is hidden here only. The delete itself is the same `deleteEntryById` path, so undo and the hidden-event record still apply.
+- Checked: `node --check` on both inline scripts. **Not checked:** no browser is installed here, so the sheet, the sticky header, the icon swap and the confirmation panel are not seen.
 
 ### Round 15: lunar table, month cells, dots, colour wheel, currency order, gold dark mode, alert settings (21 Dec 2026)
 - **Lunar calendar from a built-in table.** The labels no longer ask the device. `LUNAR_INFO` holds the lunar years 1900-2100 (the leap month and the length of every month); `lunarFromTable` counts days from 31 Jan 1900 (正月初一 of lunar 1900). The table is fixed, so the labels are the same on every phone and do not change when a browser updates its calendar data. Dates outside 1900-2100 fall back to `Intl` (`lunarFromIntl`), read at midday UTC, and the day number is taken from digits only, so a locale that returns `13日` can no longer produce 初一.

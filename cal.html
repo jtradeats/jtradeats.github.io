@@ -528,6 +528,26 @@ dialog.dialog-wide{max-width:800px}
 .modal-close{flex:none;width:28px;height:28px;border:none;background:none;border-radius:6px;color:var(--t3);font-size:var(--flg);line-height:1;display:grid;place-items:center;padding:0}
 .modal-close:hover{color:var(--t);background:var(--s3)}
 .modal-body{display:flex;flex-direction:column;gap:11px}
+/* ---------- entry sheet: a frozen header (title, then icons) with the details under it ---------- */
+.entry-sheet{padding:0}
+.entry-sheet>.modal-head{position:sticky;top:0;z-index:3;margin:0;padding:13px 16px;background:var(--surface)}
+.entry-sheet>.modal-body,.entry-sheet>form>.modal-body{padding:14px 16px 16px}
+.entry-sheet>.modal-head>div:first-child{min-width:0}
+.entry-sheet h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-acts{display:flex;align-items:center;gap:4px;flex:none}
+.ds-acts .btn{flex:none}
+.ds-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:9px 0;border-top:.5px solid var(--bd)}
+.ds-row:first-child{border-top:none;padding-top:0}
+.ds-k{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+.ds-v{min-width:0;overflow-wrap:anywhere}
+.ds-note{white-space:pre-wrap;color:var(--t2)}
+.ds-cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ec);margin-right:6px;vertical-align:middle}
+.ds-confirm{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;background:var(--overlay);padding:16px}
+.ds-confirm-card{background:var(--surface);border:.5px solid var(--bdm);border-radius:var(--radl);padding:16px;max-width:360px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.ds-confirm-card p{margin-bottom:12px;color:var(--t)}
+.ds-confirm-card .button-row{display:flex;gap:8px;justify-content:flex-end}
+html.mobile .ds-row{grid-template-columns:74px minmax(0,1fr);gap:10px}
+
 .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:.5px solid var(--bd)}
 .modal-foot .right{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .colour-picker{display:flex;flex-wrap:wrap;gap:6px}
@@ -4940,8 +4960,8 @@ function closeModal() {
   if (d && d.open) d.close();
 }
 function modalShell(opts) {
-  return `<div class="modal-card${opts.wide ? ' wide' : ''}">
-    <div class="modal-head"><div><h2 id="modalTitle">${opts.title}</h2></div><button type="button" class="modal-close" data-close aria-label="Close dialog" title="Close">×</button></div>
+  return `<div class="modal-card${opts.wide ? ' wide' : ''}${opts.cardClass ? ' ' + opts.cardClass : ''}">
+    <div class="modal-head"><div><h2 id="modalTitle">${opts.title}</h2>${opts.subLine ? `<p>${opts.subLine}</p>` : ''}</div>${opts.actions || `<button type="button" class="modal-close" data-close aria-label="Close dialog" title="Close">×</button>`}</div>
     ${opts.body}
   </div>`;
 }
@@ -4975,7 +4995,69 @@ function cleanupBoard(ym) {
 function currentYm() { return ymFor(state.year, clamp(ui.month || 0, 0, 11)); }
 
 /* ---------- Entry add/edit ---------- */
+/* ---------- Entry details ----------
+   A tap on an entry anywhere opens this sheet: a frozen header with the name on the left and edit + close on the right,
+   then the content. Edit turns the same header into save, delete and close; delete asks first. The form is never opened
+   by a stray tap, and the bottom holds nothing but content. */
+function entrySourceNote(e) {
+  if (isSubEntry(e)) {
+    const sc = (state.subscriptions || []).find(x => x.id === e.subId);
+    const st = subStatus[e.subId] || {};
+    const when = st.fullAt ? (subTimeLabel(st.fullAt) || st.fullAt) : '';
+    return `Subscribed calendar “${sc ? sc.name : 'calendar'}”.${when ? ` The last full read (${when}) still listed this event.` : ''} A delete hides it here only; the source calendar is not changed.`;
+  }
+  if (e.source === 'ics') return 'Imported from a calendar file. It does not update or remove itself.';
+  return '';
+}
+function entryWhenText(e, occDate) {
+  const day = occDate && occDate < e.start ? occDate : (occDate && occDate > e.end ? occDate : '');
+  const dates = e.start === e.end ? fmtLongDate(e.start) : `${fmtLongDate(e.start)} – ${fmtLongDate(e.end)}`;
+  if (!e.startTime) return `${dates} · all day${isRepeating(e) && day ? ` · this one is ${fmtLongDate(day)}` : ''}`;
+  const t = `${e.startTime}${e.endTime ? '–' + e.endTime : ''}`;
+  return `${dates} · ${t}${isRepeating(e) && day ? ` · this one is ${fmtLongDate(day)}` : ''}`;
+}
+function entryDetailsHtml(e, opts) {
+  const occDate = opts && isDateStr(opts.occDate) ? opts.occDate : '';
+  const done = completionApplicable(e) ? isOccDone({entry:e, date:occDate || e.start}) : null;
+  const rows = [];
+  rows.push(['when', esc(entryWhenText(e, occDate))]);
+  if (e.startTime && e.tz && validZone(e.tz)) rows.push(['time zone', `${esc(zoneCity(e.tz))} · ${esc(zoneOffsetLabel(e.tz))}`]);
+  rows.push(['type', `<span class="ds-cdot ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
+  if (done !== null) rows.push(['status', esc(doneVerb(e, done))]);
+  if (isMoneyType(e) && e.amount) rows.push(['amount', esc(money(e.amount, curOf(e)))]);
+  if (e.location) rows.push(['where', esc(e.location)]);
+  if (isRepeating(e)) rows.push(['repeats', esc(repeatLabel(e) || 'repeats')]);
+  if (e.remind) rows.push(['reminder', 'on']);
+  const src = entrySourceNote(e);
+  if (src) rows.push(['calendar', esc(src)]);
+  if (e.notes) rows.push(['notes', `<span class="ds-note">${esc(e.notes)}</span>`]);
+  const html = rows.map(([k, v]) => `<div class="ds-row"><span class="ds-k">${k}</span><span class="ds-v">${v}</span></div>`).join('');
+  return `<div class="ds-rows">${html}</div>`;
+}
+function openEntryDetails(id, opts) {
+  const e = getEntry(id);
+  if (!e) return;
+  const o = opts || {};
+  const sub = `${TYPES[e.type] ? TYPES[e.type].label : 'Entry'} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}`;
+  openModal(modalShell({
+    title: esc(e.title),
+    subLine: sub,
+    body: entryDetailsHtml(e, o),
+    cardClass: 'entry-sheet',
+    actions: `<div class="ds-acts">
+      <button type="button" class="btn btn-sm btn-icon" data-action="entry-edit" aria-label="Edit entry" data-tt="edit">${icon('pencil')}</button>
+      <button type="button" class="modal-close" data-close aria-label="Close" title="Close">×</button>
+    </div>`
+  }));
+  const dlg = $('#modal'), card = dlg && dlg.querySelector('.modal-card');
+  if (card) { card.dataset.detailId = e.id; card.dataset.occDate = isDateStr(o.occDate) ? o.occDate : ''; }
+}
 function openEntryModal(id, defaults) {
+  // Clicking an entry opens its details, not the form. The form is one tap away on the sheet's edit icon.
+  if (id && getEntry(id)) { openEntryDetails(id, defaults || {}); return; }
+  openEntryFormModal(null, defaults);
+}
+function openEntryFormModal(id, defaults) {
   const editing = id ? getEntry(id) : null;
   const d = defaults || {};
   const year = state.year, month = clamp(ui.month || 0, 0, 11);
@@ -5035,15 +5117,23 @@ function openEntryModal(id, defaults) {
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Remind me</b></span></label>
     </div>
-    <div class="modal-foot">
-      <div>${editing ? `<button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}">${icon('trash')} Delete</button>` : ''}</div>
-      <div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${editing ? 'Save changes' : 'Add plan'}</button></div>
-    </div>
-  </form>`;
+    ${editing ? '' : `<div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Add plan</button></div></div>`}
+  </form>
+  ${editing ? `<div class="ds-confirm" hidden>
+    <div class="ds-confirm-card">
+      <p><b>Delete “${esc(e.title)}”?</b><br><span class="small muted">${isSubEntry(e) ? 'It is hidden here only. The source calendar is not changed. Undo is available.' : 'Undo is available after you delete it.'}</span></p>
+      <div class="button-row"><button type="button" class="btn btn-sm" data-action="entry-del-cancel">Keep it</button><button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}">${icon('trash')} Delete</button></div>
+    </div></div>` : ''}`;
   openModal(modalShell({
     title: editing ? 'Edit entry' : 'Add a plan',
-    sub: editing ? `${TYPES[e.type].label} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}` : `For ${MONTH_NAMES[month]} ${year}. Only you see this.`,
-    body: form
+    subLine: editing ? `${TYPES[e.type].label} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}` : undefined,
+    body: form,
+    cardClass: editing ? 'entry-sheet' : '',
+    actions: editing ? `<div class="ds-acts">
+      <button type="button" class="btn btn-sm btn-icon btn-primary" data-action="entry-save" aria-label="Save changes" data-tt="save">${icon('check')}</button>
+      <button type="button" class="btn btn-sm btn-icon btn-danger" data-action="entry-del-ask" aria-label="Delete entry" data-tt="delete">${icon('trash')}</button>
+      <button type="button" class="modal-close" data-close aria-label="Close without saving" title="Close">×</button>
+    </div>` : undefined
   }));
   // Changing the start (date or time) moves the end by the same amount, so the length stays the same.
   const dlg = $('#modal'), f = dlg.querySelector('form');
@@ -6347,6 +6437,18 @@ function handleActionClick(ev) {
     case 'select-day': selectDay(el.dataset.date); break;
     case 'add-entry': openEntryModal(null, {start:el.dataset.date, end:el.dataset.date, type:el.dataset.type || undefined}); break;
     case 'edit-entry': openEntryModal(el.dataset.id, {occDate:el.dataset.occDate}); break;
+    case 'entry-edit': {
+      const card = el.closest('.modal-card');
+      if (card && card.dataset.detailId) openEntryFormModal(card.dataset.detailId, {occDate:card.dataset.occDate || ''});
+      break;
+    }
+    case 'entry-save': {
+      const f = $('#entryForm');
+      if (f) { if (f.requestSubmit) f.requestSubmit(); else submitEntryForm(f); }
+      break;
+    }
+    case 'entry-del-ask': { const box = $('.ds-confirm'); if (box) box.hidden = false; break; }
+    case 'entry-del-cancel': { const box = $('.ds-confirm'); if (box) box.hidden = true; break; }
     case 'delete-entry': {
       const id = el.dataset.id, e = getEntry(id);
       if (!e) break;
