@@ -341,8 +341,8 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .mnum{min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--fsm);font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums;padding:0 5px}
 .mday.today .mnum{background:var(--jade);color:var(--on-jade);font-weight:700}
 .mdl{display:flex;flex-direction:column;align-items:center;min-width:22px;flex:none}
-.mlunar{font-size:var(--f2xs);line-height:1.15;color:var(--t3);white-space:nowrap;letter-spacing:-.02em;margin-top:-1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.mday.today .mlunar{color:var(--jade-tx)}
+.mlunar{font-size:var(--f2xs);line-height:1.15;color:var(--t3);white-space:nowrap;letter-spacing:-.02em;margin-top:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mday.today .mlunar{color:var(--jade-tx);margin-top:3px}
 .madd{border:none;background:none;width:22px;height:22px;border-radius:6px;color:var(--t3);font-size:var(--fmd);line-height:1;opacity:0;display:grid;place-items:center;padding:0}
 .mday:hover .madd,.madd:focus-visible{opacity:1}
 .madd:hover{background:var(--jade-hl);color:var(--jade-tx)}
@@ -365,6 +365,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .status.under{color:var(--coral-tx)}.status.over{color:var(--gold-tx)}.status.on{color:var(--jade-tx)}
 .alist{display:flex;flex-direction:column}
 .ai{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:.5px solid var(--bd);min-width:0}
+.listbar{width:3px;align-self:stretch;min-height:26px;border-radius:2px;background:var(--ec,var(--t3));flex:none;margin:1px 0}
 .ai:last-child{border-bottom:none}
 .ai .chk{flex:none;width:18px;height:18px;margin-top:1px;display:grid;place-items:center}
 .ai .chk input{width:15px;height:15px;accent-color:var(--jade);margin:0;cursor:pointer}
@@ -541,7 +542,7 @@ dialog.dialog-wide{max-width:800px}
 .ds-k{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
 .ds-v{min-width:0;overflow-wrap:anywhere}
 .ds-note{white-space:pre-wrap;color:var(--t2)}
-.ds-cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ec);margin-right:6px;vertical-align:middle}
+.ds-cbar{display:inline-block;width:3px;height:12px;border-radius:2px;background:var(--ec);margin-right:6px;vertical-align:-1px}
 .ds-confirm{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;background:var(--overlay);padding:16px}
 .ds-confirm-card{background:var(--surface);border:.5px solid var(--bdm);border-radius:var(--radl);padding:16px;max-width:360px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
 .ds-confirm-card p{margin-bottom:12px;color:var(--t)}
@@ -948,7 +949,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .mcalg .d .n{font-size:var(--fxs);color:var(--t2);min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;padding:0 4px;align-self:flex-start;font-variant-numeric:tabular-nums}
 .mcalg .d .sp{align-self:flex-start;max-width:100%;color:var(--coral-tx);background:var(--coral-hl);border-radius:5px;padding:1px 5px;font-weight:600;font-size:var(--f2xs);line-height:1.4;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mcalg .d .mchip{width:100%;min-height:0;border:none;border-left:2px solid var(--ec);background:var(--ebg);color:var(--etx);border-radius:3px 5px 5px 3px;padding:2px 4px;font:inherit;font-size:var(--f2xs);line-height:1.25;text-align:left;cursor:pointer;gap:3px}
-.mcalg .d .mchip .gdot{width:5px;height:5px;border-radius:50%;background:var(--ec);flex:none}
 .mcalg .d .mchip:hover{box-shadow:inset 0 0 0 .5px var(--ec)}
 .mcalg .d .gmore{font-size:var(--f2xs);color:var(--t3);padding-left:2px;line-height:1.3}
 .txrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--bd);font-size:var(--fsm)}
@@ -1522,9 +1522,9 @@ function lunarParts(ds) {
   _lunarCache.set(ds, out);
   return out;
 }
-// Month cells show the lunar day only (初二 ... 十四 ... 三十): every lunar month has a different name, so a month name in a
-// cell would read as a jump. The month name is used where there is room, in the day, week and heading labels.
-function lunarShort(ds) { const l = lunarParts(ds); return l ? l.dayName : ''; }
+// Month cells show the lunar day (初二 ... 十四 ... 三十), except on the first day of a lunar month, which shows the month
+// name (冬月, 闰六月) instead of 初一 so the change of month is clear.
+function lunarShort(ds) { const l = lunarParts(ds); return l ? (l.day === 1 ? l.month : l.dayName) : ''; }
 // Full lunar date for a day heading: 冬月十四, 闰六月初一.
 function lunarFull(ds) { const l = lunarParts(ds); return l ? l.month + l.dayName : ''; }
 
@@ -3507,7 +3507,8 @@ function agendaItemHTML(o, opts) {
   else if (e.source === 'ics') meta.push('imported file (does not update)');
   const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
-    <span class="chk">${completable ? ckBtn(o) : `<span class="dot" aria-hidden="true"></span>`}</span>
+    <i class="listbar" aria-hidden="true"></i>
+    ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
       <span class="tl1"><span>${esc(e.title)}</span>${amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
@@ -3534,7 +3535,7 @@ function dayEventRow(o) {
   const cls = ['ai', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + ' · ' + time)}"><div class="swp-in">
     <i class="devbar" aria-hidden="true"></i>
-    <span class="chk">${comp ? ckBtn(o) : '<span class="dot" aria-hidden="true"></span>'}</span>
+    ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
       <span class="tl1"><span>${esc(e.title)}</span>${amt ? `<span class="amt">${esc(amt)}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
@@ -4128,7 +4129,7 @@ function ckBtn(o, cls) {
 function chipHTML(o, ds, showTime) {
   const e = o.entry, done = isOccDone(o), comp = completionApplicable(e);
   const tm = amtText(e) || (showTime && e.startTime && o.date === ds ? e.startTime : '');   // compact amount: a chip is too narrow for S$1,800.00
-  const lead = comp ? ckBtn(o) : `<span class="sy" aria-hidden="true">${entrySymbol(e, done)}</span>`;
+  const lead = comp ? ckBtn(o) : '';
   const tip = `${e.title}${e.startTime ? ' · ' + e.startTime : ''}${amtText(e) ? ' · ' + money(e.amount, curOf(e)) : ''}`;
   return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}</span>${tm ? `<span class="tm">${esc(tm)}</span>` : ''}</button></div>`;
 }
@@ -4809,7 +4810,7 @@ function renderMoney() {
       const e = o.entry, inc = e.type === 'income';
       const amt = e.amount ? ' · ' + (inc ? '+' : '') + money(e.amount, curOf(e)) : '';
       const tip = `${e.title}${amt}${e.startTime ? ' · ' + e.startTime : ''}`;
-      return `<button type="button" class="mchip ${entryColourClass(e)}" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" title="${esc(tip)}" aria-label="${esc(tip)}"><i class="gdot" aria-hidden="true"></i><span class="tx">${inc ? '+' : ''}${esc(e.title)}</span></button>`;
+      return `<button type="button" class="mchip ${entryColourClass(e)}" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="tx">${inc ? '+' : ''}${esc(e.title)}</span></button>`;
     }).join('');
     const more = rest.length ? `<span class="gmore" title="${esc(rest.map(o => o.entry.title).join(', '))}">+${rest.length}</span>` : '';
     cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp">−${compactMoney(dsp[ds], cur)}</span>` : ''}${chips}${more}</div>`;
@@ -5022,7 +5023,7 @@ function entryDetailsHtml(e, opts) {
   const rows = [];
   rows.push(['when', esc(entryWhenText(e, occDate))]);
   if (e.startTime && e.tz && validZone(e.tz)) rows.push(['time zone', `${esc(zoneCity(e.tz))} · ${esc(zoneOffsetLabel(e.tz))}`]);
-  rows.push(['type', `<span class="ds-cdot ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
+  rows.push(['type', `<span class="ds-cbar ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
   if (done !== null) rows.push(['status', esc(doneVerb(e, done))]);
   if (isMoneyType(e) && e.amount) rows.push(['amount', esc(money(e.amount, curOf(e)))]);
   if (e.location) rows.push(['where', esc(e.location)]);
