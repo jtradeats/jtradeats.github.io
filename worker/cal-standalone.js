@@ -566,7 +566,7 @@ async function alertRoute(req, env, ctx, url) {
       if (!rows.length) return jsonReply({ error: 'No device is subscribed.' }, 404);
       let ok = 0;
       for (const s of rows) {
-        const r = await sendPush(env, s, { title: 'planner', body: 'Alerts work.', tag: 'test' }).catch(() => ({ ok: false }));
+        const r = await sendPush(env, s, { title: clip(body && body.title, 80) || 'planner', body: clip(body && body.body, 200) || 'Alerts work.', tag: 'test' }).catch(() => ({ ok: false }));
         if (r.ok) ok++;
         if (r.gone) await d.prepare('DELETE FROM drift_push_subs WHERE id = ?1 AND endpoint = ?2').bind(id, s.endpoint).run();
       }

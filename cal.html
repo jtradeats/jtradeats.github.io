@@ -57,7 +57,7 @@ var v;try{v=localStorage.getItem("wss_viewmode")||"auto";}catch(e){v="auto";}var
   --bd:#30483F;--bdm:#466257;
   --s2:rgba(241,233,220,.035);--s3:rgba(241,233,220,.07);
   --ocean:#112A27;
-  --jade:#69D4C4;--jade-hl:#19463F;--jade-sh:#9ADFD0;--jade-tx:#C5EEE4;
+  --jade:#EFCB6B;--jade-hl:#4A3E22;--jade-sh:#F6DFA2;--jade-tx:#F5E3B4; /* gold, not mint: mint on the dark green was low contrast */
   --burg:#C77F98;--burg-hl:#4A303C;--burg-sh:#E5A2B3;--burg-tx:#F0C6D1;
   --rose:#E5A2B3;--rose-hl:#4B303B;--rose-sh:#F0C1CE;--rose-tx:#F2DCE2;
   --coral:#F09A89;--coral-hl:#4B3028;--coral-sh:#FFB6A5;--coral-tx:#FFD0C5;
@@ -67,7 +67,7 @@ var v;try{v=localStorage.getItem("wss_viewmode")||"auto";}catch(e){v="auto";}var
   --sage:#A7CB8C;--sage-hl:#33442C;--sage-sh:#C3DDAA;--sage-tx:#D5E8C6;
   --success:#78C9A4;--warning:#E8BD70;--danger:#F08E83;--info:#91BEDB;
   --overlay:rgba(7,22,21,.66);
-  --on-jade:#0B2421;
+  --on-jade:#241C07;
   --paper:#F3ECDD;
   --art-ln:#F1E9DC;--art-star:#F1E9DC;
   --pill-bg:#F1E9DC;--pill-tx:#18332F;
@@ -353,7 +353,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .mchip .tm{flex:none;opacity:.7;font-variant-numeric:tabular-nums}
 .mchip.done{opacity:.5}.mchip.done .tx{text-decoration:line-through}
 .mmore{font-size:var(--f2xs);color:var(--t3);padding-left:3px}
-.mdots{display:none;gap:3px;flex-wrap:wrap;padding:0 3px}
+.mdots{display:none;gap:2px;flex-wrap:nowrap;overflow:hidden;justify-content:center;align-items:center;height:6px;padding:0 2px}
 .side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .side .card+.card{margin-top:0}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -540,6 +540,20 @@ dialog.dialog-wide{max-width:800px}
 .colour-opt.colour-wheel span::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ec,#fff);border:1.5px solid var(--surface);display:none}
 .colour-opt.colour-wheel.on span::after{display:block}
 .colour-opt.colour-wheel.on span,.colour-opt.colour-wheel input:checked+span{box-shadow:0 0 0 1.5px var(--t)}
+/* the colour wheel is our own picker: the native one closed while the colour was being dragged */
+.colour-picker input[type="color"],.swatch-wheel input[type="color"]{display:none}
+[data-cw]{cursor:pointer}
+.cw-pop{position:fixed;z-index:2147483200;width:216px;background:var(--elev);border:.5px solid var(--bdm);border-radius:var(--radl);box-shadow:0 12px 34px rgba(0,0,0,.28);padding:12px;display:flex;flex-direction:column;gap:10px}
+.cw-ring{position:relative;width:168px;height:168px;margin:0 auto;border-radius:50%;background:conic-gradient(from 0deg,#ff5b5b,#ffb347,#f6e05e,#5ad18f,#4cc3e8,#7c8cff,#c77dff,#ff5b5b);touch-action:none;cursor:crosshair}
+.cw-ring::after{content:"";position:absolute;inset:34px;border-radius:50%;background:var(--elev)}
+.cw-ring:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+.cw-knob{position:absolute;left:calc(50% + var(--kx,0) * 1px);top:calc(50% + var(--ky,-67) * 1px);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);background:var(--ec,#4cc3e8);pointer-events:none}
+.cw-row{display:flex;align-items:center;gap:8px}
+.cw-row input[type="range"]{flex:1;min-width:0;accent-color:var(--jade)}
+.cw-pre{width:30px;height:30px;border-radius:8px;background:var(--ec,#4cc3e8);border:.5px solid var(--bdm);flex:none}
+.cw-hex{font-variant-numeric:tabular-nums;font-size:var(--fxs);color:var(--t2);letter-spacing:.04em}
+.cw-row .btn{margin-left:auto}
+.cw-row .btn+.btn{margin-left:0}
 .repeat-box{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .repeat-box .full{grid-column:1/-1}
 .repeat-box[data-on="false"] .repeat-only{opacity:.4;pointer-events:none}
@@ -620,7 +634,8 @@ html.mobile .pbcount{position:static;flex-basis:100%;text-align:center}
 html.mobile .goalcard,html.mobile .ghead{grid-template-columns:1fr}
 html.mobile .minigrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:12px}
 html.mobile .mgrid{grid-template-columns:1fr}
-html.mobile .mday{min-height:58px;padding:3px 2px}
+html.mobile .mday{min-height:58px;padding:5px 2px;gap:3px;justify-content:center;align-items:center}
+html.mobile .mdots .dot{width:5px;height:5px}
 html.mobile .mcw span{padding:6px 2px;text-align:center}
 html.mobile .mday-top{justify-content:center}
 html.mobile .madd{display:none}
@@ -1046,7 +1061,7 @@ html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
 .swatch.on{box-shadow:0 0 0 1.5px var(--t)}
 .swatch-wheel{position:relative;overflow:hidden;background:conic-gradient(from 0deg,#ff5b5b,#ffb347,#f6e05e,#5ad18f,#4cc3e8,#7c8cff,#c77dff,#ff5b5b)}
 .swatch-wheel.custom{background:var(--ec)}
-.swatch-wheel input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;padding:0;margin:0;cursor:pointer}
+.swatch-wheel input{display:none}
 .sub-colors{display:flex;flex-wrap:wrap;gap:var(--btn-gap);margin-top:8px}
 .subdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ec);margin-right:6px;vertical-align:baseline}
 /* ---------- one spacing rhythm for every card (4 / 8 / 12 / 16) ---------- */
@@ -1104,6 +1119,20 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 #mbook.book .curl-face{border-radius:var(--radl)}
 #mbook.book .curl-face .card{margin:0;min-height:100%}
 #mbook.book .under>.card{margin:0}
+
+/* alert settings */
+.alerts-modal{display:flex;flex-direction:column}
+.apcat{padding:var(--sp2) 0;border-top:.5px solid var(--bd)}
+.apcat:first-child{border-top:none;padding-top:0}
+.aprow{display:flex;align-items:center;gap:var(--sp2)}
+.apname{flex:1;min-width:0;font-weight:600}
+.apmode{flex:0 0 118px;width:118px}
+.apcat[data-off="true"] .apname{color:var(--t3);font-weight:500}
+.appanel{display:flex;flex-direction:column;gap:var(--sp2);padding-top:var(--sp2)}
+.aptwo{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2)}
+.appv{border:.5px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--s2)}
+.appv .pvh{font-weight:600;font-size:var(--fsm)}
+.appv .pvb{color:var(--t2);font-size:var(--fsm);min-height:1.2em}
 </style>
 </head>
 <body>
@@ -1405,33 +1434,77 @@ function ymLabel(ym) {
 }
 
 /* ---------- Chinese lunar calendar (like Apple Calendar) ----------
-   The device's own Chinese calendar (Intl) gives the lunar month and day. Month names follow Apple: 正月, 二月 … 十月,
-   冬月, 腊月 (and 闰… for a leap month). The first day of a lunar month shows the month name; other days show 初二, 十二, 廿一 … */
+   A built-in table of lunar years 1900-2100 (month lengths and the leap month) gives the lunar date without asking the
+   device, so the labels are the same everywhere and do not depend on the browser's calendar data. Month names follow
+   Apple: 正月, 二月 ... 十月, 冬月, 腊月, with 闰 in front of a leap month. Day names run 初一 ... 初十, 十一 ... 十九, 二十,
+   廿一 ... 廿九, 三十. The table does not change; dates outside it fall back to the device's Chinese calendar. */
+const LUNAR_INFO = [0x4bd8,0x4ae0,0xa570,0x54d5,0xd260,0xd950,0x16554,0x56a0,0x9ad0,0x55d2,0x4ae0,0xa5b6,0xa4d0,0xd250,0x1d255,0xb540,0xd6a0,0xada2,0x95b0,0x14977,0x4970,0xa4b0,0xb4b5,0x6a50,0x6d40,0x1ab54,0x2b60,0x9570,0x52f2,0x4970,0x6566,0xd4a0,0xea50,0x6e95,0x5ad0,0x2b60,0x186e3,0x92e0,0x1c8d7,0xc950,0xd4a0,0x1d8a6,0xb550,0x56a0,0x1a5b4,0x25d0,0x92d0,0xd2b2,0xa950,0xb557,0x6ca0,0xb550,0x15355,0x4da0,0xa5b0,0x14573,0x52b0,0xa9a8,0xe950,0x6aa0,0xaea6,0xab50,0x4b60,0xaae4,0xa570,0x5260,0xf263,0xd950,0x5b57,0x56a0,0x96d0,0x4dd5,0x4ad0,0xa4d0,0xd4d4,0xd250,0xd558,0xb540,0xb6a0,0x195a6,0x95b0,0x49b0,0xa974,0xa4b0,0xb27a,0x6a50,0x6d40,0xaf46,0xab60,0x9570,0x4af5,0x4970,0x64b0,0x74a3,0xea50,0x6b58,0x5ac0,0xab60,0x96d5,0x92e0,0xc960,0xd954,0xd4a0,0xda50,0x7552,0x56a0,0xabb7,0x25d0,0x92d0,0xcab5,0xa950,0xb4a0,0xbaa4,0xad50,0x55d9,0x4ba0,0xa5b0,0x15176,0x52b0,0xa930,0x7954,0x6aa0,0xad50,0x5b52,0x4b60,0xa6e6,0xa4e0,0xd260,0xea65,0xd530,0x5aa0,0x76a3,0x96d0,0x4afb,0x4ad0,0xa4d0,0x1d0b6,0xd250,0xd520,0xdd45,0xb5a0,0x56d0,0x55b2,0x49b0,0xa577,0xa4b0,0xaa50,0x1b255,0x6d20,0xada0,0x14b63,0x9370,0x49f8,0x4970,0x64b0,0x168a6,0xea50,0x6b20,0x1a6c4,0xaae0,0x92e0,0xd2e3,0xc960,0xd557,0xd4a0,0xda50,0x5d55,0x56a0,0xa6d0,0x55d4,0x52d0,0xa9b8,0xa950,0xb4a0,0xb6a6,0xad50,0x55a0,0xaba4,0xa5b0,0x52b0,0xb273,0x6930,0x7337,0x6aa0,0xad50,0x14b55,0x4b60,0xa570,0x54e4,0xd160,0xe968,0xd520,0xdaa0,0x16aa6,0x56d0,0x4ae0,0xa9d4,0xa4d0,0xd150,0xf252,0xd520];   // lunar year 1900 + i: low 4 bits = leap month (0 = none), bits 0x8000..0x10 = months 1..12, set = 30 days, clear = 29
+const LUNAR_MONTHS = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
 const LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-let _lunarFmt = null, _lunarBroken = false;
+const LUNAR_FIRST = Date.UTC(1900, 0, 31);   // 31 Jan 1900 is 正月初一 of lunar 1900
+function lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+function lunarLeapDays(y) { const i = LUNAR_INFO[y - 1900]; return (i & 0xf) ? ((i & 0x10000) ? 30 : 29) : 0; }
+function lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+function lunarYearDays(y) {
+  let n = lunarLeapDays(y);
+  for (let m = 1; m <= 12; m++) n += lunarMonthDays(y, m);
+  return n;
+}
 const _lunarCache = new Map();
-function lunarParts(ds) {
-  if (_lunarBroken || !isDateStr(ds)) return null;
-  if (_lunarCache.has(ds)) return _lunarCache.get(ds);
-  let out = null;
+function lunarFromTable(ds) {
+  if (!isDateStr(ds)) return null;
+  const y = Number(ds.slice(0, 4)), m = Number(ds.slice(5, 7)), d = Number(ds.slice(8, 10));
+  let offset = Math.round((Date.UTC(y, m - 1, d) - LUNAR_FIRST) / 86400000);
+  if (offset < 0) return null;
+  let ly = 1900;
+  while (ly <= 2100) {
+    const days = lunarYearDays(ly);
+    if (offset < days) break;
+    offset -= days;
+    ly++;
+  }
+  if (ly > 2100) return null;   // past the table: the device's calendar answers instead
+  const leap = lunarLeapMonth(ly), seq = [];
+  for (let mm = 1; mm <= 12; mm++) {
+    seq.push({m:mm, leap:false, len:lunarMonthDays(ly, mm)});
+    if (leap === mm) seq.push({m:mm, leap:true, len:lunarLeapDays(ly)});
+  }
+  for (const s of seq) {
+    if (offset < s.len) {
+      const day = offset + 1;
+      return {month:(s.leap ? '闰' : '') + LUNAR_MONTHS[s.m - 1], day, dayName:LUNAR_DAYS[day - 1] || '', year:ly, leap:s.leap};
+    }
+    offset -= s.len;
+  }
+  return null;
+}
+// Fallback only (before 1900 or after 2100): the device's own Chinese calendar, read at midday UTC so the day never shifts.
+let _lunarFmt = null, _lunarBroken = false;
+function lunarFromIntl(ds) {
+  if (_lunarBroken) return null;
   try {
     if (!_lunarFmt) _lunarFmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {timeZone:'UTC', month:'long', day:'numeric'});
     const p = {};
     _lunarFmt.formatToParts(parseDate(ds)).forEach(x => { p[x.type] = x.value; });
     const m = /^(闰)?(.+月)$/.exec(p.month || '');
-    if (m) {
-      let mon = m[2];
-      if (mon === '十一月') mon = '冬月'; else if (mon === '十二月') mon = '腊月'; else if (mon === '一月') mon = '正月';
-      const day = clamp(Math.round(Number(p.day) || 1), 1, 30);
-      out = {month:(m[1] || '') + mon, day, dayName:LUNAR_DAYS[day - 1] || ''};
-    } else _lunarBroken = true;
-  } catch (e) { _lunarBroken = true; }
+    if (!m) { _lunarBroken = true; return null; }
+    let mon = m[2];
+    if (mon === '十一月') mon = '冬月'; else if (mon === '十二月') mon = '腊月'; else if (mon === '一月') mon = '正月';
+    const digits = String(p.day || '').replace(/[^0-9]/g, '');   // some engines return "13日"
+    const day = clamp(Math.round(Number(digits) || 1), 1, 30);
+    return {month:(m[1] || '') + mon, day, dayName:LUNAR_DAYS[day - 1] || ''};
+  } catch (e) { _lunarBroken = true; return null; }
+}
+function lunarParts(ds) {
+  if (_lunarCache.has(ds)) return _lunarCache.get(ds);
+  const out = lunarFromTable(ds) || lunarFromIntl(ds);
   if (_lunarCache.size > 900) _lunarCache.clear();
   _lunarCache.set(ds, out);
   return out;
 }
-// Short label for month cells and week headers: 冬月 on the first day of a lunar month, else 初四 / 十二 / 廿一.
-function lunarShort(ds) { const l = lunarParts(ds); return l ? (l.day === 1 ? l.month : l.dayName) : ''; }
+// Month cells show the lunar day only (初二 ... 十四 ... 三十): every lunar month has a different name, so a month name in a
+// cell would read as a jump. The month name is used where there is room, in the day, week and heading labels.
+function lunarShort(ds) { const l = lunarParts(ds); return l ? l.dayName : ''; }
 // Full lunar date for a day heading: 冬月十四, 闰六月初一.
 function lunarFull(ds) { const l = lunarParts(ds); return l ? l.month + l.dayName : ''; }
 
@@ -1523,7 +1596,7 @@ function walletCurrencies() {
   (state.txns || []).forEach(t => add(curOf(t)));
   (state.entries || []).forEach(e => { if (e.type === 'bill' || e.type === 'income') add(curOf(e)); });
   Object.keys(state.budgets || {}).forEach(add);
-  return out;
+  return out.sort();   // alphabetical, and it stays put: the active currency never jumps to the front
 }
 function curOptionsHTML(selected) {
   const list = walletCurrencies(), c = validCur(selected) || curCode();
@@ -1597,7 +1670,7 @@ function defaultPlan(year) {
 }
 function newState(year) {
   const y = year || DEFAULT_YEAR;
-  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
+  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
 }
 function ensureYear(year) {
   const key = String(year);
@@ -2618,7 +2691,7 @@ function normalizeState(raw) {
   const rawCur = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : '';
   const baseCur = rawCur && !(rawCur === 'USD' && raw.currencyPinned === undefined) ? rawCur : detectCurrency();
   // Every currency the person has added or used stays a wallet, including the built-in five (MYR, AUD, USD, SGD, JPY).
-  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))).slice(0, 24)};
+  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))).slice(0, 24)};
   const usedIds = new Set();
   raw.entries.forEach(r => {
     const e = normalizeEntry(r, baseCur);
@@ -2654,6 +2727,7 @@ function normalizeState(raw) {
   out.txns = normalizeTxns(raw.txns, baseCur);
   out.grocery = normalizeGrocery(raw.grocery);
   out.hidden = normalizeHidden(raw.hidden);
+  out.alertPrefs = normalizeAlertPrefs(raw.alertPrefs);
   out.budgets = normalizeBudgets(raw.budgets, baseCur);
   out.prio = normalizePrio(raw.prio);
   return out;
@@ -4131,7 +4205,7 @@ function timeGridHTML(dates) {
   let times = '';
   for (let h = gs; h <= ge; h++) if (h > gs) times += `<span style="top:calc(${h - gs} * ${hh})">${pad2(h % 24)}:00</span>`;
   const head = dates.map(d => {
-    const dow = weekdayOf(d), many = dates.length > 1, lun = lunarShort(d);
+    const dow = weekdayOf(d), many = dates.length > 1, lun = lunarFull(d);
     return `<div class="${d === today ? 'today' : ''}">${many ? `<button type="button" class="dn" data-action="plan-open-day" data-date="${d}" data-tt="open ${esc(fmtShortDate(d))} as a day">${Number(d.slice(8))}</button>` : `<span class="dn">${Number(d.slice(8))}</span>`}<span class="dw">${DOW_3[dow]}</span>${lun ? `<span class="lun">${esc(lun)}</span>` : ''}</div>`;
   }).join('');
   const ad = dates.map(d => `<div data-date="${d}">${allday[d].map(o => chipHTML(o, d)).join('')}</div>`).join('');
@@ -4220,7 +4294,7 @@ function renderPlan() {
     const by = occsByDate(dates[0], dates[6]);
     html = `<div class="wkdays">${dates.map(d => {
       const list = by[d] || [];
-      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarShort(d) ? `<span class="wlun">${esc(lunarShort(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
+      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
     }).join('')}</div>`;
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
@@ -4396,7 +4470,134 @@ function colourPickerHTML(sel, name) {
   name = name || 'color';
   sel = validColour(sel);
   const custom = isHexColour(sel) ? sel : '#7c8cff';
-  return `<div class="colour-picker" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="${name}" value="${c.name}"${sel === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}<label class="colour-opt colour-wheel${isHexColour(sel) ? ' on' : ''}" title="Custom colour" style="--ec:${custom}"><input type="color" name="${name}Custom" value="${custom}" aria-label="Custom colour" data-custom-input><span aria-hidden="true"></span></label></div>`;
+  return `<div class="colour-picker" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="${name}" value="${c.name}"${sel === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}<label class="colour-opt colour-wheel${isHexColour(sel) ? ' on' : ''}" title="Custom colour" style="--ec:${custom}" data-cw tabindex="0" role="button" aria-label="Custom colour"><input type="color" name="${name}Custom" value="${custom}" aria-label="Custom colour" data-custom-input><span aria-hidden="true"></span></label></div>`;
+}
+/* ---------- Colour wheel ----------
+   An in-page ring (hue) and a lightness slider. The browser's own colour dialog closed itself while the colour was still
+   being dragged, and after a few seconds when nothing was picked, so it is not used. The ring keeps the pointer captured
+   until it is let go, and only Done writes the colour. */
+let cwPop = null, cwCleanup = null;
+function hexToHsl(hex) {
+  const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) { h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  const l = (max + min) / 2;
+  return {h, s:(d ? d / (1 - Math.abs(2 * l - 1)) : 0) * 100, l:l * 100};
+}
+function hslToHex(h, s, l) {
+  s = s / 100; l = l / 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const two = x => clamp(Math.round(x * 255), 0, 255).toString(16).padStart(2, '0');
+  return '#' + two(f(0)) + two(f(8)) + two(f(4));
+}
+function closeColourPop() {
+  if (cwCleanup) { const fn = cwCleanup; cwCleanup = null; fn(); }
+  if (cwPop) { cwPop.remove(); cwPop = null; }
+}
+function openColourPop(anchor, startHex, onDone) {
+  closeColourPop();
+  const start = hexToHsl(isHexColour(startHex) ? startHex : '#4cc3e8');
+  const sat = start.s < 30 ? 68 : start.s;
+  let hue = start.h, light = start.l;
+  const dlg = $('#modal');
+  const host = dlg && dlg.open ? dlg : document.body;
+  const pop = document.createElement('div');
+  pop.className = 'cw-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Choose a colour');
+  pop.innerHTML = `<div class="cw-ring" data-cw-ring tabindex="0" role="slider" aria-label="Hue" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${Math.round(hue)}"><span class="cw-knob" aria-hidden="true"></span></div>
+    <div class="cw-row"><span class="cw-pre" aria-hidden="true"></span><span class="cw-hex"></span></div>
+    <div class="cw-row"><span class="small muted">light</span><input type="range" min="2" max="98" step="1" value="${clamp(Math.round(light), 2, 98)}" aria-label="Lightness"></div>
+    <div class="cw-row"><button type="button" class="btn btn-sm" data-cw-cancel>Cancel</button><button type="button" class="btn btn-sm btn-primary" data-cw-done>Done</button></div>`;
+  host.appendChild(pop);
+  cwPop = pop;
+  const ring = pop.querySelector('[data-cw-ring]');
+  const hex = () => hslToHex(hue, sat, light);
+  const paint = () => {
+    const h = hex(), rad = hue * Math.PI / 180, r = 67;
+    pop.style.setProperty('--ec', h);
+    pop.querySelector('.cw-pre').style.background = h;
+    pop.querySelector('.cw-hex').textContent = h.toUpperCase();
+    pop.querySelector('input[type="range"]').value = String(clamp(Math.round(light), 2, 98));
+    ring.style.setProperty('--kx', (Math.sin(rad) * r).toFixed(1));
+    ring.style.setProperty('--ky', (-Math.cos(rad) * r).toFixed(1));
+    ring.setAttribute('aria-valuenow', String(Math.round(hue)));
+  };
+  const fromPointer = ev => {
+    const r = ring.getBoundingClientRect();
+    let deg = Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    hue = deg; paint();
+  };
+  ring.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    try { ring.setPointerCapture(ev.pointerId); } catch (e) {}
+    fromPointer(ev);
+    const move = e2 => fromPointer(e2);
+    const up = () => { ring.removeEventListener('pointermove', move); ring.removeEventListener('pointerup', up); ring.removeEventListener('pointercancel', up); };
+    ring.addEventListener('pointermove', move);
+    ring.addEventListener('pointerup', up);
+    ring.addEventListener('pointercancel', up);
+  });
+  ring.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') { hue = (hue + 359) % 360; paint(); ev.preventDefault(); }
+    else if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') { hue = (hue + 1) % 360; paint(); ev.preventDefault(); }
+  });
+  pop.querySelector('input[type="range"]').addEventListener('input', ev => { light = clamp(Number(ev.target.value) || 50, 2, 98); paint(); });
+  pop.querySelector('[data-cw-cancel]').addEventListener('click', () => closeColourPop());
+  pop.querySelector('[data-cw-done]').addEventListener('click', () => { const h = hex(); closeColourPop(); onDone(h); });
+  const place = () => {
+    const a = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = a.left + a.width / 2 - w / 2;
+    x = Math.max(8, Math.min(x, innerWidth - w - 8));
+    let y = a.bottom + 8;
+    if (y + h > innerHeight - 8) y = Math.max(8, a.top - h - 8);
+    pop.style.left = Math.round(x) + 'px';
+    pop.style.top = Math.round(y) + 'px';
+  };
+  paint();
+  place();
+  ring.focus({preventScroll:true});
+  const outside = ev => { if (cwPop && !cwPop.contains(ev.target) && !anchor.contains(ev.target)) closeColourPop(); };
+  const key = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); closeColourPop(); } };
+  const later = setTimeout(() => { document.addEventListener('pointerdown', outside, true); }, 0);
+  document.addEventListener('keydown', key, true);
+  window.addEventListener('resize', place);
+  window.addEventListener('scroll', place, true);
+  cwCleanup = () => {
+    clearTimeout(later);
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', key, true);
+    window.removeEventListener('resize', place);
+    window.removeEventListener('scroll', place, true);
+  };
+}
+function initColourPickers() {
+  document.addEventListener('click', ev => {
+    const lab = ev.target.closest && ev.target.closest('[data-cw]');
+    if (!lab) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const inp = lab.querySelector('input'), now = inp && isHexColour(inp.value) ? inp.value : '#4cc3e8';
+    openColourPop(lab, now, chosen => {
+      if (lab.dataset.cwSub) { setSubColor(lab.dataset.cwSub, chosen); return; }
+      if (inp) inp.value = chosen;
+      const picker = lab.closest('.colour-picker');
+      if (picker) picker.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+      lab.classList.add('on');
+      lab.style.setProperty('--ec', chosen);
+    });
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const lab = ev.target.closest && ev.target.closest('[data-cw]');
+    if (!lab) return;
+    ev.preventDefault();
+    lab.click();
+  });
 }
 // The chosen colour: the wheel's hex when the wheel is active, else the checked palette circle.
 function pickedColor(form, name) {
@@ -5456,7 +5657,7 @@ function openNoteModal(id) {
   const it = editing || {text:'', noteColor:'butter'};
   const curPaper = NOTE_COLOR_SAFE(it.noteColor), customPaper = isHexColour(curPaper) ? curPaper : '#f3e9d3';
   const swatches = NOTE_COLORS.map(c => `<label class="colour-opt" title="${c.name}" style="--ec:${c.bg}"><input type="radio" name="noteColor" value="${c.name}"${curPaper === c.name ? ' checked' : ''} aria-label="${c.name} note paper"><span aria-hidden="true"></span></label>`).join('')
-    + `<label class="colour-opt colour-wheel${isHexColour(curPaper) ? ' on' : ''}" title="Custom colour" style="--ec:${customPaper}"><input type="color" name="noteColorCustom" value="${customPaper}" aria-label="Custom paper colour" data-custom-input><span aria-hidden="true"></span></label>`;
+    + `<label class="colour-opt colour-wheel${isHexColour(curPaper) ? ' on' : ''}" title="Custom colour" style="--ec:${customPaper}" data-cw tabindex="0" role="button" aria-label="Custom paper colour"><input type="color" name="noteColorCustom" value="${customPaper}" aria-label="Custom paper colour" data-custom-input><span aria-hidden="true"></span></label>`;
   const form = `<form id="noteForm" data-id="${editing ? esc(editing.id) : ''}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
@@ -6114,6 +6315,10 @@ function handleActionClick(ev) {
     case 'push-on': pushEnable(); break;
     case 'push-off': pushDisable(); break;
     case 'push-test': pushTest(); break;
+    case 'alerts-open': openAlertsModal(); break;
+    case 'ap-toggle': { const pnl = el.closest('.apcat').querySelector('.appanel'); pnl.hidden = !pnl.hidden; break; }
+    case 'ap-test': testAlertCat(el.dataset.cat); break;
+    case 'ap-reset': resetAlertCat(el.dataset.cat); break;
     case 'sync-copy-key': copySyncText(keyForDisplay(syncMeta && syncMeta.key), 'Sync key copied. Keep it private.'); break;
     case 'sync-copy-feed': copyFeedLink(false); break;
     case 'sync-copy-webcal': copyFeedLink(true); break;
@@ -6306,6 +6511,7 @@ function handleChange(ev) {
   const t = ev.target;
   if (!t || !t.matches) return;
   if (t.matches('[data-swipe-pref]')) { saveSwipePref(); return; }
+  if (t.matches('[data-ap]')) { saveAlertPref(t); return; }
   if (extraChange(t)) return;
   if (t.matches('[data-filter="type"]')) { ui.filterType = t.value; renderAll(); const n = $('#filterType'); if (n) n.focus(); return; }
   if (t.matches('[data-filter="color"]')) { ui.filterColor = t.value; renderAll(); const n = $('#filterColour'); if (n) n.focus(); return; }
@@ -6382,6 +6588,7 @@ function handleInput(ev) {
   const t = ev.target;
   if (!t || !t.matches) return;
   if (t.matches('[data-journal]')) { saveJournalInput(t); return; }
+  if (t.matches('[data-ap]')) { refreshAlertPreview(t.closest('.apcat')); return; }
   if (t.matches('[data-custom-input]')) {
     const p = t.closest('.colour-picker');
     if (!p) return;
@@ -6923,19 +7130,143 @@ function b64uToBytes(str) {
   return out;
 }
 function pushRegister() { return navigator.serviceWorker.register('cal-sw.js', {scope:'./cal.html'}); }
+// Alert categories. The header reads "{kind} · {source}" by default, e.g. "Bill · Calendar" or "Goal · Planner".
+const ALERT_LEADS = [0, 5, 10, 15, 30, 60, 120, 1440, 2880];
+const ALERT_HEADER = '{kind} · {source}', ALERT_BODY = '{title} · {time}', ALERT_TIME = '09:00';
+const ALERT_CATS = [
+  {id:'reminder', label:'Reminders',          kind:'Reminder', source:'Calendar', modes:['off','all'],        mode:'all',  sample:'Call the bank',    time:'10:00'},
+  {id:'todo',     label:'To-dos',             kind:'To-do',    source:'Calendar', modes:['off','all'],        mode:'off',  sample:'Send contract',    time:''},
+  {id:'event',    label:'Events',             kind:'Event',    source:'Calendar', modes:['off','all'],        mode:'off',  sample:'Dinner with J',    time:'19:30'},
+  {id:'bill',     label:'Bills',              kind:'Bill',     source:'Calendar', modes:['off','bell','all'], mode:'bell', sample:'Rent',             time:'', amount:1800},
+  {id:'income',   label:'Income',             kind:'Income',   source:'Calendar', modes:['off','bell','all'], mode:'bell', sample:'Salary',           time:'', amount:4200},
+  {id:'routine',  label:'Routines',           kind:'Routine',  source:'Calendar', modes:['off','bell','all'], mode:'bell', sample:'Morning routine',  time:'07:00'},
+  {id:'birthday', label:'Birthdays',          kind:'Birthday', source:'Calendar', modes:['off','bell','all'], mode:'bell', sample:'Mum',              time:''},
+  {id:'planner',  label:'Planner',            kind:'Goal',     source:'Planner',  modes:['off','bell','all'], mode:'bell', sample:'Review the plan',  time:''},
+  {id:'sub',      label:'Subscribed calendars', kind:'Event',  source:'Calendar', modes:['off','all'],        mode:'off',  sample:'Team call',        time:'14:00'}
+];
+const ALERT_MODE_LABEL = {off:'Off', bell:'Bell only', all:'All'};
+function normalizeAlertPrefs(raw) {   // only what differs from the defaults is kept
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  ALERT_CATS.forEach(c => {
+    const r = raw[c.id];
+    if (!r || typeof r !== 'object') return;
+    const o = {};
+    if (c.modes.indexOf(r.mode) >= 0 && r.mode !== c.mode) o.mode = r.mode;
+    const lead = Math.round(Number(r.lead));
+    if (ALERT_LEADS.indexOf(lead) > 0) o.lead = lead;
+    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(r.time || '')) && r.time !== ALERT_TIME) o.time = r.time;
+    const h = strOr(r.header, '', 60).trim(), b = strOr(r.body, '', 100).trim();
+    if (h && h !== ALERT_HEADER) o.header = h;
+    if (b && b !== ALERT_BODY) o.body = b;
+    if (Object.keys(o).length) out[c.id] = o;
+  });
+  return out;
+}
+function alertCfg(c) {
+  const p = (state.alertPrefs && state.alertPrefs[c.id]) || {};
+  return {mode:p.mode || c.mode, lead:p.lead || 0, time:p.time || ALERT_TIME, header:p.header || ALERT_HEADER, body:p.body || ALERT_BODY};
+}
+function alertCatOf(e) {
+  if (isSubEntry(e) || e.source === 'ics') return 'sub';
+  if (isPlannerEntry(e)) return 'planner';
+  if (e.type === 'bill' || e.type === 'income' || e.type === 'routine' || e.type === 'birthday') return e.type;
+  if (e.remind) return 'reminder';
+  return e.type === 'task' ? 'todo' : 'event';
+}
+function alertLeadText(m) { return !m ? '' : m >= 1440 ? `in ${m / 1440} day${m > 1440 ? 's' : ''}` : m >= 60 ? `in ${m / 60} h` : `in ${m} min`; }
+function alertRender(tpl, v) {
+  return String(tpl).replace(/\{(kind|source|title|time|date|amount|in)\}/g, (m, k) => v[k] || '')
+    .replace(/(\s*·\s*){2,}/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+function alertTexts(c, cfg, v) { return {title:alertRender(cfg.header, v).slice(0, 80) || 'planner', body:alertRender(cfg.body, v).slice(0, 160)}; }
 function buildAlertList() {
   const from = todayStr(), to = addDays(from, PUSH_DAYS), floor = Date.now() - 3600000;
+  const cfgs = {};
+  ALERT_CATS.forEach(c => { cfgs[c.id] = alertCfg(c); });
+  const byId = {}; ALERT_CATS.forEach(c => { byId[c.id] = c; });
   const out = [];
   allOccurrences(from, to).forEach(o => {
-    const e = o.entry;
-    if (!e.remind || isOccDone(o)) return;
-    const t = (e.startTime || '09:00').split(':'), d = o.date.split('-').map(Number);
+    const e = o.entry, c = byId[alertCatOf(e)], cfg = cfgs[c.id];
+    if (cfg.mode === 'off' || (cfg.mode === 'bell' && !e.remind) || isOccDone(o)) return;
+    const t = (e.startTime || cfg.time).split(':'), d = o.date.split('-').map(Number);
     const at = new Date(d[0], d[1] - 1, d[2], Number(t[0]) || 0, Number(t[1]) || 0);
+    at.setTime(at.getTime() - cfg.lead * 60000);
     if (at.getTime() < floor) return;
-    out.push({k:o.key, at:at.toISOString(), title:'planner', body:`${e.title}${e.startTime ? ' · ' + e.startTime : ''}`.slice(0, 160)});
+    const wd = new Date(Date.UTC(d[0], d[1] - 1, d[2], 12)).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
+    const kind = c.id === 'planner' ? (e.goalAction ? 'Goal' : (TYPES[e.type] ? TYPES[e.type].label : 'Item')) : c.kind;
+    const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e)) : '', in:alertLeadText(cfg.lead)};
+    const tx = alertTexts(c, cfg, v);
+    out.push({k:o.key, at:at.toISOString(), title:tx.title, body:tx.body});
   });
   out.sort((a, b) => a.at < b.at ? -1 : 1);
-  return out.slice(0, 400);
+  return out.slice(0, 480);
+}
+function alertSampleTexts(c, cfg) {
+  const v = {kind:c.id === 'planner' ? 'Goal' : c.kind, source:c.source, title:c.sample, time:c.time, date:'Tue 22 Dec', amount:c.amount ? money(c.amount, curCode()) : '', in:alertLeadText(cfg.lead)};
+  return alertTexts(c, cfg, v);
+}
+function alertsModalBodyHtml() {
+  const leadOpt = cur => ALERT_LEADS.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${m ? alertLeadText(m).replace('in ', '') + ' before' : 'at the time'}</option>`).join('');
+  const rows = ALERT_CATS.map(c => {
+    const cfg = alertCfg(c), pv = alertSampleTexts(c, cfg);
+    const modes = c.modes.map(m => `<option value="${m}"${m === cfg.mode ? ' selected' : ''}>${c.modes.length === 2 && m === 'all' ? 'On' : ALERT_MODE_LABEL[m]}</option>`).join('');
+    return `<div class="apcat" data-cat="${c.id}" data-off="${cfg.mode === 'off'}">
+      <div class="aprow"><b class="apname">${esc(c.label)}</b>
+        <select class="input apmode" data-ap="${c.id}:mode" aria-label="${esc(c.label)} alerts">${modes}</select>
+        <button type="button" class="btn btn-sm btn-icon" data-action="ap-toggle" aria-label="Edit ${esc(c.label)} alert" data-tt="edit">${icon('sliders')}</button></div>
+      <div class="appanel" hidden>
+        <div class="field"><label for="ap-${c.id}-h">Header</label><input class="input" id="ap-${c.id}-h" data-ap="${c.id}:header" maxlength="60" placeholder="${esc(ALERT_HEADER)}" value="${esc(cfg.header === ALERT_HEADER ? '' : cfg.header)}"></div>
+        <div class="field"><label for="ap-${c.id}-b">Message</label><input class="input" id="ap-${c.id}-b" data-ap="${c.id}:body" maxlength="100" placeholder="${esc(ALERT_BODY)}" value="${esc(cfg.body === ALERT_BODY ? '' : cfg.body)}"></div>
+        <div class="aptwo"><div class="field"><label for="ap-${c.id}-l">Alert</label><select class="input" id="ap-${c.id}-l" data-ap="${c.id}:lead">${leadOpt(cfg.lead)}</select></div>
+          <div class="field"><label for="ap-${c.id}-t">If no time set</label><input class="input" id="ap-${c.id}-t" type="time" data-ap="${c.id}:time" value="${esc(cfg.time)}"></div></div>
+        <div class="appv"><div class="pvh">${esc(pv.title)}</div><div class="pvb">${esc(pv.body)}</div></div>
+        <div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="ap-test" data-cat="${c.id}" aria-label="Send a test of this alert" data-tt="send test">${icon('bell')}</button><button type="button" class="btn btn-sm btn-icon" data-action="ap-reset" data-cat="${c.id}" aria-label="Reset ${esc(c.label)} to default" data-tt="reset">${icon('undo')}</button></div>
+      </div></div>`;
+  }).join('');
+  return `<div class="modal-body alerts-modal">${rows}<p class="art-credit">Header and message can use {kind} {source} {title} {time} {date} {amount} {in}.</p></div>
+    <div class="modal-foot"><div class="right"><button class="btn" type="button" data-close>Close</button></div></div>`;
+}
+function openAlertsModal() { openModal(modalShell({title:'Alerts', body:alertsModalBodyHtml(), wide:true})); }
+function alertCatById(id) { return ALERT_CATS.find(c => c.id === id); }
+function alertPanelCfg(cat) {   // what the panel currently shows (typed text included)
+  const q = f => { const el = cat.querySelector(`[data-ap$=":${f}"]`); return el ? el.value : ''; };
+  const c = alertCatById(cat.dataset.cat);
+  return {mode:q('mode'), lead:Number(q('lead')) || 0, time:q('time') || ALERT_TIME, header:q('header').trim() || ALERT_HEADER, body:q('body').trim() || ALERT_BODY, c};
+}
+function refreshAlertPreview(cat) {
+  if (!cat) return;
+  const cfg = alertPanelCfg(cat), pv = alertSampleTexts(cfg.c, cfg);
+  const h = cat.querySelector('.pvh'), b = cat.querySelector('.pvb');
+  if (h) h.textContent = pv.title;
+  if (b) b.textContent = pv.body;
+}
+function saveAlertPref(t) {
+  const cat = t.closest('.apcat'); if (!cat) return;
+  const id = cat.dataset.cat, cfg = alertPanelCfg(cat);
+  commit('Alert settings', () => {
+    state.alertPrefs = state.alertPrefs || {};
+    state.alertPrefs[id] = {mode:cfg.mode, lead:cfg.lead, time:cfg.time, header:cfg.header, body:cfg.body};
+    state.alertPrefs = normalizeAlertPrefs(state.alertPrefs);
+  });
+  cat.dataset.off = String(cfg.mode === 'off');
+  refreshAlertPreview(cat);
+  schedulePushUpload();
+}
+function resetAlertCat(id) {
+  commit('Reset alert settings', () => { if (state.alertPrefs) delete state.alertPrefs[id]; });
+  const cat = $(`.apcat[data-cat="${id}"]`), c = alertCatById(id);
+  if (!cat || !c) return;
+  const cfg = alertCfg(c), set = (f, v) => { const el = cat.querySelector(`[data-ap$=":${f}"]`); if (el) el.value = v; };
+  set('mode', cfg.mode); set('lead', cfg.lead); set('time', cfg.time); set('header', ''); set('body', '');
+  cat.dataset.off = String(cfg.mode === 'off');
+  refreshAlertPreview(cat);
+  schedulePushUpload();
+}
+async function testAlertCat(id) {
+  const cat = $(`.apcat[data-cat="${id}"]`); if (!cat) return;
+  const cfg = alertPanelCfg(cat), pv = alertSampleTexts(cfg.c, cfg);
+  try { const r = await syncApi('/drift/push/test', {method:'POST', body:{title:pv.title, body:pv.body}}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
 }
 async function pushUploadAlerts() {
   if (!pushOn() || !syncMeta || !syncMeta.key) return;
@@ -6951,8 +7282,8 @@ function alertSectionHtml() {
   if (!(syncMeta && syncMeta.key)) return '';
   const on = pushOn();
   return `<h3>Alerts</h3><div class="button-row">${on
-    ? `<button class="btn btn-sm" type="button" data-action="push-test">Send test</button><button class="btn btn-sm" type="button" data-action="push-off">Turn off</button>`
-    : `<button class="btn btn-sm btn-primary" type="button" data-action="push-on">Turn on alerts</button>`}</div>`;
+    ? `<button class="btn btn-sm" type="button" data-action="push-test">Send test</button><button class="btn btn-sm" type="button" data-action="push-off">Turn off</button><button class="btn btn-sm btn-icon" type="button" data-action="alerts-open" aria-label="Customise alerts" data-tt="customise">${icon('sliders')}</button>`
+    : `<button class="btn btn-sm btn-primary" type="button" data-action="push-on">Turn on alerts</button><button class="btn btn-sm btn-icon" type="button" data-action="alerts-open" aria-label="Customise alerts" data-tt="customise">${icon('sliders')}</button>`}</div>`;
 }
 async function pushEnable() {
   if (!(syncMeta && syncMeta.key)) { toast('Turn on sync first.', {error:true}); return; }
@@ -7412,7 +7743,7 @@ function subsListHtml() {
     return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
       <div class="sub-info"><b><i class="subdot ${colourClass(sub.color, 'blue')}"></i>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
       <div class="sub-actions"><button class="btn btn-sm" type="button" data-action="sub-refresh" data-id="${esc(sub.id)}">Refresh</button>${hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}<button class="btn btn-sm btn-ghost" type="button" data-action="sub-remove" data-id="${esc(sub.id)}">Remove</button></div>
-      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}<label class="swatch swatch-wheel${isHexColour(sub.color) ? ' on custom' : ''}" style="--ec:${isHexColour(sub.color) ? sub.color : 'transparent'}" title="Custom colour" aria-label="Custom colour for ${esc(sub.name)}"><input type="color" value="${isHexColour(sub.color) ? sub.color : '#4cc3e8'}" data-sub-color-input data-id="${esc(sub.id)}" aria-label="Custom colour for ${esc(sub.name)}"></label></div>
+      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}<label class="swatch swatch-wheel${isHexColour(sub.color) ? ' on custom' : ''}" style="--ec:${isHexColour(sub.color) ? sub.color : 'transparent'}" title="Custom colour" aria-label="Custom colour for ${esc(sub.name)}" data-cw data-cw-sub="${esc(sub.id)}" tabindex="0" role="button"><input type="color" value="${isHexColour(sub.color) ? sub.color : '#4cc3e8'}" data-sub-color-input data-id="${esc(sub.id)}" aria-label="Custom colour for ${esc(sub.name)}"></label></div>
     </div>`;
   }).join('') + '</div>';
 }
@@ -7750,6 +8081,7 @@ function prioCardHTML(ds, pr) {
 function openCurrencyModal() {
   const cur = curCode(), here = detectCurrency(), list = CUR_BASE.concat((state.currencies || []).filter(c => CUR_BASE.indexOf(c) < 0));
   if (list.indexOf(cur) < 0) list.push(cur);
+  list.sort();
   const prefill = list.indexOf(here) < 0 ? here : '';
   const body = `<form id="currencyForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="curlist" role="radiogroup" aria-label="Currency">${list.map(c => `<label class="curopt"><input type="radio" name="cur" value="${c}"${c === cur ? ' checked' : ''}><span><b>${c}</b> ${esc(curName(c))}</span><span class="curs">${esc(curSym(c).trim())}</span></label>`).join('')}</div>
@@ -7848,6 +8180,7 @@ function bindGlobalEvents() {
   });
   initSwipe();
   initPageTurn();
+  initColourPickers();
   document.addEventListener('click', ev => { gridSlotClick(ev); });
   document.addEventListener('pointerdown', (ev) => {
     const modal = $('#modal'); if (modal && modal.open) return;
