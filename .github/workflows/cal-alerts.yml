@@ -14,6 +14,23 @@ jobs:
         env:
           CAL_TICK_SECRET: ${{ secrets.CAL_TICK_SECRET }}
         run: |
-          curl --fail --silent --show-error --max-time 25 -X POST \
+          if [ -z "$CAL_TICK_SECRET" ]; then
+            echo "::error::Repo secret CAL_TICK_SECRET is empty or missing (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          code=$(curl --silent --show-error --max-time 25 -X POST \
             -H "Authorization: Bearer $CAL_TICK_SECRET" \
-            https://cal.jtradeats.workers.dev/drift/push/tick
+            -o reply.txt -w '%{http_code}' \
+            https://cal.jtradeats.workers.dev/drift/push/tick) || code=000
+          echo "HTTP $code"
+          cat reply.txt 2>/dev/null; echo
+          case "$code" in
+            2??) exit 0 ;;
+            401) echo "::error::401 unauthorized. The repo secret CAL_TICK_SECRET does not match the Worker variable CAL_TICK_SECRET (or the Worker one is under 16 characters or not set)." ;;
+            503) echo "::error::503. The Worker has no D1 binding (DB) or sync storage is not set up." ;;
+            405) echo "::error::405. The deployed Worker is an old version without the tick route. Redeploy it." ;;
+            404) echo "::error::404. The deployed Worker is an old version without the tick route. Redeploy it." ;;
+            000) echo "::error::Could not reach the Worker (network or timeout)." ;;
+            *)   echo "::error::Worker returned HTTP $code. See the reply above." ;;
+          esac
+          exit 1
