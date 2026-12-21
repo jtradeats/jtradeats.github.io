@@ -529,6 +529,10 @@ dialog.dialog-wide{max-width:800px}
 .colour-opt span{width:24px;height:24px;border-radius:50%;background:var(--ec);border:2px solid var(--surface);box-shadow:0 0 0 .5px var(--bdm)}
 .colour-opt input:checked+span{box-shadow:0 0 0 1.5px var(--t)}
 .colour-opt input:focus-visible+span{outline:2px solid var(--jade);outline-offset:2px}
+.colour-opt.colour-wheel span{position:relative;background:conic-gradient(from 0deg,#ff5b5b,#ffb347,#f6e05e,#5ad18f,#4cc3e8,#7c8cff,#c77dff,#ff5b5b)}
+.colour-opt.colour-wheel span::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ec,#fff);border:1.5px solid var(--surface);display:none}
+.colour-opt.colour-wheel.on span::after{display:block}
+.colour-opt.colour-wheel.on span,.colour-opt.colour-wheel input:checked+span{box-shadow:0 0 0 1.5px var(--t)}
 .repeat-box{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .repeat-box .full{grid-column:1/-1}
 .repeat-box[data-on="false"] .repeat-only{opacity:.4;pointer-events:none}
@@ -698,6 +702,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
    its own left edge, so the paper bends into a roll that sweeps across the book instead of a flat card spin. */
 .leaf{position:absolute;left:0;top:0;z-index:6;pointer-events:none;transform-style:preserve-3d;perspective:2200px;will-change:transform}
 .leaf .curl-seg{position:absolute;top:0;left:0;transform-origin:left center;transform-style:preserve-3d;will-change:transform}
+.leaf .curl-seg.rev{transform-origin:right center}
 .leaf .curl-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:transparent}
 .leaf .curl-face.back{transform:rotateY(180deg);background:var(--s2);background-image:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,0) 45%,rgba(255,255,255,.12))
 }
@@ -809,12 +814,13 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .prio .ai.done{opacity:.6}
 
 /* ---------- habits ---------- */
-.hhero{position:relative;overflow:hidden;margin-bottom:10px}
+.hhero{position:relative;display:flex;flex-direction:column;overflow:hidden;margin-bottom:10px}
 .hhero .sprout{width:100%;height:auto}
-.hhero .htext{position:absolute;left:18px;top:14px;pointer-events:none}
-.hhero .htext .display{font-size:var(--flg)}
-.hhero .hstat{position:absolute;right:16px;top:14px;text-align:right}
-.hhero .hstat b{font-size:var(--flg);font-weight:700;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.hhero .hrow{position:absolute;left:18px;right:16px;top:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.hhero .htext{min-width:0}
+.hhero .htext .display{font-size:var(--flg);line-height:1.1}
+.hhero .hstat{display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex:none}
+.hhero .hstat b{font-size:var(--flg);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .hov .hstk{display:grid;grid-template-columns:repeat(var(--dim),minmax(0,1fr));gap:2px;height:104px;padding:10px 12px 0}
 .hcol{display:flex;flex-direction:column-reverse;border-radius:3px;overflow:hidden;background:var(--s2);min-width:0}
 .hcol i{display:block;flex:none;background:var(--ec);box-shadow:inset 0 1px 0 var(--surface)}
@@ -896,9 +902,11 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .mcalg .d.out{background:var(--s2);opacity:.5}
 .mcalg .d.today .n{background:var(--jade);color:var(--on-jade)}
 .mcalg .d .n{font-size:var(--fxs);color:var(--t2);min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;padding:0 4px;align-self:flex-start;font-variant-numeric:tabular-nums}
-.mcalg .d .sp{color:var(--coral-tx);font-variant-numeric:tabular-nums;font-weight:600}
-.mcalg .d .bl{display:flex;align-items:center;gap:3px;color:var(--gold-tx);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mcalg .d .bl.in{color:var(--jade-tx)}
+.mcalg .d .sp{align-self:flex-start;max-width:100%;color:var(--coral-tx);background:var(--coral-hl);border-radius:5px;padding:1px 5px;font-weight:600;font-size:var(--f2xs);line-height:1.4;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mcalg .d .mchip{width:100%;min-height:0;border:none;border-left:2px solid var(--ec);background:var(--ebg);color:var(--etx);border-radius:3px 5px 5px 3px;padding:2px 4px;font:inherit;font-size:var(--f2xs);line-height:1.25;text-align:left;cursor:pointer;gap:3px}
+.mcalg .d .mchip .gdot{width:5px;height:5px;border-radius:50%;background:var(--ec);flex:none}
+.mcalg .d .mchip:hover{box-shadow:inset 0 0 0 .5px var(--ec)}
+.mcalg .d .gmore{font-size:var(--f2xs);color:var(--t3);padding-left:2px;line-height:1.3}
 .txrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--bd);font-size:var(--fsm)}
 .txrow:last-child{border-bottom:none}
 .txrow .tn{flex:1;min-width:0;border:none;background:none;text-align:left;color:var(--t);padding:0}
@@ -978,9 +986,10 @@ html.mobile .mhero2 .mr div{padding:10px 4px}
 html.mobile .mhero2 .mr div b{font-size:var(--fbase)}
 html.mobile .dayhero .daystat{position:static;padding:0 14px 10px}
 html.mobile .dayhero .dayart{height:auto}
-html.mobile .hhero .hstat{position:static;padding:0 14px 8px;text-align:left}
+html.mobile .hhero .hrow{position:static;order:-1;padding:14px 14px 2px;flex-wrap:wrap}
 html.mobile .stat3{gap:6px;padding:10px}
-html.mobile .mcalg .d{min-height:54px;padding:3px}
+html.mobile .mcalg .d{min-height:56px;padding:3px}
+html.mobile .mcalg .d .mchip{padding:1px 3px;font-size:var(--f2xs)}
 html.mobile .tg{--hh:44px}
 html.mobile .tgb .tge .tm{display:none}
 @media (hover:none){.tge .tgrz::after{opacity:.6}}
@@ -1026,6 +1035,9 @@ html.mobile .topbaracts{flex-wrap:wrap;justify-content:flex-end}
 
 .swatch{width:22px;height:22px;border-radius:50%;background:var(--ec);border:2px solid var(--surface);box-shadow:0 0 0 .5px var(--bdm);padding:0;cursor:pointer}
 .swatch.on{box-shadow:0 0 0 1.5px var(--t)}
+.swatch-wheel{position:relative;overflow:hidden;background:conic-gradient(from 0deg,#ff5b5b,#ffb347,#f6e05e,#5ad18f,#4cc3e8,#7c8cff,#c77dff,#ff5b5b)}
+.swatch-wheel.custom{background:var(--ec)}
+.swatch-wheel input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;padding:0;margin:0;cursor:pointer}
 .sub-colors{display:flex;flex-wrap:wrap;gap:var(--btn-gap);margin-top:8px}
 .subdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ec);margin-right:6px;vertical-align:baseline}
 /* ---------- one spacing rhythm for every card (4 / 8 / 12 / 16) ---------- */
@@ -1426,6 +1438,18 @@ function curDigits(c) {
 }
 function curName(c) { try { return new Intl.DisplayNames(['en'], {type:'currency'}).of(c) || ''; } catch (e) { return ''; } }
 function validCur(c) { return /^[A-Z]{3}$/.test(String(c || '')) ? String(c) : ''; }
+const CUR_PLACE_OVERRIDE = {EUR:'Euro area', XCD:'Caribbean', XOF:'West Africa', XAF:'Central Africa', XPF:'French Pacific'};
+// The country a currency belongs to, used as the starting point for the Location field. The person can type another place.
+function placeForCur(code) {
+  code = validCur(code);
+  if (!code) return '';
+  if (CUR_PLACE_OVERRIDE[code]) return CUR_PLACE_OVERRIDE[code];
+  try {
+    const reg = String(CUR_REGION[code] || '').split(' ')[0];
+    if (reg) { const n = new Intl.DisplayNames(['en'], {type:'region'}).of(reg); if (n) return n; }
+  } catch (e) {}
+  return '';
+}
 /* Two currencies: the money tab, bills and income use the planner currency (from the device, changeable); the trading goal,
    results and learning costs are always USD, since they are not budget money. */
 function usd(n) { return money(n, 'USD'); }
@@ -1850,7 +1874,31 @@ function toast(message, opts) {
 
 /* Stored entries are limited to values the app knows how to draw. */
 function validTime(t) { return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t); }
-function safeColor(c, fallback) { if (COLOR_MIGRATE[c]) c = COLOR_MIGRATE[c]; return COLOR_NAMES.indexOf(c) >= 0 ? c : (fallback || 'blue'); }
+// Colours are a palette name or a custom hex value chosen with the colour wheel.
+function isHexColour(c) { return /^#[0-9a-fA-F]{6}$/.test(String(c || '')); }
+function validColour(c) {
+  c = String(c == null ? '' : c).trim();
+  if (COLOR_MIGRATE[c]) c = COLOR_MIGRATE[c];
+  if (COLOR_NAMES.indexOf(c) >= 0) return c;
+  if (isHexColour(c)) return c.toLowerCase();
+  return '';
+}
+function safeColor(c, fallback) { return validColour(c) || fallback || 'blue'; }
+let _customColours = null;
+// Custom colours get one generated class each: .cx-rrggbb sets the same colour variables as the named palette classes.
+function registerCustomColour(hex) {
+  if (!_customColours) _customColours = new Set();
+  if (_customColours.has(hex)) return;
+  _customColours.add(hex);
+  let st = document.getElementById('customColourCss');
+  if (!st) { st = document.createElement('style'); st.id = 'customColourCss'; document.head.appendChild(st); }
+  st.textContent = Array.from(_customColours).map(h => `.cx-${h.slice(1)}{--ec:${h};--ebg:color-mix(in srgb,${h} 15%,transparent);--etx:color-mix(in srgb,${h} 62%,var(--t))}`).join('\n');
+}
+function colourClass(c, fallback) {
+  const v = safeColor(c, fallback);
+  if (isHexColour(v)) { registerCustomColour(v); return 'cx-' + v.slice(1); }
+  return 'c-' + v;
+}
 function safeImageSrc(src) {
   return typeof src === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(src);
 }
@@ -2131,7 +2179,7 @@ function entrySymbol(e, done) {
   if (done) return '✓';
   return TYPES[e.type] ? TYPES[e.type].symbol : '●';
 }
-function entryColourClass(e) { return e.goalAction ? 'goal-action' : ('c-' + safeColor(e.color, TYPES[e.type] ? TYPES[e.type].color : 'blue')); }
+function entryColourClass(e) { return e.goalAction ? 'goal-action' : colourClass(e.color, TYPES[e.type] ? TYPES[e.type].color : 'blue'); }
 function entryTypeClass(e) { return 'type-' + (TYPES[e.type] ? e.type : 'event'); }
 function repeatLabel(e) {
   const r = recOf(e);
@@ -2473,7 +2521,7 @@ function normalizeVision(raw) {
         base.name = strOr(it.name, 'Photo', 100);
       } else {
         base.text = strOr(it.text, '', 1000);
-        base.noteColor = NOTE_COLOR_NAMES.indexOf(it.noteColor) >= 0 ? it.noteColor : 'butter';
+        base.noteColor = NOTE_COLOR_SAFE(it.noteColor);
       }
       zs.push(base.z);
       clean.push(base);
@@ -2509,7 +2557,7 @@ function normalizeSubscriptions(raw) {
     while (used.has(id)) id = uid('s');
     used.add(id);
     let name = strOr(sub.name, '', 80).trim() || 'Calendar';
-    out.push({id, name, url, color: COLOR_NAMES.indexOf(sub.color) >= 0 ? sub.color : ''});
+    out.push({id, name, url, color: validColour(sub.color)});
   });
   return out.slice(0, 20);
 }
@@ -3890,7 +3938,7 @@ function moneyMonth(year, m, cur) {
 }
 /* ---------- Shared building blocks for the newer views ---------- */
 const CSSVAR = {jade:'--jade', burgundy:'--burg', rose:'--rose', coral:'--coral', gold:'--gold', blue:'--blue', lavender:'--lav', sage:'--sage'};
-function cssVar(c) { return `var(${CSSVAR[c] || '--jade'})`; }
+function cssVar(c) { c = validColour(c); if (!c) return 'var(--jade)'; return isHexColour(c) ? c : `var(${CSSVAR[c] || '--jade'})`; }
 function toMin(t) { const p = String(t || '').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); }
 function fmtHM(min) { const m = clamp(Math.round(min), 0, 1439); return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
 function isMoneyType(e) { return e.type === 'bill' || e.type === 'income'; }
@@ -4045,7 +4093,7 @@ function habitTickList(ds) {
   const future = ds > todayStr();
   return hs.map(h => {
     const on = habitDone(h, ds), s = habitStreak(h);
-    return `<div class="ritem c-${h.color}${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} on ${esc(fmtShortDate(ds))}" ${future ? 'disabled' : ''}>${icon('check')}</button><span style="flex:1;min-width:0">${esc(h.name)}</span><small class="faint">${s.n ? s.n + ' ' + (s.unit === 'days' || s.unit === 'day' ? 'd' : 'w') + ' ↻' : ''}</small></div>`;
+    return `<div class="ritem ${colourClass(h.color, 'jade')}${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} on ${esc(fmtShortDate(ds))}" ${future ? 'disabled' : ''}>${icon('check')}</button><span style="flex:1;min-width:0">${esc(h.name)}</span><small class="faint">${s.n ? s.n + ' ' + (s.unit === 'days' || s.unit === 'day' ? 'd' : 'w') + ' ↻' : ''}</small></div>`;
   }).join('');
 }
 function routineBlock(ds, whens) {
@@ -4261,8 +4309,20 @@ function extraSubmit(form, ev) {
   return false;
 }
 /* ---------- Habits ---------- */
-function colourPickerHTML(sel) {
-  return `<div class="colour-picker" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="color" value="${c.name}"${sel === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}</div>`;
+function colourPickerHTML(sel, name) {
+  name = name || 'color';
+  sel = validColour(sel);
+  const custom = isHexColour(sel) ? sel : '#7c8cff';
+  return `<div class="colour-picker" role="radiogroup" aria-label="Colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="${name}" value="${c.name}"${sel === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}<label class="colour-opt colour-wheel${isHexColour(sel) ? ' on' : ''}" title="Custom colour" style="--ec:${custom}"><input type="color" name="${name}Custom" value="${custom}" aria-label="Custom colour" data-custom-input><span aria-hidden="true"></span></label></div>`;
+}
+// The chosen colour: the wheel's hex when the wheel is active, else the checked palette circle.
+function pickedColor(form, name) {
+  name = name || 'color';
+  const wheel = form.querySelector('.colour-wheel');
+  const cust = form.querySelector(`input[name="${name}Custom"]`);
+  if (wheel && wheel.classList.contains('on') && cust && isHexColour(cust.value)) return cust.value.toLowerCase();
+  const radio = form.querySelector(`input[name="${name}"]:checked`);
+  return radio ? radio.value : '';
 }
 function habitHeat(year, hs) {
   const n = {};
@@ -4275,7 +4335,7 @@ function renderHabits() {
   const hs = habitList(false);
   const wp = habitWeekProgress();
   const sprouts = hs.map(h => ({p:habitProgress(h, today), c:cssVar(h.color)}));
-  const hero = `<section class="card hhero">${sproutScene(sprouts)}<div class="htext"><span class="eyebrow">habits</span><div class="display">${MONTH_NAMES[m]}</div></div><div class="hstat"><b>${Math.round(wp * 100)}%</b><span class="small muted">of this week</span></div></section>`;
+  const hero = `<section class="card hhero">${sproutScene(sprouts)}<div class="hrow"><div class="htext"><span class="eyebrow">habits</span><div class="display">${MONTH_NAMES[m]}</div></div><div class="hstat"><b>${Math.round(wp * 100)}%</b><span class="small muted">of this week</span></div></div></section>`;
   if (!hs.length) {
     root.innerHTML = hero + `<section class="card"><div class="emptyart"><b>no habits yet</b>
       <div class="chipseg" style="justify-content:center;margin-top:8px">${HABIT_IDEAS.map((t, i) => `<button type="button" class="lg" data-action="habit-idea" data-i="${i}">${esc(t)}</button>`).join('')}</div>
@@ -4289,13 +4349,13 @@ function renderHabits() {
     const ds = dateOf(year, m, i + 1), done = hs.filter(h => habitDone(h, ds));
     totalTicks += done.length;
     const tip = `${fmtShortDate(ds)}: ${done.length ? done.map(h => h.name).join(', ') : 'nothing ticked'}`;
-    return `<div class="hcol${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" title="${esc(tip)}">${done.map(h => `<i class="c-${h.color}" style="height:${(100 / nH).toFixed(3)}%"></i>`).join('')}</div>`;
+    return `<div class="hcol${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" title="${esc(tip)}">${done.map(h => `<i class="${colourClass(h.color, 'jade')}" style="height:${(100 / nH).toFixed(3)}%"></i>`).join('')}</div>`;
   }).join('');
   const axis = Array.from({length:dim}, (_, i) => { const d = i + 1; return `<span class="${dateOf(year, m, d) === today ? 'today' : ''}">${d === 1 || d === dim || (d % 5 === 0 && d <= dim - 2) ? d : ''}</span>`; }).join('');
   const overview = `<section class="card hov"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} · all habits</span><span class="stamp" style="margin-left:auto">${totalTicks} ${totalTicks === 1 ? 'tick' : 'ticks'}</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div>
     <div class="hstk" style="--dim:${dim}" role="img" aria-label="Habits ticked on each day of ${MONTH_NAMES[m]}">${cols}</div>
     <div class="hax" style="--dim:${dim}" aria-hidden="true">${axis}</div>
-    <div class="hleg">${hs.map(h => `<span class="hlgi c-${h.color}"><i></i><span>${esc(h.name)}</span></span>`).join('')}</div></section>`;
+    <div class="hleg">${hs.map(h => `<span class="hlgi ${colourClass(h.color, 'jade')}"><i></i><span>${esc(h.name)}</span></span>`).join('')}</div></section>`;
   // One calendar grid per habit: tap a day to fill it, tap again to clear it.
   const dowRow = DOW_3.map(x => `<span class="dw">${x[0]}</span>`).join('');
   const cards = hs.map(h => {
@@ -4309,7 +4369,7 @@ function renderHabits() {
       cells += `<button type="button" class="hd${on ? ' on' : ''}${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${esc(fmtLongDate(ds))}"${ds > today ? ' tabindex="-1"' : ''}>${d}</button>`;
     }
     const cad = h.freq === 'weekly' ? `${h.target}×/wk` : (h.freq === 'monthly' ? `${h.target}×/mo` : 'daily');
-    return `<section class="card hcard c-${h.color}"><div class="hhead"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div>
+    return `<section class="card hcard ${colourClass(h.color, 'jade')}"><div class="hhead"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div>
       <div class="hmg">${dowRow}${cells}</div>
       <div class="hnote"><b>${cnt}</b>/${dim} this month · <b>${s.n}</b> ${s.unit} in a row</div>
       <div class="hnote2">${prog}${yc} ${yc === 1 ? 'day' : 'days'} in ${year}${best ? ` · best on ${best}s` : ''}</div></section>`;
@@ -4352,11 +4412,11 @@ function submitHabitForm(form) {
   const id = form.dataset.id || '';
   const name = (form.elements.name.value || '').trim();
   if (!name) { formError(form, 'Give the habit a name.'); form.elements.name.focus(); return; }
-  const colorEl = form.querySelector('input[name="color"]:checked');
+  const color = safeColor(pickedColor(form), 'jade');
   const pick = String(form.elements.freq.value || 'daily');
   const freq = pick[0] === 'w' ? 'weekly' : (pick[0] === 'm' ? 'monthly' : 'daily');
   const target = habitTargetFor(freq, parseInt(pick.slice(1), 10));
-  const fields = {name:name.slice(0, 80), color:safeColor(colorEl ? colorEl.value : '', 'jade'), freq, target, note:(form.elements.note.value || '').trim().slice(0, 160)};
+  const fields = {name:name.slice(0, 80), color, freq, target, note:(form.elements.note.value || '').trim().slice(0, 160)};
   const ok = commit(id ? 'Edit habit' : 'Add habit', () => {
     if (!state.habits) state.habits = [];
     if (id) { const h = state.habits.find(x => x.id === id); if (h) Object.assign(h, fields); }
@@ -4440,7 +4500,15 @@ function renderMoney() {
   for (let i = 0; i < firstDow; i++) cal += `<div class="d out"></div>`;
   for (let d = 1; d <= dim; d++) {
     const ds = dateOf(year, m, d);
-    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp">−${compactMoney(dsp[ds], cur)}</span>` : ''}${(by[ds] || []).map(o => `<span class="bl${o.entry.type === 'income' ? ' in' : ''}" title="${esc(o.entry.title)}">${o.entry.type === 'income' ? '+ ' : ''}${esc(o.entry.title)}</span>`).join('')}</div>`;
+    const items = by[ds] || [], shown = items.slice(0, 3), rest = items.slice(3);
+    const chips = shown.map(o => {
+      const e = o.entry, inc = e.type === 'income';
+      const amt = e.amount ? ' · ' + (inc ? '+' : '') + money(e.amount, curOf(e)) : '';
+      const tip = `${e.title}${amt}${e.startTime ? ' · ' + e.startTime : ''}`;
+      return `<button type="button" class="mchip ${entryColourClass(e)}" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" title="${esc(tip)}" aria-label="${esc(tip)}"><i class="gdot" aria-hidden="true"></i><span class="tx">${inc ? '+' : ''}${esc(e.title)}</span></button>`;
+    }).join('');
+    const more = rest.length ? `<span class="gmore" title="${esc(rest.map(o => o.entry.title).join(', '))}">+${rest.length}</span>` : '';
+    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp">−${compactMoney(dsp[ds], cur)}</span>` : ''}${chips}${more}</div>`;
   }
   const tail = (firstDow + dim) % 7;
   if (tail) for (let i = tail; i < 7; i++) cal += `<div class="d out"></div>`;
@@ -4527,6 +4595,7 @@ function submitBudgetForm(form) {
 
 /* ---------- Vision board rendering ---------- */
 function noteBg(name) {
+  if (isHexColour(name)) return name.toLowerCase();
   const n = NOTE_COLORS.find(x => x.name === name);
   return n ? n.bg : NOTE_COLORS[0].bg;
 }
@@ -4647,15 +4716,19 @@ function openEntryModal(id, defaults) {
   const endMode = freq === 'none' ? 'never' : (count ? 'count' : (until ? 'date' : 'never'));
   const allDayOn = e.allDay === true || !e.startTime;
   const noEndOn = e.end === e.start;
+  const moneyType = e.type === 'bill' || e.type === 'income';
+  const autoPlace = placeForCur(e.cur || curCode());
+  const locValue = editing ? e.location : (moneyType ? autoPlace : '');
+  const locTouched = !!(editing && e.location && e.location !== autoPlace);
   const unitFor = f => ({daily:'days', weekly:'weeks', monthly:'months', yearly:'years'}[f] || 'days');
-  const form = `<form id="entryForm" class="entry-form${allDayOn ? ' all-day' : ''}" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" novalidate>
+  const form = `<form id="entryForm" class="entry-form${allDayOn ? ' all-day' : ''}" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" data-loc-auto="${esc(autoPlace)}" data-loc-touched="${locTouched ? 'true' : 'false'}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
       ${sourceNote ? `<div class="tiny muted" style="margin-bottom:8px">${esc(sourceNote)}</div>` : ''}
       <div class="field"><label for="entryTitle">Title</label><input class="input" id="entryTitle" name="title" type="text" maxlength="200" value="${esc(e.title)}" placeholder="What is happening?" autocomplete="off" data-autofocus></div>
       <div class="form-grid">
         <div class="field"><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].symbol} ${TYPES[k].label}</option>`).join('')}</select></div>
-        <div class="field"><span class="label">Colour</span><div class="colour-picker" role="radiogroup" aria-label="Entry colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="color" value="${c.name}"${e.color === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}</div></div>
+        <div class="field"><span class="label">Colour</span>${colourPickerHTML(e.color)}</div>
         <div class="field"><label for="entryStart">Starts</label><input class="input" id="entryStart" name="start" type="date" value="${e.start}" required></div>
         <div class="field"><label for="entryEnd">Ends</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required><label class="checkline" style="margin-top:2px"><input type="checkbox" id="entryNoEnd" name="noEnd"${noEndOn ? ' checked' : ''}><span class="small">No end date</span></label></div>
         <div class="field full"><label class="checkline"><input type="checkbox" id="entryAllDay" name="allDay"${allDayOn ? ' checked' : ''}><span><b>All-day</b> <span class="small muted">— hides the times</span></span></label></div>
@@ -4664,7 +4737,7 @@ function openEntryModal(id, defaults) {
         <div class="field full tzfield"><label for="entryTz">Time zone</label><select class="input" id="entryTz" name="tz">${zoneOptionsHTML(editing && e.tz && validZone(e.tz) ? e.tz : (deviceZone() || 'UTC'))}</select><span class="hint" id="tzHint"></span></div>
         <div class="field amtfield"><label for="entryAmount">Amount</label><input class="input" id="entryAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount || ''}" inputmode="decimal" placeholder="0.00"></div>
         <div class="field amtfield"><label for="entryCur">Currency</label><select class="input" id="entryCur" name="cur">${curOptionsHTML(e.cur || curCode())}</select></div>
-        <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(e.location)}" placeholder="Where?"></div>
+        <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(locValue)}" placeholder="Where?"><span class="hint" id="locHint"></span></div>
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
       <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}" data-end="${endMode}">
@@ -4693,6 +4766,7 @@ function openEntryModal(id, defaults) {
   if (f) {
     const val = n => f.elements[n].value;
     syncEntryForm(f);
+    updateLocHint(f);
     const mins = (d, t) => d ? daysBetween('2000-01-01', d) * 1440 + (t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : 0) : null;
     let last = {start: val('start'), startTime: val('startTime')};
     const onStart = ev => {
@@ -4758,8 +4832,7 @@ function submitEntryForm(form) {
   const startTime = allDay ? '' : (form.elements.startTime.value || ''), endTime = allDay ? '' : (form.elements.endTime.value || '');
   const location = (form.elements.location.value || '').trim();
   const notes = form.elements.notes.value || '';
-  const colorEl = form.querySelector('input[name="color"]:checked');
-  const color = safeColor(colorEl ? colorEl.value : '', TYPES[type].color);
+  const color = safeColor(pickedColor(form), TYPES[type].color);
   const goalAction = !!form.elements.goalAction.checked;
   const remind = !!(form.elements.remind && form.elements.remind.checked);
   const freq = ['none','daily','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
@@ -5298,7 +5371,9 @@ function openNoteModal(id) {
   const board = getBoard(ym, false);
   const editing = id && board ? board.items.find(it => it.id === id && it.kind === 'note') : null;
   const it = editing || {text:'', noteColor:'butter'};
-  const swatches = NOTE_COLORS.map(c => `<label class="colour-opt" title="${c.name}" style="--ec:${c.bg}"><input type="radio" name="noteColor" value="${c.name}"${it.noteColor === c.name ? ' checked' : ''} aria-label="${c.name} note paper"><span aria-hidden="true"></span></label>`).join('');
+  const curPaper = NOTE_COLOR_SAFE(it.noteColor), customPaper = isHexColour(curPaper) ? curPaper : '#f3e9d3';
+  const swatches = NOTE_COLORS.map(c => `<label class="colour-opt" title="${c.name}" style="--ec:${c.bg}"><input type="radio" name="noteColor" value="${c.name}"${curPaper === c.name ? ' checked' : ''} aria-label="${c.name} note paper"><span aria-hidden="true"></span></label>`).join('')
+    + `<label class="colour-opt colour-wheel${isHexColour(curPaper) ? ' on' : ''}" title="Custom colour" style="--ec:${customPaper}"><input type="color" name="noteColorCustom" value="${customPaper}" aria-label="Custom paper colour" data-custom-input><span aria-hidden="true"></span></label>`;
   const form = `<form id="noteForm" data-id="${editing ? esc(editing.id) : ''}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
@@ -5311,8 +5386,7 @@ function openNoteModal(id) {
 }
 function submitNoteForm(form) {
   const text = (form.elements.text.value || '').trim();
-  const colEl = form.querySelector('input[name="noteColor"]:checked');
-  const noteColor = NOTE_COLOR_SAFE(colEl && colEl.value);
+  const noteColor = NOTE_COLOR_SAFE(pickedColor(form, 'noteColor'));
   if (!text) { formError(form, 'Write a few words for the note first.'); form.elements.text.focus(); return; }
   const ym = currentYm();
   const editingId = form.dataset.id || '';
@@ -5335,7 +5409,7 @@ function submitNoteForm(form) {
   closeModal();
   toast(existing ? 'Note saved.' : 'Note added to the board.');
 }
-function NOTE_COLOR_SAFE(v) { return NOTE_COLOR_NAMES.indexOf(v) >= 0 ? v : 'butter'; }
+function NOTE_COLOR_SAFE(v) { v = String(v == null ? '' : v).trim(); if (NOTE_COLOR_NAMES.indexOf(v) >= 0) return v; if (isHexColour(v)) return v.toLowerCase(); return 'butter'; }
 
 /* ---------- Full-screen vision preview ---------- */
 function openVisionPreview() {
@@ -5499,23 +5573,20 @@ function turnPage(delta, change) {
   const next = delta > 0;
   const W = np.offsetWidth, H = Math.max(np.offsetHeight, h0), L = np.offsetLeft, T = np.offsetTop;
   const box = el => { el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px'; return el; };
-  const tpl = strip(next ? oldClone : np.cloneNode(true));
+  // The sheet being turned is always the page that was showing. Forward it curls from the right edge to the left;
+  // back it curls from the left edge to the right. The new page is already underneath the sheet in both directions.
+  const tpl = strip(oldClone);
   const leaf = document.createElement('div'); leaf.className = 'leaf paper'; box(leaf);
-  let under = null;
-  if (!next) {
-    under = box(document.createElement('div')); under.className = 'under';
-    under.appendChild(strip(oldClone));
-    np.style.visibility = 'hidden';
-  }
   const N = clamp(Math.round(W / 60), 6, 16), sw = W / N, step = 180 / N;
   const segs = [];
   let parent = leaf;
   for (let i = 0; i < N; i++) {
-    const seg = document.createElement('div'); seg.className = 'curl-seg';
-    seg.style.cssText = `left:${i ? sw : 0}px;width:${sw}px;height:${H}px`;
+    const seg = document.createElement('div'); seg.className = 'curl-seg' + (next ? '' : ' rev');
+    seg.style.cssText = (next ? `left:${i ? sw : 0}px;` : `right:${i ? sw : 0}px;left:auto;`) + `width:${sw}px;height:${H}px`;
+    const col = next ? i : (N - 1 - i);   // the strip of the old page this segment shows
     const cf = document.createElement('div'); cf.className = 'curl-face front';
     const content = tpl.cloneNode(true);
-    content.style.cssText = `position:absolute;left:${-i * sw}px;top:0;width:${W}px;height:${H}px`;
+    content.style.cssText = `position:absolute;left:${-col * sw}px;top:0;width:${W}px;height:${H}px`;
     cf.appendChild(content);
     const cb = document.createElement('div'); cb.className = 'curl-face back';
     seg.appendChild(cf); seg.appendChild(cb);
@@ -5523,15 +5594,14 @@ function turnPage(delta, change) {
   }
   const shade = document.createElement('div'); shade.className = 'shade';
   leaf.appendChild(shade);
-  if (under) nb.appendChild(under);
   nb.appendChild(leaf);
-  const done = () => { ui.flipping = false; if (leaf.isConnected) leaf.remove(); if (under && under.isConnected) under.remove(); np.style.visibility = ''; };
+  const done = () => { ui.flipping = false; if (leaf.isConnected) leaf.remove(); };
   const dur = 780, stagger = 16;
   segs.forEach((seg, i) => {
-    const delay = next ? (N - 1 - i) * stagger : i * stagger;
-    const from = next ? 0 : -step, to = next ? -step : 0;
-    const a = seg.animate([{transform:`rotateY(${from}deg)`}, {transform:`rotateY(${to}deg)`}], {duration:dur, delay, easing:'cubic-bezier(.4,.05,.25,1)', fill:'forwards'});
-    if (i === N - 1) { a.onfinish = done; a.oncancel = done; }
+    const delay = (N - 1 - i) * stagger;   // segment 0 starts last and finishes last in both directions
+    const to = next ? -step : step;
+    const a = seg.animate([{transform:'rotateY(0deg)'}, {transform:`rotateY(${to}deg)`}], {duration:dur, delay, easing:'cubic-bezier(.4,.05,.25,1)', fill:'forwards'});
+    if (i === 0) { a.onfinish = done; a.oncancel = done; }
   });
   setTimeout(() => { if (ui.flipping) done(); }, dur + N * stagger + 500);
 }
@@ -6094,6 +6164,35 @@ async function copyPrompt() {
 }
 
 /* ---------- Change / input / submit delegation ---------- */
+// Location follows the currency (MYR -> Malaysia) until the person types a place. A typed place is never overwritten.
+function updateLocHint(form) {
+  if (!form) return;
+  const hint = form.querySelector('#locHint');
+  if (!hint) return;
+  const ty = form.elements.type ? form.elements.type.value : '';
+  const money = ty === 'bill' || ty === 'income';
+  const cur = form.elements.cur ? form.elements.cur.value : '';
+  const place = form.dataset.locAuto || '';
+  const val = form.elements.location ? form.elements.location.value.trim() : '';
+  if (money && place && form.dataset.locTouched !== 'true' && val === place) hint.textContent = `Set from the currency (${cur} \u2192 ${place}). Type another place to change it.`;
+  else if (money && place && form.dataset.locTouched === 'true') hint.textContent = `Typed by hand. The currency is still ${cur}.`;
+  else hint.textContent = '';
+}
+function syncEntryLocation(form) {
+  if (!form || !form.elements || !form.elements.location) return;
+  const loc = form.elements.location;
+  const place = placeForCur(form.elements.cur && form.elements.cur.value);
+  const prevAuto = form.dataset.locAuto || '';
+  const val = loc.value.trim();
+  const untouched = form.dataset.locTouched !== 'true' || !val || (prevAuto && val === prevAuto);
+  if (untouched) {
+    loc.value = place;
+    form.dataset.locAuto = place;
+    form.dataset.locTouched = 'false';
+    loc.dispatchEvent(new Event('change', {bubbles:true}));
+  }
+  updateLocHint(form);
+}
 // Entry form: all-day hides the times; "no end date" locks the end to the start; the repeat end choice shows only its own field.
 function syncEntryForm(form) {
   if (!form) return;
@@ -6128,6 +6227,20 @@ function handleChange(ev) {
   if (t.matches('[data-filter="type"]')) { ui.filterType = t.value; renderAll(); const n = $('#filterType'); if (n) n.focus(); return; }
   if (t.matches('[data-filter="color"]')) { ui.filterColor = t.value; renderAll(); const n = $('#filterColour'); if (n) n.focus(); return; }
   if (t.matches('input[data-toggle-done]')) { toggleDone(t.dataset.id, t.dataset.occDate, t.checked); return; }
+  if (t.matches('input[name="color"],input[name="noteColor"]')) {
+    const p = t.closest('.colour-picker'), w = p && p.querySelector('.colour-wheel');
+    if (w) w.classList.remove('on');
+    return;
+  }
+  if (t.matches('[data-sub-color-input]')) { setSubColor(t.dataset.id, t.value); return; }
+  if (t.id === 'entryCur') {
+    const form = t.closest('form');
+    if (form) {
+      const ty = form.elements.type ? form.elements.type.value : '';
+      if (ty === 'bill' || ty === 'income') syncEntryLocation(form); else updateLocHint(form);
+    }
+    return;
+  }
   if (t.id === 'entryRepeat' || t.id === 'entryEndMode' || t.id === 'entryAllDay' || t.id === 'entryNoEnd') {
     syncEntryForm(t.closest('form'));
     return;
@@ -6138,7 +6251,11 @@ function handleChange(ev) {
     if (form && !form.dataset.id) {
       const radio = form.querySelector(`input[name="color"][value="${TYPES[t.value] ? TYPES[t.value].color : 'blue'}"]`);
       if (radio) radio.checked = true;
+      const w = form.querySelector('.colour-wheel');
+      if (w) w.classList.remove('on');
     }
+    if (form && (t.value === 'bill' || t.value === 'income')) syncEntryLocation(form);
+    else if (form) updateLocHint(form);
     return;
   }
   if (t.id === 'txnKind') {
@@ -6182,6 +6299,23 @@ function handleInput(ev) {
   const t = ev.target;
   if (!t || !t.matches) return;
   if (t.matches('[data-journal]')) { saveJournalInput(t); return; }
+  if (t.matches('[data-custom-input]')) {
+    const p = t.closest('.colour-picker');
+    if (!p) return;
+    p.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
+    const lab = t.closest('.colour-wheel');
+    if (lab) { lab.classList.add('on'); lab.style.setProperty('--ec', t.value); }
+    return;
+  }
+  if (t.id === 'entryLocation') {
+    const form = t.closest('form');
+    if (form) {
+      const v = t.value.trim(), auto = form.dataset.locAuto || '';
+      form.dataset.locTouched = (v && v !== auto) ? 'true' : 'false';
+      updateLocHint(form);
+    }
+    return;
+  }
   if (t.matches('[data-vb-crop-scale]')) {
     const it = selectedVisionItem();
     if (!it || it.kind !== 'image') return;
@@ -7171,7 +7305,8 @@ function ensureSubColors() {   // calendars made before colours existed get a di
   applySubColors();
 }
 function setSubColor(id, color) {
-  if (COLOR_NAMES.indexOf(color) < 0) return;
+  color = validColour(color);
+  if (!color) return;
   const sub = (state.subscriptions || []).find(s => s.id === id);
   if (!sub || sub.color === color) return;
   if (commit('Change calendar colour', () => { sub.color = color; applySubColors(); })) renderSyncModalAll();
@@ -7190,9 +7325,9 @@ function subsListHtml() {
     if (st.lastError) statusBits.push(st.lastError);
     const status = statusBits.length ? statusBits.join(' · ') : 'Not checked yet';
     return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
-      <div class="sub-info"><b><i class="subdot c-${esc(sub.color || 'blue')}"></i>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
+      <div class="sub-info"><b><i class="subdot ${colourClass(sub.color, 'blue')}"></i>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
       <div class="sub-actions"><button class="btn btn-sm" type="button" data-action="sub-refresh" data-id="${esc(sub.id)}">Refresh</button>${hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}<button class="btn btn-sm btn-ghost" type="button" data-action="sub-remove" data-id="${esc(sub.id)}">Remove</button></div>
-      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}</div>
+      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}<label class="swatch swatch-wheel${isHexColour(sub.color) ? ' on custom' : ''}" style="--ec:${isHexColour(sub.color) ? sub.color : 'transparent'}" title="Custom colour" aria-label="Custom colour for ${esc(sub.name)}"><input type="color" value="${isHexColour(sub.color) ? sub.color : '#4cc3e8'}" data-sub-color-input data-id="${esc(sub.id)}" aria-label="Custom colour for ${esc(sub.name)}"></label></div>
     </div>`;
   }).join('') + '</div>';
 }
