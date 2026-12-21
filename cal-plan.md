@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 20 Dec 2026 (round 8)
+Last updated: 21 Dec 2026 (round 9)
 Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -99,6 +99,25 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 9. **Alerts when the page is closed** (item 7 of the old open list, now built). Details in `worker/README-cal.md`. Needs a sync key, the VAPID variables on the Worker, and an outside timer calling `/drift/push/tick` (Cloudflare cron is not available). In-page toasts still work as before.
 10. Start date moving the end date was already in round 6; checked again: a new entry's end follows the start date.
 - Tested: 14 worker tests (8 old, 6 new: encryption decrypted the way a phone does it, VAPID signature, endpoint allow-list, routes, one-time sending, tick auth); browser runs (Chromium, dark and light, desktop and 390px phone) over all tabs, dialogs, swipe gestures with a mouse, to-do rules, grocery add/tick/delete, alert enable flow against a mock Worker. **Not tested:** real touch swipes, a real push to a real device, iPhone Home Screen install, the live Worker.
+
+### Round 9: deletions, planner scope, spacing, page curl (21 Dec 2026)
+
+**Why the same problems kept coming back**
+- Deleting a subscribed event removed it locally, but nothing remembered the delete, so the next refresh added it back. Now a deleted subscribed event is recorded in `state.hidden` (`subId|uid`) and skipped on refresh. The whole series is hidden. "Restore N deleted" in the Calendars modal brings it back. A record is dropped once the feed stops listing that event.
+- Events deleted at the source (Gmail) stayed because the feed fetch could fail without anyone seeing it. The worker proxy cut feeds at 2 MB and 9 s; a large Gmail feed goes over that. Now 12 MB, 25 s, and no edge caching. A failed refresh shows a warning icon in the calendar bar. This is the most likely cause but was not confirmed against the real feed. Google can also lag hours before its secret feed shows a delete, and an imported `.ics` file (not a subscription) never removes anything.
+- The planner and the calendar read one list. Entries now carry `scope` (`planner` or `cal`). The planner shows only planner-scoped entries, goal actions and old project/milestone/trip entries. It never shows subscribed or imported events, bills, income, routines, tasks or reminders. The calendar still shows everything.
+- Each card had its own hand-written spacing, and empty lists left padded blanks. Now there is one spacing scale (`--sp1..4`), empty bodies collapse, and `t/audit` (a Playwright script) measures card gaps, asymmetry, overlaps and overflow on every tab.
+
+**Changed**
+- Page curl back: planner month panel and calendar month. Next curls from the right, previous from the left. Also on arrow keys and a swipe over 70 px.
+- Header buttons are icon-only (no "edit bill", "set budget"). Card labels (habits, tasks & bills, routines, date) are the links.
+- Week header is `SUN 20` left and `+` right. Day hero has no repeated weekday. Swipe buttons are roomier.
+- Planner year legend no longer lists bills.
+
+**Limits**
+- Not tested on a real phone or against the real Gmail feed.
+- Old entries with no `scope` and a type of event or task no longer show in the planner.
+- During a curl, a 6-row month turning to a 5-row month overlaps the card below for under a second.
 
 ### Round 8: patch applied (20 Dec 2026)
 Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the newer code and were redone by hand with the same intent (list-row amounts, to-do zone handling, week days layout, entry form time zone field, start-up timers).
