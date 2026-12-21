@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 21 Dec 2026 (round 9)
+Last updated: 21 Dec 2026 (round 11)
 Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -119,6 +119,16 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - Old entries with no `scope` and a type of event or task no longer show in the planner.
 - During a curl, a 6-row month turning to a 5-row month overlaps the card below for under a second.
 
+### Round 11: multi-currency money (21 Dec 2026)
+- **Each amount has its own currency.** Every spending entry and every bill or income entry stores a currency code in `cur`. Amounts in different currencies are never converted and never added together. Each currency has its own totals, budgets, month chart, calendar and lists on the money tab.
+- **Wallet strip.** The top of the money tab lists each currency in use as a chip (code plus this month's left or spent amount in that currency). Tap a chip to switch the whole tab to that currency. The `+` button opens the Currencies dialog. When the device is in a country whose currency is not listed yet, that code is pre-filled in the Add field.
+- **Active currency.** `state.currency` is now the active wallet and the default for new entries. Switching wallets no longer changes any saved amount. It only changes which currency you are looking at and what the add forms start with.
+- **Forms.** Add spending, add bill and add income have a Currency field, starting at the active wallet. Picking another currency records the entry there; it shows in that wallet's lists and totals.
+- **Budgets per currency.** `state.budgets` is now `{CUR: {category: monthly amount}}`. The budget dialog edits the active wallet's budget. Old flat budgets move to the planner currency on first load; a mixed copy (old and new shapes together) keeps both.
+- **Old data.** Entries and spending saved before this round had no currency. They take the planner currency they were entered in (`state.currency` at load), then keep it. The trading goal side stays USD (`usd()`), unchanged.
+- **Where amounts show.** Entry amounts in chips, lists, toasts, tooltips and the calendar feed description now use the entry's own currency. `curOptionsHTML`, `walletCurrencies` and `curOf` hold the shared logic.
+- Checked: `node --check` on the inline script, plus 6 Node checks on the extracted functions: old flat budgets move to the base currency, per-currency budgets load, a mixed old/new budget copy keeps both, spending entries default to the base currency and keep their own, and the code check accepts only 3 capital letters. No browser or jsdom run was available in this environment, so the wallet strip, dialogs and phone layout are not verified.
+
 ### Round 10: honest feed status and durable hides (21 Dec 2026)
 - **Feed freshness is now real.** "latest edit in the feed" came from the maximum event `LAST-MODIFIED`. A delete never changes that value, so it could show a date older than the subscription. Now each subscription stores the result of the last check (`full`, `304`, `error`), the time of the last full read, a fingerprint of the parsed feed, and the time that fingerprint last changed. The dialog shows "Full read …", "not modified when checked …", "feed unchanged since …" and "newest event edit …" (the old value, relabelled). A 304 reply no longer reads as a full check.
 - **Hides survive sync and work by swipe.** `state.hidden` now merges key by key in the three-way cloud merge, so two devices hiding different events keep both. Swipe delete is enabled for subscribed events. Delete on a subscribed event says it is hidden in the planner and that the source is not changed; the entry dialog shows the calendar name, the time of the last full read that still listed the event, and that imported files never update themselves. Imported `.ics` entries show "imported file (does not update)" in the list.
@@ -143,7 +153,7 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
-| money | "Left to spend" hero, spent per month, budgets, bills, money in, spending list. |
+| money | Wallet strip (one chip per currency), then per active currency: "Left to spend" hero, spent per month, budgets, bills, money in, spending list. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -160,9 +170,9 @@ The original page had four tabs (year, month, goal, vision). Plan, to do (as its
 - **Plan grid:** drag a block to move it, drag the edge to resize (15-minute steps, mouse only). Click an empty slot to add an entry with that time filled in. Repeating entries change time only when dragged.
 
 ### Habits, routines, money (new data)
-- `habits`, `habitLog` (done days per habit), `routines`, `routineLog` (ticks per week or day), `txns` (spending), `budgets` (per category), `prio` (top three priorities per date).
+- `habits`, `habitLog` (done days per habit), `routines`, `routineLog` (ticks per week or day), `txns` (spending, each with `cur`), `budgets` (per currency, per category), `prio` (top three priorities per date). Bills and income entries carry `cur` too.
 - Weeks start on Sunday.
-- Money: left = received − spent − still due. Paid bills count as spent.
+- Money: left = received − spent − still due, worked out separately for each currency. Paid bills count as spent. Nothing is converted between currencies.
 
 ### Storage and sync
 - Saved to the browser first (`drift_planner_v1`). Sync to the worker is optional and merges three ways, so edits on two devices do not overwrite each other. New data types merge the same way (tested).
@@ -368,7 +378,8 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 - If it ever matters: move all persistence to IndexedDB (a bigger refactor, because `persist()` is synchronous with rollback).
 
 **Currency follow-ups**
-- Per-entry currencies with conversion (needs exchange rates, so a worker route or manual rates). Today every amount uses the one chosen currency.
+- Per-entry currencies without conversion are built (round 11). Conversion (needs exchange rates, so a worker route or manual rates) is not planned: the user wants currencies kept apart.
+- Removing an unused extra currency from the wallet list, and changing the trading goal side away from USD, are not built.
 - Maximum-scale viewport tag so phone inputs could match the 13px text (stops the iPhone focus zoom; not tested on a device).
 
 ## 10. Naming rule
