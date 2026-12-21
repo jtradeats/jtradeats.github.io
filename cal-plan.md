@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 21 Dec 2026 (round 11)
+Last updated: 21 Dec 2026 (round 12)
 Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -129,6 +129,15 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - **Where amounts show.** Entry amounts in chips, lists, toasts, tooltips and the calendar feed description now use the entry's own currency. `curOptionsHTML`, `walletCurrencies` and `curOf` hold the shared logic.
 - Checked: `node --check` on the inline script, plus 6 Node checks on the extracted functions: old flat budgets move to the base currency, per-currency budgets load, a mixed old/new budget copy keeps both, spending entries default to the base currency and keep their own, and the code check accepts only 3 capital letters. No browser or jsdom run was available in this environment, so the wallet strip, dialogs and phone layout are not verified.
 
+### Round 12: wallet fix, money layout, all-day and repeat ends, page curl, art fit (21 Dec 2026)
+- **Fixed: a wallet vanished after switching currency.** Built-in codes (MYR, AUD, USD, SGD, JPY) were never kept in `state.currencies`; adding or selecting one and then switching to another left it only while it was active. Now `state.currencies` holds every currency the person added or used, including the built-in five (up to 24), and `rememberCur()` keeps the old and new code on every switch (strip, dialog, Add). A wallet with data always shows.
+- **Money layout.** Money in, bills to pay and spending now sit together in the left column; the month calendar, spent-each-month bars and budget sit in the right column. The calendar is no longer between money in and money out. On phones the three money lists come before the calendar.
+- **Entry form (Apple Calendar style).** Starts / Ends with a **No end date** box (Ends locks to Starts). An **All-day** switch hides and disables the time fields and time zone (stored as `allDay`). Repeat adds **Every day**. The old free-text "Repeat until" is replaced by **End repeat**: Never, After a number of times (count), or On a date (until). `recurrence.count` ends the series on its Nth date, including when the visible range starts later. ICS import reads `DAILY` and `COUNT`; the outgoing feed writes `COUNT=`.
+- **Page curl.** The flat card spin is replaced by a segmented curl: the turning sheet is a chain of narrow strips, each turning around its own edge, so the paper bends into a roll (Apple Books style). It now runs on calendar day and week views too, wrapped in `#calbook`/`#calpage`; arrow keys and swipe work in all three calendar modes. The planner month panel and calendar month use the same curl.
+- **Art no longer cut off.** Every scene SVG used `preserveAspectRatio="… slice"` with a fixed pixel height, which cropped the drawing on narrow screens and short boxes. Scenes now use `meet`, `.art` has `height:auto`, and the fixed heights on hero, month, day, habit and tide art are removed (desktop and mobile), so the whole drawing fits its box.
+- **Overlap clean-up.** Add spending hides its spending category when Type is Money in (categories are spending-only, and were never counted for money in). Repeat controls collapsed into one End repeat choice. Type keeps the eight palette colours as its default; the colour row stays a manual override. The spending category "Bills" still exists next to the Bill entry type; left alone so old budgets keep their category.
+- Checked: `node --check` on all inline scripts; 11 Node checks on extracted functions (wallet list keeps MYR/AUD after a switch, data currencies appear; daily/weekly/monthly with count N, count from series start, until, never, labels, nth date). No browser or jsdom is available in this environment, so the curl, the layout and the phone art fit are not visually verified.
+
 ### Round 10: honest feed status and durable hides (21 Dec 2026)
 - **Feed freshness is now real.** "latest edit in the feed" came from the maximum event `LAST-MODIFIED`. A delete never changes that value, so it could show a date older than the subscription. Now each subscription stores the result of the last check (`full`, `304`, `error`), the time of the last full read, a fingerprint of the parsed feed, and the time that fingerprint last changed. The dialog shows "Full read …", "not modified when checked …", "feed unchanged since …" and "newest event edit …" (the old value, relabelled). A 304 reply no longer reads as a full check.
 - **Hides survive sync and work by swipe.** `state.hidden` now merges key by key in the three-way cloud merge, so two devices hiding different events keep both. Swipe delete is enabled for subscribed events. Delete on a subscribed event says it is hidden in the planner and that the source is not changed; the entry dialog shows the calendar name, the time of the last full read that still listed the event, and that imported files never update themselves. Imported `.ics` entries show "imported file (does not update)" in the list.
@@ -153,7 +162,7 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
-| money | Wallet strip (one chip per currency), then per active currency: "Left to spend" hero, spent per month, budgets, bills, money in, spending list. |
+| money | Wallet strip (one chip per currency), then per active currency (round 12 layout): left column money in, bills to pay and spending; right column month at a glance, spent per month and budget; hero above. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -170,7 +179,7 @@ The original page had four tabs (year, month, goal, vision). Plan, to do (as its
 - **Plan grid:** drag a block to move it, drag the edge to resize (15-minute steps, mouse only). Click an empty slot to add an entry with that time filled in. Repeating entries change time only when dragged.
 
 ### Habits, routines, money (new data)
-- `habits`, `habitLog` (done days per habit), `routines`, `routineLog` (ticks per week or day), `txns` (spending, each with `cur`), `budgets` (per currency, per category), `prio` (top three priorities per date). Bills and income entries carry `cur` too.
+- `habits`, `habitLog` (done days per habit), `routines`, `routineLog` (ticks per week or day), `txns` (spending, each with `cur`), `budgets` (per currency, per category), `prio` (top three priorities per date). Bills and income entries carry `cur` too. Entries carry `allDay`; `recurrence` is `{freq, interval, until, count?}` where `freq` can be `daily` too and `count` ends the series after N times.
 - Weeks start on Sunday.
 - Money: left = received − spent − still due, worked out separately for each currency. Paid bills count as spent. Nothing is converted between currencies.
 
@@ -379,7 +388,7 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 
 **Currency follow-ups**
 - Per-entry currencies without conversion are built (round 11). Conversion (needs exchange rates, so a worker route or manual rates) is not planned: the user wants currencies kept apart.
-- Removing an unused extra currency from the wallet list, and changing the trading goal side away from USD, are not built.
+- Round 12: `state.currencies` keeps every added or used currency (built-in five included) so a wallet does not vanish on switch. Removing a currency from the wallet list is still not built (it only hides when it is not active, not added and has no data). The trading goal side stays USD.
 - Maximum-scale viewport tag so phone inputs could match the 13px text (stops the iPhone focus zoom; not tested on a device).
 
 ## 10. Naming rule

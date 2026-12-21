@@ -649,7 +649,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 .sy{color:var(--ec)}
 
 /* ---------- art ---------- */
-.art{display:block;width:100%;height:100%;color:var(--t3)}
+.art{display:block;width:100%;height:auto;color:var(--t3)}
 .art .tw{animation:twinkle 3.6s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.12}}
 .art .fly{animation:fly 6s ease-in-out infinite}
@@ -658,7 +658,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 @keyframes hike{50%{transform:translateY(-1.5px)}}
 .art .trail{filter:drop-shadow(0 0 3px var(--jade))}
 .herocard{position:relative;overflow:hidden;padding:0}
-.heroart{height:252px;margin-top:-6px}
+.heroart{margin-top:-6px}
 .herofade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 70%,transparent) 26%,transparent 52%)}
 .herotext{position:absolute;left:22px;top:18px;z-index:2;max-width:min(330px,44%);cursor:pointer;background:none;border:none;text-align:left;color:var(--t);padding:0}
 .herotext .display{font-size:var(--fxl);margin:3px 0 6px}
@@ -689,21 +689,32 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 .tlb .amt{opacity:.8;font-variant-numeric:tabular-nums;margin-left:auto}
 
 /* ---------- month: the book ---------- */
-.book{position:relative;perspective:2600px;perspective-origin:50% 40%}
+.book,.turnbook{position:relative;perspective:2600px;perspective-origin:50% 40%}
+.turnpage{position:relative}
 .bookpage{position:relative;background:var(--s2);border:.5px solid var(--bdm);border-radius:6px 14px 14px 6px;padding:14px 14px 14px 26px;box-shadow:1px 1px 0 -.5px var(--surface2),3px 3px 0 -1px var(--bd),5px 5px 0 -2px var(--surface2),7px 7px 0 -3px var(--bd),0 20px 30px -24px rgba(0,0,0,.5)}
 .bookpage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:6px 0 0 6px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 60%);pointer-events:none}
 .bookpage::after{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:6px;background:radial-gradient(circle at 3px 7px,var(--bdm) 1.6px,transparent 2px) 0 0/6px 28px repeat-y;opacity:.7;pointer-events:none}
-.leaf{position:absolute;left:0;top:0;width:100%;transform-origin:left center;transform-style:preserve-3d;z-index:6;pointer-events:none;will-change:transform}
-.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:6px 14px 14px 6px}
-.leaf .back{transform:rotateY(180deg);background:var(--s2);border:.5px solid var(--bdm);background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--bd) 27px 28px)}
-.leaf .back::before{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.18),transparent 55%)}
-.leaf .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 70%);opacity:0;animation:leafshade .95s ease-in-out both}
-@keyframes leafshade{50%{opacity:1}}
-.leaf .face .bookpage{width:100%}
-.leaf .face.front{background:var(--surface)}.leaf .face.back{background-color:var(--surface)}.under{background:var(--surface);border-radius:6px 14px 14px 6px}
+/* Apple Books style page curl: the turning page is a chain of narrow segments. Each segment turns a little around
+   its own left edge, so the paper bends into a roll that sweeps across the book instead of a flat card spin. */
+.leaf{position:absolute;left:0;top:0;z-index:6;pointer-events:none;transform-style:preserve-3d;perspective:2200px;will-change:transform}
+.leaf .curl-seg{position:absolute;top:0;left:0;transform-origin:left center;transform-style:preserve-3d;will-change:transform}
+.leaf .curl-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:transparent}
+.leaf .curl-face.back{transform:rotateY(180deg);background:var(--s2);background-image:linear-gradient(90deg,rgba(0,0,0,.2),rgba(0,0,0,0) 45%,rgba(255,255,255,.12))
+}
+.leaf.paper .curl-face.front{background:none}
+.leaf .curl-face .bookpage{width:100%;box-shadow:none!important}
+.leaf .curl-face .bookpage::before,.leaf .curl-face .bookpage::after{display:none}
+.leaf .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.34));opacity:0;animation:leafshade .95s ease-in-out both;pointer-events:none;z-index:2}
+@keyframes leafshade{45%{opacity:1}100%{opacity:0}}
+.under{background:var(--surface);border-radius:6px 14px 14px 6px}
 .under{position:absolute;left:0;top:0;width:100%;z-index:4;pointer-events:none}
+form.all-day .timefield,form.all-day .tzfield{display:none}
+.repeat-box .end-count,.repeat-box .end-date{display:none}
+.repeat-box[data-end="count"] .end-count,.repeat-box[data-end="date"] .end-date{display:flex}
+.every-unit{font-size:var(--fsm);color:var(--t2);white-space:nowrap}
+#txnForm[data-kind="in"] .catfield{display:none}
 .mhero{position:relative;overflow:hidden;border-radius:var(--radl);border:.5px solid var(--bd);background:var(--surface);margin-bottom:10px}
-.mhero .mscene{height:150px}
+.mhero .mscene{width:100%;height:auto}
 .mhero .mfade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 65%,transparent) 28%,transparent 56%)}
 .mhero .mtext{position:absolute;left:18px;top:14px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .mhero .mtext .display{font-size:var(--fxl)}
@@ -732,7 +743,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 
 /* ---------- plan: day, week (days / hours) ---------- */
 .dayhero{position:relative;overflow:hidden;margin-bottom:10px}
-.dayhero .dayart{height:112px}
+.dayhero .dayart{width:100%;height:auto}
 .dayhero .daytext{position:absolute;left:16px;top:12px;pointer-events:none}
 .dayhero .daytext .display{font-size:var(--flg)}
 .dayhero .daystat{position:absolute;right:14px;top:14px;display:flex;gap:12px;font-size:var(--fsm);color:var(--t2)}
@@ -799,7 +810,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 
 /* ---------- habits ---------- */
 .hhero{position:relative;overflow:hidden;margin-bottom:10px}
-.hhero .sprout{height:120px}
+.hhero .sprout{width:100%;height:auto}
 .hhero .htext{position:absolute;left:18px;top:14px;pointer-events:none}
 .hhero .htext .display{font-size:var(--flg)}
 .hhero .hstat{position:absolute;right:16px;top:14px;text-align:right}
@@ -851,7 +862,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 
 /* ---------- money ---------- */
 .mhero2{position:relative;overflow:hidden;margin-bottom:10px}
-.mhero2 .tide{display:block;width:100%;height:150px}
+.mhero2 .tide{display:block;width:100%;height:auto}
 .mhero2 .mt{position:absolute;left:18px;top:14px;pointer-events:none}
 .mhero2 .mt .display{font-size:var(--fxl);font-variant-numeric:tabular-nums}
 .mhero2 .mt small{display:block;font-size:var(--fsm);color:var(--t2);margin-top:2px}
@@ -949,7 +960,7 @@ html.mobile .yearpill{margin-right:2px;padding:0 2px}
 html.mobile .topicon{min-width:30px;height:30px}
 html.mobile #app{padding-top:.9rem}
 html.mobile .wordsub{margin-top:2px}
-html.mobile .heroart{height:178px;margin-top:0}
+html.mobile .heroart{margin-top:0}
 html.mobile .herotext{position:static;max-width:none;padding:14px 14px 0}
 html.mobile .herofade{display:none}
 html.mobile .herotext .ptrack{max-width:none}
@@ -958,15 +969,15 @@ html.mobile .daygrid .tgcard{order:3}
 html.mobile .routines{grid-template-columns:1fr}
 html.mobile .wkdays{grid-template-columns:1fr}
 html.mobile .bookpage{padding:10px 10px 10px 18px}
-html.mobile .mhero .mscene{height:116px}
+html.mobile .mhero .mscene{height:auto}
 html.mobile .mhero .mbtns{justify-content:flex-start}
 html.mobile .mhero .mtext{left:14px;top:10px}
-html.mobile .mhero2 .tide{height:128px}
+html.mobile .mhero2 .tide{height:auto}
 html.mobile .mhero2 .mt{left:14px;top:12px}
 html.mobile .mhero2 .mr div{padding:10px 4px}
 html.mobile .mhero2 .mr div b{font-size:var(--fbase)}
 html.mobile .dayhero .daystat{position:static;padding:0 14px 10px}
-html.mobile .dayhero .dayart{height:96px}
+html.mobile .dayhero .dayart{height:auto}
 html.mobile .hhero .hstat{position:static;padding:0 14px 8px;text-align:left}
 html.mobile .stat3{gap:6px;padding:10px}
 html.mobile .mcalg .d{min-height:54px;padding:3px}
@@ -1044,9 +1055,9 @@ html.mobile .ch .legend{flex:1 0 100%;order:3}
 .wkd .wb{padding:2px 8px 8px}
 
 /* day hero: art only, the date is already in the bar above it */
-.dayhero .dayart{height:84px;display:block}
+.dayhero .dayart{height:auto;display:block}
 .dayhero .daystat{position:static;padding:10px 14px 12px;display:flex;gap:16px}
-html.mobile .dayhero .dayart{height:72px}
+html.mobile .dayhero .dayart{height:auto}
 html.mobile .dayhero .daystat{padding:10px 14px 12px}
 
 /* swipe actions: roomy buttons, same rhythm as the rows */
@@ -1061,8 +1072,8 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .swp-ic{height:18px}
 
 /* the month page turns like a page in a book */
-#mbook.book .leaf .face{border-radius:var(--radl)}
-#mbook.book .leaf .face>.card{margin:0;min-height:100%}
+#mbook.book .curl-face{border-radius:var(--radl)}
+#mbook.book .curl-face .card{margin:0;min-height:100%}
 #mbook.book .under>.card{margin:0}
 </style>
 </head>
@@ -1446,6 +1457,15 @@ function curOptionsHTML(selected) {
   const list = walletCurrencies(), c = validCur(selected) || curCode();
   if (list.indexOf(c) < 0) list.push(c);
   return list.map(x => `<option value="${x}"${x === c ? ' selected' : ''}>${x} ${esc(curSym(x).trim())}</option>`).join('');
+}
+// Keep a currency in the wallet strip after the person switches away from it or adds it.
+function rememberCur(c) {
+  c = validCur(c);
+  if (!c) return;
+  const list = (state.currencies || []).filter(x => x !== c);
+  list.push(c);
+  if (list.length > 24) list.shift();
+  state.currencies = list;
 }
 
 /* ---------- Plan suggestion math ---------- */
@@ -1912,7 +1932,9 @@ function edgeMask(mid, W, H, fade) {
 }
 function artSvg(W, H, inner, o) {
   const x = o || {};
-  return `<svg class="art ${x.cls || ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${x.par || 'xMidYMax slice'}" role="img" aria-label="${esc(x.label || '')}" focusable="false">${inner}</svg>`;
+  // "meet" keeps the whole drawing inside its box; "slice" cropped scenes on narrow screens.
+  const par = String(x.par || 'xMidYMax slice').replace('slice', 'meet');
+  return `<svg class="art ${x.cls || ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${par}" role="img" aria-label="${esc(x.label || '')}" focusable="false">${inner}</svg>`;
 }
 
 /* ----- hero: the year. sun = where you are in the year, climber = how far you are towards the goal ----- */
@@ -2115,8 +2137,18 @@ function repeatLabel(e) {
   const r = recOf(e);
   if (r.freq === 'none') return '';
   const every = r.interval > 1 ? `every ${r.interval} ` : '';
-  const unit = r.freq === 'weekly' ? 'week' : r.freq === 'monthly' ? 'month' : 'year';
-  return `Repeats ${every}${unit}${r.until ? ' until ' + r.until : ' forever'}`;
+  const unit = r.freq === 'daily' ? 'day' : r.freq === 'weekly' ? 'week' : r.freq === 'monthly' ? 'month' : 'year';
+  const count = Math.round(Number(r.count) || 0);
+  return `Repeats ${every}${unit}${r.until ? ' until ' + r.until : (count ? ' · ' + count + (count === 1 ? ' time' : ' times') : ' forever')}`;
+}
+// The date of the nth occurrence of a series (used to turn "repeat N times" into an end date).
+function nthRepeatDate(start, freq, interval, count) {
+  const n = Math.max(1, Math.round(Number(count) || 1)) - 1, step = Math.max(1, Math.round(Number(interval) || 1));
+  if (freq === 'daily') return addDays(start, n * step);
+  if (freq === 'weekly') return addDays(start, n * 7 * step);
+  if (freq === 'monthly') return addMonths(start, n * step);
+  if (freq === 'yearly') return addMonths(start, n * 12 * step);
+  return start;
 }
 
 function occurrenceListForEntry(e0, rangeStart, rangeEnd) {
@@ -2124,7 +2156,9 @@ function occurrenceListForEntry(e0, rangeStart, rangeEnd) {
   const out = [];
   const dur = Math.max(0, daysBetween(e.start, e.end));
   const rec = recOf(e);
-  const limit = rec.until || '9999-12-31';
+  const count = Math.round(Number(rec.count) || 0);
+  const countEnd = rec.freq !== 'none' && count > 0 ? nthRepeatDate(e.start, rec.freq, rec.interval, count) : '';
+  const limit = rec.until && countEnd ? (rec.until < countEnd ? rec.until : countEnd) : (rec.until || countEnd || '9999-12-31');
   if (rec.freq === 'none') {
     if (e.end >= rangeStart && e.start <= rangeEnd) {
       out.push({entryId:e.id, entry:e, date:e.start, end:e.end, key:e.id + '@' + e.start, recurring:false});
@@ -2140,8 +2174,8 @@ function occurrenceListForEntry(e0, rangeStart, rangeEnd) {
     if (end >= rangeStart) out.push({entryId:e.id, entry:e, date, end, key:e.id + '@' + date, recurring:true});
     return true;
   };
-  if (rec.freq === 'weekly') {
-    const step = 7 * interval;
+  if (rec.freq === 'daily' || rec.freq === 'weekly') {
+    const step = (rec.freq === 'weekly' ? 7 : 1) * interval;
     const diff = daysBetween(e.start, rangeStart);
     let n = diff > dur ? Math.floor((diff - dur) / step) : 0;
     n = Math.max(0, n);
@@ -2320,8 +2354,9 @@ function normalizeEntry(raw, baseCur) {
   const type = TYPE_KEYS.indexOf(raw.type) >= 0 ? raw.type : 'event';
   const end = isDateStr(raw.end) && raw.end >= raw.start ? raw.end : raw.start;
   const rec = raw.recurrence && typeof raw.recurrence === 'object' ? raw.recurrence : {};
-  const freq = ['none','weekly','monthly','yearly'].indexOf(rec.freq) >= 0 ? rec.freq : 'none';
+  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(rec.freq) >= 0 ? rec.freq : 'none';
   const until = freq !== 'none' && isDateStr(rec.until) && rec.until >= raw.start ? rec.until : '';
+  const count = freq !== 'none' && !until ? clamp(Math.round(finiteOr(rec.count, 0)), 0, 999) : 0;
   const interval = freq === 'none' ? 1 : clamp(Math.round(finiteOr(rec.interval, 1)), 1, 52);
   let source = raw.source === 'ics' ? 'ics' : (raw.source === 'ics-sub' ? 'ics-sub' : '');
   const subId = source === 'ics-sub' && typeof raw.subId === 'string' ? raw.subId.slice(0, 80) : '';
@@ -2335,6 +2370,7 @@ function normalizeEntry(raw, baseCur) {
     end,
     startTime: validTime(raw.startTime) ? raw.startTime : '',
     endTime: validTime(raw.endTime) ? raw.endTime : '',
+    allDay: raw.allDay === true || !validTime(raw.startTime),
     location: strOr(raw.location, '', 180).trim(),
     notes: strOr(raw.notes, '', 5000),
     color: safeColor(raw.color, TYPES[type].color),
@@ -2343,7 +2379,7 @@ function normalizeEntry(raw, baseCur) {
     amount: round2(Math.abs(clamp(finiteOr(raw.amount, 0), 0, 1e9))),
     done: !!raw.done,
     doneOn,
-    recurrence: {freq, interval, until},
+    recurrence: count ? {freq, interval, until, count} : {freq, interval, until},
     source,
     subId,
     uid: typeof raw.uid === 'string' ? raw.uid.slice(0, 220) : ''
@@ -2482,7 +2518,8 @@ function normalizeState(raw) {
   // Before the device default existed, USD was stored for everyone and nothing recorded whether it was chosen. Unmarked USD counts as that old default.
   const rawCur = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : '';
   const baseCur = rawCur && !(rawCur === 'USD' && raw.currencyPinned === undefined) ? rawCur : detectCurrency();
-  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c) && CUR_BASE.indexOf(c) < 0))).slice(0, 12)};
+  // Every currency the person has added or used stays a wallet, including the built-in five (MYR, AUD, USD, SGD, JPY).
+  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))).slice(0, 24)};
   const usedIds = new Set();
   raw.entries.forEach(r => {
     const e = normalizeEntry(r, baseCur);
@@ -2852,15 +2889,22 @@ function parseICSRows(text, allowEmpty) {
     if (ev.RRULE && ev.RRULE.value) {
       const parts = {};
       ev.RRULE.value.split(';').forEach(p => { const kv = p.split('='); if (kv.length === 2) parts[kv[0].toUpperCase()] = kv[1]; });
-      const freqMap = {WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly'};
-      if (freqMap[parts.FREQ]) {
+      const freqMap = {DAILY:'daily', WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly'};
+      if (freqMap[parts.FREQ] && parts.FREQ === 'DAILY') {
+        const ud = parts.UNTIL ? parseICSDate(parts.UNTIL, ev.DTSTART && ev.DTSTART.params) : null;
+        let until = ud ? ud.date : '';
+        const interval = clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52);
+        const count = Math.round(finiteOr(parts.COUNT, 0));
+        if (!until && count >= 1 && count <= 2000) until = nthRepeatDate(st.date, 'daily', interval, count);
+        rrule = {freq:'daily', interval, until:until >= st.date ? until : ''};
+      } else if (freqMap[parts.FREQ]) {
         const ud = parts.UNTIL ? parseICSDate(parts.UNTIL, ev.DTSTART && ev.DTSTART.params) : null;   // UNTIL in UTC is converted like the start time
         let until = ud ? ud.date : '';
         const interval = clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52);
         const count = Math.round(finiteOr(parts.COUNT, 0));
         if (!until && count >= 1 && count <= 2000 && (!parts.BYDAY || parts.BYDAY.split(',').length === 1)) {
           // a series that stops after N times ends on its Nth date instead of repeating forever
-          until = parts.FREQ === 'WEEKLY' ? addDays(st.date, (count - 1) * 7 * interval) : addMonths(st.date, (count - 1) * interval * (parts.FREQ === 'YEARLY' ? 12 : 1));
+          until = nthRepeatDate(st.date, freqMap[parts.FREQ], interval, count);
         }
         rrule = {freq:freqMap[parts.FREQ], interval, until:until >= st.date ? until : ''};
       }
@@ -3260,8 +3304,9 @@ function agendaItemHTML(o, opts) {
   if (time) meta.push(time);
   if (e._zone && time) meta.push(`set in ${zoneCity(e._zone)}`);
   if (isRepeating(e)) {
-    const r = recOf(e), unit = {weekly:'week', monthly:'month', yearly:'year'}[r.freq];
-    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : ''));
+    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', yearly:'year'}[r.freq];
+    const count = Math.round(Number(r.count) || 0);
+    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : unit === 'day' ? 'daily' : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : (count ? ` · ${count} times` : '')));
   }
   if (e.location) meta.push(e.location);
   if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
@@ -3438,7 +3483,7 @@ function todoBuckets(kind) {
 }
 function todoQuickForm(kind) {
   const today = todayStr();
-  const rep = `<select class="input qrep" name="repeat" aria-label="Repeat"><option value="none">once</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="yearly">yearly</option></select>`;
+  const rep = `<select class="input qrep" name="repeat" aria-label="Repeat"><option value="none">once</option><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="yearly">yearly</option></select>`;
   return `<form class="qa" id="qf-${kind}" data-kind="${kind}" autocomplete="off" novalidate>
     <input class="input qtitle" name="title" maxlength="200" placeholder="${kind === 'reminders' ? 'new reminder' : 'new to-do'}" aria-label="${kind === 'reminders' ? 'Reminder' : 'To-do'} title">
     <input class="input qdate" name="date" type="date" value="${today}" aria-label="Date">
@@ -3499,7 +3544,7 @@ function submitTodoForm(form) {
   }
   const date = form.elements.date.value;
   const time = form.elements.time ? form.elements.time.value || '' : '';
-  const freq = ['none','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
+  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
   if (!title) { form.elements.title.focus(); return; }
   if (!isDateStr(date)) { form.elements.date.focus(); toast('Pick a valid date.', {error:true}); return; }
   if (time && !validTime(time)) { toast('Pick a valid time.', {error:true}); return; }
@@ -4050,7 +4095,7 @@ function renderPlan() {
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
   }
-  root.innerHTML = html;
+  root.innerHTML = `<div class="turnbook" id="calbook"><div class="turnpage" id="calpage">${html}</div></div>`;
   const sc = $('#tgscroll');
   if (sc) { const gs = Number(sc.firstElementChild.dataset.gs); sc.scrollTop = keep != null ? keep : gridFocusScroll(dates, gs); }
 }
@@ -4167,7 +4212,7 @@ function extraAction(action, el, ev) {
     case 'currency-pick': openCurrencyModal(); return true;
     case 'currency-use': {
       const c = validCur(el.dataset.cur);
-      if (c && c !== curCode()) { commit('Change currency', () => { state.currency = c; state.currencyPinned = true; }); }
+      if (c && c !== curCode()) commit('Change currency', () => { rememberCur(curCode()); rememberCur(c); state.currency = c; state.currencyPinned = true; });
       return true;
     }
     case 'currency-add': addCurrencyFromForm(el.closest('form')); return true;
@@ -4407,16 +4452,17 @@ function renderMoney() {
     const sub = wm.left != null ? money(wm.left, c) + ' left' : (wm.spent ? money(wm.spent, c) + ' spent' : '');
     return `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
   }).join('');
+  // Money in, bills and spending sit together in the left column; the month calendar and summaries sit in the right column.
   root.innerHTML = `<div class="wallets" role="group" aria-label="Currencies">${walletHTML}${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div>` + hero + `<div class="mgrid2">
     <div class="col">
-      <section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur} · includes bills you ticked as paid</span></div>${bars}<div style="height:10px"></div></section>
-      <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>
+      <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
+      <section class="card"><div class="ch"><span class="plbl">spending</span><span class="stamp">${mm.spentTx ? money(mm.spentTx, cur) : ''}</span>${iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'btn-primary')}</div><div class="cb tight">${spendList || ''}</div></section>
     </div>
     <div class="col">
-      <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} at a glance</span></div><div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>
-      <section class="card"><div class="ch"><span class="plbl">spending</span><span class="stamp">${mm.spentTx ? money(mm.spentTx, cur) : ''}</span>${iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'btn-primary')}</div><div class="cb tight">${spendList || ''}</div></section>
+      <section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur} · includes bills you ticked as paid</span></div>${bars}<div style="height:10px"></div></section>
+      <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>
     </div>
   </div>`;
 }
@@ -4426,11 +4472,11 @@ function openTxnModal(id, kind) {
   const defDate = now.getFullYear() === year && now.getMonth() === m ? todayStr() : dateOf(year, m, 1);
   const cur = curCode();
   const e = t || {kind:kind === 'in' ? 'in' : 'out', amount:'', cat:'other', date:defDate, note:'', cur};
-  const form = `<form id="txnForm" data-id="${t ? esc(t.id) : ''}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
+  const form = `<form id="txnForm" data-id="${t ? esc(t.id) : ''}" data-kind="${e.kind}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="form-grid"><div class="field"><label for="txnKind">Type</label><select class="input" id="txnKind" name="kind"><option value="out"${e.kind === 'out' ? ' selected' : ''}>Spent</option><option value="in"${e.kind === 'in' ? ' selected' : ''}>Money in</option></select></div>
     <div class="field"><label for="txnAmount">Amount</label><input class="input" id="txnAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount}" inputmode="decimal" data-autofocus></div>
     <div class="field"><label for="txnCur">Currency</label><select class="input" id="txnCur" name="cur">${curOptionsHTML(curOf(e))}</select></div>
-    <div class="field"><label for="txnCat">Category</label><select class="input" id="txnCat" name="cat">${MONEY_CATS.map(c => `<option value="${c.k}"${e.cat === c.k ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
+    <div class="field catfield"><label for="txnCat">Category</label><select class="input" id="txnCat" name="cat">${MONEY_CATS.map(c => `<option value="${c.k}"${e.cat === c.k ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
     <div class="field"><label for="txnDate">Date</label><input class="input" id="txnDate" name="date" type="date" value="${e.date}"></div>
     <div class="field full"><label for="txnNote">Note</label><input class="input" id="txnNote" name="note" maxlength="120" value="${esc(e.note)}" placeholder="e.g. Lunch with Sam"></div></div>
   </div><div class="modal-foot"><div>${t ? `<button type="button" class="btn btn-sm btn-danger" data-action="txn-delete" data-id="${esc(t.id)}">${icon('trash')} Delete</button>` : ''}</div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${t ? 'Save' : 'Add'}</button></div></div></form>`;
@@ -4442,7 +4488,10 @@ function submitTxnForm(form) {
   const date = form.elements.date.value;
   if (!(amount > 0)) { formError(form, 'Enter an amount above zero.'); form.elements.amount.focus(); return; }
   if (!isDateStr(date)) { formError(form, 'Choose a valid date.'); form.elements.date.focus(); return; }
-  const fields = {kind:form.elements.kind.value === 'in' ? 'in' : 'out', amount, cur:validCur(form.elements.cur && form.elements.cur.value) || curCode(), cat:CAT_KEYS.indexOf(form.elements.cat.value) >= 0 ? form.elements.cat.value : 'other', date, note:(form.elements.note.value || '').trim().slice(0, 120)};
+  const kind = form.elements.kind.value === 'in' ? 'in' : 'out';
+  // Money in has no spending category; keep the old one when editing so nothing is lost.
+  const cat = kind === 'in' ? (id ? ((state.txns || []).find(x => x.id === id) || {}).cat || 'other' : 'other') : (CAT_KEYS.indexOf(form.elements.cat.value) >= 0 ? form.elements.cat.value : 'other');
+  const fields = {kind, amount, cur:validCur(form.elements.cur && form.elements.cur.value) || curCode(), cat, date, note:(form.elements.note.value || '').trim().slice(0, 120)};
   const ok = commit(id ? 'Edit money entry' : 'Add money entry', () => {
     if (!state.txns) state.txns = [];
     if (id) { const t = state.txns.find(x => x.id === id); if (t) Object.assign(t, fields); }
@@ -4594,34 +4643,37 @@ function openEntryModal(id, defaults) {
     goalAction:!!d.goalAction, recurrence:{freq:'none', interval:1, until:''}
   };
   if (!editing && d.goalAction && !d.type) { e.type = 'task'; e.color = TYPES.task.color; }
-  const freq = recOf(e).freq, interval = recOf(e).interval || 1, until = recOf(e).until || '';
-  const repeatHint = editing && isRepeating(e) && d.occDate
-    ? ''
-    : '';
-  const form = `<form id="entryForm" class="entry-form" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" novalidate>
+  const rec = recOf(e), freq = rec.freq, interval = rec.interval || 1, until = rec.until || '', count = rec.count || 0;
+  const endMode = freq === 'none' ? 'never' : (count ? 'count' : (until ? 'date' : 'never'));
+  const allDayOn = e.allDay === true || !e.startTime;
+  const noEndOn = e.end === e.start;
+  const unitFor = f => ({daily:'days', weekly:'weeks', monthly:'months', yearly:'years'}[f] || 'days');
+  const form = `<form id="entryForm" class="entry-form${allDayOn ? ' all-day' : ''}" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
       ${sourceNote ? `<div class="tiny muted" style="margin-bottom:8px">${esc(sourceNote)}</div>` : ''}
-      ${repeatHint}
       <div class="field"><label for="entryTitle">Title</label><input class="input" id="entryTitle" name="title" type="text" maxlength="200" value="${esc(e.title)}" placeholder="What is happening?" autocomplete="off" data-autofocus></div>
       <div class="form-grid">
         <div class="field"><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].symbol} ${TYPES[k].label}</option>`).join('')}</select></div>
         <div class="field"><span class="label">Colour</span><div class="colour-picker" role="radiogroup" aria-label="Entry colour">${COLORS.map(c => `<label class="colour-opt c-${c.name}" title="${c.label}"><input type="radio" name="color" value="${c.name}"${e.color === c.name ? ' checked' : ''} aria-label="${c.label}"><span aria-hidden="true"></span></label>`).join('')}</div></div>
-        <div class="field"><label for="entryStart">Start date</label><input class="input" id="entryStart" name="start" type="date" value="${e.start}" required></div>
-        <div class="field"><label for="entryEnd">End date</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required></div>
-        <div class="field"><label for="entryStartTime">Start time</label><input class="input" id="entryStartTime" name="startTime" type="time" value="${e.startTime}"></div>
-        <div class="field"><label for="entryEndTime">End time</label><input class="input" id="entryEndTime" name="endTime" type="time" value="${e.endTime}"></div>
+        <div class="field"><label for="entryStart">Starts</label><input class="input" id="entryStart" name="start" type="date" value="${e.start}" required></div>
+        <div class="field"><label for="entryEnd">Ends</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required><label class="checkline" style="margin-top:2px"><input type="checkbox" id="entryNoEnd" name="noEnd"${noEndOn ? ' checked' : ''}><span class="small">No end date</span></label></div>
+        <div class="field full"><label class="checkline"><input type="checkbox" id="entryAllDay" name="allDay"${allDayOn ? ' checked' : ''}><span><b>All-day</b> <span class="small muted">— hides the times</span></span></label></div>
+        <div class="field timefield"><label for="entryStartTime">Start time</label><input class="input" id="entryStartTime" name="startTime" type="time" value="${e.startTime}"${allDayOn ? ' disabled' : ''}></div>
+        <div class="field timefield"><label for="entryEndTime">End time</label><input class="input" id="entryEndTime" name="endTime" type="time" value="${e.endTime}"${allDayOn ? ' disabled' : ''}></div>
         <div class="field full tzfield"><label for="entryTz">Time zone</label><select class="input" id="entryTz" name="tz">${zoneOptionsHTML(editing && e.tz && validZone(e.tz) ? e.tz : (deviceZone() || 'UTC'))}</select><span class="hint" id="tzHint"></span></div>
         <div class="field amtfield"><label for="entryAmount">Amount</label><input class="input" id="entryAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount || ''}" inputmode="decimal" placeholder="0.00"></div>
         <div class="field amtfield"><label for="entryCur">Currency</label><select class="input" id="entryCur" name="cur">${curOptionsHTML(e.cur || curCode())}</select></div>
         <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(e.location)}" placeholder="Where?"></div>
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
-      <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}">
-        <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
-        <div class="field repeat-only"><label for="entryInterval">Every</label><input class="input" id="entryInterval" name="interval" type="number" min="1" max="52" step="1" value="${interval}"${freq === 'none' ? ' disabled' : ''}></div>
-        <div class="field repeat-only full"><label for="entryUntil">Repeat until</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' ? ' disabled' : ''}></div>
-        <div class="full tiny muted repeat-only" id="repeatHelp">Weekly repeats on the weekday of the start date. Monthly repeats keep the same day of the month where it exists. A blank “until” repeats into future years.</div>
+      <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}" data-end="${endMode}">
+        <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="daily"${freq === 'daily' ? ' selected' : ''}>Every day ↻</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
+        <div class="field repeat-only"><label for="entryInterval">Every</label><div class="copy-row" style="flex-wrap:nowrap"><input class="input" id="entryInterval" name="interval" type="number" min="1" max="52" step="1" value="${interval}" style="font-family:inherit;font-size:var(--fbase)"${freq === 'none' ? ' disabled' : ''}><span class="every-unit" id="intervalUnit">${unitFor(freq)}</span></div></div>
+        <div class="field repeat-only"><label for="entryEndMode">End repeat</label><select class="input" id="entryEndMode" name="endMode"${freq === 'none' ? ' disabled' : ''}><option value="never"${endMode === 'never' ? ' selected' : ''}>Never</option><option value="count"${endMode === 'count' ? ' selected' : ''}>After a number of times</option><option value="date"${endMode === 'date' ? ' selected' : ''}>On a date</option></select></div>
+        <div class="field repeat-only end-count"><label for="entryCount">Times</label><input class="input" id="entryCount" name="count" type="number" min="1" max="999" step="1" value="${count || 10}" inputmode="numeric"${freq === 'none' || endMode !== 'count' ? ' disabled' : ''}></div>
+        <div class="field repeat-only end-date"><label for="entryUntil">End date</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' || endMode !== 'date' ? ' disabled' : ''}></div>
+        <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly and monthly repeats step from the start date. “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
       </div>
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Remind me</b></span></label>
@@ -4640,6 +4692,7 @@ function openEntryModal(id, defaults) {
   const dlg = $('#modal'), f = dlg.querySelector('form');
   if (f) {
     const val = n => f.elements[n].value;
+    syncEntryForm(f);
     const mins = (d, t) => d ? daysBetween('2000-01-01', d) * 1440 + (t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : 0) : null;
     let last = {start: val('start'), startTime: val('startTime')};
     const onStart = ev => {
@@ -4698,17 +4751,22 @@ function submitEntryForm(form) {
   const editing = id ? getEntry(id) : null;
   const title = (form.elements.title.value || '').trim();
   const type = TYPE_KEYS.indexOf(form.elements.type.value) >= 0 ? form.elements.type.value : 'event';
-  const start = form.elements.start.value, endRaw = form.elements.end.value;
-  const startTime = form.elements.startTime.value || '', endTime = form.elements.endTime.value || '';
+  const start = form.elements.start.value;
+  const allDay = !!(form.elements.allDay && form.elements.allDay.checked);
+  const noEnd = !!(form.elements.noEnd && form.elements.noEnd.checked);
+  const endRaw = noEnd ? start : (form.elements.end.value || '');
+  const startTime = allDay ? '' : (form.elements.startTime.value || ''), endTime = allDay ? '' : (form.elements.endTime.value || '');
   const location = (form.elements.location.value || '').trim();
   const notes = form.elements.notes.value || '';
   const colorEl = form.querySelector('input[name="color"]:checked');
   const color = safeColor(colorEl ? colorEl.value : '', TYPES[type].color);
   const goalAction = !!form.elements.goalAction.checked;
   const remind = !!(form.elements.remind && form.elements.remind.checked);
-  const freq = ['none','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
+  const freq = ['none','daily','weekly','monthly','yearly'].indexOf(form.elements.repeat.value) >= 0 ? form.elements.repeat.value : 'none';
   const interval = freq === 'none' ? 1 : clamp(Math.round(finiteOr(form.elements.interval.value, 1)), 1, 52);
-  const until = freq !== 'none' && isDateStr(form.elements.until.value) ? form.elements.until.value : '';
+  const endMode = form.elements.endMode ? form.elements.endMode.value : 'never';
+  const until = freq !== 'none' && endMode === 'date' && isDateStr(form.elements.until.value) ? form.elements.until.value : '';
+  const count = freq !== 'none' && endMode === 'count' ? clamp(Math.round(finiteOr(form.elements.count.value, 1)), 1, 999) : 0;
   const tzPick = form.elements.tz ? form.elements.tz.value : '';
   const tz = startTime && validZone(tzPick) ? tzPick : '';
   if (!title) { formError(form, 'Add a short title first.'); form.elements.title.focus(); return; }
@@ -4716,10 +4774,11 @@ function submitEntryForm(form) {
   if (!isDateStr(endRaw)) { formError(form, 'Choose a valid end date.'); form.elements.end.focus(); return; }
   if (endRaw < start) { formError(form, 'The end date cannot be before the start date. Pull the end date forward or pick a new start date.'); form.elements.end.focus(); return; }
   if (startTime && endTime && start === endRaw && endTime < startTime) { formError(form, 'The end time cannot be before the start time on the same day.'); form.elements.endTime.focus(); return; }
-  if (freq !== 'none' && until && until < start) { formError(form, 'The repeat end date must be on or after the start date. Leave it blank to repeat forever.'); form.elements.until.focus(); return; }
+  if (freq !== 'none' && endMode === 'date' && until && until < start) { formError(form, 'The repeat end date must be on or after the start date. Leave it empty or choose “Never”.'); form.elements.until.focus(); return; }
   const moneyType = type === 'bill' || type === 'income';
   const moneyCur = moneyType ? (validCur(form.elements.cur && form.elements.cur.value) || curCode()) : '';
-  const fields = {title, type, start, end:endRaw, startTime, endTime, location, notes, color, goalAction, remind, ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence:{freq, interval, until}};
+  const recurrence = count ? {freq, interval, until:'', count} : {freq, interval, until};
+  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, remind, ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence};
   const ok = editing
     ? commit('Edit entry', () => { delete editing.tz; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
     : commit('Add entry', () => {
@@ -4728,7 +4787,8 @@ function submitEntryForm(form) {
   if (!ok) return;
   if (remind) askNotificationPermission();
   closeModal();
-  toast(editing ? 'Entry saved.' : `Plan added for ${fmtShortDate(start)}${freq !== 'none' ? ' · repeats forever' : ''}.`);
+  const repTxt = freq === 'none' ? '' : (count ? ` · repeats ${count} ${count === 1 ? 'time' : 'times'}` : (until ? ` · repeats until ${fmtShortDate(until)}` : ' · repeats'));
+  toast(editing ? 'Entry saved.' : `Plan added for ${fmtShortDate(start)}${repTxt}.`);
 }
 
 /* ---------- Goal settings ---------- */
@@ -5409,8 +5469,15 @@ function addGoalAction(month) {
 /* ---------- Month pages turn like a page in a book ---------- */
 /* Forward: the page lifts from the right edge and folds over to the left. Back: the page returns from the left. Only month pages (planner month, calendar month) have a page. */
 function pageSig() { const pl = planState(); return [state.year, ui.month, pl.date, pl.mode, ui.view].join('|'); }
+function pageTargets() {
+  if (ui.view === 'planner') return ['#mbook', '#monthpanel'];
+  if (ui.view === 'calendar') return planState().mode === 'month' ? ['.book:not(#mbook)', '#bookpage'] : ['#calbook', '#calpage'];
+  return null;
+}
+// Page curl, like Apple Books: the turning sheet is a chain of narrow strips. Each strip turns a little around its own
+// left edge, so the paper bends into a roll that sweeps across and reveals the page below. Works in month, week and day views.
 function turnPage(delta, change) {
-  const pick = ui.view === 'planner' ? ['#mbook', '#monthpanel'] : (ui.view === 'calendar' && planState().mode === 'month' ? ['.book:not(#mbook)', '#bookpage'] : null);
+  const pick = pageTargets();
   const book = pick && $(pick[0]), page = pick && $(pick[1]);
   if (ui.flipping) return;
   const sig0 = pageSig();
@@ -5428,38 +5495,53 @@ function turnPage(delta, change) {
     n.querySelectorAll('button,input,textarea,select,a,[tabindex]').forEach(x => { x.tabIndex = -1; });
     return n;
   };
-  const place = el => { el.style.left = np.offsetLeft + 'px'; el.style.top = np.offsetTop + 'px'; el.style.width = np.offsetWidth + 'px'; el.style.height = Math.max(np.offsetHeight, h0) + 'px'; };
   ui.flipping = true;
   const next = delta > 0;
-  const leaf = document.createElement('div'); leaf.className = 'leaf'; place(leaf);
-  const front = document.createElement('div'); front.className = 'face front';
-  const back = document.createElement('div'); back.className = 'face back';
-  const shade = document.createElement('div'); shade.className = 'shade';
+  const W = np.offsetWidth, H = Math.max(np.offsetHeight, h0), L = np.offsetLeft, T = np.offsetTop;
+  const box = el => { el.style.left = L + 'px'; el.style.top = T + 'px'; el.style.width = W + 'px'; el.style.height = H + 'px'; return el; };
+  const tpl = strip(next ? oldClone : np.cloneNode(true));
+  const leaf = document.createElement('div'); leaf.className = 'leaf paper'; box(leaf);
   let under = null;
-  if (next) front.appendChild(strip(oldClone));
-  else {
-    front.appendChild(strip(np.cloneNode(true)));
-    under = document.createElement('div'); under.className = 'under'; place(under);
+  if (!next) {
+    under = box(document.createElement('div')); under.className = 'under';
     under.appendChild(strip(oldClone));
     np.style.visibility = 'hidden';
   }
-  front.appendChild(shade);
-  leaf.appendChild(front); leaf.appendChild(back);
+  const N = clamp(Math.round(W / 60), 6, 16), sw = W / N, step = 180 / N;
+  const segs = [];
+  let parent = leaf;
+  for (let i = 0; i < N; i++) {
+    const seg = document.createElement('div'); seg.className = 'curl-seg';
+    seg.style.cssText = `left:${i ? sw : 0}px;width:${sw}px;height:${H}px`;
+    const cf = document.createElement('div'); cf.className = 'curl-face front';
+    const content = tpl.cloneNode(true);
+    content.style.cssText = `position:absolute;left:${-i * sw}px;top:0;width:${W}px;height:${H}px`;
+    cf.appendChild(content);
+    const cb = document.createElement('div'); cb.className = 'curl-face back';
+    seg.appendChild(cf); seg.appendChild(cb);
+    parent.appendChild(seg); parent = seg; segs.push(seg);
+  }
+  const shade = document.createElement('div'); shade.className = 'shade';
+  leaf.appendChild(shade);
   if (under) nb.appendChild(under);
   nb.appendChild(leaf);
   const done = () => { ui.flipping = false; if (leaf.isConnected) leaf.remove(); if (under && under.isConnected) under.remove(); np.style.visibility = ''; };
-  const frames = next ? [{transform:'rotateY(0deg)'}, {transform:'rotateY(-180deg)'}] : [{transform:'rotateY(-180deg)'}, {transform:'rotateY(0deg)'}];
-  const a = leaf.animate(frames, {duration:950, easing:'cubic-bezier(.45,.05,.25,1)', fill:'forwards'});
-  a.onfinish = done; a.oncancel = done;
-  setTimeout(() => { if (ui.flipping) done(); }, 1400);
+  const dur = 780, stagger = 16;
+  segs.forEach((seg, i) => {
+    const delay = next ? (N - 1 - i) * stagger : i * stagger;
+    const from = next ? 0 : -step, to = next ? -step : 0;
+    const a = seg.animate([{transform:`rotateY(${from}deg)`}, {transform:`rotateY(${to}deg)`}], {duration:dur, delay, easing:'cubic-bezier(.4,.05,.25,1)', fill:'forwards'});
+    if (i === N - 1) { a.onfinish = done; a.oncancel = done; }
+  });
+  setTimeout(() => { if (ui.flipping) done(); }, dur + N * stagger + 500);
 }
 function initPageTurn() {
-  const onPage = t => t && t.closest && t.closest('#monthpanel,#bookpage') && !t.closest('[data-swipe],.tlscroll,input,textarea,select');
+  const onPage = t => t && t.closest && t.closest('#monthpanel,#bookpage,#calpage') && !t.closest('[data-swipe],.tlscroll,.tgscroll,input,textarea,select');
   document.addEventListener('keydown', ev => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
-    if (ui.view !== 'planner' && !(ui.view === 'calendar' && planState().mode === 'month')) return;
+    if (ui.view !== 'planner' && ui.view !== 'calendar') return;
     const t = ev.target;
-    if (t && t.closest && t.closest('input,textarea,select,[contenteditable],.tlscroll,.tlb')) return;
+    if (t && t.closest && t.closest('input,textarea,select,[contenteditable],.tlscroll,.tgscroll,.tlb')) return;
     const mo = $('#modal'); if (mo && mo.open) return;
     ev.preventDefault();
     const d = ev.key === 'ArrowRight' ? 1 : -1;
@@ -6012,6 +6094,32 @@ async function copyPrompt() {
 }
 
 /* ---------- Change / input / submit delegation ---------- */
+// Entry form: all-day hides the times; "no end date" locks the end to the start; the repeat end choice shows only its own field.
+function syncEntryForm(form) {
+  if (!form) return;
+  const rep = form.elements.repeat, box = $('#repeatBox');
+  if (rep && box) {
+    const on = rep.value !== 'none';
+    box.dataset.on = on ? 'true' : 'false';
+    const unit = $('#intervalUnit');
+    if (unit) unit.textContent = {daily:'days', weekly:'weeks', monthly:'months', yearly:'years'}[rep.value] || 'days';
+    const modeEl = form.elements.endMode;
+    if (modeEl) { modeEl.disabled = !on; box.dataset.end = on ? modeEl.value : 'never'; }
+    if (form.elements.interval) form.elements.interval.disabled = !on;
+    if (form.elements.count) form.elements.count.disabled = !on || !modeEl || modeEl.value !== 'count';
+    if (form.elements.until) form.elements.until.disabled = !on || !modeEl || modeEl.value !== 'date';
+    if (on && modeEl && modeEl.value === 'date' && form.elements.until && !form.elements.until.value) form.elements.until.value = form.elements.start ? form.elements.start.value : '';
+  }
+  const all = form.elements.allDay, noEnd = form.elements.noEnd;
+  if (all) {
+    form.classList.toggle('all-day', all.checked);
+    ['startTime', 'endTime'].forEach(n => { if (form.elements[n]) form.elements[n].disabled = all.checked; });
+  }
+  if (noEnd && form.elements.end) {
+    form.elements.end.disabled = noEnd.checked;
+    if (noEnd.checked && form.elements.start) form.elements.end.value = form.elements.start.value;
+  }
+}
 function handleChange(ev) {
   const t = ev.target;
   if (!t || !t.matches) return;
@@ -6020,22 +6128,22 @@ function handleChange(ev) {
   if (t.matches('[data-filter="type"]')) { ui.filterType = t.value; renderAll(); const n = $('#filterType'); if (n) n.focus(); return; }
   if (t.matches('[data-filter="color"]')) { ui.filterColor = t.value; renderAll(); const n = $('#filterColour'); if (n) n.focus(); return; }
   if (t.matches('input[data-toggle-done]')) { toggleDone(t.dataset.id, t.dataset.occDate, t.checked); return; }
-  if (t.id === 'entryRepeat') {
-    const box = $('#repeatBox');
-    if (box) {
-      const on = t.value !== 'none';
-      box.dataset.on = on ? 'true' : 'false';
-      ['entryInterval', 'entryUntil'].forEach(id => { const inp = $('#' + id); if (inp) inp.disabled = !on; });
-    }
+  if (t.id === 'entryRepeat' || t.id === 'entryEndMode' || t.id === 'entryAllDay' || t.id === 'entryNoEnd') {
+    syncEntryForm(t.closest('form'));
     return;
   }
   if (t.id === 'entryType') {
     const form = t.closest('form');
     if (form) form.dataset.type = t.value;
     if (form && !form.dataset.id) {
-      const radio = form.querySelector(`input[name="color"][value="${TYPES[t.value] ? TYPES[t.value].color : 'slate'}"]`);
+      const radio = form.querySelector(`input[name="color"][value="${TYPES[t.value] ? TYPES[t.value].color : 'blue'}"]`);
       if (radio) radio.checked = true;
     }
+    return;
+  }
+  if (t.id === 'txnKind') {
+    const form = t.closest('form');
+    if (form) form.dataset.kind = t.value === 'in' ? 'in' : 'out';
     return;
   }
   if (t.matches('[data-vb-crop-scale]')) {
@@ -6436,7 +6544,9 @@ function eventIcsLines(e) {
     const freq = rec.freq.toUpperCase();
     const interval = Math.max(1, Math.round(rec.interval || 1));
     let rrule = 'RRULE:FREQ=' + freq + ';INTERVAL=' + interval;
+    const count = Math.round(Number(rec.count) || 0);
     if (rec.until) rrule += ';UNTIL=' + icsCompactDate(rec.until) + (timed ? 'T235959' : '');
+    else if (count > 0) rrule += ';COUNT=' + count;
     lines.push(rrule);
   }
   lines.push('SUMMARY:' + icsEsc(e.title));
@@ -7433,17 +7543,16 @@ function submitCurrencyForm(form) {
   const c = validCur(pick.value);
   if (!c) { closeModal(); return; }
   if (c === curCode()) { closeModal(); return; }
-  if (commit('Change currency', () => { state.currency = c; state.currencyPinned = true; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
+  if (commit('Change currency', () => { rememberCur(curCode()); rememberCur(c); state.currency = c; state.currencyPinned = true; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
 }
 function addCurrencyFromForm(form) {
   const code = String(form && form.elements.add.value || '').trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(code)) { toast('Use a 3-letter currency code, for example GBP.', {error:true}); return; }
   try { if (Intl.supportedValuesOf && Intl.supportedValuesOf('currency').indexOf(code) < 0) { toast(code + ' is not a known currency code.', {error:true}); return; } } catch (e) {}
   const ok = commit('Add currency', () => {
-    const l = (state.currencies || []).filter(x => x !== code);
-    if (CUR_BASE.indexOf(code) < 0) l.push(code);
-    if (l.length > 12) throw new Error('You can add up to 12 extra currencies.');
-    state.currencies = l; state.currency = code; state.currencyPinned = true;
+    rememberCur(curCode());
+    if ((state.currencies || []).indexOf(code) < 0 && (state.currencies || []).length >= 24) throw new Error('You can keep up to 24 currencies.');
+    rememberCur(code); state.currency = code; state.currencyPinned = true;
   });
   if (ok) { closeModal(); toast('Money now shows in ' + code + '.'); }
 }
