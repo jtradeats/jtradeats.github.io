@@ -3242,6 +3242,7 @@ function agendaItemHTML(o, opts) {
   }
   if (e.location) meta.push(e.location);
   if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
+  else if (e.source === 'ics') meta.push('imported file (does not update)');
   const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
     <span class="chk">${completable ? ckBtn(o) : `<span class="dot" aria-hidden="true"></span>`}</span>
@@ -4519,6 +4520,16 @@ function openEntryModal(id, defaults) {
   const d = defaults || {};
   const year = state.year, month = clamp(ui.month || 0, 0, 11);
   const base = monthDefaultDate(year, month);
+  let sourceNote = '';
+  if (editing && isSubEntry(editing)) {
+    const sc = (state.subscriptions || []).find(x => x.id === editing.subId);
+    const st = subStatus[editing.subId] || {};
+    const when = st.fullAt ? (subTimeLabel(st.fullAt) || st.fullAt) : '';
+    const readBit = when ? ` The last full read of that feed (${when}) still listed this event.` : '';
+    sourceNote = `Subscribed calendar “${sc ? sc.name : 'calendar'}”.${readBit} Delete hides it in the planner only. The source calendar is not changed.`;
+  } else if (editing && editing.source === 'ics') {
+    sourceNote = 'Imported from a calendar file. It does not update or remove itself.';
+  }
   const e = editing || {
     id:'', title:'', type:d.type || 'event', start:d.start || base, end:d.end || d.start || base,
     startTime:d.startTime || '', endTime:d.endTime || '', amount:0, location:'', notes:'', color:TYPES[d.type || 'event'].color,
@@ -4532,6 +4543,7 @@ function openEntryModal(id, defaults) {
   const form = `<form id="entryForm" class="entry-form" data-type="${esc(e.type)}" data-id="${editing ? esc(editing.id) : ''}" data-occ-date="${d.occDate ? esc(d.occDate) : ''}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
+      ${sourceNote ? `<div class="tiny muted" style="margin-bottom:8px">${esc(sourceNote)}</div>` : ''}
       ${repeatHint}
       <div class="field"><label for="entryTitle">Title</label><input class="input" id="entryTitle" name="title" type="text" maxlength="200" value="${esc(e.title)}" placeholder="What is happening?" autocomplete="off" data-autofocus></div>
       <div class="form-grid">
@@ -5838,7 +5850,7 @@ function handleActionClick(ev) {
       const id = el.dataset.id, e = getEntry(id);
       if (!e) break;
       const title = e.title;
-      if (deleteEntryById(id)) { closeModal(); toast(`“${title}” deleted. Undo is available.`); }
+      if (deleteEntryById(id)) { closeModal(); toast(isSubEntry(e) ? `“${title}” hidden in the planner. Refresh will not bring it back. Restore it in Sync & calendar.` : `“${title}” deleted. Undo is available.`); }
       break;
     }
     case 'toggle-next-done': {
@@ -6270,11 +6282,28 @@ function mergeIdArrays(b, l, r, hasBase, preferLocal, path) {
   });
   return out;
 }
+// `hidden` is a set of 'subId|uid' strings, not a list of objects. Merge it key by key so two devices hiding different events keep both hides.
+function mergeKeySet(b, l, r, hasBase, preferLocal) {
+  const bs = new Set(Array.isArray(b) ? b : []), ls = new Set(Array.isArray(l) ? l : []), rs = new Set(Array.isArray(r) ? r : []);
+  const out = [];
+  const keys = new Set([...bs, ...ls, ...rs]);
+  keys.forEach(k => {
+    const bv = bs.has(k), lv = ls.has(k), rv = rs.has(k);
+    let keep;
+    if (lv === rv) keep = lv;
+    else if (hasBase && lv === bv) keep = rv;
+    else if (hasBase && rv === bv) keep = lv;
+    else keep = preferLocal ? lv : (lv || rv);
+    if (keep) out.push(k);
+  });
+  return out;
+}
 function mergeValue(path, b, l, r, hasBase, preferLocal) {
   if (jsonEq(l, r)) return deepCopy(l);
   const bh = hasBase && b !== undefined;
   if (bh && jsonEq(l, b)) return deepCopy(r);
   if (bh && jsonEq(r, b)) return deepCopy(l);
+  if (path === 'hidden') return mergeKeySet(b, l, r, bh, preferLocal);
   const lArr = Array.isArray(l), rArr = Array.isArray(r), bArr = Array.isArray(b);
   if ((lArr || rArr || bArr) && isIdArray(bArr ? b : [], l, r)) {
     return mergeIdArrays(bArr ? b : [], l, r, hasBase, preferLocal, path);
@@ -6810,7 +6839,7 @@ async function fetchOneSubscription(sub, force) {
     text = res.status === 304 ? '' : await res.text();
   }
   if (res.status === 304) {
-    st.lastFetchAt = new Date().toISOString(); st.lastError = ''; saveSubStatus();
+    st.lastFetchAt = new Date().toISOString(); st.lastError = ''; st.lastResult = '304'; saveSubStatus();
     return {notModified:true, added:0, updated:0, removed:0};
   }
   if (!res.ok) {
@@ -6821,13 +6850,19 @@ async function fetchOneSubscription(sub, force) {
   // A page that is not a calendar must never be read as "an empty calendar", which would clear every event.
   if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error('That link did not return a calendar file. Your saved events were left as they are.');
   const rows = parseICSRows(text, true);
+  // Content fingerprint of the parsed rows: the date that says whether the feed really changed.
+  const fp = hashText(JSON.stringify(rows));
+  const nowIso = new Date().toISOString();
+  if (!st.feedHash || st.feedHash !== fp) st.lastChangeAt = nowIso;
+  st.feedHash = fp;
+  st.lastResult = 'full';
   const newest = rows.reduce((a, r) => (r.mod && r.mod > a ? r.mod : a), '');
   const mm = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z?$/.exec(newest);
   st.newestEdit = mm ? `${mm[1]}-${mm[2]}-${mm[3]}T${mm[4]}:${mm[5]}:${mm[6]}Z` : '';
   st.pv = ICS_PARSER_V; st.zone = deviceZone();
   const result = applySubscriptionRows(sub, rows);
   if (!result) throw new Error('Browser storage is full. The calendar could not be saved.');
-  st.lastFetchAt = new Date().toISOString(); st.lastError = ''; st.fullAt = st.lastFetchAt;
+  st.lastFetchAt = nowIso; st.lastError = ''; st.fullAt = st.lastFetchAt;
   if (res.headers.get('ETag')) st.etag = res.headers.get('ETag');
   if (res.headers.get('Last-Modified')) st.lastModified = res.headers.get('Last-Modified');
   saveSubStatus();
@@ -6855,6 +6890,7 @@ async function refreshSubscriptions(opts) {
     } catch (e) {
       failed++;
       st.lastError = e && e.message ? e.message : 'Refresh failed';
+      st.lastResult = 'error';
       st.lastFetchAt = new Date().toISOString();
     }
     saveSubStatus();
@@ -6975,8 +7011,11 @@ function subsListHtml() {
   return '<div class="sub-list">' + subs.map(sub => {
     const st = subStatus[sub.id] || {};
     const statusBits = [];
-    if (st.lastFetchAt) statusBits.push('Checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
-    if (st.newestEdit) statusBits.push('latest edit in the feed ' + (subTimeLabel(st.newestEdit) || st.newestEdit));
+    if (st.fullAt) statusBits.push('Full read ' + (subTimeLabel(st.fullAt) || st.fullAt));
+    else if (st.lastFetchAt) statusBits.push('Checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
+    if (st.lastResult === '304' && st.lastFetchAt) statusBits.push('not modified when checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
+    if (st.lastChangeAt) statusBits.push('feed unchanged since ' + (subTimeLabel(st.lastChangeAt) || st.lastChangeAt));
+    if (st.newestEdit) statusBits.push('newest event edit ' + (subTimeLabel(st.newestEdit) || st.newestEdit));
     if (st.lastError) statusBits.push(st.lastError);
     const status = statusBits.length ? statusBits.join(' · ') : 'Not checked yet';
     return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
@@ -7468,7 +7507,8 @@ function swipeActionsFor(row, side) {
   const sub = isSubEntry(e);
   return readSwipePrefs()[side].filter(k => {
     if (k === 'done') return completionApplicable(e);
-    if (k === 'delete' || k === 'remind' || k === 'goal') return !sub;
+    if (k === 'delete') return true;
+    if (k === 'remind' || k === 'goal') return !sub;
     if (k === 'snooze') return !sub && !isRepeating(e);
     return true;
   });
@@ -7519,7 +7559,7 @@ function swRun(key, row) {
     case 'edit': swFinish(row, {}); openEntryModal(id, {occDate:occ}); break;
     case 'delete': {
       const title = e.title;
-      if (deleteEntryById(id)) toast(`“${title}” deleted.`, {actionLabel:'undo', action:undo});
+      if (deleteEntryById(id)) toast(isSubEntry(e) ? `“${title}” hidden in the planner. Restore it in Sync & calendar.` : `“${title}” deleted.`, {actionLabel:'undo', action:undo});
       break;
     }
     case 'remind': toggleRemind(id); break;

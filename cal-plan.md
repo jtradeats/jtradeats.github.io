@@ -119,6 +119,11 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - Old entries with no `scope` and a type of event or task no longer show in the planner.
 - During a curl, a 6-row month turning to a 5-row month overlaps the card below for under a second.
 
+### Round 10: honest feed status and durable hides (21 Dec 2026)
+- **Feed freshness is now real.** "latest edit in the feed" came from the maximum event `LAST-MODIFIED`. A delete never changes that value, so it could show a date older than the subscription. Now each subscription stores the result of the last check (`full`, `304`, `error`), the time of the last full read, a fingerprint of the parsed feed, and the time that fingerprint last changed. The dialog shows "Full read …", "not modified when checked …", "feed unchanged since …" and "newest event edit …" (the old value, relabelled). A 304 reply no longer reads as a full check.
+- **Hides survive sync and work by swipe.** `state.hidden` now merges key by key in the three-way cloud merge, so two devices hiding different events keep both. Swipe delete is enabled for subscribed events. Delete on a subscribed event says it is hidden in the planner and that the source is not changed; the entry dialog shows the calendar name, the time of the last full read that still listed the event, and that imported files never update themselves. Imported `.ics` entries show "imported file (does not update)" in the list.
+- Tested in jsdom and the worker suite; not against the real feeds.
+
 ### Round 8: patch applied (20 Dec 2026)
 Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the newer code and were redone by hand with the same intent (list-row amounts, to-do zone handling, week days layout, entry form time zone field, start-up timers).
 - **Time zones.** A timed entry stores the zone it was made in (`tz`) and shows in the zone this device is in now. The entry form has a Time zone field; a location it recognises (city, country or airport code in capitals) switches it. Checks every minute and on return to the page; alerts are re-sent when the zone changes. Ticks on repeating entries are stored against the date in the entry's own zone. Subscribed calendars are re-read when the zone changes.
