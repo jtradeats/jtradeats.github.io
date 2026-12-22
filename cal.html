@@ -1155,7 +1155,7 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .appv .pvh{font-weight:600;font-size:var(--fsm)}
 .appv .pvb{color:var(--t2);font-size:var(--fsm);min-height:1.2em}
 .mchip:has(>.ck),.tge:has(>.ck){border-left:0}
-.mlunar.m1,.lun.m1{text-decoration:underline;text-decoration-color:#e5453b;text-decoration-thickness:1px;text-underline-offset:3px}
+.mlunar.m1,.lun.m1,.wlun.m1{display:inline-block;border-bottom:1px solid #e5453b;padding-bottom:1px}
 .topbar{row-gap:2px}
 .topbar>.wordmark{grid-column:1/-1}
 .topbar>.wordmark{font-family:var(--sans);font-weight:400;font-size:var(--fxs);letter-spacing:.1em;color:var(--t3)}
@@ -3617,7 +3617,7 @@ function calMonthHTML(pl) {
     <div class="book"><div class="bookpage" id="bookpage" role="region" aria-label="${MONTH_NAMES[month]} ${year}">${monthGridHTML(year, month, sel, byDate)}</div></div>
     <aside class="side agenda-panel">
       <section class="card">
-        <div class="ch"><button type="button" class="plbl" data-action="plan-open-day" data-date="${sel}" aria-label="Open the day">${esc(fmtLongDate(sel).toLowerCase())}${lunarFull(sel) ? ' · ' + esc(lunarFull(sel)) : ''}</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}"`)}</div>
+        <div class="ch"><button type="button" class="plbl" data-action="plan-open-day" data-date="${sel}" aria-label="Open the day">${esc(fmtLongDate(sel).toLowerCase())}${lunarFull(sel) ? ` · <span class="lun${lunarParts(sel).day === 1 ? ' m1' : ''}">${esc(lunarFull(sel))}</span>` : ''}</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}"`)}</div>
         <div class="cb tight"><div class="alist">${list.map(o => agendaItemHTML(o)).join('')}</div></div>
       </section>
       ${hs.length ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button></div><div class="cb tight">${habitTickList(sel)}</div></section>` : ''}
@@ -4337,7 +4337,7 @@ function renderPlan() {
     const by = occsByDate(dates[0], dates[6]);
     html = `<div class="wkdays">${dates.map(d => {
       const list = by[d] || [];
-      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
+      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun${lunarParts(d).day === 1 ? ' m1' : ''}">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
     }).join('')}</div>`;
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
@@ -8251,7 +8251,7 @@ function initPullToRefresh() {
   const reset = () => { active = false; pull = 0; if (!busy) { ind.style.transition = 'opacity .2s'; ind.style.opacity = '0'; ind.classList.remove('ready'); } };
   const place = () => { const h = document.querySelector('.topwrap'); ind.style.top = ((h ? h.getBoundingClientRect().bottom : 0) + 8) + 'px'; };
   document.addEventListener('touchstart', ev => {
-    if (busy || ev.touches.length !== 1 || (window.scrollY || 0) > 0 || inScroller(ev.target)) { active = false; return; }
+    if (busy || ev.touches.length !== 1 || (window.scrollY || 0) > 0 || inScroller(ev.target)) { reset(); return; }
     startY = ev.touches[0].clientY; active = true; pull = 0; ind.style.transition = 'none';
   }, {passive:true});
   document.addEventListener('touchmove', ev => {
@@ -8272,18 +8272,22 @@ function initPullToRefresh() {
     active = false;
     if (!go) { reset(); return; }
     busy = true; ind.classList.add('spin'); ind.style.transition = 'transform .2s'; ind.style.transform = 'translateY(40px)'; ind.style.opacity = '1';
-    const t0 = Date.now(); let offline = !navigator.onLine;
+    const t0 = Date.now(); let offline = !navigator.onLine, slow = false;
     try {
       const jobs = [];
       if (!offline && syncMeta && syncMeta.key) jobs.push(syncNow({auto:true}));
       if (!offline && (state.subscriptions || []).length) jobs.push(refreshSubscriptions({manual:false, force:true}));
-      await Promise.allSettled(jobs);
+      const all = Promise.allSettled(jobs);
+      let capT = 0;
+      await Promise.race([all, new Promise(res => { capT = setTimeout(() => { slow = true; res(); }, 8000); })]);
+      clearTimeout(capT);
+      if (slow) all.then(() => renderAll());   // show the late results when they arrive
       renderAll();
     } catch (e) {}
     const wait = Math.max(0, 700 - (Date.now() - t0));
     setTimeout(() => {
       busy = false; ind.classList.remove('spin'); reset();
-      toast(offline ? 'You are offline. Showing the copy saved on this device.' : 'Refreshed.', {ms:1800});
+      toast(offline ? 'You are offline. Showing the copy saved on this device.' : slow ? 'Still updating in the background.' : 'Refreshed.', {ms:1800});
     }, wait);
   };
   document.addEventListener('touchend', finish, {passive:true});

@@ -148,13 +148,14 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 
 ### Round 19: circles without bars, lunar month underline, entry sheet, two-row header (22 Dec 2026)
 - Entries with a completion circle no longer have a colour bar (day list, lists, month chips, hour blocks).
-- The first day of a lunar month is underlined with a thin red line (month and week headers).
+- The first day of a lunar month has a thin red line under it (month grid, week headers, week cards, selected-day heading). It is a bottom border, because the text underline did not show on the iPhone.
 - Entry details: separate When (the tapped occurrence) and Time rows; Repeats drops "forever" and shows the start date in italics. The subtitle uses a three-letter weekday and the tapped date.
 - Delete moved from the edit header to a fixed footer, bottom left, with the same confirmation. Fixed the mobile padding rule that inset the entry sheet's header.
 - Header: **J.** on its own row (small, light, muted sans, as on news.html), then **planner** (lowercase, 22px bold serif) with the buttons, then the view tabs.
 - Removed the coral dot beside a date number (it marked a day with more than three entries).
 - Fixed: entry details showed an unticked item as paid, received or done. It now shows unpaid, not received or not done until ticked.
 - The delete footer is icon only, with no extra space beneath it.
+- Fixed: the pull-to-refresh icon could stay on screen. It now hides after at most 8 s (the update carries on in the background), and a second finger or ignored touch hides a half-pulled icon.
 
 ### Round 18: speed across the whole page (22 Dec 2026; patch was written as round 16)
 - **Cause 1, script.** `deviceZone()` asked the browser for the time zone (`Intl.DateTimeFormat().resolvedOptions()`) every time it was called, and it is called for every event on every redraw. It is the single biggest cost on every tab once a large calendar feed is loaded (the Worker's 12 MB limit lets a Gmail feed of about 2,300 events in). It is now cached for 30 s.
