@@ -1,7 +1,7 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 22 Dec 2026 (round 17)
-Page title: `planner`. Header: **J.** with the word **planner** beneath it. File name: `cal.html`.
+Last updated: 22 Dec 2026 (round 19)
+Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
 This file records what the planner is for, what was built, the design rules, and every file that belongs to it. It sits next to the dashboard project because both share the same `worker/` folder, so the shared parts are marked clearly in section 8.
@@ -145,6 +145,21 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - **Quarterly and bi-annual repeats.** `quarterly` (every 3 months) and `biannual` (every 6 months) are now repeat choices in the entry form and the quick add form. They work with the Every interval, After N times, On a date and Never ends, and with `nthRepeatDate` and the occurrence list. iCalendar export writes them as `FREQ=MONTHLY` with interval 3 or 6 so other calendars understand them; import of `MONTHLY;INTERVAL=3` keeps working as monthly every 3 months.
 - **Missing box lines.** Text boxes in dialogs and forms used a 0.5px border, which can drop out on iOS and at some zoom levels. All `.input` fields, selects, textareas and `.field` controls now use a solid 1px border, `appearance:none`, and a `:disabled` state that keeps its line. The planning suggestion, busy-week and target inputs also use 1px borders.
 - Checked: `node --check` on all inline scripts; 19 Node checks on the extracted functions (lunar labels for 20 Dec 2026 → 十二, 22 Dec 2026 → 冬月十四, 28 Nov 2027 → 冬月, leap 25 Jul 2025 → 闰六月 / 闰六月初一, 10 Feb 2024 → 正月初一, 6 Feb 2027 → 腊月三十; quarterly and bi-annual occurrence lists, count stops and labels). No browser or jsdom is available in this environment, so the lunar layout, day list, toggle and box lines are not visually verified.
+
+### Round 19: circles without bars, lunar month underline, entry sheet, two-row header (22 Dec 2026)
+- Entries with a completion circle no longer have a colour bar (day list, lists, month chips, hour blocks).
+- The first day of a lunar month is underlined with a thin red line (month and week headers).
+- Entry details: separate When (the tapped occurrence) and Time rows; Repeats drops "forever" and shows the start date in italics. The subtitle uses a three-letter weekday and the tapped date.
+- Delete moved from the edit header to a fixed footer, bottom left, with the same confirmation. Fixed the mobile padding rule that inset the entry sheet's header.
+- Header: **J.** on its own row (small, light, muted sans, as on news.html), then **planner** (lowercase, 22px bold serif) with the buttons, then the view tabs.
+- Removed the coral dot beside a date number (it marked a day with more than three entries).
+
+### Round 18: speed across the whole page (22 Dec 2026; patch was written as round 16)
+- **Cause 1, script.** `deviceZone()` asked the browser for the time zone (`Intl.DateTimeFormat().resolvedOptions()`) every time it was called, and it is called for every event on every redraw. It is the single biggest cost on every tab once a large calendar feed is loaded (the Worker's 12 MB limit lets a Gmail feed of about 2,300 events in). It is now cached for 30 s.
+- **Cause 2, paint.** The scene art in the hero cards (planner, habits, money) has stars that twinkle forever. Each frame repaints the whole masked SVG scene. The planner page had 22 running animations and used about 15% of a throttled phone CPU while doing nothing. Now: at most 4 twinkling stars per scene, the twinkle and the hiker move in a few steps instead of a smooth fade (a handful of repaints a second instead of 60), and all art animation pauses while you touch, scroll or type (`html.calm`, back after 1.1 s). `prefers-reduced-motion` still switches it off.
+- **Measured** (Chromium, phone size, CPU slowed 4x, 2,300 feed events): planner tab 2.7 s to about 0.3 s; money tab 3.8 s to about 0.3 s; page load 3.3 s of blocked time to about 0.1 s; adding a reminder 2.0 s to 0.33 s; calendar next-month 1.5 s to 0.33 s; planner idle cost over 3 s 440 ms to 25 ms.
+- **Not measured:** a real iPhone. Browser paint cost on a real device can differ. If it still feels slow, the next suspects are the sticky header blur (`backdrop-filter`) and the number of DOM nodes on the money tab (about 2,400).
+- Test scripts used (not in the repo): `perf.py` (tab switches), `prof.py` (CPU profile by function), `rend.py` (idle and switch cost: style, layout, script), `anim.py` (lists running animations), `edit.py` (add and navigate with a big feed).
 
 ### Round 17: month name on 初一, bars instead of dots, today ring spacing (22 Dec 2026)
 - **初一 shows the month.** Month cells now show the lunar month name (`冬月`, `腊月`, `闰六月`) on the first day of a lunar month instead of `初一`. Other days keep the day name.
@@ -390,10 +405,77 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 
 ## 9. Parked (planned, not built)
 
-**KIV: log from the iPhone (raised 20 Dec 2026, not built)**
-- Triple-tap on the back of the phone (Settings > Accessibility > Touch > Back Tap) runs an iOS Shortcut that logs a to-do, reminder or spending with the phone's date, time and location, and the currency from the country.
-- Needs: a Worker route (for example `POST /drift/quick`, bearer key) that adds items to a small inbox table, which the page merges on its next sync; the Shortcut sends text, amount, date/time and coordinates; the country to currency lookup runs on the Worker (the page's time zone table is the model).
-- Widgets: iOS widgets from a Shortcut, Scriptable, or a native app. A web page cannot make a Home Screen widget.
+**Back Tap quick log from the iPhone (raised 20 Dec 2026, designed 22 Dec 2026, NOT built)**
+
+*What it is.* Triple-tap the back of the iPhone. An iOS Shortcut asks what to log (to-do, reminder or spending), takes the text (and the amount for spending), adds the phone's date, time and country, and posts it to the Worker. The planner picks it up on its next sync and files it. Nothing here exists yet in the page or the Worker. This section is the build plan.
+
+*Why not write straight into the planner.* The page is the only thing that merges and encrypts state. The Worker only stores it. A Shortcut that wrote into the synced copy would overwrite edits from other devices. So the Shortcut drops items into an **inbox**, and the page empties the inbox into the planner.
+
+**Crucial things that must be true (checklist)**
+1. Cloud sync is on and working (a sync key exists). The inbox is tied to the sync key.
+2. The Worker has the new routes below, and `DB` is bound. The tables are created on first use, the same way the alert tables are.
+3. A **quick token** is made in the planner (Sync and calendar > Quick log) and pasted into the Shortcut. It is not the sync key: it can only add to the inbox and cannot read or change anything else. It can be revoked.
+4. The Shortcut is built exactly as in "The Shortcut" below, and the URL ends in `/drift/quick`.
+5. Back Tap is assigned to the Shortcut (Settings step below).
+6. The phone has internet when you tap (a Shortcut cannot queue offline).
+
+**Worker side (new file `worker/src/cal-quick.js`, name must contain `cal-`)**
+- Routes (all under `/drift/`, joined in `cal.js` ahead of `driftRoute`):
+  - `POST /drift/quick/token` (sync key): makes a random token (`QUICK-` plus 32 random characters), stores only its SHA-256 hash in `drift_quick_tokens (hash PRIMARY KEY, id, created_at, last_used)`, returns the token once. At most 3 live tokens per sync id.
+  - `DELETE /drift/quick/token` (sync key): removes all quick tokens for that sync id (revoke).
+  - `POST /drift/quick` (`Authorization: Bearer QUICK-...`): adds one item to `drift_inbox`. Replies `{ok:true}`. 401 for a bad token, 429 past 60 items per hour, 413 over 2 KB, 400 for a bad field.
+  - `GET /drift/quick/inbox` (sync key): returns the pending items, oldest first, at most 100.
+  - `POST /drift/quick/ack` (sync key, body `{ids:[...]}`): deletes those items. The page calls it only after the items are saved locally, so a crash loses nothing.
+- Table `drift_inbox (id TEXT, qid TEXT, at TEXT, payload TEXT, PRIMARY KEY (id, qid))`. `qid` is made by the Shortcut, so a retry cannot add the same item twice (`INSERT OR IGNORE`). Keep at most 500 pending items per sync id; older than 60 days are dropped.
+- Body of `POST /drift/quick` (JSON): `qid` (text, from the Shortcut), `kind` (`todo`, `reminder` or `spend`), `text` (up to 200 characters), `amount` (number, spend only), `date` (`yyyy-MM-dd`), `time` (`HH:mm`), `country` (ISO code or name, optional), `lat`, `lon` (optional, kept for later, never shown). The Worker checks every field, clips lengths, and stores the cleaned JSON. It also adds `cf.country` (the country of the phone's connection) as `ipCountry`, as a fallback.
+- Currency is not worked out on the Worker. The page already has `CUR_REGION` (currency to country codes). The page flips it to find the currency for the country.
+- Tests (extend `test/` with a `cal-quick.test.mjs` on the same SQLite stand-in): token made, hash stored not the token; wrong token 401; duplicate `qid` ignored; oversize 413; inbox needs the sync key; ack removes only the named items; revoke kills the token; the 61st item in an hour gets 429. The standalone build must include the new file (add it to `order` in `cal-build-standalone.mjs`, before `src/cal.js`).
+
+**Page side (in `cal.html`)**
+- Sync and calendar dialog gets a **Quick log** row (icon buttons only): make token (shows it once with a copy button), revoke. State of the token is not stored in the page, only shown at creation.
+- `pullInbox()` runs after each successful sync, when the page becomes visible, and from a manual refresh. It calls `GET /drift/quick/inbox`, saves each item into the planner with one `commit('Quick log')`, then `POST /drift/quick/ack` with the saved ids. Items carry `src:'quick'` and `qid` so a repeat is skipped.
+- Mapping:
+  - `todo` becomes a task, date and time from the phone, `scope:'cal'`, bell off.
+  - `reminder` becomes a task with the bell on (shows as Reminder), date and time from the phone (or the time the Shortcut asked for).
+  - `spend` becomes a spending entry in the money list: amount, label, date, currency. Currency order: the country sent by the Shortcut, else `ipCountry`, else the active wallet. Matching a country to a currency uses `CUR_REGION`; a country with no match uses the active wallet.
+  - A toast says how many were added ("2 added from your phone"). If the inbox call fails, nothing happens and the next sync tries again.
+- The planner scope rule still applies: quick items are calendar items (`scope:'cal'`) and never appear in the planner timeline.
+- Time zone: the phone sends its own local date and time, so no conversion is needed when the planner is opened on the same phone. On another time zone the existing entry time-zone handling applies.
+
+**The Shortcut (build in the Shortcuts app on the iPhone)**
+1. New Shortcut, name it `Log` (no spaces trouble).
+2. **Choose from Menu**, prompt `Log what?`, items `To-do`, `Reminder`, `Spending`.
+3. In each menu branch set a **Text** action to `todo`, `reminder` or `spend`, then **Set Variable** `kind`.
+4. **Ask for Input** (Text), prompt `What?` (dictation works via the keyboard microphone). Set Variable `text`.
+5. In the Spending branch only: **Ask for Input** (Number), prompt `Amount?`, set Variable `amount`. In the other branches set `amount` to 0.
+6. **Current Date**, then **Format Date** with Custom format `yyyy-MM-dd` into `date`, and again with `HH:mm` into `time`.
+7. **Get Current Location**, then **Get Details of Locations** for `Latitude`, `Longitude` and the country detail. On some iOS versions the country detail is the country name and on others the code. Send whichever you get as `country`: the page accepts both. (Check this once on the actual phone.)
+8. **Format Date** with Custom format `yyyyMMddHHmmssSSS` into `qid`.
+9. **Get Contents of URL**: URL `https://cal.jtradeats.workers.dev/drift/quick`, Method `POST`, Headers `Authorization` = `Bearer ` followed by the quick token and `Content-Type` = `application/json`, Request Body `JSON` with fields `qid`, `kind`, `text`, `amount` (Number), `date`, `time`, `country`, `lat`, `lon`.
+10. **Show Notification** `Logged`.
+- Shortcuts has no try and catch. If the phone is offline or the token is revoked, Get Contents of URL shows an error and nothing is saved. Say so in the notification text of step 10 only if you add an **If** on the result; the simple version just fails loudly.
+- The first run asks for permission to use location and to contact the Worker: choose Allow Always for the Worker address.
+
+**Assign Back Tap**
+- Settings > Accessibility > Touch > Back Tap > Triple Tap > scroll to the Shortcuts section and choose `Log`. (Double Tap can run a second Shortcut, for example one that logs spending only.)
+- Needs an iPhone 8 or newer on iOS 14 or later. A thick case can stop the taps registering. The screen can be locked or unlocked, but the Shortcut may ask you to unlock the phone before it can use location or run.
+
+**Widgets (the other half of the original ask)**
+- A web page cannot make a Home Screen widget. The practical widget is the **Shortcuts widget**: add the Shortcuts widget to the Home Screen or Lock Screen and pick `Log`. One tap runs the same Shortcut.
+- A widget that shows today's tasks would need either the Scriptable app plus a new read-only route (`GET /drift/quick/today`, quick token) or a native app. Not planned until the quick log works.
+
+**Build order and how to know each step works**
+1. Worker: `cal-quick.js`, routes, tests (all pass), rebuild `cal-standalone.js`, deploy. Check: `POST /drift/quick/token` with the sync key returns a token; a `POST /drift/quick` with it returns `{"ok":true}`; the same call with the same `qid` adds nothing new.
+2. Page: Quick log row, `pullInbox`, mapping. Check: the item from step 1 shows up in the calendar after the next sync, once, and is gone from the inbox.
+3. Shortcut: build it, run it by hand from the Shortcuts app with each of the three choices. Check: a to-do, a reminder and a spending entry arrive with the right date, time and currency.
+4. Back Tap: assign, then triple-tap with the phone unlocked, then locked. Check: both log an item.
+5. Revoke the token in the planner and run the Shortcut again. Check: it fails (401) and nothing is added.
+
+**Risks and limits**
+- The Shortcut holds the quick token as plain text. Anyone who can read the Shortcut can add items to the inbox (not read the planner). Revoke it if the phone is lost.
+- Country detection depends on the phone's location permission and the iOS version (see step 7). The fallback is the connection's country, which a VPN can change. The entry can always be fixed by hand.
+- Back Tap is not reliable with some cases or when the phone is in a pocket. The Shortcuts widget is the backup.
+- Nothing here is tested on a real phone yet. Every step above is a design.
 
 
 Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest builds on it. Order below is the suggested build order.

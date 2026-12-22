@@ -697,11 +697,11 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 
 /* ---------- art ---------- */
 .art{display:block;width:100%;height:auto;color:var(--t3)}
-.art .tw{animation:twinkle 3.6s ease-in-out infinite}
+.art .tw{animation:twinkle 3.6s steps(8,end) infinite}
 @keyframes twinkle{50%{opacity:.12}}
 .art .fly{animation:fly 6s ease-in-out infinite}
 @keyframes fly{50%{transform:translate(10px,-4px)}}
-.art .hk{animation:hike 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+.art .hk{animation:hike 2.6s steps(3,end) infinite;transform-box:fill-box;transform-origin:center bottom}
 @keyframes hike{50%{transform:translateY(-1.5px)}}
 .art .trail{filter:drop-shadow(0 0 3px var(--jade))}
 .herocard{position:relative;overflow:hidden;padding:0}
@@ -786,7 +786,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .mmore{border:none;background:none;font-size:var(--f2xs);color:var(--t2);padding:0 3px;text-align:left;font-weight:600}
 .mmore:hover{color:var(--jade-tx)}
 .dot.done{opacity:.35}
-.mnum.busy::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--coral);margin-left:3px}
 .ai .tl1 .amt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--t2);padding-left:8px}
 
 /* ---------- plan: day, week (days / hours) ---------- */
@@ -1037,6 +1036,8 @@ html.mobile .mcalg .d .mchip{padding:1px 3px;font-size:var(--f2xs)}
 html.mobile .tg{--hh:44px}
 html.mobile .tgb .tge .tm{display:none}
 @media (hover:none){.tge .tgrz::after{opacity:.6}}
+/* decorative art stands still while you touch, scroll or type, so taps are never competing with repaints */
+html.calm .art .tw,html.calm .art .fly,html.calm .art .hk{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.art .tw,.art .fly,.art .hk{animation:none}.leaf .shade{animation:none}}
 
 
@@ -1153,12 +1154,25 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .appv{border:.5px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--s2)}
 .appv .pvh{font-weight:600;font-size:var(--fsm)}
 .appv .pvb{color:var(--t2);font-size:var(--fsm);min-height:1.2em}
+.mchip:has(>.ck),.tge:has(>.ck){border-left:0}
+.mlunar.m1,.lun.m1{text-decoration:underline;text-decoration-color:#e5453b;text-decoration-thickness:1px;text-underline-offset:3px}
+.topbar{row-gap:2px}
+.topbar>.wordmark{grid-column:1/-1}
+.topbar>.wordmark{font-family:var(--sans);font-weight:400;font-size:var(--fxs);letter-spacing:.1em;color:var(--t3)}
+.topbar>.wordsub,html.mobile .topbar>.wordsub{margin:0;font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.3px;text-transform:none;line-height:1.2;color:var(--t)}
+html.mobile .topbar{row-gap:2px}
+html.mobile .topbar>.pillnav{margin-top:6px}
+html.mobile .modal-card.entry-sheet{padding:0}
+.entry-sheet>.ds-rows{padding:12px 16px 14px}
+.ds-started{display:block;font-style:italic;color:var(--t3);font-size:var(--fsm)}
+.ds-foot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-start;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:.5px solid var(--bd)}
 </style>
 </head>
 <body>
 <header class="topwrap">
   <div class="topbar">
-    <div><div class="wordmark">J.</div><div class="wordsub">planner</div></div>
+    <div class="wordmark">J.</div>
+    <div class="wordsub">planner</div>
     <nav class="pillnav" id="pillnav" role="tablist" aria-label="planner views"></nav>
     <div class="topbaracts">
       <div class="yearpill" role="group" aria-label="year"><button type="button" data-action="year-prev" aria-label="previous year" data-tt="previous year">‹</button><b id="yearLabel" class="num"></b><button type="button" data-action="year-next" aria-label="next year" data-tt="next year">›</button></div>
@@ -1441,7 +1455,7 @@ function fmtShortDate(s) {
 }
 function fmtDateRange(start, end) {
   const a = parseDate(start), b = parseDate(end);
-  if (start === end) return `${DOW_SHORT[a.getUTCDay()]} · ${MONTH_SHORT[a.getUTCMonth()]} ${a.getUTCDate()}`;
+  if (start === end) return `${DOW_3[a.getUTCDay()]} · ${MONTH_SHORT[a.getUTCMonth()]} ${a.getUTCDate()}`;
   if (a.getUTCFullYear() === b.getUTCFullYear()) {
     if (a.getUTCMonth() === b.getUTCMonth()) return `${MONTH_SHORT[a.getUTCMonth()]} ${a.getUTCDate()}–${b.getUTCDate()}`;
     return `${MONTH_SHORT[a.getUTCMonth()]} ${a.getUTCDate()} – ${MONTH_SHORT[b.getUTCMonth()]} ${b.getUTCDate()}`;
@@ -2097,9 +2111,10 @@ function contours(o) {
   return {svg:out, lines};
 }
 function starField(seed, n, x0, x1, y0, y1) {
-  const r = rng(seed); let s = '';
+  const r = rng(seed); let s = '', twinkling = 0;   // at most 4 stars twinkle per field: each frame repaints the whole masked scene
   for (let i = 0; i < n; i++) {
-    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), rad = 0.5 + r() * 1.1, tw = r() < .22;
+    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), rad = 0.5 + r() * 1.1, tw = r() < .22 && twinkling < 4;
+    if (tw) twinkling++;
     s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="var(--art-star)" opacity="${(0.3 + r() * .6).toFixed(2)}"${tw ? ` class="tw" style="animation-delay:${(r() * 4).toFixed(1)}s"` : ''}/>`;
   }
   return s;
@@ -2329,7 +2344,7 @@ function repeatLabel(e) {
   const unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
   const once = {daily:'every day', weekly:'every week', monthly:'every month', quarterly:'every quarter', biannual:'every 6 months', yearly:'every year'}[r.freq] || 'every year';
   const count = Math.round(Number(r.count) || 0);
-  return `Repeats ${r.interval > 1 ? every + unit + 's' : once}${r.until ? ' until ' + r.until : (count ? ' · ' + count + (count === 1 ? ' time' : ' times') : ' forever')}`;
+  return `Repeats ${r.interval > 1 ? every + unit + 's' : once}${r.until ? ' until ' + r.until : (count ? ' · ' + count + (count === 1 ? ' time' : ' times') : '')}`;
 }
 // The date of the nth occurrence of a series (used to turn "repeat N times" into an end date).
 function nthRepeatDate(start, freq, interval, count) {
@@ -2937,7 +2952,14 @@ const LOC_ZONES = [
   ['America/Los_Angeles', 'los angeles|san francisco|seattle|san diego|las vegas|vancouver|california', 'LAX SFO SEA SAN LAS YVR'],
   ['Pacific/Honolulu', 'honolulu|hawaii', 'HNL']
 ];
-function deviceZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+let devZoneMemo = '', devZoneAt = 0;
+function deviceZone() {   // Intl lookups are slow and this runs per event per render, so keep the answer for 30 s
+  const now = Date.now();
+  if (devZoneMemo && now - devZoneAt < 30000) return devZoneMemo;
+  try { devZoneMemo = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { devZoneMemo = ''; }
+  devZoneAt = now;
+  return devZoneMemo;
+}
 function validZone(z) {
   if (typeof z !== 'string' || !z || z.length > 60) return false;
   try { Intl.DateTimeFormat('en-US', {timeZone: z}); return true; } catch (e) { return false; }
@@ -3507,7 +3529,7 @@ function agendaItemHTML(o, opts) {
   else if (e.source === 'ics') meta.push('imported file (does not update)');
   const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
-    <i class="listbar" aria-hidden="true"></i>
+    ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
       <span class="tl1"><span>${esc(e.title)}</span>${amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
@@ -3534,7 +3556,7 @@ function dayEventRow(o) {
   const amt = amtText(e, true);
   const cls = ['ai', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + ' · ' + time)}"><div class="swp-in">
-    <i class="devbar" aria-hidden="true"></i>
+    ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
       <span class="tl1"><span>${esc(e.title)}</span>${amt ? `<span class="amt">${esc(amt)}</span>` : ''}</span>
@@ -3571,7 +3593,7 @@ function monthGridHTML(year, month, selected, byDate) {
     const cls = ['mday', dow === 0 || dow === 6 ? 'we' : '', selected === ds ? 'sel' : '', today === ds ? 'today' : ''].filter(Boolean).join(' ');
     const lun = lunarShort(ds);
     cells += `<div class="${cls}" data-day="${ds}" style="--n:${list.length}">
-      <div class="mday-top"><div class="mdl"><span class="mnum${list.length > 3 ? ' busy' : ''}">${d}</span>${lun ? `<span class="mlunar">${esc(lun)}</span>` : ''}</div><button type="button" class="madd" data-action="add-entry" data-date="${ds}" aria-label="Add on ${fmtLongDate(ds)}" data-tt="add on ${fmtShortDate(ds)}">+</button></div>
+      <div class="mday-top"><div class="mdl"><span class="mnum">${d}</span>${lun ? `<span class="mlunar${lunarParts(ds).day === 1 ? ' m1' : ''}">${esc(lun)}</span>` : ''}</div><button type="button" class="madd" data-action="add-entry" data-date="${ds}" aria-label="Add on ${fmtLongDate(ds)}" data-tt="add on ${fmtShortDate(ds)}">+</button></div>
       ${chips}${more}<div class="mdots">${list.slice(0, 5).map(o => `<span class="dot ${entryColourClass(o.entry)}${isOccDone(o) ? ' done' : ''}"></span>`).join('')}</div>
     </div>`;
   }
@@ -4227,7 +4249,7 @@ function timeGridHTML(dates) {
   for (let h = gs; h <= ge; h++) if (h > gs) times += `<span style="top:calc(${h - gs} * ${hh})">${pad2(h % 24)}:00</span>`;
   const head = dates.map(d => {
     const dow = weekdayOf(d), many = dates.length > 1, lun = lunarFull(d);
-    return `<div class="${d === today ? 'today' : ''}">${many ? `<button type="button" class="dn" data-action="plan-open-day" data-date="${d}" data-tt="open ${esc(fmtShortDate(d))} as a day">${Number(d.slice(8))}</button>` : `<span class="dn">${Number(d.slice(8))}</span>`}<span class="dw">${DOW_3[dow]}</span>${lun ? `<span class="lun">${esc(lun)}</span>` : ''}</div>`;
+    return `<div class="${d === today ? 'today' : ''}">${many ? `<button type="button" class="dn" data-action="plan-open-day" data-date="${d}" data-tt="open ${esc(fmtShortDate(d))} as a day">${Number(d.slice(8))}</button>` : `<span class="dn">${Number(d.slice(8))}</span>`}<span class="dw">${DOW_3[dow]}</span>${lun ? `<span class="lun${lunarParts(d).day === 1 ? ' m1' : ''}">${esc(lun)}</span>` : ''}</div>`;
   }).join('');
   const ad = dates.map(d => `<div data-date="${d}">${allday[d].map(o => chipHTML(o, d)).join('')}</div>`).join('');
   const cols = dates.map(d => {
@@ -5010,24 +5032,24 @@ function entrySourceNote(e) {
   if (e.source === 'ics') return 'Imported from a calendar file. It does not update or remove itself.';
   return '';
 }
-function entryWhenText(e, occDate) {
-  const day = occDate && occDate < e.start ? occDate : (occDate && occDate > e.end ? occDate : '');
-  const dates = e.start === e.end ? fmtLongDate(e.start) : `${fmtLongDate(e.start)} – ${fmtLongDate(e.end)}`;
-  if (!e.startTime) return `${dates} · all day${isRepeating(e) && day ? ` · this one is ${fmtLongDate(day)}` : ''}`;
-  const t = `${e.startTime}${e.endTime ? '–' + e.endTime : ''}`;
-  return `${dates} · ${t}${isRepeating(e) && day ? ` · this one is ${fmtLongDate(day)}` : ''}`;
+// The dates of the occurrence that was tapped (a repeating entry has its own start on each one).
+function entryShownDates(e, occDate) {
+  const start = isRepeating(e) && isDateStr(occDate) ? occDate : e.start;
+  return {start, end:addDays(start, daysBetween(e.start, e.end))};
 }
 function entryDetailsHtml(e, opts) {
   const occDate = opts && isDateStr(opts.occDate) ? opts.occDate : '';
   const done = completionApplicable(e) ? isOccDone({entry:e, date:occDate || e.start}) : null;
   const rows = [];
-  rows.push(['when', esc(entryWhenText(e, occDate))]);
+  const at = entryShownDates(e, occDate);
+  rows.push(['when', esc(at.start === at.end ? fmtLongDate(at.start) : `${fmtLongDate(at.start)} – ${fmtLongDate(at.end)}`)]);
+  rows.push(['time', e.startTime ? esc(`${e.startTime}${e.endTime ? '–' + e.endTime : ''}`) : 'all day']);
   if (e.startTime && e.tz && validZone(e.tz)) rows.push(['time zone', `${esc(zoneCity(e.tz))} · ${esc(zoneOffsetLabel(e.tz))}`]);
   rows.push(['type', `<span class="ds-cbar ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
   if (done !== null) rows.push(['status', esc(doneVerb(e, done))]);
   if (isMoneyType(e) && e.amount) rows.push(['amount', esc(money(e.amount, curOf(e)))]);
   if (e.location) rows.push(['where', esc(e.location)]);
-  if (isRepeating(e)) rows.push(['repeats', esc(repeatLabel(e) || 'repeats')]);
+  if (isRepeating(e)) rows.push(['repeats', `${esc(repeatLabel(e) || 'Repeats')}<span class="ds-started">Started ${esc(`${MONTH_NAMES[parseDate(e.start).getUTCMonth()]} ${parseDate(e.start).getUTCDate()}, ${e.start.slice(0, 4)}`)}</span>`]);
   if (e.remind) rows.push(['reminder', 'on']);
   const src = entrySourceNote(e);
   if (src) rows.push(['calendar', esc(src)]);
@@ -5039,7 +5061,7 @@ function openEntryDetails(id, opts) {
   const e = getEntry(id);
   if (!e) return;
   const o = opts || {};
-  const sub = `${TYPES[e.type] ? TYPES[e.type].label : 'Entry'} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}`;
+  const sub = `${TYPES[e.type] ? TYPES[e.type].label : 'Entry'} · ${esc(fmtDateRange(entryShownDates(e, o.occDate).start, entryShownDates(e, o.occDate).end))}${e.goalAction ? ' · ◆ goal action' : ''}`;
   openModal(modalShell({
     title: esc(e.title),
     subLine: sub,
@@ -5120,7 +5142,8 @@ function openEntryFormModal(id, defaults) {
     </div>
     ${editing ? '' : `<div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Add plan</button></div></div>`}
   </form>
-  ${editing ? `<div class="ds-confirm" hidden>
+  ${editing ? `<div class="ds-foot"><button type="button" class="btn btn-sm btn-danger" data-action="entry-del-ask">${icon('trash')} Delete</button></div>
+  <div class="ds-confirm" hidden>
     <div class="ds-confirm-card">
       <p><b>Delete “${esc(e.title)}”?</b><br><span class="small muted">${isSubEntry(e) ? 'It is hidden here only. The source calendar is not changed. Undo is available.' : 'Undo is available after you delete it.'}</span></p>
       <div class="button-row"><button type="button" class="btn btn-sm" data-action="entry-del-cancel">Keep it</button><button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}">${icon('trash')} Delete</button></div>
@@ -5132,7 +5155,6 @@ function openEntryFormModal(id, defaults) {
     cardClass: editing ? 'entry-sheet' : '',
     actions: editing ? `<div class="ds-acts">
       <button type="button" class="btn btn-sm btn-icon btn-primary" data-action="entry-save" aria-label="Save changes" data-tt="save">${icon('check')}</button>
-      <button type="button" class="btn btn-sm btn-icon btn-danger" data-action="entry-del-ask" aria-label="Delete entry" data-tt="delete">${icon('trash')}</button>
       <button type="button" class="modal-close" data-close aria-label="Close without saving" title="Close">×</button>
     </div>` : undefined
   }));
@@ -8282,6 +8304,7 @@ function bindGlobalEvents() {
     // Enter / Space on the hero card opens the goal view (it is a div with role=button)
   });
   initSwipe();
+  initCalm();
   initPageTurn();
   initColourPickers();
   document.addEventListener('click', ev => { gridSlotClick(ev); });
@@ -8429,6 +8452,12 @@ function swEnd(ev, cancel) {
     swOpen = {row:st.row, side, off:0, lays:st.lays};
     swClose();
   }
+}
+function initCalm() {
+  const root = document.documentElement;
+  let t = 0;
+  const calm = () => { root.classList.add('calm'); clearTimeout(t); t = setTimeout(() => root.classList.remove('calm'), 1100); };
+  ['pointerdown', 'touchstart', 'touchmove', 'scroll', 'wheel', 'keydown'].forEach(ev => window.addEventListener(ev, calm, {passive:true, capture:true}));
 }
 function initSwipe() {
   document.addEventListener('pointerdown', ev => {
