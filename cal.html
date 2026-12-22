@@ -1165,7 +1165,7 @@ html.mobile .topbar>.pillnav{margin-top:6px}
 html.mobile .modal-card.entry-sheet{padding:0}
 .entry-sheet>.ds-rows{padding:12px 16px 14px}
 .ds-started{display:block;font-style:italic;color:var(--t3);font-size:var(--fsm)}
-.ds-foot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-start;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:.5px solid var(--bd)}
+.ds-foot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-start;padding:10px 16px;background:var(--surface);border-top:.5px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -5046,7 +5046,7 @@ function entryDetailsHtml(e, opts) {
   rows.push(['time', e.startTime ? esc(`${e.startTime}${e.endTime ? '–' + e.endTime : ''}`) : 'all day']);
   if (e.startTime && e.tz && validZone(e.tz)) rows.push(['time zone', `${esc(zoneCity(e.tz))} · ${esc(zoneOffsetLabel(e.tz))}`]);
   rows.push(['type', `<span class="ds-cbar ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
-  if (done !== null) rows.push(['status', esc(doneVerb(e, done))]);
+  if (done !== null) rows.push(['status', esc(doneVerb(e, !done))]);   // doneVerb names the next action, so flip it to name the current state
   if (isMoneyType(e) && e.amount) rows.push(['amount', esc(money(e.amount, curOf(e)))]);
   if (e.location) rows.push(['where', esc(e.location)]);
   if (isRepeating(e)) rows.push(['repeats', `${esc(repeatLabel(e) || 'Repeats')}<span class="ds-started">Started ${esc(`${MONTH_NAMES[parseDate(e.start).getUTCMonth()]} ${parseDate(e.start).getUTCDate()}, ${e.start.slice(0, 4)}`)}</span>`]);
@@ -5142,7 +5142,7 @@ function openEntryFormModal(id, defaults) {
     </div>
     ${editing ? '' : `<div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Add plan</button></div></div>`}
   </form>
-  ${editing ? `<div class="ds-foot"><button type="button" class="btn btn-sm btn-danger" data-action="entry-del-ask">${icon('trash')} Delete</button></div>
+  ${editing ? `<div class="ds-foot"><button type="button" class="btn btn-sm btn-icon btn-danger" data-action="entry-del-ask" aria-label="Delete entry" data-tt="delete">${icon('trash')}</button></div>
   <div class="ds-confirm" hidden>
     <div class="ds-confirm-card">
       <p><b>Delete “${esc(e.title)}”?</b><br><span class="small muted">${isSubEntry(e) ? 'It is hidden here only. The source calendar is not changed. Undo is available.' : 'Undo is available after you delete it.'}</span></p>

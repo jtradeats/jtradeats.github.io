@@ -153,6 +153,8 @@ No Worker files changed in this round (`cal.js`, `drift.js`, `cal-standalone.js`
 - Delete moved from the edit header to a fixed footer, bottom left, with the same confirmation. Fixed the mobile padding rule that inset the entry sheet's header.
 - Header: **J.** on its own row (small, light, muted sans, as on news.html), then **planner** (lowercase, 22px bold serif) with the buttons, then the view tabs.
 - Removed the coral dot beside a date number (it marked a day with more than three entries).
+- Fixed: entry details showed an unticked item as paid, received or done. It now shows unpaid, not received or not done until ticked.
+- The delete footer is icon only, with no extra space beneath it.
 
 ### Round 18: speed across the whole page (22 Dec 2026; patch was written as round 16)
 - **Cause 1, script.** `deviceZone()` asked the browser for the time zone (`Intl.DateTimeFormat().resolvedOptions()`) every time it was called, and it is called for every event on every redraw. It is the single biggest cost on every tab once a large calendar feed is loaded (the Worker's 12 MB limit lets a Gmail feed of about 2,300 events in). It is now cached for 30 s.
