@@ -1166,6 +1166,49 @@ html.mobile .modal-card.entry-sheet{padding:0}
 .entry-sheet>.ds-rows{padding:12px 16px 14px}
 .ds-started{display:block;font-style:italic;color:var(--t3);font-size:var(--fsm)}
 .ds-foot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-start;padding:10px 16px;background:var(--surface);border-top:.5px solid var(--bd)}
+/* round 17 */
+html.mobile .mday{min-height:70px;padding:6px 2px 10px;justify-content:center}
+.ch .hacts{display:flex;gap:var(--btn-gap);margin-left:auto}
+.ghd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ghd .hacts{display:flex;gap:var(--btn-gap)}
+.journal-one .jinput{min-height:84px;height:84px;resize:none;overflow:hidden}
+.pbrow2{flex:1 0 100%;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.seg2 .pbtn.on,.seg2.gl .pbtn.on{color:#3a0712}
+.seg2 .pbtn.on{background:#fc6c85;border-color:#fc6c85}
+.seg2.gl>.glider.pb{background:#fc6c85;border-color:#fc6c85}
+.seg2.gl .pbtn.on{background:transparent;border-color:transparent}
+.morewrap{position:relative;display:flex}
+#moreBtn{font-size:20px;line-height:1}
+.moremenu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:180px;padding:4px;display:flex;flex-direction:column;background:var(--surface);border:.5px solid var(--bdm);border-radius:var(--rad);box-shadow:0 10px 28px -10px rgba(0,0,0,.5)}
+.moremenu[hidden]{display:none}
+.moremenu button{display:flex;align-items:center;gap:10px;padding:10px;border:none;background:none;color:var(--t);font:inherit;font-size:var(--fsm);text-align:left;white-space:nowrap;border-radius:calc(var(--rad) - 2px);cursor:pointer}
+.moremenu button:hover{background:var(--s3)}
+.moremenu button:disabled{opacity:.4}
+.moremenu svg{width:16px;height:16px;flex:none}
+.prow{display:flex;align-items:center;gap:6px}
+.prow .input{flex:1;min-width:0}
+.pgrip{border:none;background:none;color:var(--t3);padding:6px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.prow.lift{opacity:.7}.prow.lift .pgrip{cursor:grabbing}
+.wallets .wallet{position:relative;z-index:1}
+.wallets.gl .wallet.on{background:transparent;border-color:transparent}
+.wallets.gl>.glider.pb{background:var(--jade-hl);border-color:var(--jade);border-radius:var(--rad)}
+/* round 18 */
+.moremenu{min-width:0;flex-direction:row;gap:2px}
+.hcards{align-items:stretch}
+.hcards>.hcard{margin:0;height:100%;box-sizing:border-box}
+.yearheat{overflow:visible}
+.yh{grid-template-columns:30px repeat(31,minmax(0,1fr));min-width:0;width:100%}
+html.mobile .yh{gap:1px}
+.yh i{width:100%;background:linear-gradient(to top,var(--jade) calc(var(--v) * 1%),var(--s3) calc(var(--v) * 1%))}
+.yh i.x{background:none}
+.aitime{flex:none;margin-left:auto;min-width:3.2em;text-align:right;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mchip .cm .tx{flex:1;min-width:0}
+.mchip .tm{margin-left:auto;text-align:right}
+.whenseg{flex-wrap:wrap}
+.routines>.card{margin:0}
+.yform{display:flex;gap:6px;padding:8px 12px}
+.yform .input{flex:1;min-width:0}
+.rcard .ritem .miniact{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1176,10 +1219,16 @@ html.mobile .modal-card.entry-sheet{padding:0}
     <nav class="pillnav" id="pillnav" role="tablist" aria-label="planner views"></nav>
     <div class="topbaracts">
       <div class="yearpill" role="group" aria-label="year"><button type="button" data-action="year-prev" aria-label="previous year" data-tt="previous year">‹</button><b id="yearLabel" class="num"></b><button type="button" data-action="year-next" aria-label="next year" data-tt="next year">›</button></div>
+      <div class="morewrap">
+        <button class="topicon" type="button" id="moreBtn" data-action="more-toggle" aria-label="more" aria-haspopup="menu" aria-expanded="false" data-tt="more">⋯</button>
+        <div class="moremenu" id="moreMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="undoBtn" data-action="undo"></button>
+          <button type="button" role="menuitem" id="swipeBtn" data-action="swipe-settings" aria-label="swipe actions" title="swipe actions"></button>
+          <button type="button" role="menuitem" id="backupBtn" data-action="backup" aria-label="import and export" title="import / export"></button>
+        </div>
+      </div>
       <button class="topicon themetoggle" type="button" id="themeToggle" data-action="theme-toggle" aria-label="switch theme" data-tt="switch theme"></button>
-      <button class="topicon" type="button" id="undoBtn" data-action="undo" aria-label="undo" data-tt="undo"></button>
       <button class="topicon sync-btn" type="button" id="syncBtn" data-action="sync" data-state="idle" aria-label="sync and calendar" data-tt="sync and calendar"></button>
-      <button class="topicon" type="button" id="backupBtn" data-action="backup" aria-label="backup, restore and calendar file" data-tt="backup, restore and calendar file"></button>
       <button class="topicon" type="button" id="layoutBtn" data-action="layout-toggle" aria-label="switch layout" data-tt="switch layout"></button>
     </div>
   </div>
@@ -1704,7 +1753,7 @@ function defaultPlan(year) {
 }
 function newState(year) {
   const y = year || DEFAULT_YEAR;
-  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
+  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, yearly:[], txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
 }
 function ensureYear(year) {
   const key = String(year);
@@ -1928,7 +1977,7 @@ function updateStorageWarning(failed) {
   if (!wrap) return;
   const bytes = storageBytes();
   const ratio = bytes / QUOTA_GUIDE;
-  const foot = $('#footStorage'); if (foot) { const nSub = subCache.mode === 'idb' ? state.entries.filter(isSubEntry).length : 0; foot.textContent = `local copy ${Math.max(1, Math.round(bytes / 1024))} KB` + (nSub ? ` · ${nSub} calendar events cached` : ''); }
+  const foot = $('#footStorage'); if (foot) { const nSub = subCache.mode === 'idb' ? state.entries.filter(isSubEntry).length : 0; foot.textContent = ''; void `local copy ${Math.max(1, Math.round(bytes / 1024))} KB` + (nSub ? ` · ${nSub} calendar events cached` : ''); }
   if (failed || ratio >= 0.8) {
     const pct = Math.round(Math.min(ratio, 9.99) * 100);
     wrap.hidden = false;
@@ -1955,7 +2004,6 @@ function updateUndoButton() {
   if (!btn) return;
   const top = undoStack[undoStack.length - 1];
   btn.disabled = !top;
-  btn.setAttribute('data-tt', top ? `undo: ${top.label.toLowerCase()}` : 'nothing to undo');
   btn.setAttribute('aria-label', top ? `Undo: ${top.label}` : 'Nothing to undo');
 }
 function commit(label, mutateFn, opts) {
@@ -2005,6 +2053,8 @@ function undo() {
 
 /* ---------- Toasts ---------- */
 function toast(message, opts) {
+  // plain "added / saved" confirmations are left out: the screen already shows the change
+  if (!(arguments[1] && (arguments[1].error || arguments[1].actionLabel)) && /^[^.]{0,40}\b(added|saved)( for \w+ \d+)?\.( Tick it off on any day\.)?$/.test(message)) return;
   const wrap = $('#toasts');
   if (!wrap) return;
   const o = opts || {};
@@ -2538,7 +2588,7 @@ function buildGoalSummary(year, p) {
 }
 function statusBadge(status) {
   switch (status) {
-    case 'no-time': return {cls:'badge-warn', text:'No goal time set aside'};
+    case 'no-time': return {cls:'', text:''};
     case 'awaiting': return {cls:'', text:'Waiting for a result'};
     case 'above': return {cls:'badge-result', text:'Above target'};
     case 'on': return {cls:'badge-goal', text:'On target'};
@@ -2726,7 +2776,7 @@ function normalizeState(raw) {
   const rawCur = /^[A-Z]{3}$/.test(String(raw.currency || '')) ? raw.currency : '';
   const baseCur = rawCur && !(rawCur === 'USD' && raw.currencyPinned === undefined) ? rawCur : detectCurrency();
   // Every currency the person has added or used stays a wallet, including the built-in five (MYR, AUD, USD, SGD, JPY).
-  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))).slice(0, 24)};
+  const out = {version:VERSION, year, entries:[], results:{}, expenses:[], years:{}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, yearly:[], txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:baseCur, currencyPinned:raw.currencyPinned === true, currencies:Array.from(new Set((Array.isArray(raw.currencies) ? raw.currencies : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))).slice(0, 24)};
   const usedIds = new Set();
   raw.entries.forEach(r => {
     const e = normalizeEntry(r, baseCur);
@@ -2761,6 +2811,8 @@ function normalizeState(raw) {
   out.routineLog = normalizeRoutineLog(raw.routineLog);
   out.txns = normalizeTxns(raw.txns, baseCur);
   out.grocery = normalizeGrocery(raw.grocery);
+  out.yearly = (Array.isArray(raw.yearly) ? raw.yearly : []).slice(0, 500).filter(x => x && typeof x.text === 'string' && x.text.trim())
+    .map(x => ({id:String(x.id || uid('y')).slice(0, 90), year:Number(x.year) || out.year, text:x.text.trim().slice(0, 120), done:!!x.done}));
   out.hidden = normalizeHidden(raw.hidden);
   out.alertPrefs = normalizeAlertPrefs(raw.alertPrefs);
   out.budgets = normalizeBudgets(raw.budgets, baseCur);
@@ -3230,9 +3282,8 @@ function renderPbar() {
   const now = new Date();
   const isThisMonth = year === now.getFullYear() && m === now.getMonth();
   const nav = (prev, next, label, aria) => `<div class="pbnav"><button type="button" class="pbarrow" data-action="${prev}" aria-label="previous ${aria}" data-tt="previous ${aria}">‹</button><span class="pblabel">${label}</span><button type="button" class="pbarrow" data-action="${next}" aria-label="next ${aria}" data-tt="next ${aria}">›</button></div>`;
-  const seg = (items, cur, act, key, label) => `<div class="seg" role="group" aria-label="${label}">${items.map(i => `<button type="button" class="pbtn${cur === i[0] ? ' on' : ''}" data-action="${act}" data-${key}="${i[0]}">${i[1]}</button>`).join('')}</div>`;
+  const seg = (items, cur, act, key, label, extra) => `<div class="seg${extra ? ' ' + extra : ''}" role="group" aria-label="${label}">${items.map(i => `<button type="button" class="pbtn${cur === i[0] ? ' on' : ''}" data-action="${act}" data-${key}="${i[0]}">${i[1]}</button>`).join('')}</div>`;
   const subWarn = subsNotUpdating() ? `<button type="button" class="topicon pbgear warn" data-action="sync" aria-label="a subscribed calendar is not updating" data-tt="a subscribed calendar is not updating">${icon('cloudoff')}</button>` : '';
-  const swipeBtn = subWarn + `<button type="button" class="topicon pbgear" data-action="swipe-settings" aria-label="swipe actions" data-tt="swipe actions">${icon('sliders')}</button>`;
   let h = '';
   if (ui.view === 'planner') {
     h = seg([['timeline', 'timeline'], ['grid', 'grid']], ui.yearMode === 'grid' ? 'grid' : 'timeline', 'year-mode', 'mode', 'year layout')
@@ -3244,12 +3295,13 @@ function renderPbar() {
     const pl = planState();
     h = nav('plan-prev', 'plan-next', planLabel(), pl.mode)
       + (pl.date !== todayStr() ? `<button type="button" class="pbtoday" data-action="plan-today">today</button>` : '')
-      + `<span class="pbsep">|</span>` + seg([['day', 'day'], ['week', 'week'], ['month', 'month']], pl.mode, 'plan-mode', 'mode', 'calendar range')
-      + (pl.mode === 'day' ? seg([['list', 'list'], ['hours', 'hours']], pl.dayStyle === 'hours' ? 'hours' : 'list', 'plan-day-style', 'style', 'day layout') : '')
-      + (pl.mode === 'week' ? seg([['hours', 'hours'], ['days', 'days']], pl.style, 'plan-style', 'style', 'week layout') : '')
-      + swipeBtn;
+      + subWarn + `<div class="pbrow2">` + seg([['day', 'day'], ['week', 'week'], ['month', 'month']], pl.mode, 'plan-mode', 'mode', 'calendar range')
+      + (pl.mode !== 'month' ? '<span class="pbsep">|</span>' : '')
+      + (pl.mode === 'day' ? seg([['list', 'list'], ['hours', 'hours']], pl.dayStyle === 'hours' ? 'hours' : 'list', 'plan-day-style', 'style', 'day layout', 'seg2') : '')
+      + (pl.mode === 'week' ? seg([['hours', 'hours'], ['days', 'days']], pl.style, 'plan-style', 'style', 'week layout', 'seg2') : '')
+      + `</div>`;
   } else if (ui.view === 'todo') {
-    h = swipeBtn;
+    h = subWarn;
   }
   bar.innerHTML = h;
   bar.hidden = !h;
@@ -3468,7 +3520,7 @@ function goalSectionHTML() {
   return `
   <section class="card ghead gap">
     <div>
-      <div class="plbl">goal</div>
+      <div class="ghd"><div class="plbl">goal</div><div class="hacts">${iconBtn('edit-goal', 'pencil', 'edit goal', '', 'btn-primary')}${iconBtn('suggest-targets', 'sparkle', 'suggest targets')}</div></div>
       <h2 style="margin:4px 0 2px">${esc(p.goal.name)}</h2>
       <div class="small muted">${usd(p.goal.target)}${total ? '' : ' / month'} · from ${usd(p.goal.start)}</div>
       <div class="sgrid">
@@ -3477,7 +3529,6 @@ function goalSectionHTML() {
         <div class="scard"><span>${total ? 'target' : 'dec'}</span><b>${usd(total ? p.goal.target : monthTarget(p, 11))}</b></div>
       </div>
       ${total && hl.totals.targetBelowStart ? `<div class="info-box warn gap"><span class="sym">!</span><span>Target is below the start.</span></div>` : ''}
-      <div class="button-row gap">${iconBtn('edit-goal', 'pencil', 'edit goal', '', 'btn-primary')}${iconBtn('suggest-targets', 'sparkle', 'suggest targets')}</div>
     </div>
     <div>
       ${goalChartSVG(p, year)}
@@ -3512,21 +3563,11 @@ function agendaItemHTML(o, opts) {
   const e = o.entry;
   const done = isOccDone(o);
   const completable = completionApplicable(e);
-  const showRange = o.date !== o.end;
-  const time = e.startTime ? (e.endTime && !showRange ? `${e.startTime}–${e.endTime}` : e.startTime) : '';
+  const time = e.startTime || '';
   const meta = [];
   if (op.showDate) meta.push(op.dateLabel || fmtShortDate(o.date));
-  if (showRange) meta.push(fmtDateRange(o.date, o.end));
-  if (time) meta.push(time);
-  if (e._zone && time) meta.push(`set in ${zoneCity(e._zone)}`);
-  if (isRepeating(e)) {
-    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
-    const count = Math.round(Number(r.count) || 0);
-    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq === 'daily' ? 'daily' : r.freq === 'biannual' ? 'every 6 months' : r.freq) + (r.until ? ` until ${fmtShortDate(r.until).toLowerCase()}` : (count ? ` · ${count} times` : '')));
-  }
+  if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
   if (e.location) meta.push(e.location);
-  if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
-  else if (e.source === 'ics') meta.push('imported file (does not update)');
   const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
@@ -3535,27 +3576,22 @@ function agendaItemHTML(o, opts) {
       <span class="tl1"><span>${esc(e.title)}</span>${amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
-    ${op.compact ? '' : `<span class="acts">
+    ${op.compact ? (time ? `<span class="aitime">${esc(time)}</span>` : '') : `<span class="acts">
       <button type="button" class="miniact bell${e.remind ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!e.remind}" aria-label="${e.remind ? 'Turn off reminder' : 'Remind me'}" data-tt="${e.remind ? `reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}` : 'remind me'}">${icon('bell')}</button>
       <button type="button" class="miniact${e.goalAction ? ' on' : ''}" data-action="toggle-goal" data-id="${esc(e.id)}" aria-pressed="${!!e.goalAction}" aria-label="${e.goalAction ? 'Remove goal action mark' : 'Mark as goal action'}" data-tt="${e.goalAction ? 'goal action · click to unmark' : 'mark as goal action'}">◆</button>
-    </span>`}
+    </span><span class="aitime">${esc(time)}</span>`}
   </div></div>`;
 }
 // Day view, list style (Apple Calendar): each entry of the day with its time on the right; all-day first, then by start time.
 function dayEventRow(o) {
   const e = o.entry, done = isOccDone(o), comp = completionApplicable(e);
-  const time = e.startTime ? (e.endTime && o.date === o.end ? `${e.startTime}–${e.endTime}` : e.startTime) : 'all-day';
+  const time = e.startTime || '';
   const meta = [];
   if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
-  if (isRepeating(e)) {
-    const r = recOf(e), unit = {daily:'day', weekly:'week', monthly:'month', quarterly:'quarter', biannual:'half-year', yearly:'year'}[r.freq] || 'year';
-    meta.push('↻ ' + (r.interval > 1 ? `every ${r.interval} ${unit}s` : r.freq === 'daily' ? 'daily' : r.freq === 'biannual' ? 'every 6 months' : r.freq));
-  }
   if (e.location) meta.push(e.location);
-  if (e.source === 'ics-sub') { const sc = (state.subscriptions || []).find(x => x.id === e.subId); meta.push(sc ? sc.name : 'subscribed'); }
   const amt = amtText(e, true);
   const cls = ['ai', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
-  return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + ' · ' + time)}"><div class="swp-in">
+  return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + (time ? ' · ' + time : ''))}"><div class="swp-in">
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
@@ -3647,20 +3683,19 @@ function monthSectionHTML() {
   const sb = statusBadge(sm.status);
   return `
   <div class="book gap" id="mbook"><section class="card" id="monthpanel">
-    <div class="ch"><div class="pbnav"><button type="button" class="pbarrow" data-action="month-prev" aria-label="previous month">‹</button><span class="pblabel">${MONTH_NAMES[month]} ${year}</span><button type="button" class="pbarrow" data-action="month-next" aria-label="next month">›</button></div><span class="badge ${sb.cls}">${sb.text.toLowerCase()}</span></div>
+    <div class="ch"><div class="pbnav"><button type="button" class="pbarrow" data-action="month-prev" aria-label="previous month">‹</button><span class="pblabel">${MONTH_NAMES[month]} ${year}</span><button type="button" class="pbarrow" data-action="month-next" aria-label="next month">›</button></div>${sb.text ? `<span class="badge ${sb.cls}">${sb.text.toLowerCase()}</span>` : ''}<div class="hacts"><button type="button" class="btn btn-sm${r ? '' : ' btn-primary'}" data-action="log-result" data-ym="${ym}">${r ? 'correct' : 'log'}</button>${iconBtn('edit-month-plan', 'pencil', 'priority and checkpoints', `data-month="${month}"`)}${iconBtn('add-goal-action', 'plus', 'add goal action', `data-month="${month}"`)}${iconBtn('open-planning', 'sparkle', 'plan with ai', `data-month="${month}"`)}</div></div>
     <div class="cb">
       <button type="button" class="mtheme${theme ? '' : ' unset'}" data-action="edit-theme" data-month="${month}" data-tt="theme">${theme ? esc(theme) : 'theme'} ${icon('pencil')}</button>
       <div class="kv"><div><span>target</span><b>${usd(cmp.targetValue)}</b></div><div><span>actual</span><b class="g">${hasActual ? usd(cmp.actualValue) : '—'}</b></div><div><span>actions</span><b class="j">${sm.done}/${sm.planned}</b></div></div>
       <div class="ptrack"><div class="pfill gold${pulse ? ' anim' : ''}" style="--pct:${pctW.toFixed(1)}%"></div></div>
       ${status ? `<div class="status ${stCls}">${status}</div>` : ''}
       ${next ? `<div class="alist" style="margin-top:8px">${agendaItemHTML(next, {showDate:true})}</div>` : ''}
-      <div class="button-row gap"><button type="button" class="btn btn-sm${r ? '' : ' btn-primary'}" data-action="log-result" data-ym="${ym}">${r ? 'correct' : 'log'}</button>${iconBtn('edit-month-plan', 'pencil', 'priority and checkpoints', `data-month="${month}"`)}${iconBtn('add-goal-action', 'plus', 'add goal action', `data-month="${month}"`)}${iconBtn('open-planning', 'sparkle', 'plan with ai', `data-month="${month}"`)}</div>
     </div>
   </section></div>
   <section class="card journal-one gap" aria-label="Journal for ${MONTH_NAMES[month]} ${year}">
     <div class="plbl">journal</div>
     <label class="sr-only" for="journalInput">Journal for ${MONTH_NAMES[month]} ${year}</label>
-    <textarea id="journalInput" class="jinput" data-journal="${ym}" spellcheck="true">${esc(journal)}</textarea>
+    <textarea id="journalInput" class="jinput" rows="3" data-journal="${ym}" spellcheck="true">${esc(journal)}</textarea>
     <div class="jfoot"><span id="journalSaved"></span><span class="jwords">${journal.trim() ? journal.trim().split(/\s+/).length + ' words' : ''}</span></div>
   </section>`;
 }
@@ -3668,6 +3703,7 @@ function renderPlanner() {
   const root = $('#view-planner');
   if (!root) return;
   root.innerHTML = yearSectionHTML() + monthSectionHTML() + goalSectionHTML();
+  requestAnimationFrame(growJournal);
 }
 
 function openThemeModal(month) {
@@ -3882,24 +3918,34 @@ function renderVision() {
 }
 
 /* ---------- glider (the sliding pill, from news.html) ---------- */
+const glideMem = new Map();   // last highlight position per group, so a rebuilt group still slides
 function glide(gr) {
   if (!gr || !gr.isConnected) return;
   gr.classList.add('gl');
   let g = null;
   for (const ch of gr.children) if (ch.classList && ch.classList.contains('glider')) { g = ch; break; }
-  if (!g) { g = document.createElement('span'); g.className = 'glider snap'; g.setAttribute('aria-hidden', 'true'); gr.insertBefore(g, gr.firstChild); }
+  const key = gr.getAttribute('aria-label') || gr.className;
+  if (!g) {
+    g = document.createElement('span'); g.className = 'glider snap'; g.setAttribute('aria-hidden', 'true'); gr.insertBefore(g, gr.firstChild);
+    const last = glideMem.get(key);
+    if (last && gr.offsetWidth) {
+      g.className = 'glider snap ' + (gr.classList.contains('pillnav') ? 'pn' : 'pb');
+      g.style.cssText = last; void g.offsetWidth;
+    }
+  }
   const b = [...gr.children].find(x => x !== g && x.classList && x.classList.contains('on'));
   if (!b || !b.offsetWidth) { g.style.opacity = '0'; return; }
   const cls = 'glider' + (gr.classList.contains('pillnav') ? ' pn' : ' pb');
   const firstTime = g.style.opacity !== '1';
   g.className = cls + (firstTime ? ' snap' : '');
   g.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`; g.style.width = b.offsetWidth + 'px'; g.style.height = b.offsetHeight + 'px'; g.style.opacity = '1';
+  glideMem.set(key, g.style.cssText);
   if (firstTime) requestAnimationFrame(() => requestAnimationFrame(() => { if (g.parentNode === gr) g.classList.remove('snap'); }));
   if (gr.classList.contains('pillnav') && gr.scrollWidth > gr.clientWidth + 2) {
     try { gr.scrollTo({left:Math.max(0, b.offsetLeft - (gr.clientWidth - b.offsetWidth) / 2), behavior:firstTime ? 'auto' : 'smooth'}); } catch (e) {}
   }
 }
-function glideAll() { $$('.pillnav,.seg').forEach(glide); }
+function glideAll() { $$('.pillnav,.seg,.wallets').forEach(glide); }
 /* ---------- Habits, routines and money: data shape and maths ----------
    habits    [{id, name, color, freq:'daily'|'weekly', target, note, archived}]
    habitLog  {habitId: {'YYYY-MM-DD': 1}}
@@ -4259,7 +4305,7 @@ function timeGridHTML(dates) {
       const dur = it.e - it.s, short = dur <= 40;
       const top = (it.s - gs * 60) / 60, ht = Math.max(dur, 20) / 60;
       const tm = `${e.startTime}${e.endTime ? '–' + e.endTime : ''}${amtText(e) ? ' · ' + amtText(e) : ''}`;
-      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span><span class="tm">${esc(tm)}</span></button><span class="tgrz" aria-hidden="true"></span></div>`;
+      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span>${amtText(e) ? `<span class="tm">${esc(amtText(e))}</span>` : ''}</button><span class="tgrz" aria-hidden="true"></span></div>`;
     }).join('');
     const nowLine = d === today && nowMin >= gs * 60 && nowMin <= ge * 60 ? `<div class="tgnow" style="top:calc(${((nowMin - gs * 60) / 60).toFixed(4)} * ${hh})"></div>` : '';
     return `<div class="tgcol${dow === 0 || dow === 6 ? ' we' : ''}${d === today ? ' today' : ''}" data-date="${d}" data-gs="${gs}">${blocks}${nowLine}</div>`;
@@ -4317,7 +4363,7 @@ function renderPlan() {
     // Day view opens on the schedule list (Apple Calendar style); the hours grid is one tap away.
     const scheduleCard = pl.dayStyle === 'hours'
       ? `<section class="card tgcard">${timeGridHTML(dates)}</section>`
-      : `<section class="card daylist"><div class="ch"><span class="plbl">schedule</span><span class="stamp">${list.length ? plural(list.length, 'event') : ''}</span>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}"`)}</div><div class="cb tight"><div class="alist">${list.length ? list.map(o => dayEventRow(o)).join('') : '<div class="small faint" style="padding:10px 2px">nothing planned for this day</div>'}</div></div></section>`;
+      : `<section class="card daylist"><div class="ch"><span class="plbl">schedule</span>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}"`)}</div><div class="cb tight"><div class="alist">${list.length ? list.map(o => dayEventRow(o)).join('') : ''}</div></div></section>`;
     html = `<section class="card dayhero">
       ${dayArc(frac, `${fmtLongDate(ds)}: the sun shows how far through the day it is`)}
       <div class="daystat"><span><b>${doneT}/${tasks.length}</b> tasks</span><span><b>${doneH}/${hs.length}</b> habits</span></div>
@@ -4325,7 +4371,7 @@ function renderPlan() {
     <div class="daygrid">
       ${scheduleCard}
       <div class="col">
-        ${prioCardHTML(ds, pr)}</section>
+        ${prioCardHTML(ds, pr)}
         <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}" data-type="task"`)}</div><div class="cb tight"><div class="alist">${tasks.length ? tasks.map(o => agendaItemHTML(o)).join('') : ''}</div></div></section>
       </div>
       <div class="col">
@@ -4456,6 +4502,7 @@ function extraAction(action, el, ev) {
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderAll(); return true; }
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
+    case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); else renderPlan(); return true; }
     case 'prio-add': ui.prioAdd = el.dataset.date; renderPlan(); { const inp = $('[data-prio-new]'); if (inp) inp.focus(); } return true;
     case 'currency-pick': openCurrencyModal(); return true;
     case 'currency-use': {
@@ -4664,9 +4711,7 @@ function renderHabits() {
   const sprouts = hs.map(h => ({p:habitProgress(h, today), c:cssVar(h.color)}));
   const hero = `<section class="card hhero">${sproutScene(sprouts)}<div class="hrow"><div class="htext"><span class="eyebrow">habits</span><div class="display">${MONTH_NAMES[m]}</div></div><div class="hstat"><b>${Math.round(wp * 100)}%</b><span class="small muted">of this week</span></div></div></section>`;
   if (!hs.length) {
-    root.innerHTML = hero + `<section class="card"><div class="emptyart"><b>no habits yet</b>
-      <div class="chipseg" style="justify-content:center;margin-top:8px">${HABIT_IDEAS.map((t, i) => `<button type="button" class="lg" data-action="habit-idea" data-i="${i}">${esc(t)}</button>`).join('')}</div>
-      <div style="margin-top:8px">${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div></div></section>` + routinesHTML(today);
+    root.innerHTML = hero + `<section class="card"><div class="ch"><span class="plbl">habits</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div></section>` + routinesHTML(today);
     return;
   }
   const firstDow = weekdayOf(dateOf(year, m, 1)), nH = hs.length;
@@ -4679,7 +4724,7 @@ function renderHabits() {
     return `<div class="hcol${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" title="${esc(tip)}">${done.map(h => `<i class="${colourClass(h.color, 'jade')}" style="height:${(100 / nH).toFixed(3)}%"></i>`).join('')}</div>`;
   }).join('');
   const axis = Array.from({length:dim}, (_, i) => { const d = i + 1; return `<span class="${dateOf(year, m, d) === today ? 'today' : ''}">${d === 1 || d === dim || (d % 5 === 0 && d <= dim - 2) ? d : ''}</span>`; }).join('');
-  const overview = `<section class="card hov"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} · all habits</span><span class="stamp" style="margin-left:auto">${totalTicks} ${totalTicks === 1 ? 'tick' : 'ticks'}</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div>
+  const overview = `<section class="card hov"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} · all habits</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div>
     <div class="hstk" style="--dim:${dim}" role="img" aria-label="Habits ticked on each day of ${MONTH_NAMES[m]}">${cols}</div>
     <div class="hax" style="--dim:${dim}" aria-hidden="true">${axis}</div>
     <div class="hleg">${hs.map(h => `<span class="hlgi ${colourClass(h.color, 'jade')}"><i></i><span>${esc(h.name)}</span></span>`).join('')}</div></section>`;
@@ -4705,12 +4750,18 @@ function renderHabits() {
   let heat = '';
   for (let i = 0; i < 12; i++) {
     const d = daysInMonth(year, i);
-    heat += `<div class="yh"><span class="ym">${MONTH_SHORT[i]}</span>${Array.from({length:31}, (_, k) => { if (k >= d) return '<i class="x"></i>'; const ds = dateOf(year, i, k + 1); return `<i style="--v:${ds > today ? 0 : Math.round(((heatN[ds] || 0) / hs.length) * 90)}" title="${esc(fmtShortDate(ds))}: ${heatN[ds] || 0}/${hs.length}"></i>`; }).join('')}</div>`;
+    heat += `<div class="yh"><span class="ym">${MONTH_SHORT[i]}</span>${Array.from({length:31}, (_, k) => { if (k >= d) return '<i class="x"></i>'; const ds = dateOf(year, i, k + 1); return `<i style="--v:${ds > today ? 0 : Math.round(Math.min(1, (heatN[ds] || 0) / hs.length) * 100)}" title="${esc(fmtShortDate(ds))}: ${heatN[ds] || 0}/${hs.length}"></i>`; }).join('')}</div>`;
   }
   root.innerHTML = hero + overview + `
   <div class="hcards">${cards}</div>
   ${routinesHTML(today)}
-  <section class="card gap"><div class="ch"><span class="plbl">your year · ${year}</span><span class="stamp">darker means more habits done that day</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
+  <section class="card gap"><div class="ch"><span class="plbl">your year · ${year}</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
+}
+function yearlyHTML() {
+  const rows = (state.yearly || []).filter(x => x.year === state.year).map(x => `<div class="ritem${x.done ? ' done' : ''}"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="yearly-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button><span>${esc(x.text)}</span><button type="button" class="miniact" data-action="yearly-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></div>`).join('');
+  return `<section class="card rcard"><div class="rh"><span class="plbl">yearly · ${state.year}</span></div>
+    <form class="yform" id="yearlyForm" autocomplete="off" novalidate><input class="input" name="title" maxlength="120" aria-label="Yearly item"><button type="submit" class="btn btn-sm btn-icon" aria-label="Add yearly item">${icon('plus')}</button></form>
+    ${rows ? `<div class="rlist">${rows}</div>` : ''}</section>`;
 }
 function routinesHTML(today) {
   const rs = state.routines || [];
@@ -4719,10 +4770,10 @@ function routinesHTML(today) {
     const w = ROUTINE_WHEN.find(x => x.k === r.when);
     return `<section class="card rcard"><div class="rh"><span class="plbl">${esc(w ? w.label : r.when)}</span><button type="button" class="miniact" data-action="routine-edit" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" data-tt="edit">${icon('pencil')}</button></div>
       <div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rtrack"><i style="--pct:${pct}%"></i></div>
-      <div class="rlist">${r.items.map(i => { const on = routineDone(r, i, today); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${today}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('') || '<span class="small faint">no steps yet</span>'}</div></section>`;
+      <div class="rlist">${r.items.map(i => { const on = routineDone(r, i, today); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${today}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('') || ''}</div></section>`;
   }).join('');
   return `<div class="ch gap" style="padding:0 2px 8px"><span class="plbl">routines</span>${iconBtn('routine-add', 'plus', 'add routine', 'data-when="morning"')}</div>
-  ${cards ? `<div class="routines">${cards}</div>` : `<section class="card"><div class="emptyart"><b>no routines yet</b></div></section>`}`;
+  <div class="routines">${cards}${yearlyHTML()}</div>`;
 }
 function openHabitModal(id, name) {
   const h = id ? (state.habits || []).find(x => x.id === id) : null;
@@ -4730,7 +4781,7 @@ function openHabitModal(id, name) {
   const form = `<form id="habitForm" data-id="${h ? esc(h.id) : ''}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="field"><label for="habitName">Habit</label><input class="input" id="habitName" name="name" maxlength="80" value="${esc(e.name)}" placeholder="e.g. Read 10 pages" data-autofocus></div>
     <div class="field"><span class="label">Colour</span>${colourPickerHTML(e.color)}</div>
-    <div class="field"><label for="habitFreq">How often</label><select class="input" id="habitFreq" name="freq">${[['daily', 'Every day'], ['w6', '6 times a week'], ['w5', '5 times a week'], ['w4', '4 times a week'], ['w3', '3 times a week'], ['w2', '2 times a week'], ['w1', 'Once a week'], ['m1', 'Once a month']].map(o => `<option value="${o[0]}"${habitFreqValue(e) === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select><span class="hint">Tick it on any day. Weeks run Sunday to Saturday; a monthly habit counts within the calendar month.</span></div>
+    <div class="field"><label for="habitFreq">How often</label><select class="input" id="habitFreq" name="freq">${[['daily', 'Every day'], ['w6', '6 times a week'], ['w5', '5 times a week'], ['w4', '4 times a week'], ['w3', '3 times a week'], ['w2', '2 times a week'], ['w1', 'Once a week'], ['m1', 'Once a month']].map(o => `<option value="${o[0]}"${habitFreqValue(e) === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
     <div class="field"><label for="habitNote">Note</label><input class="input" id="habitNote" name="note" maxlength="160" value="${esc(e.note)}"></div>
   </div><div class="modal-foot"><div>${h ? `<button type="button" class="btn btn-sm btn-danger" data-action="habit-delete" data-id="${esc(h.id)}">${icon('trash')} Delete</button>` : ''}</div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${h ? 'Save' : 'Add habit'}</button></div></div></form>`;
   openModal(modalShell({title:h ? 'Edit habit' : 'New habit', body:form}));
@@ -4762,10 +4813,11 @@ function openRoutineModal(id, when) {
   const e = r || {name:'', when:ROUTINE_WHEN.some(w => w.k === when) ? when : 'morning', items:[]};
   const form = `<form id="routineForm" data-id="${r ? esc(r.id) : ''}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="form-grid"><div class="field"><label for="routineName">Name</label><input class="input" id="routineName" name="name" maxlength="80" value="${esc(e.name)}" placeholder="e.g. Morning reset" data-autofocus></div>
-    <div class="field"><label for="routineWhen">Repeats</label><select class="input" id="routineWhen" name="when">${ROUTINE_WHEN.map(w => `<option value="${w.k}"${e.when === w.k ? ' selected' : ''}>${w.label}</option>`).join('')}</select></div></div>
+    <div class="field"><span class="label">Repeats</span><input type="hidden" name="when" value="${esc(e.when)}"><div class="seg whenseg" role="group" aria-label="Repeats">${ROUTINE_WHEN.map(w => `<button type="button" class="pbtn${e.when === w.k ? ' on' : ''}" data-action="routine-when" data-when="${w.k}">${esc(w.label)}</button>`).join('')}</div></div></div>
     <div class="field"><label for="routineItems">Steps</label><textarea class="input" id="routineItems" name="items" rows="7" maxlength="3000" placeholder="Make the bed&#10;Water and vitamins&#10;Ten minutes of stretching">${esc(e.items.map(i => i.text).join('\n'))}</textarea></div>
   </div><div class="modal-foot"><div>${r ? `<button type="button" class="btn btn-sm btn-danger" data-action="routine-delete" data-id="${esc(r.id)}">${icon('trash')} Delete</button>` : ''}</div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${r ? 'Save' : 'Add routine'}</button></div></div></form>`;
   openModal(modalShell({title:r ? 'Edit routine' : 'New routine', body:form}));
+  requestAnimationFrame(glideAll);
 }
 function submitRoutineForm(form) {
   const id = form.dataset.id || '';
@@ -4811,14 +4863,14 @@ function renderMoney() {
   const frac = mm.left != null && totalIn > 0 ? clamp(mm.left / totalIn, 0, 1) : .5;
   const daysLeft = isCur ? dim - now.getDate() + 1 : (dateOf(year, m, 1) > today ? dim : 0);
   const perDay = mm.left != null && mm.left > 0 && daysLeft > 0 ? money(Math.floor(mm.left / daysLeft), cur) + ' a day' : '';
-  const hero = `<section class="card mhero2">${tideScene(frac)}<div class="mt"><span class="eyebrow">${MONTH_NAMES[m].toLowerCase()} ${year} · left to spend · ${cur}</span><div class="display">${mm.left != null ? money(mm.left, cur) : '—'}</div><small>${mm.left == null ? 'add income to see what is left' : (perDay ? perDay + ' for the rest of the month' : (mm.left < 0 ? 'over by ' + money(-mm.left, cur) : 'after spending and bills'))}</small></div>
+  const hero = `<section class="card mhero2">${tideScene(frac)}<div class="mt"><span class="eyebrow">${MONTH_NAMES[m].toLowerCase()} ${year} · left to spend · ${cur}</span><div class="display">${mm.left != null ? money(mm.left, cur) : '—'}</div><small>${mm.left == null ? '' : (perDay ? perDay + ' for the rest of the month' : (mm.left < 0 ? 'over by ' + money(-mm.left, cur) : 'after spending and bills'))}</small></div>
     <div class="mr"><div><b>${money(mm.moneyIn, cur)}</b><span>in${mm.expectedIn ? ' · +' + compactMoney(mm.expectedIn, cur) + ' due' : ''}</span></div><div><b>${money(mm.spent, cur)}</b><span>spent</span></div><div><b>${money(mm.due, cur)}</b><span>bills due</span></div></div></section>`;
   // spent each month: the six months up to this one
   const six = Array.from({length:6}, (_, k) => { let mi = m - 5 + k, y = year; while (mi < 0) { mi += 12; y--; } return {y, m:mi, s:moneyMonth(y, mi, cur).spent, cur:k === 5}; });
   const mx = Math.max(1, ...six.map(x => x.s));
   const bars = `<div class="spentbars">${six.map(x => `<div class="${x.cur ? 'cur' : ''}"><b>${x.s ? compactMoney(x.s, cur) : ''}</b><i style="--v:${Math.round(x.s / mx * 100)}"></i><span>${MONTH_SHORT[x.m]}</span></div>`).join('')}</div>`;
   const cats = MONEY_CATS.filter(c => (bud[c.k] || 0) > 0 || (mm.byCat[c.k] || 0) > 0);
-  const budgetCard = cats.length ? `<div class="bdg">${cats.map(c => { const sp = mm.byCat[c.k] || 0, b = bud[c.k] || 0, over = b > 0 && sp > b; return `<div class="b c-${c.c}"><span class="bi">${esc(c.i)}</span><span class="bn">${esc(c.label)}</span><span class="bl${over ? ' over' : ''}">${money(sp, cur)}${b ? ' / ' + money(b, cur) : ''}</span><div class="bt${over ? ' over' : ''}"><i style="--pct:${b ? clamp(sp / b * 100, 0, 100).toFixed(1) : (sp ? 100 : 0)}%"></i></div></div>`; }).join('')}</div>` : `<div class="emptyart"><b>no budget yet</b></div>`;
+  const budgetCard = cats.length ? `<div class="bdg">${cats.map(c => { const sp = mm.byCat[c.k] || 0, b = bud[c.k] || 0, over = b > 0 && sp > b; return `<div class="b c-${c.c}"><span class="bi">${esc(c.i)}</span><span class="bn">${esc(c.label)}</span><span class="bl${over ? ' over' : ''}">${money(sp, cur)}${b ? ' / ' + money(b, cur) : ''}</span><div class="bt${over ? ' over' : ''}"><i style="--pct:${b ? clamp(sp / b * 100, 0, 100).toFixed(1) : (sp ? 100 : 0)}%"></i></div></div>`; }).join('')}</div>` : ``;
   const by = {}, dsp = {};
   mm.txOut.forEach(t => { dsp[t.date] = round2((dsp[t.date] || 0) + t.amount); });
   mm.bills.concat(mm.income).forEach(o => { (by[o.date] || (by[o.date] = [])).push(o); });
@@ -4847,17 +4899,20 @@ function renderMoney() {
     const sub = wm.left != null ? money(wm.left, c) + ' left' : (wm.spent ? money(wm.spent, c) + ' spent' : '');
     return `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
   }).join('');
-  // Money in, bills and spending sit together in the left column; the month calendar and summaries sit in the right column.
+  // Desktop keeps the two summaries under spending in the left column; mobile keeps them after the month calendar.
+  const mob = document.documentElement.classList.contains('mobile');
+  const sumCards = `<section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur}</span></div>${bars}<div style="height:10px"></div></section>
+      <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>`;
   root.innerHTML = `<div class="wallets" role="group" aria-label="Currencies">${walletHTML}${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div>` + hero + `<div class="mgrid2">
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">spending</span><span class="stamp">${mm.spentTx ? money(mm.spentTx, cur) : ''}</span>${iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'btn-primary')}</div><div class="cb tight">${spendList || ''}</div></section>
+      ${mob ? '' : sumCards}
     </div>
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} at a glance</span></div><div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>
-      <section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur} · includes bills you ticked as paid</span></div>${bars}<div style="height:10px"></div></section>
-      <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>
+      ${mob ? sumCards : ''}
     </div>
   </div>`;
 }
@@ -4981,6 +5036,19 @@ function openModal(html, cls) {
 function closeModal() {
   const d = $('#modal');
   if (d && d.open) d.close();
+}
+const WORD_ICON = {save:'check', add:'plus', delete:'trash', remove:'trash', edit:'pencil', close:'close'};
+const WORD_BTN = /^(save|add|delete|remove|edit|close)( (theme|budget|plan|goal|routine|habit|note|cost|result|month plan|preview))?$/i;
+function iconifyDialog(d) {
+  d.querySelectorAll('button').forEach(b => {
+    const t = b.textContent.trim();
+    if (/^cancel$/i.test(t) && b.hasAttribute('data-close') && d.querySelector('.modal-close')) { b.remove(); return; }
+    const m = WORD_BTN.exec(t);
+    if (!m) return;
+    b.setAttribute('aria-label', t); b.setAttribute('title', t);
+    b.classList.add('btn-icon');
+    b.innerHTML = icon(WORD_ICON[m[1].toLowerCase()]);
+  });
 }
 function modalShell(opts) {
   return `<div class="modal-card${opts.wide ? ' wide' : ''}${opts.cardClass ? ' ' + opts.cardClass : ''}">
@@ -5724,7 +5792,7 @@ function openBackupModal(errorMessage) {
       <p class="art-credit"><b>Offline first, sync optional.</b> Plans save in this browser before any network call. Cloud sync and the calendar feed need a sync key, which you make on this device; there is no account or API key. iPhone widgets and live two-way Google Calendar editing are not included. Use the .ics import or calendar subscriptions for calendar data. Calendar times are imported as written; time zones are not converted.</p>
     </div>
     <div class="modal-foot"><div class="small muted">planner</div><div class="right"><button type="button" class="btn" data-close>Close</button></div></div>`;
-  openModal(modalShell({title:'Backup, restore &amp; calendar', sub:'Keep a copy you control.', body, wide:true}));
+  openModal(modalShell({title:'Import / export', sub:'Keep a copy you control.', body, wide:true}));
 }
 async function handleRestoreFile(file) {
   const errBox = $('#backupError');
@@ -5743,7 +5811,7 @@ async function handleRestoreFile(file) {
     catch (e) { showErr(e.message || 'The backup could not be restored. Your existing plans were not changed.'); return; }
     closeModal();
     renderAll();
-    toast(`Backup restored (${result.entries} ${result.entries === 1 ? 'entry' : 'entries'}). Your previous copy is kept. Undo restore is in Backup.`, {actionLabel:'Undo restore', action:undoRestore, ms:8000});
+    toast(`Backup restored (${result.entries} ${result.entries === 1 ? 'entry' : 'entries'}). Your previous copy is kept. Undo restore is in Import / export.`, {actionLabel:'Undo restore', action:undoRestore, ms:8000});
   } catch (e) {
     showErr(e.message || 'The backup file could not be read.');
   }
@@ -6402,6 +6470,14 @@ function onVisionDragEnd(ev) {
 }
 
 /* ---------- Click actions ---------- */
+function setMoreMenu(open) {
+  const m = $('#moreMenu'), b = $('#moreBtn');
+  if (!m || !b) return;
+  m.hidden = !open;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.addEventListener('pointerdown', ev => { if (ev.target.closest && !ev.target.closest('.morewrap')) setMoreMenu(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') setMoreMenu(false); });
 function handleActionClick(ev) {
   const closeEl = ev.target.closest('[data-close]');
   if (closeEl) { closeModal(); return; }
@@ -6413,7 +6489,12 @@ function handleActionClick(ev) {
   }
   if (Date.now() < suppressClickUntil && (el.classList.contains('tlb') || el.closest('.vb-item') || el.closest('.tge'))) return;
   const action = el.dataset.action;
+  if (action !== 'more-toggle') setMoreMenu(false);
   switch (action) {
+    case 'routine-when': { el.closest('form').elements.when.value = el.dataset.when; [...el.parentNode.querySelectorAll('.pbtn')].forEach(b => b.classList.toggle('on', b === el)); glide(el.parentNode); break; }
+    case 'yearly-tick': { const id = el.dataset.id; commit('Tick yearly item', () => { const x = (state.yearly || []).find(y => y.id === id); if (x) x.done = !x.done; }); break; }
+    case 'yearly-del': { const id = el.dataset.id; commit('Delete yearly item', () => { state.yearly = state.yearly.filter(y => y.id !== id); }); break; }
+    case 'more-toggle': setMoreMenu($('#moreMenu').hidden); break;
     case 'set-view': setView(el.dataset.view); break;
     case 'year-prev': setYear(state.year - 1); break;
     case 'year-next': setYear(state.year + 1); break;
@@ -6690,7 +6771,17 @@ function handleChange(ev) {
   if (t.id === 'icsFile') { const f = t.files && t.files[0]; t.value = ''; if (f) handleICSFile(f); return; }
 }
 let journalTimer = null;
+/* journal: three lines, then one more line for each extra line of writing */
+function growJournal() {
+  const ta = $('#journalInput');
+  if (!ta || !ta.offsetWidth) return;
+  const y = window.scrollY;
+  ta.style.height = '84px';
+  ta.style.height = Math.max(84, ta.scrollHeight) + 'px';
+  if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+}
 function saveJournalInput(ta) {
+  growJournal();
   const ym = ta.dataset.journal;
   const p = state.years[ym.slice(0, 4)];
   if (!p) return;
@@ -6746,6 +6837,12 @@ function handleSubmit(ev) {
   const form = ev.target;
   if (!form || !form.id) return;
   if (extraSubmit(form, ev)) return;
+  if (form.id === 'yearlyForm') {
+    ev.preventDefault();
+    const text = form.elements.title.value.trim().slice(0, 120);
+    if (text) commit('Add yearly item', () => { if (!Array.isArray(state.yearly)) state.yearly = []; state.yearly.push({id:uid('y'), year:state.year, text, done:false}); });
+    return;
+  }
   if (form.id === 'entryForm') { ev.preventDefault(); submitEntryForm(form); }
   else if (form.id === 'goalForm') { ev.preventDefault(); submitGoalForm(form); }
   else if (form.id === 'resultForm') { ev.preventDefault(); submitResultForm(form); }
@@ -8193,13 +8290,66 @@ function bindTooltips() {
 }
 
 /* ---------- Global listeners ---------- */
+/* priorities: delete and reorder */
+function savePrio(ds, list, label) {
+  commit(label, () => {
+    if (!state.prio) state.prio = {};
+    if (list.length) state.prio[ds] = [0, 1, 2].map(i => list[i] || ''); else delete state.prio[ds];
+  });
+}
+function prioSaveOrder(box) {
+  const inputs = [...box.querySelectorAll('[data-prio]')];
+  if (!inputs.length) return;
+  const ds = inputs[0].dataset.prio.split('|')[0];
+  const list = inputs.map(x => x.value.trim()).filter(Boolean);
+  const old = ((state.prio || {})[ds] || []).filter(Boolean);
+  if (list.join('\n') !== old.join('\n')) savePrio(ds, list, 'Reorder priorities');
+}
+function initPrioDrag() {
+  let drag = null;
+  document.addEventListener('pointerdown', ev => {
+    const g = ev.target.closest && ev.target.closest('.pgrip');
+    if (!g || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    ev.preventDefault();
+    if (document.activeElement && document.activeElement.matches('[data-prio]')) { document.activeElement.blur(); return; }   // save the typing first, then drag
+    drag = {row:g.closest('.prow'), id:ev.pointerId};
+    drag.row.classList.add('lift');
+  });
+  document.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const box = drag.row.parentNode;
+    const next = [...box.children].find(r => r !== drag.row && ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2) || null;
+    if (drag.row.nextElementSibling !== next) box.insertBefore(drag.row, next);
+  });
+  const end = ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const row = drag.row; drag = null;
+    row.classList.remove('lift');
+    if (row.isConnected) prioSaveOrder(row.parentNode);
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', ev => {
+    const g = ev.target.closest && ev.target.closest('.pgrip');
+    if (!g || (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown')) return;
+    ev.preventDefault();
+    const row = g.closest('.prow'), box = row.parentNode, up = ev.key === 'ArrowUp';
+    const other = up ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    box.insertBefore(row, up ? other : other.nextElementSibling);
+    const at = [...box.children].indexOf(row);
+    prioSaveOrder(box);
+    const grips = $$('.pgrip'); if (grips[at]) grips[at].focus();
+  });
+}
+
 /* ---------- Round 3 helpers: priorities card, currency picker, pull to refresh ---------- */
 function prioCardHTML(ds, pr) {
   const have = [0, 1, 2].filter(i => pr[i]);
   const adding = ui.prioAdd === ds && have.length < 3;
   const slots = have.slice();
   if (adding) slots.push([0, 1, 2].find(i => !pr[i]));
-  const rows = slots.map(i => `<input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}>`).join('');
+  const rows = slots.map(i => `<div class="prow"><button type="button" class="pgrip" aria-label="Move priority, drag or use arrow keys">⠿</button><input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}><button type="button" class="miniact" data-action="prio-del" data-date="${ds}" data-i="${i}" aria-label="Delete priority" data-tt="delete">${icon('close')}</button></div>`).join('');
   const plus = have.length < 3 && !adding ? `<button type="button" class="btn btn-sm btn-icon" data-action="prio-add" data-date="${ds}" aria-label="Add a priority" data-tt="add priority">${icon('plus')}</button>` : '';
   return `<section class="card"><div class="ch"><span class="plbl">top priorities</span>${plus}</div>${rows ? `<div class="prio">${rows}</div>` : ''}</section>`;
 }
@@ -8329,7 +8479,7 @@ function bindGlobalEvents() {
   modal.addEventListener('close', () => { modal.innerHTML = ''; modal.className = ''; modal.oninput = null; modal.onchange = null; });
   modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
   if (layoutMq) { const onMq = () => applyLayout(true); if (layoutMq.addEventListener) layoutMq.addEventListener('change', onMq); else if (layoutMq.addListener) layoutMq.addListener(onMq); }
-  window.addEventListener('resize', () => requestAnimationFrame(glideAll));
+  window.addEventListener('resize', () => requestAnimationFrame(() => { glideAll(); growJournal(); }));
   window.addEventListener('storage', (ev) => {
     // the other pages share the theme key: follow a change made in another tab
     if (ev.key === THEME_KEY && (ev.newValue === 'light' || ev.newValue === 'dark')) applyTheme(ev.newValue);
@@ -8356,7 +8506,7 @@ function readSwipePrefs() {
   return {right:(j && ok(j.right)) || SWIPE_DEFAULT.right.slice(), left:(j && ok(j.left)) || SWIPE_DEFAULT.left.slice()};
 }
 function swipeActionsFor(row, side) {
-  if (row.dataset.swipe === 'grocery') return side === 'right' ? ['done'] : ['delete'];
+  if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
   if (!e) return [];
   const sub = isSubEntry(e);
@@ -8554,6 +8704,7 @@ function init() {
   applyTheme(readTheme());
   applyLayout(false);
   $('#undoBtn').innerHTML = icon('undo');
+  $('#swipeBtn').innerHTML = icon('sliders');
   $('#backupBtn').innerHTML = icon('download');
   $('#syncBtn').innerHTML = icon('cloud') + '<span class="sdot" aria-hidden="true"></span>';
   const loaded = loadInitialState();
@@ -8571,6 +8722,8 @@ function boot(loaded) {
   try { const ym = localStorage.getItem(YEARMODE_KEY); ui.yearMode = ym === 'grid' ? 'grid' : 'timeline'; } catch (e) { ui.yearMode = 'timeline'; }
   bindGlobalEvents();
   initPullToRefresh();
+  initPrioDrag();
+  new MutationObserver(() => iconifyDialog($('#modal'))).observe($('#modal'), {childList:true, subtree:true});
   bindTooltips();
   renderAll();
   if (!loaded.keepOld) persist();
