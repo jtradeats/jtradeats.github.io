@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta id="vp" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>planner</title>
-<meta name="description" content="J. planner: year, month, week and day plans, to-dos, habits, money, goal and vision board in one file. Works offline; optional sync."/>
+<meta name="description" content="JUJUWUWU planner: year, month, week and day plans, to-dos, habits, money, goal and vision board in one file. Works offline; optional sync."/>
 <meta name="theme-color" content="#112A27"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -1108,6 +1108,42 @@ html.mobile .ch .legend{flex:1 0 100%;order:3}
 .wkd .wplus{width:24px;height:24px;padding:0;display:grid;place-items:center;flex:none}
 .wkd .wplus svg{width:14px;height:14px}
 .wkd .wb{padding:2px 8px 8px}
+/* profiles: J and W */
+.topicon.me{padding:0;overflow:visible}
+.ava{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;overflow:hidden;font-size:var(--fxs);font-weight:700;background:var(--jade);color:var(--on-jade)}
+.ava.w{background:#fc6c85;color:#3a0712}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.ava.lg{width:64px;height:64px;font-size:var(--flg)}
+.who{width:14px;height:14px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-style:normal;font-size:9px;font-weight:700;line-height:1;background:var(--jade);color:var(--on-jade)}
+.who.w{background:#fc6c85;color:#3a0712}
+.tge .who{width:12px;height:12px;font-size:8px;margin-top:1px}
+.mepick{display:flex;justify-content:center;gap:28px}
+.mepick button{border:none;background:none;padding:4px;border-radius:50%;cursor:pointer;opacity:.45}
+.mepick button.on{opacity:1;box-shadow:0 0 0 2px var(--t)}
+.mebody{display:flex;flex-direction:column;gap:var(--sp3)}
+.merow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2)}
+.merow>span:first-child{font-weight:600}
+.merow .input{width:140px;flex:none}
+.mesecs{display:flex;flex-wrap:wrap;gap:6px}
+.mesecs .btn.on{border-color:var(--jade);background:var(--jade-hl);color:var(--jade-tx)}
+/* narrow phones: "planner" keeps its width and the header buttons close up beside it */
+html.mobile .topbar{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:400px){html.mobile .topbaracts{gap:0}html.mobile .topicon{min-width:28px}}
+.gate{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;top:0;bottom:0;margin:0;border:none;padding:24px;background:var(--bg);color:var(--t)}
+.gate[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.gate .mepick button{opacity:1}
+.gate .mepick button.on{box-shadow:0 0 0 2px var(--t)}
+.gate form{display:flex;gap:var(--btn-gap)}
+.gate .input{width:150px;text-align:center;letter-spacing:.3em}
+.gate .input.bad{border-color:#e5453b}
+html.locked .topwrap,html.locked #app,html.locked .toasts{visibility:hidden}
+.prow.other{padding:4px 2px}
+.prow.other span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pill[hidden]{display:none}
+
+/* week by days: an event is as tall as a day-list row, so start and end time sit inside it */
+.wkd .wb .mchip{min-height:52px;padding-top:4px;padding-bottom:4px}
+.wkd .wb .mchip .cm{height:auto;align-self:stretch}
 
 /* day hero: art only, the date is already in the bar above it */
 .dayhero .dayart{height:auto;display:block}
@@ -1258,7 +1294,7 @@ html.mobile .mday .mdots{margin-top:4px}
 <body>
 <header class="topwrap">
   <div class="topbar">
-    <div class="wordmark">J.</div>
+    <div class="wordmark">JUJUWUWU</div>
     <div class="wordsub">planner</div>
     <nav class="pillnav" id="pillnav" role="tablist" aria-label="planner views"></nav>
     <div class="topbaracts">
@@ -1274,6 +1310,7 @@ html.mobile .mday .mdots{margin-top:4px}
       <button class="topicon themetoggle" type="button" id="themeToggle" data-action="theme-toggle" aria-label="switch theme" data-tt="switch theme"></button>
       <button class="topicon sync-btn" type="button" id="syncBtn" data-action="sync" data-state="idle" aria-label="sync and calendar" data-tt="sync and calendar"></button>
       <button class="topicon" type="button" id="layoutBtn" data-action="layout-toggle" aria-label="switch layout" data-tt="switch layout"></button>
+      <button class="topicon me" type="button" id="meBtn" data-action="me" aria-label="profile" data-tt="profile"></button>
     </div>
   </div>
 </header>
@@ -1292,6 +1329,8 @@ html.mobile .mday .mdots{margin-top:4px}
   <div class="pagefoot"><span></span><span id="footStorage"></span></div>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<dialog id="gate" class="gate" aria-label="choose profile"></dialog>
+<input type="file" id="picFile" accept="image/*" hidden>
 <input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
 <div id="dragGhost" class="drag-ghost" hidden></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
@@ -1797,7 +1836,7 @@ function defaultPlan(year) {
 }
 function newState(year) {
   const y = year || DEFAULT_YEAR;
-  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, yearly:[], txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[]};
+  return {version:VERSION, year:y, entries:[], results:{}, expenses:[], years:{[String(y)]: defaultPlan(y)}, vision:{}, subscriptions:[], habits:[], habitLog:{}, routines:[], routineLog:{}, yearly:[], txns:[], grocery:[], hidden:[], alertPrefs:{}, budgets:{}, prio:{}, currency:detectCurrency(), currencyPinned:false, currencies:[], w:blankSlice(y), profiles:normalizeProfiles()};
 }
 function ensureYear(year) {
   const key = String(year);
@@ -2002,7 +2041,7 @@ function applyTheme(theme) {
 let lastPersistedJson = '';
 function persist(rollbackState) {
   try {
-    const json = JSON.stringify(persistable(state));
+    const json = JSON.stringify(canon(persistable(state)));
     localStorage.setItem(STORE_KEY, json);
     const changed = json !== lastPersistedJson;   // a calendar refresh that only touches the cache needs no cloud sync
     lastPersistedJson = json;
@@ -2053,7 +2092,7 @@ function updateUndoButton() {
 function commit(label, mutateFn, opts) {
   const before = deepCopy(state);
   pushUndo(label, before);
-  try { mutateFn(); }
+  try { mutateFn(); stampOwner(before); }
   catch (err) {
     state = before;
     undoStack.pop();
@@ -2611,7 +2650,7 @@ function sumResultsThrough(p, year, i) {
   return round2(sum);
 }
 function buildGoalSummary(year, p) {
-  const occs = allOccurrences(`${year}-01-01`, `${year}-12-31`).filter(o => o.entry.goalAction);
+  const occs = allOccurrences(`${year}-01-01`, `${year}-12-31`).filter(o => o.entry.goalAction && isMine(o.entry));
   const months = Array.from({length:12}, (_, i) => ({index:i, planned:0, done:0, next:null, result:resultFor(ymFor(year, i)), compare:null, status:'awaiting'}));
   occs.forEach(o => {
     const i = parseDate(o.date).getUTCMonth();
@@ -2684,7 +2723,7 @@ function normalizeEntry(raw, baseCur) {
     source,
     subId,
     uid: typeof raw.uid === 'string' ? raw.uid.slice(0, 220) : ''
-  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {});
+  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {}, raw.by === 'w' ? {by: 'w'} : {});
 }
 // Subscribed events the person deleted here. A feed would bring them straight back on its next refresh, so the deletion is remembered as 'subId|uid'.
 function normalizeHidden(raw) {
@@ -2810,10 +2849,72 @@ function normalizeSubscriptions(raw) {
     while (used.has(id)) id = uid('s');
     used.add(id);
     let name = strOr(sub.name, '', 80).trim() || 'Calendar';
-    out.push({id, name, url, color: validColour(sub.color)});
+    out.push({id, name, url, color: validColour(sub.color), ...(sub.by === 'w' ? {by:'w'} : {})});
   });
   return out.slice(0, 20);
 }
+/* ---------- Two profiles, one planner ----------
+   Shared: calendar entries, to-dos, groceries, money, subscribed calendars. Each shared item carries by:'w' when W added it (J otherwise).
+   Personal: PERSONAL_KEYS. In a saved, synced or backed-up copy, J's sit at the top level and W's under .w, so earlier data is J's unchanged.
+   In memory the top level is always the profile on screen and .w holds the other one; swapProfile() converts both ways. */
+const PERSONAL_KEYS = ['years', 'results', 'expenses', 'vision', 'habits', 'habitLog', 'routines', 'routineLog', 'yearly', 'prio', 'alertPrefs'];
+const OWNED_LISTS = ['entries', 'txns', 'grocery', 'subscriptions'];
+const PROFILE_IDS = ['j', 'w'];
+const WHO_KEY = 'cal_profile', UNLOCK_KEY = 'cal_unlock', HOME_KEY = 'cal_home';
+let who = readLocal(WHO_KEY) === 'w' ? 'w' : 'j';
+function readLocal(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function writeLocal(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+function otherId() { return who === 'j' ? 'w' : 'j'; }
+function swapProfile(st) {
+  if (!st) return st;
+  const out = Object.assign({}, st), slice = {};
+  PERSONAL_KEYS.forEach(k => { slice[k] = st[k]; out[k] = st.w[k]; });
+  out.w = slice;
+  return out;
+}
+function canon(st) { return who === 'w' ? swapProfile(st) : st; }       // screen copy -> stored copy
+function asView(st) { return who === 'w' ? swapProfile(st) : st; }      // stored copy -> screen copy
+function sliceOf(st) { const o = {}; PERSONAL_KEYS.forEach(k => { o[k] = st[k]; }); return o; }
+function blankSlice(year) { return {years:{[String(year)]:defaultPlan(year)}, results:{}, expenses:[], vision:{}, habits:[], habitLog:{}, routines:[], routineLog:{}, yearly:[], prio:{}, alertPrefs:{}}; }
+function normalizeProfiles(raw) {
+  const out = {};
+  PROFILE_IDS.forEach(id => {
+    const r = (raw && raw[id]) || {};
+    out[id] = {
+      pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.pic || '') && r.pic.length < 60000 ? r.pic : '',
+      pin: /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(r.pin || '') ? r.pin : '',
+      off: (Array.isArray(r.off) ? r.off : []).filter((v, i, a) => NAV.some(n => n.view === v) && a.indexOf(v) === i).slice(0, NAV.length - 1)
+    };
+  });
+  return out;
+}
+/* A copy saved by the page from before profiles has no .w, .profiles or by. Take them from a copy that does,
+   so a phone still on the old page cannot erase the other profile. */
+function adoptProfiles(target, source) {
+  if (!target || !source || !source.profiles) return target;
+  target.w = deepCopy(source.w);
+  target.profiles = deepCopy(source.profiles);
+  OWNED_LISTS.forEach(k => {
+    const by = new Map((source[k] || []).map(x => [x.id, x.by]));
+    (Array.isArray(target[k]) ? target[k] : []).forEach(x => { if (!x) return; if (by.get(x.id)) x.by = by.get(x.id); else delete x.by; });
+  });
+  return target;
+}
+function ownerOf(item) {
+  if (item && isSubEntry(item)) { const s = (state.subscriptions || []).find(x => x.id === item.subId); return s && s.by === 'w' ? 'w' : 'j'; }
+  return item && item.by === 'w' ? 'w' : 'j';
+}
+function isMine(item) { return ownerOf(item) === who; }
+function whoMark(item) { const o = ownerOf(item); return o === who ? '' : `<i class="who ${o}" title="added by ${o.toUpperCase()}">${o.toUpperCase()}</i>`; }
+/* whatever a change adds belongs to the profile on screen */
+function stampOwner(before) {
+  if (who !== 'w' || !before) return;
+  OWNED_LISTS.forEach(k => {
+    const had = new Set((before[k] || []).map(x => x.id));
+    (state[k] || []).forEach(x => { if (!had.has(x.id) && !x.by) x.by = 'w'; });
+  });
+}
+
 function normalizeState(raw) {
   const year = clamp(Math.round(finiteOr(raw.year, DEFAULT_YEAR)), MIN_YEAR, MAX_YEAR);
   // Before the device default existed, USD was stored for everyone and nothing recorded whether it was chosen. Unmarked USD counts as that old default.
@@ -2861,12 +2962,14 @@ function normalizeState(raw) {
   out.alertPrefs = normalizeAlertPrefs(raw.alertPrefs);
   out.budgets = normalizeBudgets(raw.budgets, baseCur);
   out.prio = normalizePrio(raw.prio);
+  out.w = raw.w && typeof raw.w === 'object' ? sliceOf(normalizeState(Object.assign({}, raw.w, {year, entries:[], currency:baseCur, w:null}))) : blankSlice(year);
+  out.profiles = normalizeProfiles(raw.profiles);
   return out;
 }
 
 /* ---------- Backup export / restore ---------- */
 function makeBackup() {
-  return {app:APP, version:VERSION, exportedAt:new Date().toISOString(), data:deepCopy(state)};
+  return {app:APP, version:VERSION, exportedAt:new Date().toISOString(), data:deepCopy(canon(state))};
 }
 function exportBackup() {
   try {
@@ -2900,12 +3003,13 @@ function readSafetyCopy() {
 }
 function restoreFromBackupObject(obj) {
   validateBackupObject(obj);
-  const restored = normalizeState(obj.data);
-  restored.years[String(restored.year)] = restored.years[String(restored.year)] || defaultPlan(restored.year);
   const current = state;
+  // A backup from before profiles only holds J's data: keep W's, the pictures and the PINs.
+  const restored = asView(normalizeState(obj.data.profiles ? obj.data : adoptProfiles(deepCopy(obj.data), canon(current))));
+  restored.years[String(restored.year)] = restored.years[String(restored.year)] || defaultPlan(restored.year);
   reattachSubs(restored, current.entries.filter(isSubEntry));   // keep cached calendars the backup does not carry
   // Keep a dated copy of the existing plans before replacing anything.
-  const safety = {app:APP, version:VERSION, exportedAt:new Date().toISOString(), savedAt:new Date().toISOString(), data:deepCopy(stripSubs(current))};
+  const safety = {app:APP, version:VERSION, exportedAt:new Date().toISOString(), savedAt:new Date().toISOString(), data:deepCopy(canon(stripSubs(current)))};
   try {
     localStorage.setItem(SAFETY_KEY, JSON.stringify(safety));
   } catch (e) {
@@ -2934,7 +3038,7 @@ function restoreFromBackupObject(obj) {
 function undoRestore() {
   const safety = readSafetyCopy();
   if (!safety) { toast('No pre-restore copy is available.', {error:true}); return; }
-  const restored = normalizeState(safety.data);
+  const restored = asView(normalizeState(safety.data));
   reattachSubs(restored, state.entries.filter(isSubEntry));
   const current = deepCopy(state);
   state = restored;
@@ -3308,7 +3412,9 @@ function renderHeader() {
     nav.innerHTML = NAV.map(n => `<button type="button" class="pill" role="tab" id="tab-${n.view}" data-action="set-view" data-view="${n.view}" aria-label="${n.label}" data-tt="${n.label}">${icon(n.icon)}<span class="pl">${n.label}</span></button>`).join('');
     nav.dataset.built = '1';
   }
+  const me = $('#meBtn'); if (me) me.innerHTML = avaHTML(who);
   $$('.pill').forEach(t => {
+    t.hidden = !sectionOn(t.dataset.view);
     const on = t.dataset.view === ui.view;
     t.classList.toggle('on', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -3362,7 +3468,7 @@ function isPlannerEntry(e) {
   if (e.scope === 'cal') return false;
   return e.type === 'project' || e.type === 'milestone' || e.type === 'trip';   // older entries have no scope: only planning kinds stay
 }
-function plannerOccurrences(a, b) { return allOccurrences(a, b).filter(o => isPlannerEntry(o.entry)); }
+function plannerOccurrences(a, b) { return allOccurrences(a, b).filter(o => isPlannerEntry(o.entry) && isMine(o.entry)); }
 function passesYearFilter(o) {
   const e = o.entry;
   if (!isPlannerEntry(e)) return false;
@@ -3617,7 +3723,7 @@ function agendaItemHTML(o, opts) {
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${whoMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -3640,7 +3746,7 @@ function dayEventRow(o) {
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${whoMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -3694,7 +3800,7 @@ function calMonthHTML(pl) {
   const byDate = monthByDate(first, last);
   const sel = ui.selectedDate && ui.selectedDate >= first && ui.selectedDate <= last ? ui.selectedDate : (today >= first && today <= last ? today : first);
   const list = byDate[sel] || [];
-  const hs = habitList(false);
+  const hs = sectionOn('habits') ? habitList(false) : [];
   return `<div class="mgrid">
     <div class="book"><div class="bookpage" id="bookpage" role="region" aria-label="${MONTH_NAMES[month]} ${year}">${monthGridHTML(year, month, sel, byDate)}</div></div>
     <aside class="side agenda-panel">
@@ -3835,7 +3941,7 @@ function groceryColHTML() {
   const open = g.filter(x => !x.done), done = g.filter(x => x.done);
   const row = x => `<div class="ai gi${x.done ? ' done' : ''}" data-swipe="grocery" data-id="${esc(x.id)}"><div class="swp-in">
     <span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="grocery-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span>
-    <span class="main"><span class="tl1"><span>${esc(x.text)}</span></span></span>
+    <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${whoMark(x)}</span></span>
     <span class="acts"><button type="button" class="miniact" data-action="grocery-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></span>
   </div></div>`;
   return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}" data-col="grocery">
@@ -3892,7 +3998,7 @@ function askNotificationPermission() {
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => { if (ui.view === 'todo') renderTodo(); }); } catch (e) {}
 }
 function checkReminders() {
-  if (!state) return;
+  if (!state || document.documentElement.classList.contains('locked')) return;
   const today = todayStr();
   const now = new Date();
   const hhmm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
@@ -4070,7 +4176,7 @@ function normalizeTxns(raw, baseCur) {
     let id = typeof t.id === 'string' && t.id.trim() ? t.id.trim().slice(0, 90) : uid('t');
     if (used.has(id)) id = uid('t');
     used.add(id);
-    out.push({id, date:t.date, kind:t.kind === 'in' ? 'in' : 'out', amount:round2(Math.abs(clamp(finiteOr(t.amount, 0), 0, 1e9))), cur:validCur(t.cur) || baseCur || detectCurrency(), cat:CAT_KEYS.indexOf(t.cat) >= 0 ? t.cat : 'other', note:strOr(t.note, '', 120).trim()});
+    out.push({id, date:t.date, kind:t.kind === 'in' ? 'in' : 'out', amount:round2(Math.abs(clamp(finiteOr(t.amount, 0), 0, 1e9))), cur:validCur(t.cur) || baseCur || detectCurrency(), cat:CAT_KEYS.indexOf(t.cat) >= 0 ? t.cat : 'other', note:strOr(t.note, '', 120).trim(), ...(t.by === 'w' ? {by:'w'} : {})});
   });
   return out;
 }
@@ -4083,7 +4189,7 @@ function normalizeGrocery(raw) {
     let id = typeof g.id === 'string' && g.id.trim() ? g.id.trim().slice(0, 90) : uid('g');
     if (used.has(id)) id = uid('g');
     used.add(id);
-    out.push({id, text, done:g.done === true});
+    out.push({id, text, done:g.done === true, ...(g.by === 'w' ? {by:'w'} : {})});
   });
   return out;
 }
@@ -4255,7 +4361,7 @@ function chipHTML(o, ds, showTime) {
   const tm = amtText(e) || (showTime && e.startTime && o.date === ds ? e.startTime : '');   // compact amount: a chip is too narrow for S$1,800.00
   const lead = comp ? ckBtn(o) : '';
   const tip = `${e.title}${e.startTime ? ' · ' + e.startTime : ''}${amtText(e) ? ' · ' + money(e.amount, curOf(e)) : ''}`;
-  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}</span>${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button></div>`;
+  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}</span>${whoMark(e)}${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button></div>`;
 }
 function occsByDate(first, last) {
   const by = {};
@@ -4361,7 +4467,7 @@ function timeGridHTML(dates) {
       const dur = it.e - it.s, short = dur <= 40;
       const top = (it.s - gs * 60) / 60, ht = Math.max(dur, 20) / 60;
       const tm = `${e.startTime}${e.endTime ? '–' + e.endTime : ''}${amtText(e) ? ' · ' + amtText(e) : ''}`;
-      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span>${amtText(e) ? `<span class="tm">${esc(amtText(e))}</span>` : ''}</button><span class="tgrz" aria-hidden="true"></span></div>`;
+      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}${whoMark(e)}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span>${amtText(e) ? `<span class="tm">${esc(amtText(e))}</span>` : ''}</button><span class="tgrz" aria-hidden="true"></span></div>`;
     }).join('');
     const nowLine = d === today && nowMin >= gs * 60 && nowMin <= ge * 60 ? `<div class="tgnow" style="top:calc(${((nowMin - gs * 60) / 60).toFixed(4)} * ${hh})"></div>` : '';
     return `<div class="tgcol${dow === 0 || dow === 6 ? ' we' : ''}${d === today ? ' today' : ''}" data-date="${d}" data-gs="${gs}">${blocks}${nowLine}</div>`;
@@ -4431,8 +4537,8 @@ function renderPlan() {
         <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}" data-type="task"`)}</div><div class="cb tight"><div class="alist">${tasks.length ? tasks.map(o => agendaItemHTML(o)).join('') : ''}</div></div></section>
       </div>
       <div class="col">
-        <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button>${iconBtn('habit-add', 'plus', 'add habit')}</div>${hs.length ? `<div class="cb tight">${habitTickList(ds)}</div>` : ''}</section>
-        ${(() => { const r = routineBlock(ds, ['morning', 'evening']); return r ? `<section class="card rcard"><div class="rh"><button type="button" class="plbl" data-action="set-view" data-view="habits">routines</button></div>${r}</section>` : ''; })()}
+        ${sectionOn('habits') ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button>${iconBtn('habit-add', 'plus', 'add habit')}</div>${hs.length ? `<div class="cb tight">${habitTickList(ds)}</div>` : ''}</section>` : ''}
+        ${(() => { const r = sectionOn('habits') ? routineBlock(ds, ['morning', 'evening']) : ''; return r ? `<section class="card rcard"><div class="rh"><button type="button" class="plbl" data-action="set-view" data-view="habits">routines</button></div>${r}</section>` : ''; })()}
       </div>
     </div>`;
   } else if (pl.style === 'days') {
@@ -4914,11 +5020,11 @@ function deleteRoutine(id) {
 /* ---------- Money ---------- */
 function billRow(o) {
   const e = o.entry, done = isOccDone(o);
-  return `<div class="txrow ${entryColourClass(e)}">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div>`;
+  return `<div class="txrow ${entryColourClass(e)}">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button>${whoMark(e)}<span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div>`;
 }
 function txnRow(t) {
   const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
-  return `<div class="txrow c-${c.c}"><span class="bi" style="width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700;flex:none">${esc(c.i)}</span><button type="button" class="tn" data-action="txn-edit" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button><span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div>`;
+  return `<div class="txrow c-${c.c}"><span class="bi" style="width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700;flex:none">${esc(c.i)}</span><button type="button" class="tn" data-action="txn-edit" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div>`;
 }
 function renderMoney() {
   const root = $('#view-money');
@@ -5201,7 +5307,7 @@ function openEntryDetails(id, opts) {
   const sub = `${TYPES[e.type] ? TYPES[e.type].label : 'Entry'} · ${esc(fmtDateRange(entryShownDates(e, o.occDate).start, entryShownDates(e, o.occDate).end))}${e.goalAction ? ' · ◆ goal action' : ''}`;
   openModal(modalShell({
     title: esc(e.title),
-    subLine: sub,
+    subLine: sub + (ownerOf(e) === who ? '' : ' · ' + ownerOf(e).toUpperCase()),
     body: entryDetailsHtml(e, o),
     cardClass: 'entry-sheet',
     actions: `<div class="ds-acts">
@@ -5680,7 +5786,7 @@ function buildPlanningPrompt(year, month, hours) {
   });
   if (occs.length > 70) lines.push(`- …and ${occs.length - 70} more entries in my planner.`);
   if (!lines.length) lines.push('- No commitments are entered for this month yet.');
-  const planned = occs.filter(o => o.entry.goalAction && !isOccDone(o)).slice(0, 40).map(o => `- ${fmtShortDate(o.date)} — ${o.entry.title} (${o.entry.done ? 'done' : 'unfinished'})`);
+  const planned = occs.filter(o => o.entry.goalAction && isMine(o.entry) && !isOccDone(o)).slice(0, 40).map(o => `- ${fmtShortDate(o.date)} — ${o.entry.title} (${o.entry.done ? 'done' : 'unfinished'})`);
   const monthTargetText = p.goal.targetMode === 'total'
     ? `${usd(monthTarget(p, month))} cumulative month-end target (monthly pace about ${usd(monthPaces(p)[month])})`
     : `${usd(monthTarget(p, month))} profit target for ${MONTH_NAMES[month]}`;
@@ -5959,6 +6065,7 @@ function openVisionPreview() {
 function renderAll() {
   swOpen = null; swState = null;
   ensureYear(state.year);
+  if (!sectionOn(ui.view)) ui.view = homeView();
   renderHeader();
   const r = {planner:renderPlanner, calendar:renderPlan, todo:renderTodo, habits:renderHabits, money:renderMoney, vision:renderVision}[ui.view];
   if (r) r();
@@ -5975,7 +6082,7 @@ function scrollToTop(smooth) {
   } catch (e) { window.scrollTo(0, 0); }
 }
 function setView(view) {
-  if (VIEWS.indexOf(view) < 0) return;
+  if (VIEWS.indexOf(view) < 0 || !sectionOn(view)) return;
   if (ui.view !== view) scrollToTop(false);
   ui.view = view;
   if (view !== 'vision') { ui.visionCrop = false; }
@@ -6034,7 +6141,7 @@ function selectDay(date) {
 }
 function commitSnapshot(label, snapshot, applyFn, opts) {
   pushUndo(label, snapshot);
-  try { if (applyFn) applyFn(); }
+  try { if (applyFn) applyFn(); stampOwner(snapshot); }
   catch (err) {
     state = snapshot; undoStack.pop(); updateUndoButton(); renderAll();
     toast(err && err.message ? err.message : 'That change could not be made.', {error:true});
@@ -6641,6 +6748,13 @@ function handleActionClick(ev) {
     case 'undo': undo(); break;
     case 'backup': openBackupModal(); break;
     case 'sync': openSyncModal(); break;
+    case 'me': openMeModal(); break;
+    case 'me-switch': switchProfile(el.dataset.who); break;
+    case 'me-pic': { const f = $('#picFile'); if (f) { f.value = ''; f.click(); } } break;
+    case 'me-pic-del': setProfile({pic:''}); break;
+    case 'me-section': toggleSection(el.dataset.view); break;
+    case 'me-pin-save': savePin(); break;
+    case 'me-pin-del': setProfile({pin:''}); writeLocal(UNLOCK_KEY, ''); break;
     case 'sync-now': syncNow({manual:true, toast:true}); break;
     case 'sync-create': createSyncFromModal(); break;
     case 'sync-disconnect': disconnectSyncDevice(); break;
@@ -7358,7 +7472,7 @@ function buildICS(st) {
     'PRODID:-//J. planner//planner 1.0//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:J. planner',
+    'X-WR-CALNAME:JUJUWUWU planner',
     'X-PUBLISHED-TTL:PT30M',
     'REFRESH-INTERVAL;VALUE=DURATION:PT30M'
   ];
@@ -7410,7 +7524,7 @@ async function syncApi(path, opts) {
 }
 async function pushSnapshot(baseRev) {
   const packedRev = syncLocalRev;
-  const packed = await packPlanner(stripSubs(state));   // subscribed events are refetched on each device
+  const packed = await packPlanner(canon(stripSubs(state)));   // subscribed events are refetched on each device
   const feedIcs = buildICS(state);
   const res = await syncApi('/drift/sync', {
     method:'PUT', timeout:28000,
@@ -7435,7 +7549,9 @@ async function fetchRemoteRev(rev) {
     if (res.status === 404) return null;
     const data = await parseJsonSafe(res);
     if (!res.ok || typeof data.payload !== 'string') return null;
-    return stripSubs(normalizeState(await unpackPlanner(data.payload, data.enc || 'json')));
+    const raw = await unpackPlanner(data.payload, data.enc || 'json');
+    if (!raw.profiles) adoptProfiles(raw, canon(state));
+    return stripSubs(normalizeState(raw));
   } catch (e) { return null; }
 }
 function applyFeedInfo(info) {
@@ -7454,7 +7570,7 @@ function applyMergedState(next, opts) {
   syncApplyDepth++;
   try {
     const keepSubs = state.entries.filter(isSubEntry);
-    state = normalizeState(next);
+    state = asView(normalizeState(next));
     reattachSubs(state, keepSubs);
     ensureSubColors();
     ensureYear(state.year);
@@ -7469,6 +7585,7 @@ function applyMergedState(next, opts) {
     renderAll();
     if (o.toastText) toast(o.toastText, {ms:3500});
   } finally { syncApplyDepth--; }
+  gateCheck();   // a PIN set or changed on another device
   kickSubRefresh();   // a calendar added on another device arrives as a link only; fetch its events here
 }
 function renderVisionBoardIfNeeded() {
@@ -7549,6 +7666,7 @@ function buildAlertList() {
   const byId = {}; ALERT_CATS.forEach(c => { byId[c.id] = c; });
   const out = [];
   allOccurrences(from, to).forEach(o => {
+    if (!isMine(o.entry)) return;
     const e = o.entry, c = byId[alertCatOf(e)], cfg = cfgs[c.id];
     if (cfg.mode === 'off' || (cfg.mode === 'bell' && !e.remind) || isOccDone(o)) return;
     const t = (e.startTime || cfg.time).split(':'), d = o.date.split('-').map(Number);
@@ -7628,11 +7746,14 @@ function resetAlertCat(id) {
 async function testAlertCat(id) {
   const cat = $(`.apcat[data-cat="${id}"]`); if (!cat) return;
   const cfg = alertPanelCfg(cat), pv = alertSampleTexts(cfg.c, cfg);
-  try { const r = await syncApi('/drift/push/test', {method:'POST', body:{title:pv.title, body:pv.body}}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
+  try { const r = await syncApi(pushPath('/drift/push/test'), {method:'POST', body:{title:pv.title, body:pv.body}}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
 }
 async function pushUploadAlerts() {
   if (!pushOn() || !syncMeta || !syncMeta.key) return;
-  try { await syncApi('/drift/push/alerts', {method:'PUT', body:{alerts:buildAlertList()}}); } catch (e) {}
+  try {
+    if (who === 'w' && !(await pushKeyInfo()).profiles) return;   // an older Worker would overwrite J's list
+    await syncApi(pushPath('/drift/push/alerts'), {method:'PUT', body:{alerts:buildAlertList()}});
+  } catch (e) {}
 }
 function schedulePushUpload() {
   if (!pushOn() || !syncMeta || !syncMeta.key) return;
@@ -7653,14 +7774,14 @@ async function pushEnable() {
   try {
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { toast('Notifications are blocked for this site.', {error:true}); return; }
-    const kr = await syncApi('/drift/push/key');
-    if (!kr.ok) { toast('Alerts are not set up on the server yet.', {error:true}); return; }
-    const kj = await kr.json();
+    const kj = await pushKeyInfo();
+    if (!kj.publicKey) { toast('Alerts are not set up on the server yet.', {error:true}); return; }
+    if (who === 'w' && !kj.profiles) { toast('Update the cal Worker first, so W gets separate alerts.', {error:true, ms:6000}); return; }
     const reg = await pushRegister();
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uToBytes(kj.publicKey)});
-    const r = await syncApi('/drift/push/subscription', {method:'PUT', body:{subscription:sub.toJSON()}});
+    const r = await syncApi(pushPath('/drift/push/subscription'), {method:'PUT', body:{subscription:sub.toJSON()}});
     if (!r.ok) { toast('Could not save the alert subscription.', {error:true}); return; }
     setPushFlag(true);
     await pushUploadAlerts();
@@ -7672,13 +7793,13 @@ async function pushDisable() {
   try {
     const reg = await navigator.serviceWorker.getRegistration('./cal.html');
     const sub = reg && await reg.pushManager.getSubscription();
-    if (sub) { try { await syncApi('/drift/push/unsubscribe', {method:'POST', body:{endpoint:sub.endpoint}}); } catch (e) {} await sub.unsubscribe(); }
+    if (sub) { try { await syncApi(pushPath('/drift/push/unsubscribe'), {method:'POST', body:{endpoint:sub.endpoint}}); } catch (e) {} await sub.unsubscribe(); }
   } catch (e) {}
   setPushFlag(false);
   refreshAlertSection();
 }
 async function pushTest() {
-  try { const r = await syncApi('/drift/push/test', {method:'POST'}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
+  try { const r = await syncApi(pushPath('/drift/push/test'), {method:'POST'}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
 }
 
 /* ---------- Main sync loop ---------- */
@@ -7718,6 +7839,7 @@ function onSyncSuccess(result, info) {
   if (result.rev) { syncMeta.baseRev = result.rev; syncMeta.remoteRev = result.rev; }
   syncMeta.lastSyncAt = result.updatedAt || new Date().toISOString();
   if (i.joining) syncMeta.joining = false;
+  syncMeta.profiles = true;
   syncMeta.dirty = i.noPush ? false : (syncLocalRev !== i.packedRev);
   saveSyncMeta();
   syncAuthFailed = false;
@@ -7775,15 +7897,20 @@ async function syncNow(opts) {
         const revAtFetch = syncLocalRev;
         const remoteFull = await fetchRemoteLatest();
         applyFeedInfo(remoteFull);
-        const remoteState = stripSubs(normalizeState(await unpackPlanner(remoteFull.payload, remoteFull.enc || 'json')));   // older cloud copies may still carry them
-        const localState = stripSubs(state);
+        const remoteRaw = await unpackPlanner(remoteFull.payload, remoteFull.enc || 'json');
+        const remoteOld = !remoteRaw.profiles;
+        if (remoteOld) adoptProfiles(remoteRaw, canon(state));
+        const remoteState = stripSubs(normalizeState(remoteRaw));   // older cloud copies may still carry them
+        const localState = stripSubs(canon(state));
         const localDirty = !!syncMeta.dirty;
-        const localFresh = isFreshState(state);
+        const localFresh = isFreshState(localState);
         let base = null;
         if (syncMeta.baseRev > 0) {
           if (syncMeta.baseRev === remoteFull.rev) base = remoteState;
           else base = await fetchRemoteRev(syncMeta.baseRev);
         }
+        // This device's first sync since the update: it never held W's data, so that is not something it deleted.
+        if (base && !syncMeta.profiles) base = adoptProfiles(deepCopy(base), localState);
         let merged;
         if (!localDirty && localFresh) merged = remoteState;
         else {
@@ -7795,7 +7922,7 @@ async function syncNow(opts) {
         if (changedLocal) {
           applyMergedState(merged, {fromRemote:true, toastText: joining ? 'Connected. Plans from this device and the cloud were merged.' : 'Merged changes from another device.'});
         }
-        if (JSON.stringify(merged) !== JSON.stringify(remoteState)) {
+        if (remoteOld || JSON.stringify(merged) !== JSON.stringify(remoteState)) {
           const result = await pushSnapshot(remoteFull.rev);
           if (result.conflict) continue;
           onSyncSuccess(result, {joining, preferLocal:null, changedLocal, packedRev:result.packedRev, noPush:false});
@@ -8242,7 +8369,7 @@ async function joinSyncFromModal() {
   }
   syncMeta.key = key;
   syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.joining = true;
-  syncMeta.dirty = !isFreshState(state);
+  syncMeta.dirty = !isFreshState(canon(state));
   syncMeta.lastSyncAt = ''; syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
   syncAuthFailed = false; syncRuntime.error = '';
   saveSyncMeta();
@@ -8506,7 +8633,9 @@ function prioCardHTML(ds, pr) {
   if (adding) slots.push([0, 1, 2].find(i => !pr[i]));
   const rows = slots.map(i => `<div class="prow"><button type="button" class="pgrip" aria-label="Move priority, drag or use arrow keys">⠿</button><input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}><button type="button" class="miniact" data-action="prio-del" data-date="${ds}" data-i="${i}" aria-label="Delete priority" data-tt="delete">${icon('close')}</button></div>`).join('');
   const plus = have.length < 3 && !adding ? `<button type="button" class="btn btn-sm btn-icon" data-action="prio-add" data-date="${ds}" aria-label="Add a priority" data-tt="add priority">${icon('plus')}</button>` : '';
-  return `<section class="card"><div class="ch"><span class="plbl">top priorities</span>${plus}</div>${rows ? `<div class="prio">${rows}</div>` : ''}</section>`;
+  const o = otherId(), theirs = (((state.w || {}).prio || {})[ds] || []).filter(Boolean)
+    .map(t => `<div class="prow other"><i class="who ${o}">${o.toUpperCase()}</i><span>${esc(t)}</span></div>`).join('');
+  return `<section class="card"><div class="ch"><span class="plbl">top priorities</span>${plus}</div>${rows || theirs ? `<div class="prio">${rows}${theirs}</div>` : ''}</section>`;
 }
 function openCurrencyModal() {
   const cur = curCode(), here = detectCurrency(), list = CUR_BASE.concat((state.currencies || []).filter(c => CUR_BASE.indexOf(c) < 0));
@@ -8841,6 +8970,147 @@ function saveSwipePref() {
   try { localStorage.setItem(SWIPE_KEY, JSON.stringify(out)); } catch (e) {}
 }
 
+/* ---------- Profile picker, settings and PIN ----------
+   The PIN locks the screen on a device. It does not encrypt anything. */
+function prof(id) { return state.profiles[id || who]; }
+function sectionOn(view) { return !state || !state.profiles || prof().off.indexOf(view) < 0; }
+function homeView() {
+  const h = readLocal(HOME_KEY);
+  return VIEWS.indexOf(h) >= 0 && sectionOn(h) ? h : VIEWS.find(sectionOn);
+}
+function avaHTML(id, big) {
+  const pic = state.profiles[id].pic;
+  return `<span class="ava ${id}${big ? ' lg' : ''}">${pic ? `<img src="${pic}" alt="${id.toUpperCase()}">` : id.toUpperCase()}</span>`;
+}
+function pickHTML(action, on) {
+  return `<div class="mepick">${PROFILE_IDS.map(id => `<button type="button" class="${id === on ? 'on' : ''}" ${action}="${id}" aria-label="profile ${id.toUpperCase()}" aria-pressed="${id === on}">${avaHTML(id, true)}</button>`).join('')}</div>`;
+}
+function meBodyHTML() {
+  const p = prof(), home = homeView();
+  return `<div class="modal-body mebody">
+    ${pickHTML('data-action="me-switch" data-who', who)}
+    <div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div>
+    <div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>
+    <div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div>
+    <div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}">${n.label}</button>`).join('')}</div></div>
+  </div>`;
+}
+function openMeModal() { openModal(modalShell({title:'Profile', body:meBodyHTML()})); }
+function refreshMeModal() { const d = $('#modal'); if (d && d.open && d.querySelector('.mebody')) openMeModal(); }
+function setProfile(fields) {
+  if (commit('Profile', () => { Object.assign(state.profiles[who], fields); })) refreshMeModal();
+}
+function toggleSection(view) {
+  const off = prof().off.slice(), i = off.indexOf(view);
+  if (i >= 0) off.splice(i, 1); else if (off.length < NAV.length - 1) off.push(view); else return;
+  setProfile({off});
+}
+const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+async function hashPin(pin, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bytes = new Uint8Array(salt.match(/../g).map(h => parseInt(h, 16)));
+  return salt + ':' + hex(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:bytes, iterations:100000}, key, 256));
+}
+async function savePin() {
+  const el = $('#mePin'), pin = el ? el.value.trim() : '', id = who;
+  if (!/^\d{4,8}$/.test(pin)) { toast('Use 4 to 8 digits.', {error:true}); return; }
+  const stored = await hashPin(pin, hex(crypto.getRandomValues(new Uint8Array(16))));
+  if (id !== who) return;
+  writeLocal(UNLOCK_KEY, stored);   // this device stays open
+  setProfile({pin:stored});
+  toast('PIN saved.');
+}
+/* The gate covers the planner until this device has a profile, and has its PIN if that profile has one. */
+function locked() { return !readLocal(WHO_KEY) || (!!prof().pin && readLocal(UNLOCK_KEY) !== prof().pin); }
+function gateCheck() {
+  const g = $('#gate');
+  if (!g || !state) return;
+  if (!locked()) { document.documentElement.classList.remove('locked'); if (g.open) g.close(); return; }
+  if (g.open && g.dataset.sig === gateSig() && document.documentElement.classList.contains('locked')) return;   // keep what is being typed
+  closeModal();
+  document.documentElement.classList.add('locked');
+  openGate(!!readLocal(WHO_KEY));
+}
+function gateSig() { return [who, readLocal(WHO_KEY), prof().pin].join('|'); }
+function openGate(askPin) {
+  const g = $('#gate');
+  g.dataset.sig = gateSig();
+  g.innerHTML = pickHTML('data-gate', askPin ? who : '') + (askPin && prof().pin ? `<form id="pinForm" autocomplete="off" novalidate><input class="input" id="gatePin" type="password" inputmode="numeric" maxlength="8" aria-label="PIN"><button type="submit" class="btn btn-primary btn-icon" aria-label="unlock">${icon('check')}</button></form>` : '');
+  if (!g.open) g.showModal();
+  const i = $('#gatePin'); if (i) i.focus();
+}
+/* switching (or choosing for the first time): swap the personal data over, then lock if that profile has a PIN */
+function switchProfile(id) {
+  if (PROFILE_IDS.indexOf(id) < 0) return;
+  const first = !readLocal(WHO_KEY);
+  if (id === who && !first) { if (locked()) openGate(true); else closeModal(); return; }
+  closeModal();
+  const old = who;
+  if (id !== who) { state = swapProfile(state); who = id; }
+  writeLocal(WHO_KEY, id);
+  writeLocal(UNLOCK_KEY, '');   // coming back to a locked profile asks again
+  undoStack = [];
+  Object.assign(ui, {selectedDate:null, prioAdd:null, visionSelected:null, visionCrop:false, visionZoom:1, pulseYM:null, filterType:'all', filterColor:'all', goalMode:false});
+  ensureYear(state.year);
+  ui.view = homeView();
+  persist();
+  renderAll();
+  scrollToTop(false);
+  gateCheck();
+  if (old !== id) movePush(old);
+}
+function bindProfileEvents() {
+  const g = $('#gate');
+  g.addEventListener('cancel', ev => ev.preventDefault());
+  g.addEventListener('close', () => { if (locked()) openGate(!!readLocal(WHO_KEY)); });
+  g.addEventListener('click', ev => { const b = ev.target.closest('[data-gate]'); if (b) switchProfile(b.dataset.gate); });
+  g.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const i = $('#gatePin'), id = who, want = prof().pin;
+    if (!i || !i.value) return;
+    const got = await hashPin(i.value, want.split(':')[0]);
+    if (id !== who) return;
+    if (got !== want) { i.value = ''; i.classList.add('bad'); return; }
+    writeLocal(UNLOCK_KEY, want);
+    gateCheck();
+  });
+  document.addEventListener('change', ev => {
+    if (ev.target.id === 'meHome') writeLocal(HOME_KEY, ev.target.value);
+    if (ev.target.id === 'picFile') usePicture(ev.target.files && ev.target.files[0]);
+  });
+}
+/* a square thumbnail, small enough to sync */
+function usePicture(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image(), id = who;
+  img.onload = () => {
+    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
+    c.width = c.height = 128;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 128, 128);
+    URL.revokeObjectURL(url);
+    if (id === who) setProfile({pic:c.toDataURL('image/jpeg', .82)});
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That picture could not be read.', {error:true}); };
+  img.src = url;
+}
+/* alerts follow the profile: each has its own list on the Worker */
+function pushPath(path, id) { return (id || who) === 'w' ? path + '?who=w' : path; }
+async function pushKeyInfo() {
+  try { const r = await syncApi('/drift/push/key'); return r.ok ? await r.json() : {}; } catch (e) { return {}; }
+}
+async function movePush(from) {
+  if (!pushOn() || !pushSupported() || !syncMeta || !syncMeta.key) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('./cal.html');
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await syncApi(pushPath('/drift/push/unsubscribe', from), {method:'POST', body:{endpoint:sub.endpoint}});
+    if (who === 'w' && !(await pushKeyInfo()).profiles) return;
+    await syncApi(pushPath('/drift/push/subscription'), {method:'PUT', body:{subscription:sub.toJSON()}});
+    await pushUploadAlerts();
+  } catch (e) {}
+}
+
 /* ---------- Start-up ---------- */
 function loadInitialState() {
   try {
@@ -8848,12 +9118,12 @@ function loadInitialState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries) || !parsed.results || typeof parsed.results !== 'object' || !parsed.years || typeof parsed.years !== 'object') throw new Error('Stored planner shape is invalid');
-      return {state:normalizeState(parsed), warning:''};
+      return {state:asView(normalizeState(parsed)), warning:''};
     }
   } catch (e) {
-    return {state:newState(DEFAULT_YEAR), warning:'Saved plans could not be read from this browser. The planner opened a fresh copy and has not overwritten the old one.', keepOld:true};
+    return {state:asView(newState(DEFAULT_YEAR)), warning:'Saved plans could not be read from this browser. The planner opened a fresh copy and has not overwritten the old one.', keepOld:true};
   }
-  return {state:newState(DEFAULT_YEAR), warning:''};
+  return {state:asView(newState(DEFAULT_YEAR)), warning:''};
 }
 function init() {
   applyTheme(readTheme());
@@ -8873,14 +9143,16 @@ function boot(loaded) {
   ensureSubColors();
   ensureYear(state.year);
   ui.month = (state.year === real.getFullYear()) ? real.getMonth() : 0;
-  ui.view = 'planner';
+  ui.view = homeView();
   try { const ym = localStorage.getItem(YEARMODE_KEY); ui.yearMode = ym === 'grid' ? 'grid' : 'timeline'; } catch (e) { ui.yearMode = 'timeline'; }
   bindGlobalEvents();
+  bindProfileEvents();
   initPullToRefresh();
   initPrioDrag();
   new MutationObserver(() => iconifyDialog($('#modal'))).observe($('#modal'), {childList:true, subtree:true});
   bindTooltips();
   renderAll();
+  gateCheck();
   if (!loaded.keepOld) persist();
   updateStorageWarning(false);
   updateUndoButton();
@@ -8890,7 +9162,7 @@ function boot(loaded) {
   setInterval(checkReminders, 30000);
   setInterval(checkZoneChange, 60000);
   if (pushOn() && pushSupported()) { pushRegister().catch(() => {}); setTimeout(schedulePushUpload, 3000); }
-  const flush = () => { clearTimeout(journalTimer); if (loaded.keepOld && !undoStack.length) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(persistable(state))); } catch (e) {} saveSubCacheNow(); };
+  const flush = () => { clearTimeout(journalTimer); if (loaded.keepOld && !undoStack.length) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(canon(persistable(state)))); } catch (e) {} saveSubCacheNow(); };
   window.addEventListener('beforeunload', flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { checkZoneChange(); checkReminders(); schedulePushUpload(); if (ui.view === 'todo') renderTodo(); } });
 }

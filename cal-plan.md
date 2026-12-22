@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 22 Dec 2026 (round 20)
+Last updated: 22 Dec 2026 (round 23)
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -221,6 +221,26 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 - Currencies sit in a pill like the header's, which grows with each currency; + is at the far right.
 - Month view on mobile: event dots are spaced further below the lunar date.
 - Checked: script syntax only. Not tested in a browser or on a phone.
+
+### Round 21: week-by-days event height
+- Events in week, days are at least 52px tall, the same as a day-list row, so the start and end times sit inside the box. The title button no longer has a fixed 18px height there. Other chips (month, hours grid) are unchanged.
+- Checked in Chromium at phone (390px) and desktop widths with sample entries. Not checked on an iPhone.
+
+### Round 22: two profiles, J and W (22 Dec 2026)
+- **One base, two profiles.** Same file, same sync key, no account. Code changes apply to both.
+- **Personal:** planner (goal, targets, results, costs, journal), vision, habits, routines, yearly list, top priorities, alert settings. **Shared:** calendar, to-do, grocery, money, subscribed calendars. Goal actions and top priorities show on the calendar for both; goal numbers count only your own.
+- **Initials:** items the other person added carry their initial.
+- **Storage:** J's personal data stays where it was; W's sits under `w`. Shared items added by W carry `by:'w'`. Profiles (picture, PIN, sections) under `profiles`. In memory the top level is the profile on screen (`swapProfile`); anything saved, synced or backed up goes through `canon()`.
+- **Older pages:** a copy saved by the page before profiles has none of the new fields. `adoptProfiles` takes them from a copy that does, so an out-of-date phone cannot erase W.
+- **Per device:** chosen profile, unlock, default page (`cal_profile`, `cal_unlock`, `cal_home`).
+- **PIN:** 4 to 8 digits, asked when a device switches into the profile, and on other devices after it changes. It is a screen lock only. Both profiles' data is on every synced device, unencrypted.
+- **Sections:** each profile can switch tabs off.
+- **Alerts:** each profile gets only its own items. The Worker keeps a separate list for `?who=w`; redeploy `cal-standalone.js`. Until then W cannot turn alerts on.
+- **Next:** before a net worth section, personal data needs real encryption (a passphrase, stored as its own bundle). A PIN is not enough.
+- Checked: two simulated phones against the real Worker code (sharing, separation, PIN, old-page sync and upgrade, undo, backup and restore), worker tests. Not checked on an iPhone or the live Worker; push to a real device not tried.
+
+### Round 23: name (22 Dec 2026)
+- The small line above **planner** reads **JUJUWUWU** (was J.). Same on both profiles. Also renamed in the calendar feed and the web app manifest.
 
 ## 4. What the planner does
 
