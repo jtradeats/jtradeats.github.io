@@ -464,6 +464,7 @@ async function sendPush(env, sub, message, opts = {}) {
 //   PUT  /drift/push/alerts         {alerts:[{k, at, title, body}]}  replaces this key's unsent alerts
 //   POST /drift/push/test           sends a test push to this key's devices now
 //   POST /drift/push/tick           bearer CAL_TICK_SECRET; sends due alerts (called by an outside timer)
+// Add ?who=w to the bearer routes for the planner's second profile.
 
 const ALERT_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS drift_push_subs (id TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (id, endpoint))',
@@ -497,7 +498,7 @@ async function alertRoute(req, env, ctx, url) {
   if (path === '/drift/push/key') {
     if (req.method !== 'GET') return jsonReply({ error: 'GET only' }, 405);
     if (!pushConfigured(env)) return jsonReply({ error: 'Alerts are not set up on the server yet.' }, 503);
-    return jsonReply({ publicKey: env.VAPID_PUBLIC_KEY });
+    return jsonReply({ publicKey: env.VAPID_PUBLIC_KEY, profiles: true });
   }
   if (path === '/drift/push/tick') {
     // For an outside timer (cron-job.org, GitHub Actions) when Cloudflare cron is not available.
@@ -513,7 +514,8 @@ async function alertRoute(req, env, ctx, url) {
   const key = bearerKey(req);
   if (!key) return jsonReply({ error: 'Add a valid Drift sync key to continue.' }, 401);
   let id;
-  try { await ensureAlertSchema(env); id = await syncIdOf(key); }
+  // ?who=w keeps the second profile's alerts and devices apart from the first's, under the same sync key.
+  try { await ensureAlertSchema(env); id = (await syncIdOf(key)) + (url.searchParams.get('who') === 'w' ? '.w' : ''); }
   catch (e) { return jsonReply({ error: clip((e && e.message) || e, 180) }, 503); }
   const d = env.DB;
   let body = null;
