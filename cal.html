@@ -1226,10 +1226,18 @@ html.mobile .rwrap{grid-template-columns:minmax(0,1fr)}
 @media (hover:none){#monthpanel,#bookpage,#calpage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 /* amount on single-line rows */
 .ai.solo .swp-in{align-items:center}
+.ai.solo .amtside{order:9;text-align:right;padding-left:8px}
+.ai.solo .devtime{display:none}
 .amtside{flex:none;margin-left:auto;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* routines | yearly */
-.ryear{border-left:.5px solid var(--bdm);padding-left:10px}
-html.mobile .ryear{border-left:0;padding-left:0;border-top:.5px solid var(--bdm);padding-top:10px}
+.rwrap{column-gap:41px;margin:16px 0}
+.ryear{position:relative}
+.ryear::before{content:"";position:absolute;left:-21px;top:40px;bottom:12px;width:1px;background:var(--bd)}
+html.mobile .rwrap{row-gap:16px}
+html.mobile .ryear{border-top:.5px solid var(--bd);padding-top:16px}
+html.mobile .ryear::before{display:none}
+/* month cell: dots sit as far below the lunar date as the lunar date sits below the number */
+html.mobile .mday .mdots{margin-top:4px}
 .ryear .tsec .ai{align-items:center}
 .ryear .miniact{flex:none}
 /* dragging */
@@ -3604,15 +3612,15 @@ function agendaItemHTML(o, opts) {
   if (op.showDate) meta.push(op.dateLabel || fmtShortDate(o.date));
   if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
   if (e.location) meta.push(e.location);
-  const cls = ['ai', !e.startTime && amtText(e, true) ? 'solo' : '', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
+  const cls = ['ai', (e.allDay === true || !e.startTime) && amtText(e, true) ? 'solo' : '', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
-    ${!e.startTime && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
+    ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
     ${op.compact ? (time ? `<span class="aitime">${timeStack(e)}</span>` : '') : `<span class="acts">
       <button type="button" class="miniact bell${e.remind ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!e.remind}" aria-label="${e.remind ? 'Turn off reminder' : 'Remind me'}" data-tt="${e.remind ? `reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}` : 'remind me'}">${icon('bell')}</button>
       <button type="button" class="miniact${e.goalAction ? ' on' : ''}" data-action="toggle-goal" data-id="${esc(e.id)}" aria-pressed="${!!e.goalAction}" aria-label="${e.goalAction ? 'Remove goal action mark' : 'Mark as goal action'}" data-tt="${e.goalAction ? 'goal action · click to unmark' : 'mark as goal action'}">◆</button>
@@ -3627,15 +3635,15 @@ function dayEventRow(o) {
   if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
   if (e.location) meta.push(e.location);
   const amt = amtText(e, true);
-  const cls = ['ai', !e.startTime && amtText(e, true) ? 'solo' : '', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
+  const cls = ['ai', (e.allDay === true || !e.startTime) && amtText(e, true) ? 'solo' : '', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + (time ? ' · ' + time : ''))}"><div class="swp-in">
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
-    ${!e.startTime && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
+    ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
     <span class="devtime">${timeStack(e)}</span>
   </div></div>`;
 }

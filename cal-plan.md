@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 22 Dec 2026 (round 19)
+Last updated: 22 Dec 2026 (round 20)
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -211,6 +211,16 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 - **Week (days).** Add button beside the date; empty days collapse.
 - Checked: all earlier browser checks again (0 errors), plus zone conversion (New York 09:00 shows 22:00 in Singapore, London 09:00 shows 17:00), weekly series in another zone, location to zone, monthly habit, money format, week and habits at desktop and phone width.
 - Note: the patch adds small hint lines (time zone field, habit frequency, year heat map caption). They are kept as supplied.
+
+### Round 20: drag, curl, yearly to-do, spacing
+- Page curl: a new swipe settles any unfinished curl, and the touched element is kept (hidden) after the redraw so the finger lift still arrives. The stuck second flip was not reproduced, so this fix is unconfirmed.
+- All-day and untimed entries show their amount flush right, vertically centred. Timed entries are unchanged.
+- Yearly routine works like a to-do list: inline add box, tick circles, done section.
+- Routines and yearly are divided by an inset vertical line with wider spacing on desktop, and a horizontal line on mobile.
+- Drag to arrange (priorities, timeline bars, hour-grid blocks) follows the pointer and snaps on release. Collage items lift and ease down.
+- Currencies sit in a pill like the header's, which grows with each currency; + is at the far right.
+- Month view on mobile: event dots are spaced further below the lunar date.
+- Checked: script syntax only. Not tested in a browser or on a phone.
 
 ## 4. What the planner does
 
