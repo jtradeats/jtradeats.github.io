@@ -600,7 +600,8 @@ async function runDueAlerts(env, now = Date.now(), opts = {}) {
       if (r.ok) any = true;
       if (r.gone) await d.prepare('DELETE FROM drift_push_subs WHERE id = ?1 AND endpoint = ?2').bind(a.id, s.endpoint).run();
     }
-    if (any) out.sent++; else out.failed++;
+    if (any) out.sent++;
+    else { out.failed++; await d.prepare('UPDATE drift_alerts SET sent = 0 WHERE id = ?1 AND k = ?2').bind(a.id, a.k).run(); }
   }
   await d.prepare('DELETE FROM drift_alerts WHERE sent != 0 AND at < ?1').bind(new Date(now - 2 * 86400000).toISOString()).run();
   return out;
