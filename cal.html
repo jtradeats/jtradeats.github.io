@@ -1221,6 +1221,30 @@ html.mobile .rwrap{grid-template-columns:minmax(0,1fr)}
 .curl-front{background:var(--bg)}
 .curl-front>*{margin:0!important;width:100%;height:100%;box-sizing:border-box}
 .curl-flap{background-color:var(--bg)}
+/* curl gesture belongs to the page */
+#monthpanel,#bookpage,#calpage{touch-action:pan-y}
+@media (hover:none){#monthpanel,#bookpage,#calpage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+/* amount on single-line rows */
+.ai.solo .swp-in{align-items:center}
+.amtside{flex:none;margin-left:auto;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* routines | yearly */
+.ryear{border-left:.5px solid var(--bdm);padding-left:10px}
+html.mobile .ryear{border-left:0;padding-left:0;border-top:.5px solid var(--bdm);padding-top:10px}
+.ryear .tsec .ai{align-items:center}
+.ryear .miniact{flex:none}
+/* dragging */
+.prow.lift{position:relative;z-index:5}
+.vb-item{transition:scale .18s ease-out}
+.vb-item.dragging{scale:1.04}
+.tge.dragging{transition:height .12s ease-out}
+/* currency pill */
+.walletbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.walletbar .wallets{width:fit-content;max-width:100%;min-width:0;margin:0;padding:4px;gap:2px;border:.5px solid var(--bdm);border-radius:999px;background:var(--s2)}
+.walletbar .wallet{flex-direction:row;align-items:baseline;gap:6px;min-height:0;padding:6px 12px;border:0;border-radius:999px;background:none;white-space:nowrap}
+.walletbar .wallet.on{background:var(--jade-hl)}
+.walletbar .wallets.gl .wallet.on{background:transparent}
+.walletbar .wallets.gl>.glider.pb{border-radius:999px}
+.walletbar>.btn{flex:none}
 </style>
 </head>
 <body>
@@ -3580,14 +3604,15 @@ function agendaItemHTML(o, opts) {
   if (op.showDate) meta.push(op.dateLabel || fmtShortDate(o.date));
   if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
   if (e.location) meta.push(e.location);
-  const cls = ['ai', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
+  const cls = ['ai', !e.startTime && amtText(e, true) ? 'solo' : '', entryColourClass(e), done ? 'done' : '', op.overdue ? 'overdue' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
+    ${!e.startTime && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
     ${op.compact ? (time ? `<span class="aitime">${timeStack(e)}</span>` : '') : `<span class="acts">
       <button type="button" class="miniact bell${e.remind ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!e.remind}" aria-label="${e.remind ? 'Turn off reminder' : 'Remind me'}" data-tt="${e.remind ? `reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}` : 'remind me'}">${icon('bell')}</button>
       <button type="button" class="miniact${e.goalAction ? ' on' : ''}" data-action="toggle-goal" data-id="${esc(e.id)}" aria-pressed="${!!e.goalAction}" aria-label="${e.goalAction ? 'Remove goal action mark' : 'Mark as goal action'}" data-tt="${e.goalAction ? 'goal action · click to unmark' : 'mark as goal action'}">◆</button>
@@ -3602,14 +3627,15 @@ function dayEventRow(o) {
   if (o.date !== o.end) meta.push(fmtDateRange(o.date, o.end));
   if (e.location) meta.push(e.location);
   const amt = amtText(e, true);
-  const cls = ['ai', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
+  const cls = ['ai', !e.startTime && amtText(e, true) ? 'solo' : '', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
   return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + (time ? ' · ' + time : ''))}"><div class="swp-in">
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${amt ? `<span class="amt">${esc(amt)}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
+    ${!e.startTime && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
     <span class="devtime">${timeStack(e)}</span>
   </div></div>`;
 }
@@ -3827,6 +3853,11 @@ function renderTodo() {
 function submitTodoForm(form) {
   const kind = form.dataset.kind;
   const title = (form.elements.title.value || '').trim();
+  if (kind === 'yearly') {
+    if (!title) { form.elements.title.focus(); return; }
+    if (commit('Add yearly item', () => { if (!Array.isArray(state.yearly)) state.yearly = []; state.yearly.push({id:uid('y'), year:state.year, text:title.slice(0, 120), done:false}); })) { const f = $('#qf-yearly [name="title"]'); if (f) f.focus(); }
+    return;
+  }
   if (kind === 'grocery') {
     if (!title) { form.elements.title.focus(); return; }
     commit('Add grocery item', () => { if (!Array.isArray(state.grocery)) state.grocery = []; state.grocery.push({id:uid('g'), text:title.slice(0, 120), done:false}); });
@@ -4431,7 +4462,7 @@ function onGridMove(ev) {
   if (!g) return;
   const dy = ev.clientY - g.y0, dx = ev.clientX - g.x0;
   if (!g.moved && Math.abs(dy) < 5 && Math.abs(dx) < 5) return;
-  if (!g.moved) { g.moved = true; g.blk.classList.add('dragging'); document.body.style.userSelect = 'none'; }
+  if (!g.moved) { g.moved = true; g.x1 = g.blk.parentNode.offsetLeft + g.blk.offsetLeft; g.y1 = g.blk.offsetTop; g.blk.classList.add('dragging'); document.body.style.userSelect = 'none'; }
   const dm = Math.round((dy / g.hh) * 4) * 15, lo = g.gs * 60;
   const hi = (g.gs + Number(g.grid.style.getPropertyValue('--n'))) * 60;
   if (g.mode === 'move') {
@@ -4451,6 +4482,7 @@ function onGridMove(ev) {
   g.blk.style.height = `calc(${(Math.max(g.ne - g.ns, 20) / 60).toFixed(4)} * var(--hh) - 2px)`;
   const tm = g.blk.querySelector('.tm');
   if (tm) tm.textContent = `${fmtHM(g.ns)}–${fmtHM(g.ne)}`;
+  if (g.mode === 'move') g.blk.style.transform = `translate(${g.rep ? 0 : dx - (g.blk.parentNode.offsetLeft + g.blk.offsetLeft - g.x1)}px,${dy - (g.blk.offsetTop - g.y1)}px)`;
 }
 function endGridDrag() {
   window.removeEventListener('pointermove', onGridMove);
@@ -4464,7 +4496,10 @@ function onGridUp() {
   gdrag = null;
   endGridDrag();
   if (!g || !g.moved) return;
-  suppressClickUntil = Date.now() + 400;
+  suppressClickUntil = Date.now() + 600;
+  settle(g.blk, 'translate(0,0)', () => finishGridDrag(g));
+}
+function finishGridDrag(g) {
   const changed = g.ns !== g.s0 || g.ne !== g.e0 || g.date !== g.date0;
   if (!changed) { renderAll(); return; }
   const e = g.e;
@@ -4775,9 +4810,15 @@ function renderHabits() {
   <section class="card gap"><div class="ch"><span class="plbl">your year · ${year}</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
 }
 function yearlyHTML() {
-  const rows = (state.yearly || []).filter(x => x.year === state.year).map(x => `<div class="ritem${x.done ? ' done' : ''}"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="yearly-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button><span>${esc(x.text)}</span><button type="button" class="miniact" data-action="yearly-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></div>`).join('');
-  return `<div class="ryear"><div class="ch gap rhead"><span class="plbl">${state.year}</span>${iconBtn('yearly-add', 'plus', 'add yearly item')}</div>
-    ${rows ? `<section class="card rcard"><div class="rlist">${rows}</div></section>` : ''}</div>`;
+  const all = (state.yearly || []).filter(x => x.year === state.year);
+  const row = x => `<div class="ai${x.done ? ' done' : ''}"><span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="yearly-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span><span class="main"><span class="tl1"><span>${esc(x.text)}</span></span></span><button type="button" class="miniact" data-action="yearly-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></div>`;
+  const open = all.filter(x => !x.done), done = all.filter(x => x.done);
+  return `<div class="ryear"><div class="ch gap rhead"><span class="plbl">${state.year}</span></div>
+    <section class="card tcol on">
+      <form class="qa qg" id="qf-yearly" data-kind="yearly" autocomplete="off" novalidate><input class="input qtitle" name="title" maxlength="120" placeholder="new yearly to-do" aria-label="Yearly to-do"><button type="submit" class="btn btn-primary qadd-btn" aria-label="Add">${icon('plus')}</button></form>
+      ${open.length ? `<div class="tsec"><div class="alist">${open.map(row).join('')}</div></div>` : ''}
+      ${done.length ? `<div class="tsec"><h4><span>done</span></h4><div class="alist">${done.map(row).join('')}</div></div>` : ''}
+    </section></div>`;
 }
 function openYearlyModal() {
   const form = `<form id="yearlyForm" autocomplete="off" novalidate><div class="modal-body"><div class="field"><input class="input" name="title" maxlength="120" aria-label="Yearly item" data-autofocus></div></div><div class="modal-foot"><div></div><div class="right"><button type="submit" class="btn btn-primary">Add</button></div></div></form>`;
@@ -4923,7 +4964,7 @@ function renderMoney() {
   const mob = document.documentElement.classList.contains('mobile');
   const sumCards = `<section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur}</span></div>${bars}<div style="height:10px"></div></section>
       <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>`;
-  root.innerHTML = `<div class="wallets" role="group" aria-label="Currencies">${walletHTML}${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div>` + hero + `<div class="mgrid2">
+  root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div>` + hero + `<div class="mgrid2">
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
@@ -6106,7 +6147,7 @@ function makeCurl(delta, grabY, change) {
     let over = false;
     const end = () => {
       if (over) return;
-      over = true; box.remove(); ui.flipping = false;
+      over = true; box.remove(); ui.flipping = false; ui.curlEnd = null;
       if (go) return;
       // let go early: put the page you were on back
       const yearMoved = state.year !== keep.year;
@@ -6119,6 +6160,7 @@ function makeCurl(delta, grabY, change) {
       draw(from + (to - from) * e, fromY * (1 - e));
       if (u < 1 && box.isConnected) requestAnimationFrame(step); else end();
     };
+    ui.curlEnd = end;
     requestAnimationFrame(step);
     setTimeout(end, dur + 400);
   };
@@ -6146,13 +6188,16 @@ function initPageTurn() {
     const d = ev.key === 'ArrowRight' ? 1 : -1;
     if (ui.view === 'planner') turnPage(d, () => changeMonth(d, false)); else turnPage(d, () => planShift(d));
   });
+  let live = null;
   document.addEventListener('touchstart', ev => {
     const mo = $('#modal');
+    if (ev.touches.length === 1) { if (live) live(); if (ui.curlEnd) ui.curlEnd(); }   // a new finger settles whatever was left over
     if (ev.touches.length !== 1 || ui.flipping || !onPage(ev.target) || (mo && mo.open)) return;
     // listen on the touched element itself: it still gets the events after the page underneath is redrawn
     const el = ev.target, x0 = ev.touches[0].clientX, y0 = ev.touches[0].clientY;
     let curl = null, d = 0, last = x0, lastT = ev.timeStamp, speed = 0;
-    const off = () => { el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+    let hold = null;
+    const off = () => { live = null; if (hold) { hold.remove(); hold = null; } el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
     const move = e => {
       const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (!d) {
@@ -6160,6 +6205,11 @@ function initPageTurn() {
         if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         d = dx < 0 ? 1 : -1;
         curl = makeCurl(d, y0, pageChange(d));
+        if (!el.isConnected) {   // the redraw removed the touched element: park it, hidden, so the lift of the finger still arrives
+          hold = document.createElement('div'); hold.hidden = true; el.removeAttribute('id');
+          el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+          hold.appendChild(el); document.body.appendChild(hold);
+        }
       }
       if (e.cancelable) e.preventDefault();
       if (e.timeStamp > lastT) speed = -d * (t.clientX - last) / (e.timeStamp - lastT);
@@ -6172,6 +6222,7 @@ function initPageTurn() {
       suppressClickUntil = Date.now() + 350;
       if (curl) curl.finish(e.type === 'touchend' && speed > -.2 && (speed > .4 || curl.progress() > .3));
     };
+    live = () => end({type:'touchcancel'});
     el.addEventListener('touchmove', move, {passive:false});
     el.addEventListener('touchend', end);
     el.addEventListener('touchcancel', end);
@@ -6380,9 +6431,9 @@ function onTimelineDragMove(ev) {
   ev.preventDefault();
   d.delta = Math.round(dx / d.colW);
   if (d.mode === 'move') {
-    d.bar.style.transform = `translateX(${(d.delta * d.colW).toFixed(1)}px)`;
+    d.bar.style.transform = `translateX(${dx.toFixed(1)}px)`;
   } else {
-    d.bar.style.width = Math.max(22, d.origWidth + d.delta * d.colW - 4) + 'px';
+    d.bar.style.width = Math.max(22, d.origWidth + dx - 4) + 'px';
     d.bar.style.justifySelf = 'start';
   }
   const ghost = $('#dragGhost');
@@ -6416,7 +6467,7 @@ function onTimelineDragEnd(ev) {
   const id = d.e.id;
   let label = '', applyFn = null, message = '';
   if (d.mode === 'move') {
-    if (delta === 0) { d.bar.classList.remove('dragging'); return; }
+    if (delta === 0) { settle(d.bar, 'translateX(0)', () => { d.bar.classList.remove('dragging'); d.bar.style.transform = ''; }); return; }
     const ns = addDays(d.origStart, delta), ne = addDays(d.origEnd, delta);
     if (!isDateStr(ns) || !isDateStr(ne)) { d.bar.classList.remove('dragging'); return; }
     label = d.recurring ? 'Move repeating series' : 'Move entry';
@@ -6430,8 +6481,9 @@ function onTimelineDragEnd(ev) {
     applyFn = () => { const e = getEntry(id); if (e) e.end = ne; };
     message = `${d.recurring ? 'Repeating series' : 'Entry'} now ends ${fmtLongDate(ne)}.`;
   }
-  const ok = commitSnapshot(label, d.snapshot, applyFn);
-  if (ok) toast(message + (d.recurring ? ' Edits apply to every occurrence.' : ''), {actionLabel:'Undo', action:undo});
+  const save = () => { const ok = commitSnapshot(label, d.snapshot, applyFn); if (ok) toast(message + (d.recurring ? ' Edits apply to every occurrence.' : ''), {actionLabel:'Undo', action:undo}); };
+  if (d.mode === 'move') settle(d.bar, `translateX(${(delta * d.colW).toFixed(1)}px)`, save);
+  else { d.bar.style.transition = 'width .18s ease-out'; d.bar.style.width = Math.max(22, d.origWidth + delta * d.colW - 4) + 'px'; ui.settling = true; setTimeout(() => { ui.settling = false; save(); }, 190); }
 }
 
 /* ---------- Vision pointer drag / resize / crop ---------- */
@@ -6536,6 +6588,7 @@ function onVisionDragEnd(ev) {
     renderVision();
     return;
   }
+  setTimeout(() => { const el = $$('.vb-item').find(x => x.dataset.vbId === d.el.dataset.vbId); if (el && el.animate && !prefersReducedMotion()) el.animate([{scale:'1.04'}, {scale:'1'}], {duration:180, easing:'ease-out'}); }, 0);
   suppressClickUntil = Date.now() + 160;
   const kindLabel = d.it.kind === 'image' ? 'photo' : 'note';
   const label = d.mode === 'move' ? `Move ${kindLabel}` : d.mode === 'resize' ? `Resize ${kindLabel}` : 'Reposition crop';
@@ -8384,27 +8437,42 @@ function prioSaveOrder(box) {
   const old = ((state.prio || {})[ds] || []).filter(Boolean);
   if (list.join('\n') !== old.join('\n')) savePrio(ds, list, 'Reorder priorities');
 }
+const SNAP = 'transform .18s cubic-bezier(.2,.8,.2,1)';
+function settle(el, to, done) {   // glide to the resting place, then save
+  ui.settling = true;
+  el.style.transition = prefersReducedMotion() ? 'none' : SNAP;
+  el.style.transform = to;
+  setTimeout(() => { ui.settling = false; el.style.transition = ''; done(); }, 190);
+}
 function initPrioDrag() {
   let drag = null;
+  const follow = y => { drag.row.style.transform = `translateY(${y - drag.y0 - (drag.row.offsetTop - drag.top0)}px)`; };
   document.addEventListener('pointerdown', ev => {
     const g = ev.target.closest && ev.target.closest('.pgrip');
-    if (!g || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    if (!g || drag || ui.settling || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     ev.preventDefault();
     if (document.activeElement && document.activeElement.matches('[data-prio]')) { document.activeElement.blur(); return; }   // save the typing first, then drag
-    drag = {row:g.closest('.prow'), id:ev.pointerId};
-    drag.row.classList.add('lift');
+    const row = g.closest('.prow');
+    row.parentNode.style.position = 'relative';
+    drag = {row, id:ev.pointerId, y0:ev.clientY, top0:row.offsetTop};
+    row.classList.add('lift');
   });
   document.addEventListener('pointermove', ev => {
     if (!drag || ev.pointerId !== drag.id) return;
-    const box = drag.row.parentNode;
-    const next = [...box.children].find(r => r !== drag.row && ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2) || null;
-    if (drag.row.nextElementSibling !== next) box.insertBefore(drag.row, next);
+    const box = drag.row.parentNode, y = ev.clientY - box.getBoundingClientRect().top;
+    const others = [...box.children].filter(r => r !== drag.row);
+    const next = others.find(r => y < r.offsetTop + r.offsetHeight / 2) || null;
+    if (drag.row.nextElementSibling !== next) {
+      const before = others.map(r => r.offsetTop);
+      box.insertBefore(drag.row, next);
+      others.forEach((r, i) => { const d = before[i] - r.offsetTop; if (d && r.animate && !prefersReducedMotion()) r.animate([{transform:`translateY(${d}px)`}, {transform:'none'}], {duration:180, easing:'ease-out'}); });
+    }
+    follow(ev.clientY);
   });
   const end = ev => {
     if (!drag || ev.pointerId !== drag.id) return;
     const row = drag.row; drag = null;
-    row.classList.remove('lift');
-    if (row.isConnected) prioSaveOrder(row.parentNode);
+    settle(row, 'translateY(0)', () => { row.style.transform = ''; row.classList.remove('lift'); if (row.isConnected) prioSaveOrder(row.parentNode); });
   };
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
@@ -8542,7 +8610,7 @@ function bindGlobalEvents() {
   initColourPickers();
   document.addEventListener('click', ev => { gridSlotClick(ev); });
   document.addEventListener('pointerdown', (ev) => {
-    const modal = $('#modal'); if (modal && modal.open) return;
+    const modal = $('#modal'); if ((modal && modal.open) || ui.settling) return;
     const bar = ev.target.closest ? ev.target.closest('.tlb') : null;
     if (bar) { startTimelineDrag(ev, bar); return; }
     const blk = ev.target.closest ? ev.target.closest('.tge') : null;
