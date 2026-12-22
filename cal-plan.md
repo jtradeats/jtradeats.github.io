@@ -557,3 +557,6 @@ Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.m
 - The D1 database id in `wrangler.cal.toml` is not copied into this file. Keep it out of anything shared.
 - Keep work or customer data out of this planner. It is a personal tool, not a company system.
 - Before relying on it, get a human review and a basic security check of the worker (key handling, the `.ics` proxy guard, feed tokens).
+
+## 22 Dec 2026
+No owner initials on calendar/schedule. Add-<type> titles. Custom dropdown. Blank goal per profile. Colour wheel in top layer. Confirm on other profile's to-do/reminder. Location in week-by-days. J only: delete cloud copy, W's sections. Up to 2 alerts per entry. Push always shown; failed sends retried.

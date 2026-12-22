@@ -1289,6 +1289,13 @@ html.mobile .mday .mdots{margin-top:4px}
 .walletbar .wallets.gl .wallet.on{background:transparent}
 .walletbar .wallets.gl>.glider.pb{border-radius:999px}
 .walletbar>.btn{flex:none}
+.jx-dd{position:fixed;inset:auto;margin:0;padding:0;overflow:auto;background:var(--elev);border:.5px solid var(--bdm);border-radius:var(--rad);color:inherit}
+.jx-dd button{display:block;width:100%;text-align:left;padding:11px 12px;background:none;border:0;border-bottom:.5px solid var(--bdm);color:inherit}
+.jx-dd button:last-child{border-bottom:0}.jx-dd button.on{background:var(--s2)}
+.cw-pop[popover]{margin:0;right:auto;bottom:auto;color:inherit}
+.tyg{position:absolute;left:11px;bottom:0;height:32px;line-height:32px;color:var(--etx);pointer-events:none}
+.alrow{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.wloc{display:block;opacity:.7}
+.jx-ask{margin:auto;max-width:300px;padding:16px;background:var(--elev);color:inherit;border:.5px solid var(--bdm);border-radius:var(--radl)}
 </style>
 </head>
 <body>
@@ -1822,7 +1829,7 @@ function suggestTargets(plan, busyWeeks, year) {
   return vals;
 }
 function defaultPlan(year) {
-  const goal = {name:'Become a consistently profitable trader', start:0, target:5000, targetMode:'monthly', weeklyHours:8, deadline:`${year}-12-31`};
+  const goal = {name:'', start:0, target:0, targetMode:'monthly', weeklyHours:8, deadline:`${year}-12-31`};
   const busyWeeks = Array(12).fill(0);
   const plan = {
     goal,
@@ -2716,6 +2723,7 @@ function normalizeEntry(raw, baseCur) {
     color: safeColor(raw.color, TYPES[type].color),
     goalAction: !!raw.goalAction,
     remind: !!raw.remind,
+    alerts: (Array.isArray(raw.alerts) ? raw.alerts : []).map(Number).filter(m => m >= 0 && m <= 525600).slice(0, 2),
     amount: round2(Math.abs(clamp(finiteOr(raw.amount, 0), 0, 1e9))),
     done: !!raw.done,
     doneOn,
@@ -3635,6 +3643,9 @@ function goalChartSVG(p, year) {
   return s + '</svg>';
 }
 function goalSectionHTML() {
+  const gp = currentPlan().goal;
+  if (who === 'w' && gp.name === 'Become a consistently profitable trader' && gp.target === 5000 && !Object.keys(state.results || {}).length) { gp.name = ''; gp.target = 0; currentPlan().priorities = Array(12).fill(''); }
+  if (!gp.name) return `<section class="card"><div class="cb"><p>No goal set yet.</p><button type="button" class="btn btn-primary" data-jx="goal">Set your goal</button></div></section>`;
   const year = state.year;
   const p = currentPlan();
   const total = p.goal.targetMode === 'total';
@@ -3723,7 +3734,7 @@ function agendaItemHTML(o, opts) {
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${whoMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -3746,7 +3757,7 @@ function dayEventRow(o) {
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${whoMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -4005,15 +4016,12 @@ function checkReminders() {
   const fired = readReminded();
   let changed = false;
   Object.keys(fired).forEach(k => { const d = k.split('@')[1] || ''; if (d < addDays(today, -3)) { delete fired[k]; changed = true; } });
-  allOccurrences(today, today).forEach(o => {
-    const e = o.entry;
-    if (!e.remind || o.date !== today || isOccDone(o)) return;
-    const at = e.startTime || '09:00';
-    if (hhmm < at || fired[o.key]) return;
-    fired[o.key] = new Date().toISOString(); changed = true;
-    const msg = `${e.title}${e.startTime ? ' · ' + e.startTime : ''}`;
-    toast('Reminder: ' + msg, {rem:true, ms:20000, actionLabel:'done', action:() => toggleDone(e.id, o.date, true)});
-    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('planner', {body:msg, tag:o.key, icon:$('#favicon') ? $('#favicon').href : undefined}); } catch (err) {}
+  buildAlertList().forEach(x => {
+    const age = now - new Date(x.at);
+    if (age < 0 || age > 6 * 3600000 || fired[x.k]) return;
+    fired[x.k] = now.toISOString(); changed = true;
+    toast(x.title + ' · ' + x.body, {rem:true, ms:20000});
+    try { if (!pushOn() && 'Notification' in window && Notification.permission === 'granted') new Notification(x.title, {body:x.body, tag:x.k}); } catch (err) {}
   });
   if (changed) writeReminded(fired);
 }
@@ -4361,7 +4369,7 @@ function chipHTML(o, ds, showTime) {
   const tm = amtText(e) || (showTime && e.startTime && o.date === ds ? e.startTime : '');   // compact amount: a chip is too narrow for S$1,800.00
   const lead = comp ? ckBtn(o) : '';
   const tip = `${e.title}${e.startTime ? ' · ' + e.startTime : ''}${amtText(e) ? ' · ' + money(e.amount, curOf(e)) : ''}`;
-  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}</span>${whoMark(e)}${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button></div>`;
+  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}${showTime && e.location ? `<small class="wloc">${esc(e.location)}</small>` : ''}</span>${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button></div>`;
 }
 function occsByDate(first, last) {
   const by = {};
@@ -4467,7 +4475,7 @@ function timeGridHTML(dates) {
       const dur = it.e - it.s, short = dur <= 40;
       const top = (it.s - gs * 60) / 60, ht = Math.max(dur, 20) / 60;
       const tm = `${e.startTime}${e.endTime ? '–' + e.endTime : ''}${amtText(e) ? ' · ' + amtText(e) : ''}`;
-      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}${whoMark(e)}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span>${amtText(e) ? `<span class="tm">${esc(amtText(e))}</span>` : ''}</button><span class="tgrz" aria-hidden="true"></span></div>`;
+      return `<div class="tge ${entryColourClass(e)}${done ? ' done' : ''}${short ? ' short' : ''}" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-s="${it.s}" data-e="${it.e}" style="top:calc(${top.toFixed(4)} * ${hh});height:calc(${ht.toFixed(4)} * ${hh} - 2px);left:calc(${(it.col / it.cols * 100).toFixed(3)}% + 1px);width:calc(${(100 / it.cols).toFixed(3)}% - 3px)">${comp ? ckBtn(o) : ''}<button type="button" class="tb" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(e.title + ' · ' + tm + (isRepeating(e) ? ' · repeats: drag changes the time only' : ' · drag to move, pull the bottom edge to resize'))}"><span class="tt">${esc(e.title)}</span>${amtText(e) ? `<span class="tm">${esc(amtText(e))}</span>` : ''}</button><span class="tgrz" aria-hidden="true"></span></div>`;
     }).join('');
     const nowLine = d === today && nowMin >= gs * 60 && nowMin <= ge * 60 ? `<div class="tgnow" style="top:calc(${((nowMin - gs * 60) / 60).toFixed(4)} * ${hh})"></div>` : '';
     return `<div class="tgcol${dow === 0 || dow === 6 ? ' we' : ''}${d === today ? ' today' : ''}" data-date="${d}" data-gs="${gs}">${blocks}${nowLine}</div>`;
@@ -4768,7 +4776,9 @@ function openColourPop(anchor, startHex, onDone) {
     <div class="cw-row"><span class="cw-pre" aria-hidden="true"></span><span class="cw-hex"></span></div>
     <div class="cw-row"><span class="small muted">light</span><input type="range" min="2" max="98" step="1" value="${clamp(Math.round(light), 2, 98)}" aria-label="Lightness"></div>
     <div class="cw-row"><button type="button" class="btn btn-sm" data-cw-cancel>Cancel</button><button type="button" class="btn btn-sm btn-primary" data-cw-done>Done</button></div>`;
+  pop.setAttribute('popover', 'manual');
   host.appendChild(pop);
+  if (pop.showPopover) pop.showPopover();
   cwPop = pop;
   const ring = pop.querySelector('[data-cw-ring]');
   const hex = () => hslToHex(hue, sat, light);
@@ -5020,7 +5030,7 @@ function deleteRoutine(id) {
 /* ---------- Money ---------- */
 function billRow(o) {
   const e = o.entry, done = isOccDone(o);
-  return `<div class="txrow ${entryColourClass(e)}">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button>${whoMark(e)}<span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div>`;
+  return `<div class="txrow ${entryColourClass(e)}">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div>`;
 }
 function txnRow(t) {
   const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
@@ -5189,7 +5199,8 @@ function boardMarkup(items, opts) {
 
 
 /* ---------- Modal plumbing ---------- */
-function openModal(html, cls) {
+function openModal(...a) { openModalRaw(...a); paintType(); }
+function openModalRaw(html, cls) {
   const d = $('#modal');
   d.className = cls || (html.indexOf('modal-card wide') >= 0 ? 'dialog-wide' : '');
   d.innerHTML = html;
@@ -5208,6 +5219,67 @@ function openModal(html, cls) {
     if (!active || active === d || active === document.body) focusTarget();
   });
 }
+const NOUNS = {event:'event', task:'to-do', project:'project', milestone:'milestone', birthday:'birthday', trip:'trip', routine:'routine', bill:'bill', income:'income'};
+function nounOf(k) { return NOUNS[k] || 'entry'; }
+const UNITS = [['', 'default'], [1, 'minutes'], [60, 'hours'], [1440, 'days'], [10080, 'weeks']];
+function alertFields(list) {
+  return [0, 1].map(n => { const m = list[n], u = m == null ? '' : [10080, 1440, 60].find(x => m && m % x === 0) || 1;
+    return `<div class="field full"><label>${n ? 'Second alert' : 'Alert'} · before start</label><div class="alrow"><input class="input" type="number" min="0" inputmode="numeric" name="aln${n}" value="${m == null ? '' : m / u}" placeholder="0"><select class="input" name="alu${n}">${UNITS.map(x => `<option value="${x[0]}"${x[0] === u ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div></div>`; }).join('');
+}
+function readAlerts(f) {
+  return [...new Set([0, 1].filter(n => f.elements['alu' + n] && f.elements['alu' + n].value).map(n => Math.max(0, Number(f.elements['aln' + n].value) || 0) * Number(f.elements['alu' + n].value)))];
+}
+function othersTodo(e) { return !isMine(e) && (e.type === 'task' || e.remind); }
+function askOther(e, go) {
+  const d = document.createElement('dialog'); d.className = 'jx-ask';
+  d.innerHTML = `<p><b>This is ${ownerOf(e).toUpperCase()}’s ${e.remind ? 'reminder' : 'to-do'}.</b><br>Change “${esc(e.title)}”?</p><div class="button-row"><button type="button" class="btn btn-sm">Cancel</button><button type="button" class="btn btn-sm btn-primary">Change it</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  const [no, yes] = d.querySelectorAll('button');
+  no.onclick = () => d.close(); yes.onclick = () => { d.close(); go(); };
+  d.onclose = () => d.remove();
+}
+/* one dropdown for every select: full-width dividers, type shapes in their colours */
+function ddLabel(o) {
+  const k = o.parentNode.name === 'type' && TYPES[o.value];
+  return k ? `<span class="c-${k.color}" style="color:var(--etx)">${esc(k.symbol)}</span> ${esc(k.label)}` : esc(o.textContent);
+}
+function openDD(sel) {
+  if (sel.disabled) return;
+  const pop = document.createElement('div'); pop.className = 'jx-dd'; pop.setAttribute('popover', 'auto');
+  [...sel.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = ddLabel(o); b.disabled = o.disabled; if (o.selected) b.className = 'on';
+    b.onclick = () => { sel.value = o.value; pop.hidePopover(); ['input', 'change'].forEach(n => sel.dispatchEvent(new Event(n, {bubbles:true}))); }; pop.appendChild(b); });
+  (sel.closest('dialog') || document.body).appendChild(pop); pop.showPopover();
+  const r = sel.getBoundingClientRect(), below = innerHeight - r.bottom - 12, up = below < 220 && r.top > below;
+  Object.assign(pop.style, {left:r.left + 'px', width:r.width + 'px', maxHeight:(up ? r.top - 12 : below) + 'px'});
+  pop.style.top = (up ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + 'px';
+  pop.addEventListener('toggle', ev => { if (ev.newState === 'closed') pop.remove(); });
+}
+if (HTMLElement.prototype.showPopover) {
+  let y0 = 0;
+  const hit = ev => ev.target.closest && ev.target.closest('select');
+  document.addEventListener('touchstart', ev => { y0 = ev.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', ev => { const s = hit(ev); if (s && Math.abs(ev.changedTouches[0].clientY - y0) < 10) { ev.preventDefault(); openDD(s); } }, {passive:false});
+  document.addEventListener('mousedown', ev => { const s = hit(ev); if (s) { ev.preventDefault(); s.focus(); } });
+  document.addEventListener('click', ev => { const s = hit(ev); if (s) openDD(s); });
+  document.addEventListener('keydown', ev => { const s = hit(ev); if (s && ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); openDD(s); } });
+}
+/* closed Type box: colour the shape; heading follows the chosen type */
+function paintType() {
+  const s = document.getElementById('entryType'); if (!s) return;
+  let g = s.parentNode.querySelector('.tyg');
+  if (!g) { g = document.createElement('span'); s.parentNode.appendChild(g); s.parentNode.style.position = 'relative'; }
+  g.className = 'tyg c-' + TYPES[s.value].color; g.textContent = TYPES[s.value].symbol;
+  const h = document.getElementById('modalTitle'); if (h && /^Add /.test(h.textContent)) h.textContent = 'Add ' + nounOf(s.value);
+}
+document.addEventListener('change', ev => { if (ev.target.id === 'entryType') paintType(); });
+document.addEventListener('click', ev => {
+  const x = ev.target.closest('[data-jx="goal"]'); if (x) openGoalModal();
+  const b = ev.target.closest('[data-action="me-section-w"]'); if (!b || who !== 'j') return;
+  const off = state.profiles.w.off.slice(), v = b.dataset.view, i = off.indexOf(v);
+  if (i >= 0) off.splice(i, 1); else if (off.length < NAV.length - 1) off.push(v);
+  if (commit('Profile', () => { state.profiles.w.off = off; })) refreshMeModal();
+});
+
 function closeModal() {
   const d = $('#modal');
   if (d && d.open) d.close();
@@ -5372,6 +5444,7 @@ function openEntryFormModal(id, defaults) {
         <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(locValue)}" placeholder="Where?"><span class="hint" id="locHint"></span></div>
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
+        ${alertFields(e.alerts || [])}
       <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}" data-end="${endMode}">
         <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="daily"${freq === 'daily' ? ' selected' : ''}>Every day ↻</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="quarterly"${freq === 'quarterly' ? ' selected' : ''}>Quarterly ↻</option><option value="biannual"${freq === 'biannual' ? ' selected' : ''}>Bi-annual ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
         <div class="field repeat-only"><label for="entryInterval">Every</label><div class="copy-row" style="flex-wrap:nowrap"><input class="input" id="entryInterval" name="interval" type="number" min="1" max="52" step="1" value="${interval}" style="font-family:inherit;font-size:var(--fbase)"${freq === 'none' ? ' disabled' : ''}><span class="every-unit" id="intervalUnit">${unitFor(freq)}</span></div></div>
@@ -5383,7 +5456,7 @@ function openEntryFormModal(id, defaults) {
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Remind me</b></span></label>
     </div>
-    ${editing ? '' : `<div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Add plan</button></div></div>`}
+    ${editing ? '' : `<div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Add</button></div></div>`}
   </form>
   ${editing ? `<div class="ds-foot"><button type="button" class="btn btn-sm btn-icon btn-danger" data-action="entry-del-ask" aria-label="Delete entry" data-tt="delete">${icon('trash')}</button></div>
   <div class="ds-confirm" hidden>
@@ -5392,7 +5465,7 @@ function openEntryFormModal(id, defaults) {
       <div class="button-row"><button type="button" class="btn btn-sm" data-action="entry-del-cancel">Keep it</button><button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}">${icon('trash')} Delete</button></div>
     </div></div>` : ''}`;
   openModal(modalShell({
-    title: editing ? 'Edit entry' : 'Add a plan',
+    title: editing ? 'Edit entry' : `Add ${nounOf(e.type)}`,
     subLine: editing ? `${TYPES[e.type].label} · ${esc(fmtDateRange(e.start, e.end))}${e.goalAction ? ' · ◆ goal action' : ''}` : undefined,
     body: form,
     cardClass: editing ? 'entry-sheet' : '',
@@ -5461,6 +5534,8 @@ function openEntryFormModal(id, defaults) {
 }
 
 function submitEntryForm(form) {
+  const prior = form.elements.id && getEntry(form.elements.id.value);
+  if (prior && !form.dataset.okd && othersTodo(prior)) { askOther(prior, () => { form.dataset.okd = '1'; form.requestSubmit(); }); return; }
   const id = form.dataset.id || '';
   const editing = id ? getEntry(id) : null;
   const title = (form.elements.title.value || '').trim();
@@ -5491,7 +5566,7 @@ function submitEntryForm(form) {
   const moneyType = type === 'bill' || type === 'income';
   const moneyCur = moneyType ? (validCur(form.elements.cur && form.elements.cur.value) || curCode()) : '';
   const recurrence = count ? {freq, interval, until:'', count} : {freq, interval, until};
-  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, remind, ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence};
+  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, remind, alerts: readAlerts(form), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence};
   const ok = editing
     ? commit('Edit entry', () => { delete editing.tz; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
     : commit('Add entry', () => {
@@ -6157,9 +6232,10 @@ function commitSnapshot(label, snapshot, applyFn, opts) {
 }
 
 /* ---------- Task / goal-action helpers ---------- */
-function toggleDone(id, occDate, done) {
+function toggleDone(id, occDate, done, okd) {
   const e = getEntry(id);
   if (!e || !completionApplicable(e)) return;
+  if (!okd && othersTodo(e)) { renderAll(); askOther(e, () => toggleDone(id, occDate, done, true)); return; }
   const occ = {entry:e, entryId:e.id, date:occDate, key:e.id + '@' + occDate, recurring:isRepeating(e)};
   const label = done ? 'Complete action' : 'Reopen action';
   const ok = commit(label, () => setOccDone(e, occDate, done));
@@ -7668,16 +7744,18 @@ function buildAlertList() {
   allOccurrences(from, to).forEach(o => {
     if (!isMine(o.entry)) return;
     const e = o.entry, c = byId[alertCatOf(e)], cfg = cfgs[c.id];
-    if (cfg.mode === 'off' || (cfg.mode === 'bell' && !e.remind) || isOccDone(o)) return;
+    if ((!e.alerts.length && !e.remind && cfg.mode !== 'all') || isOccDone(o)) return;
+    (e.alerts.length ? e.alerts : [cfg.lead]).forEach((lead, n) => {
     const t = (e.startTime || cfg.time).split(':'), d = o.date.split('-').map(Number);
     const at = new Date(d[0], d[1] - 1, d[2], Number(t[0]) || 0, Number(t[1]) || 0);
-    at.setTime(at.getTime() - cfg.lead * 60000);
+    at.setTime(at.getTime() - lead * 60000);
     if (at.getTime() < floor) return;
     const wd = new Date(Date.UTC(d[0], d[1] - 1, d[2], 12)).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
     const kind = c.id === 'planner' ? (e.goalAction ? 'Goal' : (TYPES[e.type] ? TYPES[e.type].label : 'Item')) : c.kind;
-    const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e)) : '', in:alertLeadText(cfg.lead)};
+    const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e)) : '', in:alertLeadText(lead)};
     const tx = alertTexts(c, cfg, v);
-    out.push({k:o.key, at:at.toISOString(), title:tx.title, body:tx.body});
+    out.push({k:n ? o.key + '#2' : o.key, id:e.id, date:o.date, at:at.toISOString(), title:tx.title, body:tx.body});
+    });
   });
   out.sort((a, b) => a.at < b.at ? -1 : 1);
   return out.slice(0, 480);
@@ -8163,7 +8241,7 @@ function syncStatusBoxHtml() {
       <div class="button-row" style="margin-top:10px">
         <button class="btn btn-primary btn-sm" type="button" data-action="sync-now">Sync now</button>
         <button class="btn btn-sm" type="button" data-action="sync-disconnect">Disconnect this device</button>
-        <button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>
+        ${who === 'j' ? '<button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>' : ''}
       </div>
       <p class="small muted" style="margin-top:8px">Anyone with this key can open your planner.</p>`;
   }
@@ -8390,6 +8468,7 @@ function disconnectSyncDevice() {
   toast('This device disconnected. Your plans stay here; the cloud copy is kept for your other devices.');
 }
 async function deleteCloudCopy() {
+  if (who !== 'j') { toast('Only J can delete the cloud copy.', {error:true}); return; }
   if (!syncMeta || !syncMeta.key) return;
   if (!window.confirm('Delete the cloud copy for this sync key? Other devices that still use this key could upload their copy again. Disconnect them first. Your plans on this device stay.')) return;
   if (!navigator.onLine) { toast('You are offline. Connect to the internet to delete the cloud copy.', {error:true}); return; }
@@ -8992,7 +9071,7 @@ function meBodyHTML() {
     <div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div>
     <div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>
     <div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div>
-    <div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}">${n.label}</button>`).join('')}</div></div>
+    ${who === 'j' ? `<div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}">${n.label}</button>`).join('')}</div></div><div><div class="merow"><span>W can see</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${state.profiles.w.off.indexOf(n.view) < 0 ? ' on' : ''}" data-action="me-section-w" data-view="${n.view}" aria-pressed="${state.profiles.w.off.indexOf(n.view) < 0}">${n.label}</button>`).join('')}</div></div>` : ''}
   </div>`;
 }
 function openMeModal() { openModal(modalShell({title:'Profile', body:meBodyHTML()})); }
