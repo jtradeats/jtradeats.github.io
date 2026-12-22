@@ -330,9 +330,8 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .mgrid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(280px,1fr);gap:10px;align-items:start}
 .mcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:.5px solid var(--bd)}
 .mcw span{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px}
-.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.mday{min-height:98px;border-right:.5px solid var(--bd);border-bottom:.5px solid var(--bd);padding:4px 4px 5px;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;cursor:pointer}
-.mday:nth-child(7n){border-right:none}
+.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px}
+.mday{min-height:98px;border:.5px solid var(--bd);border-radius:var(--rad);padding:5px 5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;cursor:pointer;overflow:hidden}
 .mday.we{background:var(--s2)}
 .mday.out{cursor:default}
 .mday.out .mnum{color:var(--t3);opacity:.5}
@@ -656,6 +655,7 @@ html.mobile .goalcard,html.mobile .ghead{grid-template-columns:1fr}
 html.mobile .minigrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:12px}
 html.mobile .mgrid{grid-template-columns:1fr}
 html.mobile .mday{min-height:58px;padding:5px 2px;gap:3px;justify-content:center;align-items:center}
+html.mobile .mcg{gap:4px;padding:4px}
 html.mobile .mdots .dot{width:5px;height:5px}
 html.mobile .mcw span{padding:6px 2px;text-align:center}
 html.mobile .mday-top{justify-content:center}
@@ -833,16 +833,15 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .wkd .wh b{font-size:var(--fmd);font-weight:600;font-variant-numeric:tabular-nums}
 .wkd .wh span{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
 .wkd.today .wh span{color:var(--jade-tx)}
-.wkd .wb{padding:2px 8px 6px;display:flex;flex-direction:column;gap:2px}
+.wkd .wb{padding:6px 8px 10px;display:flex;flex-direction:column;gap:8px}
 .wkd .wh:last-child{border-bottom:none}
 .wkd .wr{display:flex;align-items:center;gap:2px}
 .tzfield .hint{display:block;margin-top:4px;font-size:var(--fxs);color:var(--t2);line-height:1.4}
 .wkd .wplus{border:none;background:none;color:var(--t3);font-size:var(--fmd);line-height:1;padding:4px 7px;border-radius:var(--rad)}
 .wkd .wplus:hover{color:var(--jade-tx);background:var(--jade-hl)}
-.wkd .wb .ai{padding:5px 0;gap:6px}
-.wkd .wb .tl1{font-size:var(--fsm)}
-.wkd .wb .tl2{display:none}
-.wkd .wb .acts{display:none}
+.wkd .wb .ai{padding:7px 0;gap:8px}
+.wkd .wb .ai:first-child{padding-top:2px}
+.wkd .wb .ai:last-child{padding-bottom:2px}
 .prio{display:flex;flex-direction:column;gap:4px;padding:8px 10px}
 .prio .ai{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:7px 9px}
 .prio .ai.done{opacity:.6}
@@ -1107,7 +1106,7 @@ html.mobile .ch .legend{flex:1 0 100%;order:3}
 .dev.done .tl1{text-decoration:line-through;color:var(--t3)}
 .wkd .wplus{width:24px;height:24px;padding:0;display:grid;place-items:center;flex:none}
 .wkd .wplus svg{width:14px;height:14px}
-.wkd .wb{padding:2px 8px 8px}
+.wkd .wb{padding:6px 8px 10px}
 /* profiles: J and W */
 .topicon.me{padding:0;overflow:visible}
 .ava{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;overflow:hidden;font-size:var(--fxs);font-weight:700;background:var(--jade);color:var(--on-jade)}
@@ -1142,8 +1141,10 @@ html.locked .topwrap,html.locked #app,html.locked .toasts{visibility:hidden}
 .pill[hidden]{display:none}
 
 /* week by days: an event is as tall as a day-list row, so start and end time sit inside it */
-.wkd .wb .mchip{min-height:52px;padding-top:4px;padding-bottom:4px}
-.wkd .wb .mchip .cm{height:auto;align-self:stretch}
+.wkd .wb .mchip{min-height:42px;padding:6px 8px;gap:8px;border-radius:var(--rad);align-items:center}
+.wkd .wb .mchip .cm{height:auto;align-self:stretch;align-items:center;gap:8px}
+.wkd .wb .mchip .ck{width:16px;height:16px;border-width:1.5px;margin:0}
+.wkd .wb .mchip .ck svg{width:9px;height:9px}
 
 /* day hero: art only, the date is already in the bar above it */
 .dayhero .dayart{height:auto;display:block}
@@ -3775,7 +3776,7 @@ function agendaItemHTML(o, opts) {
   </div></div>`;
 }
 // Day view, list style (Apple Calendar): each entry of the day with its time on the right; all-day first, then by start time.
-function dayEventRow(o) {
+function dayEventRow(o, week) {
   const e = o.entry, done = isOccDone(o), comp = completionApplicable(e);
   const time = e.startTime || '';
   const meta = [];
@@ -3783,7 +3784,7 @@ function dayEventRow(o) {
   if (e.location) meta.push(e.location);
   const amt = amtText(e, true);
   const cls = ['ai', (e.allDay === true || !e.startTime) && amtText(e, true) ? 'solo' : '', 'dev', entryColourClass(e), done ? 'done' : ''].filter(Boolean).join(' ');
-  return `<div class="${cls}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + (time ? ' · ' + time : ''))}"><div class="swp-in">
+  return `<div class="${cls}"${week ? '' : ` data-swipe="entry" data-entry-id="${esc(e.id)}"`} data-occ-date="${esc(o.date)}" data-tt="${esc(e.title + (time ? ' · ' + time : ''))}"><div class="swp-in">
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
@@ -4586,7 +4587,7 @@ function renderPlan() {
     const by = occsByDate(dates[0], dates[6]);
     html = `<div class="wkdays">${dates.map(d => {
       const list = by[d] || [];
-      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun${lunarParts(d).day === 1 ? ' m1' : ''}">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => chipHTML(o, d, true)).join('')}</div>` : ''}</section>`;
+      return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun${lunarParts(d).day === 1 ? ' m1' : ''}">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => completionApplicable(o.entry) ? chipHTML(o, d, true) : dayEventRow(o, true)).join('')}</div>` : ''}</section>`;
     }).join('')}</div>`;
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
