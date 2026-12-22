@@ -978,7 +978,7 @@ html.mobile .tcol:not(.on){display:none}
 .swp-L{left:0}
 .swp-R{right:0;flex-direction:row-reverse}
 .swp-b{flex:0 0 72px;border:none;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--f2xs);font-weight:600;padding:0;color:var(--bg);background:var(--c)}
-.swp-lay .swp-b:first-child{flex:1 0 72px}
+.swp-lay .swp-b:first-child{flex:0 0 72px}
 .swp-b svg{width:15px;height:15px}
 .swp-ic{height:15px;display:grid;place-items:center;font-size:var(--fsm);line-height:1}
 .swp-lay.full .swp-b:first-child{filter:brightness(1.12)}
@@ -1158,7 +1158,7 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .ai[data-swipe] .chk{margin-top:0}
 .swp-lay{top:4px;bottom:4px}
 .swp-b{flex:0 0 66px;margin:0 3px;border-radius:10px;gap:4px;padding:6px 4px;font-size:var(--fxs);line-height:1;min-width:0}
-.swp-lay .swp-b:first-child{flex:1 0 66px}
+.swp-lay .swp-b:first-child{flex:0 0 66px}
 .swp-b svg{width:18px;height:18px}
 .topicon.warn{color:var(--coral-tx,#e8856f)}
 .swp-ic{height:18px}
@@ -9060,7 +9060,7 @@ const SWIPE_ACTS = {
   goal:{label:'goal', glyph:'◆', tone:'sage'}
 };
 const SWIPE_DEFAULT = {right:['done', 'snooze'], left:['delete', 'edit']};
-const SW_W = 72;
+const SW_W = 72, SW_GAP = 8;
 let swState = null, swOpen = null, swBlockUntil = 0;
 function readSwipePrefs() {
   let j = null;
@@ -9152,7 +9152,7 @@ function swEnd(ev, cancel) {
   st.row.classList.remove('swp-drag');
   st.inner.classList.remove('dragging');
   const off = st.off, side = off > 0 ? 'right' : 'left', lay = st.lays[side];
-  const rowW = st.row.offsetWidth, n = lay ? lay.keys.length : 0, openW = n * SW_W;
+  const rowW = st.row.offsetWidth, n = lay ? lay.keys.length : 0, openW = n * SW_W + (n ? SW_GAP : 0);
   const full = !cancel && lay && Math.abs(off) > Math.max(rowW * 0.55, openW + 56);
   if (full) {
     const dir = off > 0 ? 1 : -1;
