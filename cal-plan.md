@@ -563,3 +563,74 @@ No owner initials on calendar/schedule. Add-<type> titles. Custom dropdown. Blan
 Add sheet matches edit (fixed header/footer). To-dos and bills only in Tasks & bills (day, month). Week view text sizes match day view. New year starts with no goal. Alerts live in the more menu. Goals page redesign: proposed, not built.
 Goals page: named goals per year as pills; layouts add-up, start-to-target, milestones; J's trading goal carried over; empty skeleton. All add sheets use a fixed header. Fixed alert crash for entries without custom alerts.
 Goals page: restored summit climb, sun/moon, year timeline, journal, costs. Each goal chooses which blocks show. J's trading goal uses the original page.
+
+---
+
+## 12. Goals redesign (designed 22 Dec 2026)
+
+This repo is public, so personal targets are not written here.
+
+"Decided" means the owner said so. "Proposed" was suggested in the discussion and not yet confirmed.
+
+### 12.1 Decided
+- Goals are annual and measurable: at year end you can see how far you got. Each profile has several, of different kinds.
+- No AI in the page. Everything is pre-coded; the person only answers.
+- A new year must need no code change.
+- Fitness and wealth recur (repeated or with new targets). Hobbies, skills, knowledge and travel come later.
+- Trading: a monthly income goal in USD, built up month by month to a December target. Trading tools and learning costs are USD too.
+- Net worth goal is in MYR. If not reached in a year, the progress counts towards the next.
+- Both Hyrox goals are different races: one is "finish" (mixed doubles), one is a time target.
+- Trading profit is pulled from the trade journal (`index.html` data), not typed twice. No journal text or reflections.
+- Paper trades count for now; the goal itself needs real profit.
+- Workouts come in by the free route (Shortcuts automation). Setup walkthrough wanted later.
+- A net worth tab comes later (yearly net worth, big-ticket items). `cal` is to be the one place for household admin.
+- Widgets later for to-do, goals, calendar, reminders, grocery and more, editable without opening the page, with live sync: the planner is a household tool.
+- It stays completely free to run.
+- Back Tap (double or triple) logs expenses and more into the money tab.
+
+### 12.2 Design (proposed)
+- **Code the shapes, never the goals.** A goal is saved data: name, year, area, shape, unit, start, target, weekly action.
+- **Five shapes:** total built up, number that moves, how often, milestones, made of parts.
+- **Switches:** monthly targets, stay under a limit, shared by both, carry into next year.
+- **Areas** (Fitness, Wealth, Travel ...) with their own name and colour replace the fixed Money / Health / Hobby types. An area keeps its history across years.
+- **Templates** are ready-filled goals; they are suggestions, not limits.
+- **Explore goal:** a session count with a review date; then set a real target or drop it.
+- **Overview:** every goal as a percentage with a "should be here today" mark.
+- **Weekly action:** one thing fully in your control per goal, on the calendar, linked to that goal.
+- **Year end:** carry on, start again with a new target, or retire. Past years stay viewable.
+- **Monthly targets are fixed in January.** A missed month is never added to later ones.
+- **December trading result = that month's trade results after fees minus that month's tool costs.** One-off course fees count in the year total only. Paper is drawn differently, and the December pass is judged on live accounts.
+- **Hyrox finish:** nine rows (running and eight stations), each "done in training / your share". **Hyrox time:** a split budget per row plus transitions; estimated finish is the sum of the latest splits (use splits done tired). Stations: SkiErg 1000 m, sled push 50 m, sled pull 50 m, burpee broad jumps 80 m, row 1000 m, farmers carry 200 m, sandbag lunges 100 m, wall balls 100 (hyrox.com, read 22 Dec 2026). Doubles run every km together and split stations freely.
+- **Net worth tab:** assets and debts monthly, big-ticket items owned and planned; the net worth goal reads from it. Needs exchange rates typed in for one MYR total, and automatic backups.
+- **Admin scope rule:** it belongs in `cal` only if it has a date, an amount or a goal.
+
+### 12.3 Constraints found (22 Dec 2026)
+- **The cloud copy is not encrypted.** No encryption is in the sync code, so the line in section 9 saying the page "merges and encrypts state" is not correct. The PIN only locks the screen.
+- Before net worth: encrypt net worth and personal data. Shared lists stay readable by the Worker so widgets can use them.
+- **Sync is not live:** it runs after an edit and when the page is opened or refocused. Live sync and widgets need shared lists stored item by item on the Worker. Build that before widgets.
+- A web page cannot make a widget or read Apple Health. Free route: Shortcuts buttons for adding and ticking, Scriptable for view-only widgets, a Shortcuts "Apple Watch Workout" automation that logs type and date. Ticking inside a widget needs a native app (paid developer account); widgets have no text fields.
+- Free limits: Cloudflare Workers free plan (100,000 requests a day, 10 ms CPU each) and D1 free plan, shared with the dashboard Worker. GitHub Actions timers can run late and stop after 60 days without repo activity.
+- The journal's Drive mirror is readable by anyone with the link and holds reflections. Never put net worth in it.
+
+### 12.4 Back Tap changes to section 9
+- Double tap: expense (amount, item, category, **currency**, since location guesses wrong for USD subscriptions). Triple tap: menu for to-do, reminder, grocery.
+- One token and Shortcut per person, so entries carry who added them. A "Trading" category also counts as a trading cost.
+
+### 12.5 Build order
+1. Goals page (shapes, areas, templates, overview, weekly action, journal feed, year end).
+2. Back Tap quick log and workout automation.
+3. Shared lists stored item by item; live sync.
+4. Widgets.
+5. Encryption, then net worth tab.
+
+### 12.6 Open
+- Net worth: personal, joint or both?
+- Do both people wear an Apple Watch?
+- Is a tap that opens a prompt enough for widgets? (Free means yes unless decided otherwise.)
+
+### 12.7 Built (23 Dec 2026): step 1, the goals page
+
+- Built in `cal.html`: the five measures (total built up, number that moves, how often, milestones, parts), monthly targets, stay-under limit, templates plus Blank, areas and colours, overview with pace mark, weekly action linked to calendar entries (`goalId`), year end (Carry on / New target / Retire), review date for a new hobby, trade-journal profit with live and paper split.
+- Trading headline is the current month against the December target, so it restarts at zero on the 1st.
+- Not built yet: shared goals, saving your own template, net worth tab.
+- Tested in desktop Chrome at phone and desktop widths with a stand-in journal feed. Not tested on an iPhone or against the live feed.
