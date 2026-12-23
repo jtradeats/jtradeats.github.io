@@ -5297,11 +5297,11 @@ function normalizeGoals(raw) {
       start:num(g.start), target:num(g.target), period:g.period === 'month' ? 'month' : 'year', deadline:isDateStr(g.deadline) ? g.deadline : '', gone:!!g.gone,
       ramp:Array.isArray(g.ramp) && g.ramp.length === 12 ? g.ramp.map(num) : [], limit:!!g.limit, perWeek:Math.max(0, Math.min(50, num(g.perWeek))),
       action:str(g.action, 120), review:isDateStr(g.review) ? g.review : '', feed:g.feed === 'journal' ? 'journal' : '', live:(Array.isArray(g.live) ? g.live : []).map(a => str(a, 60)).slice(0, 20),
-      timed:!!g.timed, links:(Array.isArray(g.links) ? g.links : []).map(a => str(a, 60)).slice(-10), closed:['carried', 'reset', 'retired'].includes(g.closed) ? g.closed : '',
+      timed:!!g.timed, watch:!!g.watch, watchTypes:str(g.watchTypes, 200), links:(Array.isArray(g.links) ? g.links : []).map(a => str(a, 60)).slice(-10), closed:['carried', 'reset', 'retired'].includes(g.closed) ? g.closed : '',
       parts:rows(g.parts).slice(0, 30).map(p => ({id:str(p.id, 60), name:str(p.name, 60), unit:str(p.unit, 12), target:num(p.target)})),
       journal:Object.fromEntries(Object.entries(g.journal || {}).map(([k, v]) => [k, str(v, 10000)])),
       costs:rows(g.costs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), once:!!l.once})),
-      logs:rows(g.logs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), ...(l.part ? {part:str(l.part, 60)} : {})})),
+      logs:rows(g.logs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), ...(l.part ? {part:str(l.part, 60)} : {}), ...(l.at ? {at:str(l.at, 30)} : {})})),
       steps:rows(g.steps).map(s => ({id:str(s.id, 60), date:str(s.date, 10), text:str(s.text, 200), done:!!s.done}))
     });
   });
@@ -5332,6 +5332,10 @@ const FEED = {folder:'13qD2vsLl6oHKFlcAu0qfOn3CKlWeQJ7X', name:'journal-mirror.j
 let feedBusy = false, feedErr = false, feedTried = 0;
 function feedCache() { try { const c = JSON.parse(localStorage.getItem(FEED_KEY)); return c && Array.isArray(c.trades) ? c : null; } catch (e) { return null; } }
 const tradeRows = list => (Array.isArray(list) ? list : []).map(t => ({d:String(t && t.date || ''), r:parseFloat(t && t.result), a:String(t && t.account || '')})).filter(t => isDateStr(t.d) && Number.isFinite(t.r));
+function feedText(c, year) {
+  const list = c.trades.filter(t => t.d.startsWith(year + '-')), latest = list.reduce((a, t) => t.d > a ? t.d : a, '');
+  return `journal ${stampText(c.at)} · ${list.length} trade${list.length === 1 ? '' : 's'} in ${year}${latest ? ' · latest ' + fmtShortDate(latest) : ''}`;
+}
 const feedAccounts = () => Array.from(new Set(((feedCache() || {}).trades || []).map(t => t.a).filter(Boolean))).sort();
 async function loadTrades(force) {
   const c = feedCache();
@@ -5350,12 +5354,91 @@ async function loadTrades(force) {
   if (ui.view === 'planner' && !document.querySelector('#modal[open]') && !(document.activeElement && document.activeElement.matches('textarea, input'))) renderPlanner();
 }
 
+/* ---------- Apple Watch workouts: a Shortcut records them on the Worker, this page files them into goals ---------- */
+let watchBusy = false, watchErr = '', watchTried = 0, watchPending = [], hookToken = '';
+const localStamp = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const stampText = iso => { const d = new Date(iso); return `${fmtShortDate(localStamp(iso))} ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`; };
+const wantsWatch = g => !g.gone && g.watch && g.measure === 'often';
+const watchGoals = () => normalizeGoals(state.goals).filter(wantsWatch);
+function watchMatch(g, item) {
+  const want = g.watchTypes.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  return g.year === Number(localStamp(item.at).slice(0, 4)) && (!want.length || want.includes(item.type.toLowerCase()));
+}
+const busyTyping = () => !!document.querySelector('#modal[open]') || !!(document.activeElement && document.activeElement.matches('textarea, input'));
+async function loadWorkouts(force) {
+  if (watchBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || !watchGoals().length || busyTyping() || (!force && Date.now() - watchTried < 60000)) return;
+  watchBusy = true; watchTried = Date.now();
+  const me = who;
+  try {
+    const res = await syncApi('/drift/inbox'), data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error(res.status === 404 ? 'update the Worker' : 'watch not reached');
+    if (who === me && !busyTyping()) {
+      const goals = watchGoals(), mine = (data.items || []).filter(i => i.who === me);
+      const matched = mine.filter(i => goals.some(g => watchMatch(g, i)));
+      watchPending = mine.filter(i => !matched.includes(i));
+      const has = (g, i) => (g.logs || []).some(l => l.id === 'w-' + i.id);
+      if (matched.some(i => goals.some(g => watchMatch(g, i) && !has(g, i)))) {
+        commit('Workout', () => {
+          state.goals.forEach(raw => {
+            const g = goals.find(x => x.id === raw.id); if (!g) return;
+            const add = matched.filter(i => watchMatch(g, i) && !has(raw, i)).map(i => ({id:'w-' + i.id, date:localStamp(i.at), value:1, note:i.type, at:i.at}));
+            if (add.length) raw.logs = (raw.logs || []).concat(add);
+          });
+        });
+      }
+      // leave the inbox only once the cloud copy holds them
+      if (matched.length) {
+        await syncNow({auto:true});
+        if (who === me && !syncMeta.dirty && !syncLocked && !syncBusy && !syncRuntime.error) await syncApi('/drift/inbox/done', {method:'POST', body:{ids:matched.map(i => i.id)}});
+      }
+    }
+    watchErr = '';
+  } catch (e) { watchErr = e && e.message === 'update the Worker' ? e.message : 'watch not reached'; }
+  watchBusy = false;
+  if (ui.view === 'planner' && !busyTyping()) renderPlanner();
+}
+function watchStatusHTML(g) {
+  if (!g.watch) return '';
+  let text, err = false;
+  const last = g.logs.filter(l => l.id.startsWith('w-') && l.at).sort((a, b) => a.at < b.at ? -1 : 1).pop();
+  if (!syncMeta || !syncMeta.key) { text = 'watch needs sync on'; err = true; }
+  else if (syncLocked) { text = 'watch waits for the passphrase'; err = true; }
+  else if (watchErr) { text = watchErr; err = true; }
+  else text = last ? `watch · ${last.note} · ${stampText(last.at)}` : 'watch · nothing received yet';
+  // received but not counted here: say why, so a test today is not mistaken for a broken link
+  const year = i => Number(localStamp(i.at).slice(0, 4)), early = watchPending.filter(i => year(i) < g.year).pop();
+  const other = watchPending.filter(i => year(i) === g.year && !watchMatch(g, i));
+  const why = err ? '' : (other.length ? `not counted: ${Array.from(new Set(other.map(i => i.type))).join(', ')}` : (!last && early ? `received ${early.type}, ${stampText(early.at)} · counting starts 1 Jan ${g.year}` : ''));
+  if (why && !last) text = 'watch connected';
+  const skipped = why ? `<div class="gfeed"><span class="${other.length ? 'err' : ''}">${esc(why)}</span></div>` : '';
+  return `<div class="gfeed"><span class="${err ? 'err' : ''}">${esc(text)}</span><span>${!syncMeta || !syncMeta.key || syncLocked ? '<button type="button" class="btn btn-sm" data-action="sync">Sync</button>' : textBtn('watch-refresh', 'Refresh') + ' ' + textBtn('watch-link', 'Link')}</span></div>${skipped}`;
+}
+const workoutUrl = type => `${SYNC_BASE}/drift/workout/${hookToken}?who=${who}&type=${encodeURIComponent(type.trim() || 'Workout')}`;
+async function openWorkoutLink(fresh) {
+  try {
+    let res = await syncApi('/drift/hook/token', fresh ? {method:'POST'} : undefined), data = await parseJsonSafe(res);
+    if (res.ok && !data.token) { res = await syncApi('/drift/hook/token', {method:'POST'}); data = await parseJsonSafe(res); }
+    if (!res.ok || !data.token) throw new Error(res.status === 404 && !data.error ? 'Update the Worker first.' : (data.error === 'not found' ? 'Update the Worker first.' : data.error || 'Could not make the link.'));
+    hookToken = data.token;
+    openModal(modalShell({title:'Workout link', body:`<div class="modal-body"><div class="form-grid">
+      <div class="field full"><label for="hookType">Workout</label><input class="input" id="hookType" value="Workout" maxlength="40"></div>
+      <div class="field full"><label for="hookUrl">Link</label><input class="input" id="hookUrl" readonly value="${esc(workoutUrl('Workout'))}"></div></div></div>
+      <div class="modal-foot"><button type="button" class="btn btn-sm" data-gx="watch-reset">Reset link</button><div class="right"><button type="button" class="btn btn-primary" data-gx="watch-copy">Copy link</button></div></div>`}));
+    $('#hookType').addEventListener('input', ev => { $('#hookUrl').value = workoutUrl(ev.target.value); });
+  } catch (e) { toast((e && e.message) || 'Could not make the link.', {error:true}); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ui.view === 'planner') loadWorkouts(true); });
+
 /* ---------- numbers ---------- */
 function linkedDates(g) {   // completed calendar entries linked to this goal
   const ids = [g.id].concat(g.links || []);
   return allOccurrences(`${g.year}-01-01`, `${g.year}-12-31`).filter(o => ids.includes(o.entry.goalId) && isOccDone(o)).map(o => o.date);
 }
-const doneDates = g => linkedDates(g).concat(g.logs.filter(l => !l.part && l.date.startsWith(g.year + '-')).map(l => l.date));
+function doneDates(g) {
+  const logs = g.logs.filter(l => !l.part && l.date.startsWith(g.year + '-')), watched = {};
+  logs.filter(l => l.id.startsWith('w-')).forEach(l => { watched[l.date] = (watched[l.date] || 0) + 1; });
+  return linkedDates(g).filter(d => { if (!watched[d]) return true; watched[d]--; return false; }).concat(logs.map(l => l.date));
+}
 function weekCounts(g) {
   const out = {}; doneDates(g).forEach(d => { const k = addDays(d, -parseDate(d).getUTCDay()); out[k] = (out[k] || 0) + 1; }); return out;
 }
@@ -5432,7 +5515,7 @@ function monthsHTML(g) {
   if (g.feed === 'journal' && who === 'j') {
     const c = feedCache(), i = refMonth(g.year), live = round2(m[i].live - m[i].cost), paper = round2(m[i].paper);
     feed = `<div class="gkv"><div><span>live, after costs</span><b>${fmtNum(live, g.unit)}</b></div><div><span><i class="gdot"></i>paper</span><b>${fmtNum(paper, g.unit)}</b></div>${g.ramp[11] ? `<div><span>December, live</span><b>${fmtNum(round2(m[11].live - m[11].cost), g.unit)} / ${fmtNum(g.ramp[11], g.unit)}</b></div>` : ''}</div>
-      <div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? 'journal ' + new Date(c.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'journal')}</span>${textBtn('refresh', 'Refresh')}</div>`;
+      <div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? feedText(c, g.year) : 'journal')}</span>${textBtn('refresh', 'Refresh')}</div>`;
   }
   return gCard('months', g.feed ? '' : addBtn('log', 'add amount'), `<div class="gcols">${cols}</div>${feed}`);
 }
@@ -5440,7 +5523,7 @@ function weeksHTML(g) {
   const counts = weekCounts(g), first = `${g.year}-01-01`, start = addDays(first, -parseDate(first).getUTCDay()), want = g.perWeek || 1;
   const cells = Array.from({length:53}, (_, i) => { const d = addDays(start, i * 7), n = counts[d] || 0;
     return d > `${g.year}-12-31` ? '' : `<i class="${n >= want ? 'full' : (n ? 'part' : '')}${d <= todayStr() && todayStr() < addDays(d, 7) ? ' now' : ''}" title="${esc(fmtShortDate(d))} · ${n}"></i>`; }).join('');
-  return gCard('weeks', addBtn('log', 'log a session'), `<div class="gweeks">${cells}</div>`);
+  return gCard('weeks', addBtn('log', 'log a session'), `<div class="gweeks">${cells}</div>${watchStatusHTML(g)}`);
 }
 function partsHTML(g) {
   return gCard(g.timed ? 'splits' : 'stations', addBtn('log', 'log'), partStats(g).map(x => {
@@ -5494,6 +5577,7 @@ function goalsPageHTML() {
   if (!g) return `<div class="gpage"><nav class="gpills"><span class="gpill skel"></span>${add}</nav>${skyHTML()}${rolloverHTML()}<section class="card gcard gempty">${bar(0, 0)}<p><button type="button" class="btn btn-primary" data-gx="new">Add goal</button></p></section></div>`;
   ui.goalId = g.id;
   if (list.some(x => x.feed === 'journal')) loadTrades();
+  if (list.some(wantsWatch)) loadWorkouts();
   return `<div class="gpage"><nav class="gpills">${list.map(x => `<button type="button" class="gpill c-${x.tone}${x.id === g.id ? ' on' : ''}" data-gx="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}${add}
     <button type="button" class="gpill" data-gx="edit" aria-label="edit goal and layout">${icon('pencil')}</button></nav>
     ${rolloverHTML()}${list.length > 1 ? overviewHTML(list, g) : ''}
@@ -5510,7 +5594,7 @@ const TEMPLATES = [
   {name:'Lose weight', area:'Fitness', measure:'target', unit:'kg', action:'Train', perWeek:3},
   {name:'Hyrox finish', area:'Fitness', measure:'parts', action:'Hyrox training', perWeek:3, parts:stations([['Run', 8, 'km'], ['SkiErg', 500, 'm'], ['Sled push', 25, 'm'], ['Sled pull', 25, 'm'], ['Burpee broad jumps', 40, 'm'], ['Row', 500, 'm'], ['Farmers carry', 100, 'm'], ['Sandbag lunges', 50, 'm'], ['Wall balls', 50, 'reps']])},
   {name:'Hyrox time', area:'Fitness', measure:'parts', timed:true, action:'Hyrox training', perWeek:3, parts:stations([['Run 8 km', 2880], ['SkiErg', 270], ['Sled push', 165], ['Sled pull', 270], ['Burpee broad jumps', 300], ['Row', 285], ['Farmers carry', 120], ['Sandbag lunges', 285], ['Wall balls', 405], ['Transitions', 420]])},
-  {name:'Workouts', area:'Fitness', measure:'often', perWeek:3, action:'Workout'},
+  {name:'Workouts', area:'Fitness', measure:'often', perWeek:3, action:'Workout', watch:true},
   {name:'Books or courses', area:'Learning', measure:'sum', unit:'done'},
   {name:'Certification', area:'Learning', measure:'steps', action:'Study', perWeek:3},
   {name:'Places to visit', area:'Travel', measure:'steps'},
@@ -5537,7 +5621,7 @@ function shapeGoalForm(f) {
   const m = f.elements.measure; if (!m) return;
   const v = m.value, ramp = v === 'sum' && f.elements.useRamp.checked;
   const show = {unit:v === 'sum' || v === 'target', start:v === 'target', target:(v === 'sum' && !ramp) || v === 'target' || v === 'often', period:v === 'sum' && !ramp, limit:v === 'sum' && !ramp,
-    useRamp:v === 'sum', ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often'};
+    useRamp:v === 'sum', ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often', watch:v === 'often', watchTypes:v === 'often' && !!f.elements.watch && f.elements.watch.checked};
   Object.keys(show).forEach(k => { const el = f.querySelector(`[data-f="${k}"]`); if (el) el.hidden = !show[k]; });
 }
 const gBlocks = on => `<div class="field full"><label>Show on this page</label><div class="gblocks">${Object.keys(BLOCKS).map(b => `<label><input type="checkbox" name="blk" value="${b}"${on.includes(b) ? ' checked' : ''}> ${BLOCKS[b]}</label>`).join('')}</div></div>`;
@@ -5549,7 +5633,7 @@ function goalSelectHTML(e) {
 }
 function openGoalSheet(g, preset) {
   if (g && g.id.startsWith('old-')) { gSheet('Page layout', gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
-  const v = Object.assign({name:'', year:state.year, area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], timed:false, parts:[], blocks:['summit', 'timeline', 'journal']}, preset || {}, g || {});
+  const v = Object.assign({name:'', year:state.year, area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], blocks:['summit', 'timeline', 'journal']}, preset || {}, g || {});
   const areas = Array.from(new Set(Object.keys(AREAS).concat(normalizeGoals(state.goals).map(x => x.area))));
   const accounts = Array.from(new Set(feedAccounts().concat(v.live)));
   gSheet(g ? 'Edit goal' : 'Add goal', gField('Name', 'name', v.name, 'text', 'maxlength="80"') + gField('Year', 'year', v.year, 'number', 'min="2020" max="2100"')
@@ -5559,6 +5643,7 @@ function openGoalSheet(g, preset) {
     + gCheck('useRamp', 'Monthly targets', v.ramp.length) + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp[i] || ''}"></label>`).join('')}</div></div>`
     + gPick('Target is per', 'period', v.period, [['year', 'year'], ['month', 'month']]) + gCheck('limit', 'Stay under', v.limit)
     + (who === 'j' ? gCheck('feed', 'Pull profit from trade journal', v.feed === 'journal') + `<div class="field full" data-f="live"><label>Live accounts</label><div class="gblocks">${acctBoxes(accounts, v.live)}</div></div>` : '')
+    + gCheck('watch', 'Count Apple Watch workouts', v.watch) + gField('Workouts to count', 'watchTypes', v.watchTypes, 'text', 'maxlength="200" placeholder="All, or Running, Rowing"')
     + gCheck('timed', 'Target is a time', v.timed) + `<div class="field full" data-f="parts"><label>Parts: name | target | unit</label><textarea class="input" name="parts" rows="10">${esc(partLines(v.parts, v.timed))}</textarea></div>`
     + gField('Weekly action', 'action', v.action, 'text', 'maxlength="120"') + gField('Times a week', 'perWeek', v.perWeek || '', 'number', 'min="0" max="50"')
     + gField('Review on', 'review', v.review, 'date') + gField('Deadline', 'deadline', v.deadline, 'date') + gBlocks(v.blocks || blocksOf(v)), {kind:'goal', gid:g && g.id, parts:v.parts}, !!g);
@@ -5602,7 +5687,7 @@ function readGoalForm(d, fd, old) {
   const ramp = d.measure === 'sum' && d.useRamp ? Array.from({length:12}, (_, i) => num(d['r' + i])) : [];
   return {name:d.name.trim(), year:Number(d.year) || state.year, area:d.area.trim() || 'Wealth', tone:d.tone, measure:d.measure, unit:d.unit.trim(), start:num(d.start),
     target:ramp.length ? ramp[11] : num(d.target), period:ramp.length ? 'month' : d.period, limit:!ramp.length && d.measure === 'sum' && !!d.limit, ramp, timed, parts, action:d.action.trim(),
-    perWeek:num(d.perWeek), review:d.measure === 'often' ? d.review : '', deadline:d.deadline, feed:d.measure === 'sum' && d.feed ? 'journal' : '', live:fd.getAll('acct'), blocks:fd.getAll('blk')};
+    perWeek:num(d.perWeek), review:d.measure === 'often' ? d.review : '', deadline:d.deadline, feed:d.measure === 'sum' && d.feed ? 'journal' : '', live:fd.getAll('acct'), watch:d.measure === 'often' && !!d.watch, watchTypes:String(d.watchTypes || '').trim(), blocks:fd.getAll('blk')};
 }
 document.addEventListener('change', ev => {
   const ym = ev.target.dataset && ev.target.dataset.gj; if (!ym) return;
@@ -5649,6 +5734,10 @@ document.addEventListener('click', ev => {
   else if (a === 'step') openItemSheet('step', g, g.steps.find(x => x.id === id));
   else if (a === 'cost') openItemSheet('cost', g, g.costs.find(x => x.id === id));
   else if (a === 'refresh') loadTrades(true);
+  else if (a === 'watch-refresh') loadWorkouts(true);
+  else if (a === 'watch-link') openWorkoutLink(false);
+  else if (a === 'watch-reset') { if (window.confirm('Reset the workout link? Every Shortcut will need the new one.')) openWorkoutLink(true); }
+  else if (a === 'watch-copy') copySyncText($('#hookUrl').value, 'Workout link copied.');
   else if (a === 'action') openEntryModal(null, {type:'task', goalAction:true, goalId:g.id, title:g.action, start:todayStr(), end:todayStr()});
   else if (a === 'tick') { commit('Milestone', () => { const s = state.goals.find(x => x.id === g.id).steps.find(x => x.id === id); s.done = b.checked; }); renderPlanner(); }
   else if (a === 'drop') { commit('Drop goal', () => { state.goals.find(x => x.id === g.id).gone = true; }); renderPlanner(); }

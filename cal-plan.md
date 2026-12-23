@@ -648,3 +648,12 @@ Decided by the owner: one household passphrase; the calendar feed carries titles
 - Storage: 30 daily copies of a planner with many photos could reach a large share of the 500 MB D1 database shared with the dashboard.
 - Later widgets need their own readable lists; encryption does not block that.
 - Tested: Worker tests, and two simulated devices against the Worker code. Not tested on an iPhone, the live Worker or the Shortcut.
+
+### 12.9 Built (23 Dec 2026): workouts from Apple Watch, journal status line
+
+- A Shortcuts automation posts each finished workout to the `cal` Worker; the page files it into goals that have **Count Apple Watch workouts** ticked, once the planner is unlocked, and clears it from the Worker after the cloud copy holds it.
+- A ticked calendar entry and a watch workout on the same day count as one session.
+- The journal line now shows when it was read, how many trades fall in the goal's year and the latest trade date.
+- Setup and routes: `worker/README-cal.md`. Tables `drift_hooks`, `drift_inbox`; test `worker/test/cal-watch.test.mjs`.
+- Tested with simulated devices against the Worker code. Not tested with a real watch, iPhone or Shortcut.
+- Strava: not built. Its API has needed a paid Strava subscription since June 2026, against the free-to-run rule. Waiting on the owner.

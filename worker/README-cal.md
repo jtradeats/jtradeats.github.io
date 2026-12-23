@@ -60,6 +60,9 @@ The D1 binding reuses the existing `market-dashboard` database. The Worker creat
 - `GET /drift/sync/days` and `?day=YYYY-MM-DD` — daily copies (30 kept), bearer key.
 - `GET /drift/backup/token`, `POST /drift/backup/token` — read or replace the backup link token, bearer key.
 - `GET /drift/backup/<token>.json` — latest cloud copy, only when it is encrypted. No key needed.
+- `GET /drift/hook/token`, `POST /drift/hook/token` — read or replace the workout link token, bearer key.
+- `GET|POST /drift/workout/<token>?who=j|w&type=<name>` — record a finished workout. No key needed; the link can only add.
+- `GET /drift/inbox`, `POST /drift/inbox/done` — workouts waiting to be filed, bearer key. Unfiled ones are dropped after 60 days.
 
 ## Encryption and backups
 
@@ -103,3 +106,15 @@ One-time setup, all in the browser:
 On iPhone, push only works for a planner added to the Home Screen (Share > Add to Home Screen), iOS 16.4 or later. Turn alerts on from the Home Screen copy.
 
 Reminders are matched to the page when it is open and in view (toast only); a push is shown only when no planner window is visible. An alert more than 6 hours late is dropped rather than sent late.
+
+## Apple Watch workouts
+
+Sync must be on. A goal measured by **How often** has a **Count Apple Watch workouts** box (ticked in the Workouts template). Each person does this on their own phone and profile.
+
+1. On the goal's **weeks** card tap **Link**, then **Copy link**. Leave the workout name as `Workout` to count everything.
+2. Shortcuts app > **Automation** > **+** > **Apple Watch Workout** > Any workout, **Ends** > **Run Immediately**.
+3. New blank automation > **Get Contents of URL** > paste the link.
+
+To count only some kinds, make one automation per kind, each with its own link (change the workout name before copying), and list those names in **Workouts to count**.
+
+The **weeks** card shows the last workout received. Workouts dated before the goal's year are reported but not counted. The workout name and time are not encrypted on the server. Not yet tried on a real watch.

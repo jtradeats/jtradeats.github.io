@@ -24,6 +24,11 @@
 //   GET    /drift/backup/token         bearer key; the backup link token, if made
 //   POST   /drift/backup/token         bearer key; make or replace it
 //   GET    /drift/backup/<token>.json  the latest cloud copy, only if it is locked (encrypted on the device)
+//   GET    /drift/hook/token           bearer key; the workout link token, if made
+//   POST   /drift/hook/token           bearer key; make or replace it
+//   GET|POST /drift/workout/<token>?who=j|w&type=Running   a Shortcut records a finished workout
+//   GET    /drift/inbox                bearer key; workouts not yet filed by the page
+//   POST   /drift/inbox/done           bearer key; {ids} filed, remove them
 //
 // The page encrypts the payload before sending it (it starts with LOCK_TAG); this file never holds the key.
 // Daily copies and the backup link only ever carry locked payloads.
@@ -45,7 +50,9 @@ export const SYNC_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS drift_revs (id TEXT NOT NULL, rev INTEGER NOT NULL, updated_at TEXT NOT NULL, enc TEXT NOT NULL DEFAULT \'json\', PRIMARY KEY (id, rev))',
   'CREATE TABLE IF NOT EXISTS drift_snaps (id TEXT NOT NULL, day TEXT NOT NULL, at TEXT NOT NULL, size INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (id, day))',
   'CREATE TABLE IF NOT EXISTS drift_snap_chunks (id TEXT NOT NULL, day TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, day, idx))',
-  'CREATE TABLE IF NOT EXISTS drift_backup (id TEXT PRIMARY KEY, token TEXT NOT NULL)'
+  'CREATE TABLE IF NOT EXISTS drift_backup (id TEXT PRIMARY KEY, token TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS drift_hooks (id TEXT PRIMARY KEY, token TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS drift_inbox (id TEXT NOT NULL, item TEXT NOT NULL, who TEXT NOT NULL, type TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (id, item))'
 ];
 
 export const CHUNK_CHARS = 350000;              // base64 chars per D1 row (well under the row limit)
@@ -55,6 +62,8 @@ export const MAX_ICS_CHARS = 12 * 1024 * 1024;   // external subscription feed s
 export const KEEP_REVS = 8;                     // retained revisions for 3-way merge
 export const KEEP_DAYS = 30;                    // daily copies
 export const LOCK_TAG = 'CALE1.';
+export const INBOX_DAYS = 60;                   // unfiled workouts are dropped after this
+export const INBOX_MAX = 300;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -291,7 +300,29 @@ export async function driftRoute(req, env, ctx, url) {
       return jsonReply({ app: 'drift', locked, exportedAt: head.updated_at }, 200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="planner-backup-locked.json"' });
     } catch (e) { return jsonReply({ error: 'Backup is unavailable right now.' }, 503); }
   }
-  if (!path.startsWith('/drift/sync') && path !== '/drift/feed/rotate' && path !== '/drift/backup/token') return jsonReply({ error: 'not found' }, 404);
+  // A Shortcut on the phone posts a finished workout. The link can only add; it reads nothing back.
+  const wm = /^\/drift\/workout\/([a-f0-9]{32})$/.exec(path);
+  if (wm) {
+    if (req.method !== 'GET' && req.method !== 'POST') return jsonReply({ error: 'GET or POST only' }, 405);
+    try {
+      await ensureSchema(env);
+      const row = await env.DB.prepare('SELECT id FROM drift_hooks WHERE token = ?1').bind(wm[1]).first();
+      if (!row) return jsonReply({ error: 'Workout link not found.' }, 404);
+      const who = url.searchParams.get('who') === 'w' ? 'w' : 'j';
+      const type = String(url.searchParams.get('type') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40) || 'Workout';
+      const now = new Date().toISOString(), d = env.DB;
+      // An automation can fire twice for one workout.
+      const twin = await d.prepare('SELECT item FROM drift_inbox WHERE id = ?1 AND who = ?2 AND type = ?3 AND at > ?4').bind(row.id, who, type, new Date(Date.now() - 120000).toISOString()).first();
+      if (!twin) {
+        await d.prepare('INSERT INTO drift_inbox (id, item, who, type, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(row.id, newFeedToken(), who, type, now).run();
+        await d.prepare('DELETE FROM drift_inbox WHERE id = ?1 AND at < ?2').bind(row.id, new Date(Date.now() - INBOX_DAYS * 86400000).toISOString()).run();
+        await d.prepare(`DELETE FROM drift_inbox WHERE id = ?1 AND item NOT IN (SELECT item FROM drift_inbox WHERE id = ?1 ORDER BY at DESC LIMIT ${INBOX_MAX})`).bind(row.id).run();
+      }
+      return jsonReply({ ok: true, type });
+    } catch (e) { return jsonReply({ error: 'The workout could not be saved.' }, 503); }
+  }
+  const keyed = ['/drift/feed/rotate', '/drift/backup/token', '/drift/hook/token', '/drift/inbox', '/drift/inbox/done'];
+  if (!path.startsWith('/drift/sync') && !keyed.includes(path)) return jsonReply({ error: 'not found' }, 404);
 
   if (!dbOf(env)) return jsonReply({ error: 'Sync storage is not set up on the server yet.' }, 503);
   const key = bearerKey(req);
@@ -311,6 +342,33 @@ export async function driftRoute(req, env, ctx, url) {
       const token = newFeedToken();
       await env.DB.prepare('INSERT INTO drift_backup (id, token) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET token = excluded.token').bind(id, token).run();
       return jsonReply({ ok: true, token });
+    }
+
+    if (path === '/drift/hook/token') {
+      if (req.method === 'GET') {
+        const row = await env.DB.prepare('SELECT token FROM drift_hooks WHERE id = ?1').bind(id).first();
+        return jsonReply({ token: row ? row.token : '' });
+      }
+      if (req.method !== 'POST') return jsonReply({ error: 'GET or POST only' }, 405);
+      if (!await getHead(env, id)) return jsonReply({ error: 'No cloud copy exists for that key yet.' }, 404);
+      const token = newFeedToken();
+      await env.DB.prepare('INSERT INTO drift_hooks (id, token) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET token = excluded.token').bind(id, token).run();
+      return jsonReply({ ok: true, token });
+    }
+
+    if (path === '/drift/inbox') {
+      if (req.method !== 'GET') return jsonReply({ error: 'GET only' }, 405);
+      const r = await env.DB.prepare('SELECT item, who, type, at FROM drift_inbox WHERE id = ?1 ORDER BY at ASC').bind(id).all();
+      return jsonReply({ items: (r.results || []).map(x => ({ id: x.item, who: x.who, type: x.type, at: x.at })) });
+    }
+
+    if (path === '/drift/inbox/done') {
+      if (req.method !== 'POST') return jsonReply({ error: 'POST only' }, 405);
+      let body;
+      try { body = await req.json(); } catch (e) { return jsonReply({ error: 'The body must be JSON.' }, 400); }
+      const ids = (body && Array.isArray(body.ids) ? body.ids : []).filter(x => typeof x === 'string').slice(0, INBOX_MAX);
+      for (const item of ids) await env.DB.prepare('DELETE FROM drift_inbox WHERE id = ?1 AND item = ?2').bind(id, item).run();
+      return jsonReply({ ok: true });
     }
 
     if (path === '/drift/sync/days') {
@@ -343,7 +401,9 @@ export async function driftRoute(req, env, ctx, url) {
         d.prepare('DELETE FROM drift_sync WHERE id = ?1').bind(id),
         d.prepare('DELETE FROM drift_snap_chunks WHERE id = ?1').bind(id),
         d.prepare('DELETE FROM drift_snaps WHERE id = ?1').bind(id),
-        d.prepare('DELETE FROM drift_backup WHERE id = ?1').bind(id)
+        d.prepare('DELETE FROM drift_backup WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_hooks WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_inbox WHERE id = ?1').bind(id)
       ];
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
       return jsonReply({ ok: true });
