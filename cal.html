@@ -727,7 +727,6 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 .cb.tight{padding:4px 12px 8px}
 
 /* ---------- year timeline: crowded days ---------- */
-.tlc[style*="--n"]{background:color-mix(in srgb,var(--jade) calc(min(var(--n),6) * 5%),transparent)}
 .tlb.narrow .tx{display:none}
 .tlb.narrow{padding:0 0 0 3px;justify-content:center}
 .tlb.narrow .grip,.tlb.narrow .rz{display:none}
@@ -1108,12 +1107,12 @@ html.mobile .ch .legend{flex:1 0 100%;order:3}
 .wkd .wb{padding:6px 8px 10px}
 /* profiles: J and W */
 .topicon.me{padding:0;overflow:visible}
-.ava{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;overflow:hidden;font-size:var(--fxs);font-weight:700;background:var(--jade);color:var(--on-jade)}
-.ava.w{background:#fc6c85;color:#3a0712}
+.ava{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;flex:none;overflow:hidden;font-size:var(--fxs);font-weight:700;background:var(--pj,var(--jade));color:var(--pjt,var(--on-jade))}
+.ava.w{background:var(--pw,#fc6c85);color:var(--pwt,#3a0712)}
 .ava img{width:100%;height:100%;object-fit:cover;display:block}
 .ava.lg{width:64px;height:64px;font-size:var(--flg)}
-.who{width:14px;height:14px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-style:normal;font-size:9px;font-weight:700;line-height:1;background:var(--jade);color:var(--on-jade)}
-.who.w{background:#fc6c85;color:#3a0712}
+.who{width:14px;height:14px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font-style:normal;font-size:9px;font-weight:700;line-height:1;background:var(--pj,var(--jade));color:var(--pjt,var(--on-jade))}
+.who.w{background:var(--pw,#fc6c85);color:var(--pwt,#3a0712)}
 .tge .who{width:12px;height:12px;font-size:8px;margin-top:1px}
 .mepick{display:flex;justify-content:center;gap:28px}
 .mepick button{border:none;background:none;padding:4px;border-radius:50%;cursor:pointer;opacity:.45}
@@ -1210,12 +1209,18 @@ html:not(.mobile) .mday-top{justify-content:center;align-items:flex-start;positi
 html:not(.mobile) .madd{position:absolute;right:0;top:0}
 html:not(.mobile) .mlunar{margin-top:3px}
 .yearpill[hidden]{display:none}
+.pbjump{border:none;background:none;font:inherit;color:inherit;padding:0;cursor:pointer}
+.mchip [data-assign].who{min-width:13px;height:13px;font-size:8px}
 .swp-lay:not(.full) [data-swipe-act="done"]:has(+[data-swipe-act="assign"]),.swp-lay.full [data-swipe-act="done"]+[data-swipe-act="assign"]{display:none}
 [data-assign].who{cursor:pointer;width:auto;min-width:18px;height:18px;padding:0 3px;border-radius:9px}
+.who.em,.ava.em,[data-assign].who.em{background:none;border-radius:0;color:inherit;padding:0;overflow:visible}
+.who.em{font-size:13px}.ava.em{font-size:19px}.ava.lg.em{font-size:44px}
+.who img{width:15px;height:15px}.ava.em img{object-fit:contain}[data-as] img,[data-mark] img,[data-to] img{width:18px;height:18px;vertical-align:middle}
+.colour-opt.colour-none span{background:linear-gradient(135deg,transparent calc(50% - 1px),var(--t2) 50%,transparent calc(50% + 1px))}
 .who.none{background:none;border:1px dashed var(--t3);color:var(--t3);opacity:0}
 .ai:hover .who.none,.who.none:focus-visible{opacity:1}
 html.mobile .who.none{display:none}
-#asMenu{position:fixed;z-index:999;display:grid;gap:4px;padding:6px;background:var(--s2);border:.5px solid var(--bd);border-radius:10px}
+#asMenu{position:fixed;z-index:999;display:grid;gap:4px;padding:6px;background:color-mix(in srgb,var(--bg) 95%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:10px}
 .ds-bar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 0;background:var(--s1,var(--s2));border-top:.5px solid var(--bd)}
 .ds-bar .field{width:100%}
 form:has(#entryGoal:not(:checked)) .ds-bar .field{display:none}
@@ -1299,7 +1304,7 @@ html.mobile .rwrap{grid-template-columns:minmax(0,1fr)}
 .curl-front>*{margin:0!important;width:100%;height:100%;box-sizing:border-box}
 .curl-flap{background-color:var(--bg)}
 /* curl gesture belongs to the page */
-#monthpanel,#bookpage,#calpage,#moneypage,#habitpage,#visionpage{touch-action:pan-y}
+#monthpanel,#bookpage,#calpage,#moneypage,#habitpage{touch-action:pan-y}
 @media (hover:none){#monthpanel,#bookpage,#calpage,#moneypage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 /* amount on single-line rows */
 .ai.solo .swp-in{align-items:center}
@@ -1509,9 +1514,9 @@ const NAV = [
   {view:'planner',  label:'planner',  icon:'target'},
   {view:'calendar', label:'calendar', icon:'calendar'},
   {view:'todo',     label:'to-do',    icon:'checkcircle'},
-  {view:'habits',   label:'habits',   icon:'repeat'},
+  {view:'habits',   label:'habits',   icon:'wellbeing'},
   {view:'money',    label:'wallet',   icon:'wallet'},
-  {view:'vision',   label:'vision',   icon:'image'}
+  {view:'vision',   label:'vision',   icon:'pinboard'}
 ];
 const VIEWS = NAV.map(n => n.view);
 const PLAN_KEY = 'drift_planmode';
@@ -1580,6 +1585,8 @@ function iconBtn(action, name, label, attrs, cls) {
 function icon(name, cls) {
   const attrs = `class="${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
   const paths = {
+    wellbeing:'<path d="M12 10.5C7.5 10.5 5 8 5 4c4.5 0 7 2.5 7 6.5zM12 10.5C12 5.5 15 2.3 20.5 2c0 5.3-3.2 8.5-8.5 8.5zM12 10.5V15M2 17h3c1.3-1.3 3-2 5-2h3.5a1.6 1.6 0 0 1 0 3.2H10M14.5 18l4.8-2.6c1.8-.9 3.3 1.2 1.9 2.5L16 22H2"/>',
+    pinboard:'<g stroke-width="1.75" transform="translate(12 12) scale(.92) translate(-12 -12)"><rect x="1" y="3" width="22" height="18" rx="1.5"/><rect x="4" y="6.5" width="7.2" height="7.2" rx=".8" transform="rotate(-8 7.6 10.1)"/><path d="m4.8 12.4 2.4-2.6 1.7 1.7 1-1 1.3 1.3M15.8 13.4c-.2-1.4-1.8-2-1.8-3.9a3.3 3.3 0 0 1 6.6 0c0 1.9-1.6 2.5-1.8 3.9zM16 15.8h2.6M11.7 14.7l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z"/></g>',
     plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
     close:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
     undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
@@ -2888,8 +2895,8 @@ function normalizePlan(raw, year) {
 function normalizeVision(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
-  Object.keys(raw).forEach(ym => {
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) return;
+  Object.keys(raw).sort().forEach(ym => {
+    if (!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(ym)) return;
     const board = raw[ym];
     const items = Array.isArray(board) ? board : (board && Array.isArray(board.items) ? board.items : []);
     const clean = [];
@@ -2925,8 +2932,10 @@ function normalizeVision(raw) {
       clean.push(base);
     });
     // Normalize layers to 1..n so restore cannot hide items behind the paper.
-    clean.forEach((it, i) => { it.z = i + 1; });
-    if (clean.length) out[ym] = {items:clean};
+    const y = ym.slice(0, 4), had = out[y] ? out[y].items : [], ids = new Set(had.map(it => it.id));
+    const all = had.concat(clean.filter(it => !ids.has(it.id)));
+    all.forEach((it, i) => { it.z = i + 1; });
+    if (all.length) out[y] = {items:all};
   });
   return out;
 }
@@ -2989,7 +2998,9 @@ function normalizeProfiles(raw) {
     out[id] = {
       pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.pic || '') && r.pic.length < 60000 ? r.pic : '',
       pin: /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(r.pin || '') ? r.pin : '',
-      mark: Array.from(String(r.mark || '')).slice(0, 8).join(''),
+      mark: Array.from(String(r.mark || '')).slice(0, 16).join(''),
+      icon: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.icon || '') && r.icon.length < 60000 ? r.icon : '',
+      color: r.color === 'none' ? 'none' : validColour(r.color),
       off: (Array.isArray(r.off) ? r.off : []).filter((v, i, a) => NAV.some(n => n.view === v) && a.indexOf(v) === i).slice(0, NAV.length - 1)
     };
   });
@@ -3013,11 +3024,27 @@ function ownerOf(item) {
 }
 function isMine(item) { return ownerOf(item) === who; }
 const forWhom = item => (item && item.to) || ownerOf(item);   // assigned profile, else whoever added it
-function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${esc(markOf(o))}</i>`; }
+function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${markHTML(o)}</i>`; }
 const markOf = id => (state.profiles[id] || {}).mark || id.toUpperCase();
+const isEm = id => { const p = state.profiles[id] || {}; return !!(p.icon || p.mark); };
+const markHTML = id => { const p = state.profiles[id] || {}; return p.icon ? `<img src="${p.icon}" alt="${id.toUpperCase()}">` : esc(markOf(id)); };
+// J/W letters get a coloured circle; an emoji or uploaded icon stands on its own
+function paintProfiles() {
+  PROFILE_IDS.forEach(id => {
+    const c = (state.profiles[id] || {}).color, st = document.documentElement.style;
+    if (!c) { st.removeProperty('--p' + id); st.removeProperty('--p' + id + 't'); return; }
+    let bg = 'var(--' + c + ')', fg = 'var(--on-jade)';
+    if (c === 'none') { bg = 'transparent'; fg = 'var(--t)'; }
+    else if (isHexColour(c)) {
+      const n = parseInt(c.slice(1), 16);
+      bg = c; fg = (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 150 ? '#111' : '#fff';
+    }
+    st.setProperty('--p' + id, bg); st.setProperty('--p' + id + 't', fg);
+  });
+}
 function asMark(item) {
   if (isSubEntry(item)) return '';
-  return `<i class="who ${item.to || 'none'}" role="button" tabindex="0" data-assign="${esc(item.id)}" aria-label="assign">${item.to ? esc(markOf(item.to)) : '+'}</i>`;
+  return `<i class="who ${item.to || 'none'}${item.to && isEm(item.to) ? ' em' : ''}" role="button" tabindex="0" data-assign="${esc(item.id)}" aria-label="assign">${item.to ? markHTML(item.to) : '+'}</i>`;
 }
 // Assigned: that profile only. Unassigned: both. A subscribed calendar stays with whoever subscribed.
 function alertsMe(e) { return isSubEntry(e) ? isMine(e) : (!e.to || e.to === who); }
@@ -3529,6 +3556,7 @@ function renderHeader() {
     nav.innerHTML = NAV.map(n => `<button type="button" class="pill" role="tab" id="tab-${n.view}" data-action="set-view" data-view="${n.view}" aria-label="${n.label}" data-tt="${n.label}">${icon(n.icon)}<span class="pl">${n.label}</span></button>`).join('');
     nav.dataset.built = '1';
   }
+  paintProfiles();
   const me = $('#meBtn'); if (me) me.innerHTML = avaHTML(who);
   $$('.pill').forEach(t => {
     t.hidden = !sectionOn(t.dataset.view);
@@ -3551,17 +3579,16 @@ function renderPbar() {
   const nav = (prev, next, label, aria) => `<div class="pbnav"><button type="button" class="pbarrow" data-action="${prev}" aria-label="previous ${aria}" data-tt="previous ${aria}">‹</button><span class="pblabel">${label}</span><button type="button" class="pbarrow" data-action="${next}" aria-label="next ${aria}" data-tt="next ${aria}">›</button></div>`;
   const seg = (items, cur, act, key, label, extra) => `<div class="seg${extra ? ' ' + extra : ''}" role="group" aria-label="${label}">${items.map(i => `<button type="button" class="pbtn${cur === i[0] ? ' on' : ''}" data-action="${act}" data-${key}="${i[0]}">${i[1]}</button>`).join('')}</div>`;
   const subWarn = subsNotUpdating() ? `<button type="button" class="topicon pbgear warn" data-action="sync" aria-label="a subscribed calendar is not updating" data-tt="a subscribed calendar is not updating">${icon('cloudoff')}</button>` : '';
-  const yp = $('.yearpill'); if (yp) yp.hidden = ui.view === 'calendar';
+  const yp = $('.yearpill'); if (yp) yp.hidden = ui.view !== 'planner' && ui.view !== 'vision';
   let h = '';
   if (ui.view === 'planner') {
     h = '';
-  } else if (ui.view === 'vision' || ui.view === 'habits' || ui.view === 'money') {
-    h = nav('month-prev', 'month-next', `${MONTH_NAMES[m]} ${year}`, 'month')
-      + (!isThisMonth ? `<button type="button" class="pbtoday" data-action="today">today</button>` : '');
+  } else if (ui.view === 'habits' || ui.view === 'money') {
+    h = nav('month-prev', 'month-next', `<button type="button" class="pbjump" data-action="today" aria-label="${MONTH_NAMES[m]} ${year}, jump to today">${MONTH_NAMES[m]} ${year}</button>`, 'month');
   } else if (ui.view === 'calendar') {
     const pl = planState();
     h = nav('plan-prev', 'plan-next', planLabel(), pl.mode)
-      + `<div class="pbnav"><button type="button" class="pbarrow" data-action="cal-year" data-d="-12" aria-label="previous year">‹</button><button type="button" class="pbtoday" data-action="plan-today" aria-label="${pl.date.slice(0, 4)}, jump to today">${pl.date.slice(0, 4)}</button><button type="button" class="pbarrow" data-action="cal-year" data-d="12" aria-label="next year">›</button></div>`
+      + `<div class="pbnav"><button type="button" class="pbarrow" data-action="cal-year" data-d="-12" aria-label="previous year">‹</button><span class="pblabel"><button type="button" class="pbjump" data-action="plan-today" aria-label="${pl.date.slice(0, 4)}, jump to today">${pl.date.slice(0, 4)}</button></span><button type="button" class="pbarrow" data-action="cal-year" data-d="12" aria-label="next year">›</button></div>`
       + subWarn + `<div class="pbrow2">` + seg([['day', 'day'], ['week', 'week'], ['month', 'month']], pl.mode, 'plan-mode', 'mode', 'calendar range')
       + (pl.mode !== 'month' ? '<span class="pbsep">|</span>' : '')
       + (pl.mode === 'day' ? seg([['list', 'list'], ['hours', 'hours']], pl.dayStyle === 'hours' ? 'hours' : 'list', 'plan-day-style', 'style', 'day layout', 'seg2') : '')
@@ -4027,7 +4054,7 @@ function todoBuckets(kind) {
   const mine = o => kind === 'reminders' ? isRem(o.entry) : !isRem(o.entry);
   const b = {overdue:[], today:[], week:[], next:[], later:[], doneToday:[]};
   const cmp = (a, c) => a.date !== c.date ? (a.date < c.date ? -1 : 1) : (a.entry.startTime || '').localeCompare(c.entry.startTime || '') || a.entry.title.localeCompare(c.entry.title);
-  todoOpenOccs().filter(mine).forEach(o => {
+  todoOpenOccs().filter(o => mine(o) && o.date <= addDays(today, 14)).forEach(o => {
     if (o.date <= today && o.end >= today) b.today.push(o);
     else if (o.end < today) b.overdue.push(o);
     else if (o.date <= weekEnd) b.week.push(o);
@@ -4063,11 +4090,7 @@ function groceryColHTML() {
     <span class="acts"><button type="button" class="miniact" data-action="grocery-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></span>
   </div></div>`;
   return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}" data-col="grocery">
-    <div class="ch"><span class="plbl">grocery list</span></div>
-    <form class="qa qg" id="qf-grocery" data-kind="grocery" autocomplete="off" novalidate>
-      <input class="input qtitle" name="title" maxlength="120" placeholder="add item" aria-label="Grocery item">
-      <button type="submit" class="btn btn-primary qadd-btn" aria-label="Add">${icon('plus')}</button>
-    </form>
+    <div class="ch"><span class="plbl">grocery list</span><button type="button" class="btn btn-sm btn-icon" style="margin-left:auto" data-popadd="grocery" aria-label="Add grocery item">${icon('plus')}</button></div>
     ${open.length ? `<div class="tsec"><div class="alist">${open.map(row).join('')}</div></div>` : ''}
     ${done.length ? `<div class="tsec"><h4><span>done</span>${iconBtn('grocery-clear', 'trash', 'clear ticked items', '', 'btn-ghost')}</h4><div class="alist">${done.map(row).join('')}</div></div>` : ''}
   </section>`;
@@ -4093,6 +4116,7 @@ function submitTodoForm(form) {
   if (kind === 'grocery') {
     if (!title) { form.elements.title.focus(); return; }
     commit('Add grocery item', () => { if (!Array.isArray(state.grocery)) state.grocery = []; state.grocery.push({id:uid('g'), text:title.slice(0, 120), done:false}); });
+    if (form.closest('dialog')) { form.reset(); form.elements.title.focus(); }
     return;
   }
   const date = form.elements.date.value;
@@ -4137,8 +4161,7 @@ function checkReminders() {
 function renderVision() {
   const root = $('#view-vision');
   const year = state.year;
-  const month = clamp(ui.month || 0, 0, 11);
-  const ym = ymFor(year, month);
+  const ym = currentYm();
   const board = state.vision[ym] || {items:[]};
   const items = board.items;
   const sel = ui.visionSelected ? items.find(it => it.id === ui.visionSelected) : null;
@@ -4154,7 +4177,7 @@ function renderVision() {
   const zoomPct = Math.round((ui.visionZoom || 1) * 100);
   root.innerHTML = `
   <section class="card">
-    <div class="ch"><span class="plbl">${MONTH_NAMES[month].toLowerCase()} vision board</span>
+    <div class="ch"><span class="plbl">vision board</span>
       <div class="vtools">
         ${iconBtn('vb-pick-photos', 'image', 'add photo', '', 'btn-primary')}
         ${iconBtn('vb-add-note', 'note', 'add note')}
@@ -4176,7 +4199,7 @@ function renderVision() {
       <button type="button" class="vb-tool danger" data-action="vb-delete"${dis}>${icon('trash')} delete</button>
     </div>
     <div class="vlayout">
-      <div class="vb-viewport" id="vbViewport" tabindex="0" aria-label="${MONTH_NAMES[month]} collage">${boardMarkup(items, {zoom:ui.visionZoom, empty:true, monthName:MONTH_NAMES[month], selectedId:ui.visionSelected, cropping:ui.visionCrop})}</div>
+      <div class="vb-viewport" id="vbViewport" tabindex="0" aria-label="${year} collage">${boardMarkup(items, {zoom:ui.visionZoom, empty:true, monthName:String(year), selectedId:ui.visionSelected, cropping:ui.visionCrop})}</div>
       <aside class="cb">
         <div class="plbl" style="margin-bottom:6px">layers</div>
         ${layers ? `<div class="layer-list">${layers}</div>` : ''}
@@ -4482,7 +4505,7 @@ function chipHTML(o, ds, showTime) {
   const tm = amtText(e) || (showTime && e.startTime && o.date === ds ? e.startTime : '');   // compact amount: a chip is too narrow for S$1,800.00
   const lead = comp ? ckBtn(o) : '';
   const tip = `${e.title}${e.startTime ? ' · ' + e.startTime : ''}${amtText(e) ? ' · ' + money(e.amount, curOf(e)) : ''}`;
-  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}${showTime && e.location ? `<small class="wloc">${esc(e.location)}</small>` : ''}</span>${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button></div>`;
+  return `<div class="mchip ${entryColourClass(e)}${done ? ' done' : ''}">${lead}<button type="button" class="cm" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}" data-tt="${esc(tip)}" aria-label="${esc(e.title)}${e.goalAction ? ', goal action' : ''}${done ? ', ' + doneVerb(e, false) : ''}">${comp && e.goalAction ? '<span class="sy" aria-hidden="true">◆</span>' : ''}<span class="tx">${esc(e.title)}${showTime && e.location ? `<small class="wloc">${esc(e.location)}</small>` : ''}</span>${tm ? `<span class="tm">${tm === e.startTime ? timeStack(e) : esc(tm)}</span>` : ''}</button>${e.to ? asMark(e) : ''}</div>`;
 }
 function occsByDate(first, last) {
   const by = {};
@@ -4967,6 +4990,7 @@ function initColourPickers() {
     openColourPop(lab, now, chosen => {
       if (lab.dataset.cwSub) { setSubColor(lab.dataset.cwSub, chosen); return; }
       if (inp) inp.value = chosen;
+      if (inp && inp.name === 'tintCustom') { setProfile({color:chosen}); return; }
       if (lab.closest('#subForm')) $('#subColor').value = chosen;
       const picker = lab.closest('.colour-picker');
       if (picker) picker.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
@@ -5055,9 +5079,8 @@ function yearlyHTML() {
   const all = (state.yearly || []).filter(x => x.year === state.year);
   const row = x => `<div class="ai${x.done ? ' done' : ''}"><span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="yearly-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span><span class="main"><span class="tl1"><span>${esc(x.text)}</span></span></span><button type="button" class="miniact" data-action="yearly-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></div>`;
   const open = all.filter(x => !x.done), done = all.filter(x => x.done);
-  return `<div class="ryear"><div class="ch gap rhead"><span class="plbl">${state.year}</span></div>
+  return `<div class="ryear"><div class="ch gap rhead"><span class="plbl">${state.year}</span><button type="button" class="btn btn-sm btn-icon" style="margin-left:auto" data-popadd="yearly" aria-label="Add yearly to-do">${icon('plus')}</button></div>
     <section class="card tcol on">
-      <form class="qa qg" id="qf-yearly" data-kind="yearly" autocomplete="off" novalidate><input class="input qtitle" name="title" maxlength="120" placeholder="new yearly to-do" aria-label="Yearly to-do"><button type="submit" class="btn btn-primary qadd-btn" aria-label="Add">${icon('plus')}</button></form>
       ${open.length ? `<div class="tsec"><div class="alist">${open.map(row).join('')}</div></div>` : ''}
       ${done.length ? `<div class="tsec"><h4><span>done</span></h4><div class="alist">${done.map(row).join('')}</div></div>` : ''}
     </section></div>`;
@@ -5319,7 +5342,7 @@ function boardMarkup(items, opts) {
   const zoom = o.preview ? 1 : (o.zoom || 1);
   let inner = sorted.map(it => vbItemHTML(it, o)).join('');
   if (!items.length && o.empty) {
-    inner = `<div class="vb-empty" aria-hidden="true">${icon('image')}<b>A blank collage for ${esc(o.monthName || 'this month')}.</b><span>Add photos or a note. Drag to arrange them. This board belongs only to this month.</span></div>`;
+    inner = `<div class="vb-empty" aria-hidden="true">${icon('image')}<b>A blank collage for ${esc(o.monthName || 'this year')}.</b><span>Add photos or a note. Drag to arrange them. This board belongs to the whole year.</span></div>`;
   }
   return `<div class="vb-stage${o.preview ? ' vb-preview' : ''}" style="--vzoom:${zoom}">${inner}</div>`;
 }
@@ -5983,7 +6006,7 @@ function cleanupBoard(ym) {
   const b = state.vision[ym];
   if (b && b.items && !b.items.length) delete state.vision[ym];
 }
-function currentYm() { return ymFor(state.year, clamp(ui.month || 0, 0, 11)); }
+function currentYm() { return String(state.year); }   // the vision board is annual
 
 /* ---------- Entry add/edit ---------- */
 /* ---------- Entry details ----------
@@ -6106,7 +6129,7 @@ function openEntryFormModal(id, defaults) {
         <div class="field repeat-only end-date"><label for="entryUntil">End date</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' || endMode !== 'date' ? ' disabled' : ''}></div>
         <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly, monthly, quarterly and half-yearly repeats step from the start date (bi-annual means every 6 months). “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
       </div>
-      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><span class="label">Assign to</span><input type="hidden" name="to" value="${e.to || ''}"><div class="button-row">${PROFILE_IDS.map(id => `<button type="button" class="btn btn-sm${e.to === id ? ' on' : ''}" data-to="${id}" aria-pressed="${e.to === id}">${esc(markOf(id))}</button>`).join('')}</div></div>`}
+      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><span class="label">Assign to</span><input type="hidden" name="to" value="${e.to || ''}"><div class="button-row">${PROFILE_IDS.map(id => `<button type="button" class="btn btn-sm${e.to === id ? ' on' : ''}" data-to="${id}" aria-pressed="${e.to === id}">${markHTML(id)}</button>`).join('')}</div></div>`}
       <div class="ds-bar">
       ${goalSelectHTML(e)}
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
@@ -6757,7 +6780,7 @@ function openNoteModal(id) {
     </div>
     <div class="modal-foot"><div>${editing ? `<button type="button" class="btn btn-sm btn-danger" data-action="vb-delete-id" data-id="${esc(editing.id)}">Delete note</button>` : ''}</div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${editing ? 'Save note' : 'Add note'}</button></div></div>
   </form>`;
-  openModal(modalShell({title:editing ? 'Edit note' : `Add a note to ${MONTH_NAMES[clamp(ui.month || 0, 0, 11)]}`, sub:'A sentence can hold a whole intention.', body:form}));
+  openModal(modalShell({title:editing ? 'Edit note' : `Add a note to ${state.year}`, sub:'A sentence can hold a whole intention.', body:form}));
 }
 function submitNoteForm(form) {
   const text = (form.elements.text.value || '').trim();
@@ -6788,10 +6811,10 @@ function NOTE_COLOR_SAFE(v) { v = String(v == null ? '' : v).trim(); if (NOTE_CO
 
 /* ---------- Full-screen vision preview ---------- */
 function openVisionPreview() {
-  const year = state.year, month = clamp(ui.month || 0, 0, 11), ym = ymFor(year, month);
+  const year = state.year, ym = currentYm();
   const board = state.vision[ym];
   if (!board || !board.items || !board.items.length) { toast('Add a photo or note first, then preview the board.'); return; }
-  const html = `<div class="fs-bar"><div><b id="modalTitle">${MONTH_NAMES[month]} vision board</b><span>${year} · ${board.items.length} ${board.items.length === 1 ? 'item' : 'items'} · read-only preview</span></div><button type="button" class="fs-close" data-close>Close preview</button></div>
+  const html = `<div class="fs-bar"><div><b id="modalTitle">${year} vision board</b><span>${board.items.length} ${board.items.length === 1 ? 'item' : 'items'} · read-only preview</span></div><button type="button" class="fs-close" data-close>Close preview</button></div>
     <div class="fs-body"><div class="fs-stage-wrap">${boardMarkup(board.items, {preview:true})}</div></div>`;
   openModal(html, 'fullscreen');
 }
@@ -6926,7 +6949,6 @@ function pageWrap(root, key) {
 }
 function pageTargets() {
   if (ui.view === 'habits') return ['#habitbook', '#habitpage'];
-  if (ui.view === 'vision') return ['#visionbook', '#visionpage'];
   if (ui.view === 'planner') return ['#mbook', '#monthpanel'];
   if (ui.view === 'calendar') return planState().mode === 'month' ? ['.book:not(#mbook)', '#bookpage'] : ['#calbook', '#calpage'];
   if (ui.view === 'money') return ['#moneybook', '#moneypage'];
@@ -7032,7 +7054,7 @@ function turnPage(delta, change) {   // arrows and keys: curl from the lower cor
 function initPageTurn() {
   const pageChange = d => () => { if (ui.view === 'calendar') planShift(d); else changeMonth(d, false); };
   const onPage = t => {
-    if (!t || !t.closest || !t.closest('#monthpanel,#bookpage,#calpage,#moneypage,#habitpage,#visionpage')) return false;
+    if (!t || !t.closest || !t.closest('#monthpanel,#bookpage,#calpage,#moneypage,#habitpage')) return false;
     if (t.closest('[data-swipe],.tlscroll,.tge,.vb-stage,input,textarea,select')) return false;
     const sc = t.closest('.tgscroll');
     return !sc || sc.scrollWidth <= sc.clientWidth + 2;   // a grid that scrolls sideways keeps its swipe
@@ -7494,6 +7516,7 @@ function handleActionClick(ev) {
     case 'me': openMeModal(); break;
     case 'me-switch': switchProfile(el.dataset.who); break;
     case 'me-pic': { const f = $('#picFile'); if (f) { f.value = ''; f.click(); } } break;
+    case 'me-icon': { const f = $('#iconFile'); if (f) { f.value = ''; f.click(); } } break;
     case 'me-pic-del': setProfile({pic:''}); break;
     case 'me-section': toggleSection(el.dataset.view); break;
     case 'me-pin-save': savePin(); break;
@@ -10012,7 +10035,7 @@ function openAssign(id, anchor) {
   if (!item) return;
   closeAssign();
   const m = document.createElement('div'); m.id = 'asMenu'; m.dataset.id = id;
-  m.innerHTML = PROFILE_IDS.map(p => `<button type="button" class="btn btn-sm" data-as="${p}">Assign to ${esc(markOf(p))}${item.to === p ? ' ✓' : ''}</button>`).join('');
+  m.innerHTML = PROFILE_IDS.map(p => `<button type="button" class="btn btn-sm" data-as="${p}">Assign to ${markHTML(p)}${item.to === p ? ' ✓' : ''}</button>`).join('');
   (anchor.closest('dialog') || document.body).appendChild(m);
   const b = anchor.getBoundingClientRect(), h = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8)) + 'px';
@@ -10027,7 +10050,7 @@ document.addEventListener('click', ev => {
     const item = assignItem($('#asMenu').dataset.id), p = pick.dataset.as;
     closeAssign();
     if (item) commit('Assign', () => { if (item.to === p) delete item.to; else item.to = p; });
-  } else if (mark) setProfile({mark:mark.dataset.mark});
+  } else if (mark) setProfile({mark:mark.dataset.mark, icon:''});
   else if (to) {
     to.setAttribute('aria-pressed', to.classList.toggle('on'));
     const on = to.parentNode.querySelectorAll('.on'), inp = to.parentNode.previousElementSibling;
@@ -10035,13 +10058,38 @@ document.addEventListener('click', ev => {
     ['input', 'change'].forEach(n => inp.dispatchEvent(new Event(n, {bubbles:true})));
   }
 }, true);
-document.addEventListener('change', ev => { if (ev.target.id === 'meMark') setProfile({mark:ev.target.value.trim()}); });
+document.addEventListener('change', ev => { if (ev.target.id === 'meMark') setProfile({mark:ev.target.value.trim(), icon:''}); });
+document.addEventListener('change', ev => {
+  if (ev.target.name === 'tint') setProfile({color:ev.target.value});
+  if (ev.target.id === 'iconFile') useIcon(ev.target.files && ev.target.files[0]);
+});
+/* a small PNG so transparency survives; saved with the profile */
+function useIcon(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image(), id = who;
+  img.onload = () => {
+    const c = document.createElement('canvas'), k = 96 / Math.max(img.naturalWidth, img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    c.width = c.height = 96;
+    c.getContext('2d').drawImage(img, (96 - w) / 2, (96 - h) / 2, w, h);
+    URL.revokeObjectURL(url);
+    if (id === who) setProfile({icon:c.toDataURL('image/png')});
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That picture could not be read.', {error:true}); };
+  img.src = url;
+}
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') closeAssign();
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-assign]')) { ev.preventDefault(); ev.target.click(); }
 });
 document.addEventListener('pointerdown', ev => { if (!(ev.target.closest && ev.target.closest('#asMenu'))) closeAssign(); }, true);
 window.addEventListener('scroll', closeAssign, {passive:true});
+function openGroceryModal() {
+  openModal(modalShell({title:'Grocery list', body:`<form class="qa qg" data-kind="grocery" autocomplete="off" novalidate><input class="input qtitle" name="title" maxlength="120" aria-label="Grocery item" data-autofocus><button type="submit" class="btn btn-primary qadd-btn" aria-label="Add">${icon('plus')}</button></form>`}));
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-popadd]');
+  if (b) (b.dataset.popadd === 'grocery' ? openGroceryModal : openYearlyModal)();
+});
 function initSwipe() {
   document.addEventListener('pointerdown', ev => {
     const modal = $('#modal');
@@ -10125,17 +10173,23 @@ function homeView() {
 }
 function avaHTML(id, big) {
   const pic = state.profiles[id].pic;
-  return `<span class="ava ${id}${big ? ' lg' : ''}">${pic ? `<img src="${pic}" alt="${id.toUpperCase()}">` : id.toUpperCase()}</span>`;
+  return `<span class="ava ${id}${big ? ' lg' : ''}${!pic && isEm(id) ? ' em' : ''}">${pic ? `<img src="${pic}" alt="${id.toUpperCase()}">` : markHTML(id)}</span>`;
 }
 function pickHTML(action, on) {
+  paintProfiles();
   return `<div class="mepick">${PROFILE_IDS.map(id => `<button type="button" class="${id === on ? 'on' : ''}" ${action}="${id}" aria-label="profile ${id.toUpperCase()}" aria-pressed="${id === on}">${avaHTML(id, true)}</button>`).join('')}</div>`;
+}
+function profileColourHTML(c) {
+  const none = `<label class="colour-opt colour-none" title="None"><input type="radio" name="tint" value="none"${c === 'none' ? ' checked' : ''} aria-label="None"><span aria-hidden="true"></span></label>`;
+  return colourPickerHTML(c || (who === 'w' ? '#fc6c85' : 'jade'), 'tint').replace('aria-label="Colour">', 'aria-label="Colour">' + none);
 }
 function meBodyHTML() {
   const p = prof(), home = homeView();
   return `<div class="modal-body mebody">
     ${pickHTML('data-action="me-switch" data-who', who)}
     <div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div>
-    <div class="merow"><span>Shown as</span><div class="button-row">${['', '★', '♥', '🐱', '🌸', '⚡'].map(m => `<button type="button" class="btn btn-sm${(p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || who.toUpperCase()}</button>`).join('')}<input class="input" id="meMark" maxlength="8" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div>
+    <div class="merow"><span>Shown as</span><div class="button-row">${['', '🍣', '🍙', '★', '🌸'].map(m => `<button type="button" class="btn btn-sm${!p.icon && (p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || who.toUpperCase()}</button>`).join('')}${p.icon ? `<button type="button" class="btn btn-sm on" aria-label="your icon"><img src="${p.icon}" alt=""></button>` : ''}<button type="button" class="btn btn-sm btn-icon" data-action="me-icon" aria-label="upload your own icon" data-tt="upload your own icon">${icon('upload')}</button><input type="file" id="iconFile" accept="image/*" hidden><input class="input" id="meMark" maxlength="32" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div>
+    <div class="merow"><span>Colour</span><div class="button-row">${profileColourHTML(p.color)}</div></div>
     <div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>
     <div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div>
     ${who === 'j' ? `<div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}">${n.label}</button>`).join('')}</div></div><div><div class="merow"><span>W can see</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${state.profiles.w.off.indexOf(n.view) < 0 ? ' on' : ''}" data-action="me-section-w" data-view="${n.view}" aria-pressed="${state.profiles.w.off.indexOf(n.view) < 0}">${n.label}</button>`).join('')}</div></div>` : ''}
@@ -10194,7 +10248,7 @@ function switchProfile(id) {
   const old = who;
   if (id !== who) { state = swapProfile(state); who = id; }
   writeLocal(WHO_KEY, id);
-  if (first) setTimeout(() => { if (!locked() && !prof().mark) openMeModal(); }, 500);
+  if (first) setTimeout(() => { if (!locked() && !prof().mark && !prof().icon) openMeModal(); }, 500);
   writeLocal(UNLOCK_KEY, '');   // coming back to a locked profile asks again
   undoStack = [];
   Object.assign(ui, {selectedDate:null, prioAdd:null, visionSelected:null, visionCrop:false, visionZoom:1, pulseYM:null, filterType:'all', filterColor:'all', goalMode:false});
