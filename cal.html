@@ -1173,7 +1173,20 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 /* alert settings */
 #subsList:empty{display:none}
 .subrow{position:relative;overflow:hidden;border-top:.5px solid var(--bd)}
-.subrow .swp-in{padding:12px 0;align-items:center}
+.subrow .swp-in{padding:4px 0;align-items:center}
+.subdot{width:8px;height:8px;border-radius:50%;background:var(--etx);flex:none}
+.subrow .subname{flex:1;min-width:0;overflow-wrap:anywhere}
+.subacts{display:flex;gap:6px;flex:none}
+.subrow .swp-lay{top:2px;bottom:2px}
+.subrow .swp-b{gap:1px;padding:2px}
+.subrow .swp-b svg,.subrow .swp-ic{height:15px}
+#subModal .sub-form{display:flex;flex-direction:column;gap:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:48px;padding:6px 0;border-top:.5px solid var(--bd)}
+.backup-box .srow h3{margin:0}
+.backup-box .srow .button-row{margin:0;padding:0}
+.srow .copy-row{flex:0 1 260px;flex-wrap:nowrap}
+.backup-box summary{padding:4px 0 8px}
+.backup-box #keyActs{border-top:.5px solid var(--bd);padding-top:12px;margin:0}
 .subname{font-weight:600}
 .subedit{flex:1;display:flex;flex-direction:column;gap:8px}
 .keyhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -7479,11 +7492,13 @@ function handleActionClick(ev) {
     case 'sync-download-ics': downloadICSFile(); break;
     case 'sub-refresh': refreshSubscriptions({manual:true, forceId:el.dataset.id}); break;
     case 'cal-refresh': syncNow({}); refreshSubscriptions({manual:true}); break;
-    case 'cal-add': openAddCalModal(); break;
-    case 'cal-back': openSyncModal({back:true}); break;
+    case 'cal-add': openSubModal(); break;
+    case 'cal-back': closeSubModal(); break;
+    case 'sub-edit-open': openSubModal(el.dataset.id); break;
+    case 'sub-pick': $('#subColor').value = el.dataset.color; el.parentNode.querySelectorAll('.swatch').forEach(b => b.classList.toggle('on', b === el)); break;
     case 'sub-done': ui.subEdit = null; renderSyncModalAll(); break;
     case 'subs-refresh-all': refreshSubscriptions({manual:true}); break;
-    case 'sub-remove': removeSubscription(el.dataset.id); break;
+    case 'sub-remove': askRemoveSub(el.dataset.id); break;
     case 'sub-unhide': {
       const sid = el.dataset.id;
       if (commit('Restore deleted events', () => { state.hidden = (state.hidden || []).filter(k => k.indexOf(sid + '|') !== 0); })) { refreshSubscriptions({manual:true, forceId:sid}); renderSyncModalAll(); }
@@ -8189,10 +8204,10 @@ function renderCopies() {
   el.hidden = !cloudExtra;
   if (!cloudExtra) { el.innerHTML = ''; return; }
   const {days, token} = cloudExtra;
-  el.innerHTML = (days.length ? `<h3>Daily copies</h3><div class="copy-row"><select class="input" id="copyDay" aria-label="day">${days.map(d => `<option value="${esc(d.day)}">${esc(d.day)}</option>`).join('')}</select><button class="btn btn-sm" type="button" data-action="copy-restore">Restore</button></div>` : '')
-    + `<h3>iCloud backup link</h3><div class="button-row">${token
+  el.innerHTML = (days.length ? `<div class="srow"><h3>Daily copies</h3><div class="copy-row"><select class="input" id="copyDay" aria-label="day">${days.map(d => `<option value="${esc(d.day)}">${esc(d.day)}</option>`).join('')}</select><button class="btn btn-sm" type="button" data-action="copy-restore">Restore</button></div></div>` : '')
+    + `<div class="srow"><h3>iCloud backup link</h3><div class="button-row">${token
       ? '<button class="btn btn-sm" type="button" data-action="backup-copy-link">Copy link</button><button class="btn btn-sm" type="button" data-action="backup-new-link">Reset link</button>'
-      : '<button class="btn btn-sm" type="button" data-action="backup-new-link">Create link</button>'}</div>`;
+      : '<button class="btn btn-sm" type="button" data-action="backup-new-link">Create link</button>'}</div></div>`;
 }
 async function restoreDay() {
   const day = $('#copyDay') && $('#copyDay').value;
@@ -8222,10 +8237,10 @@ function copyBackupLink() {
 }
 function lockSectionHtml() {
   const on = !!lockInfo();
-  return `<h3>Encryption${on && !syncLocked ? ' on' : ''}</h3><div class="button-row">${syncLocked
+  return `<div class="srow"><h3>Encryption ${on && !syncLocked ? 'on' : 'off'}</h3><div class="button-row">${syncLocked
     ? '<button class="btn btn-primary" type="button" data-action="lock-open">Unlock</button>'
     : on ? '<button class="btn btn-sm" type="button" data-action="lock-change">Change passphrase</button>'
-      : '<button class="btn btn-primary" type="button" data-action="lock-set">Set passphrase</button>'}</div>`;
+      : '<button class="btn btn-primary" type="button" data-action="lock-set">Set passphrase</button>'}</div></div>`;
 }
 
 /* ---------- Payload packing ---------- */
@@ -8893,6 +8908,7 @@ async function syncNow(opts) {
         done = true; break;
       }
       // Nothing to send or receive.
+      syncMeta.lastSyncAt = new Date().toISOString();
       syncAuthFailed = false; syncRuntime.error = ''; syncRuntime.status = 'synced'; syncRuntime.lastAttemptAt = Date.now();
       done = true; break;
     }
@@ -9171,14 +9187,9 @@ function setSubColor(id, color) {
   if (commit('Change calendar colour', () => { sub.color = color; applySubColors(); })) renderSyncModalAll();
 }
 function subRowHtml(sub) {
-  const err = (subStatus[sub.id] || {}).lastError;
-  const edit = ui.subEdit === sub.id;
-  const body = edit
-    ? `<div class="subedit"><div class="copy-row"><input class="input" data-subname="${esc(sub.id)}" value="${esc(sub.name)}" maxlength="80" aria-label="Calendar name"><button type="button" class="btn btn-sm btn-icon" data-action="sub-done" aria-label="Done">${icon('check')}</button></div>
-      <div class="sub-colors">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-label="${c.label}"></button>`).join('')}</div>
-      ${hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}</div>`
-    : `<span class="subname c-${safeColor(sub.color, 'blue')}" style="color:var(--etx)">${esc(sub.name)}</span>${err ? `<span class="sub-status err">${esc(err)}</span>` : ''}${sub.archived ? '' : `<button class="btn btn-sm btn-icon" type="button" style="margin-left:auto" data-action="sub-eye" data-id="${esc(sub.id)}" aria-pressed="${hiddenCals().includes(sub.id)}" aria-label="${hiddenCals().includes(sub.id) ? 'Show' : 'Hide'} ${esc(sub.name)}">${icon(hiddenCals().includes(sub.id) ? 'eyeoff' : 'eye')}</button>`}`;
-  return `<div class="subrow"${edit ? '' : ` data-swipe="sub" data-id="${esc(sub.id)}"`}><div class="swp-in">${body}</div></div>`;
+  const err = (subStatus[sub.id] || {}).lastError, id = esc(sub.id), name = esc(sub.name), hid = hiddenCals().includes(sub.id);
+  const tone = colourClass(sub.color, 'blue');
+  return `<div class="subrow" data-swipe="sub" data-id="${id}"><div class="swp-in"><span class="subdot ${tone}" aria-hidden="true"></span><span class="subname">${name}</span>${err ? `<span class="sub-status err">${esc(err)}</span>` : ''}<span class="subacts">${sub.archived ? '' : `<button class="btn btn-sm btn-icon" type="button" data-action="sub-eye" data-id="${id}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${name}">${icon(hid ? 'eyeoff' : 'eye')}</button>`}<button class="btn btn-sm btn-icon" type="button" data-action="sub-edit-open" data-id="${id}" aria-label="Edit ${name}">${icon('pencil')}</button></span></div></div>`;
 }
 function subsListHtml() {
   const all = state.subscriptions || [], on = all.filter(x => !x.archived), off = all.filter(x => x.archived);
@@ -9218,7 +9229,7 @@ function syncModalBodyHtml() {
       </section>
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
       <section class="backup-box">
-        <div class="keyhead"><b>Sync key and encryption${lockInfo() ? ' on' : ' off'}</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
+        <div class="keyhead"><b>Sync &amp; Encryption</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
         <details${syncLocked ? ' open' : ''}><summary>Passphrase and daily copies</summary>
           <div id="lockSection">${lockSectionHtml()}</div>
           <div id="copiesSection" hidden></div>
@@ -9231,16 +9242,43 @@ function syncModalBodyHtml() {
       </section>
     </div>`;
 }
-function openAddCalModal() {
-  openModal(modalShell({title:'Add calendar', cardClass:'entry-sheet', body:`<div class="modal-body">
-        <form id="subForm" class="sub-form" autocomplete="off" novalidate>
-          <div class="field"><input class="input" id="subName" name="subName" maxlength="80" placeholder="Calendar name" aria-label="Calendar name"></div>
-          <div class="field"><input class="input" id="subUrl" name="subUrl" type="url" placeholder="https:// or webcal:// link" aria-label="Calendar link"></div>
-          <div class="form-error" id="subError" role="alert"></div>
-        </form>
-      </div>`, actions:`<div class="ds-acts"><button type="submit" form="subForm" class="btn btn-sm btn-icon btn-primary" id="subSave" aria-label="Subscribe" hidden>${icon('check')}</button><button type="button" class="modal-close" data-action="cal-back" aria-label="Close without saving">×</button></div>`}));
+function closeSubModal() { const d = $('#subModal'); if (d) { d.close(); d.remove(); } }
+function openSubModal(id) {
+  const sub = id && (state.subscriptions || []).find(x => x.id === id);
+  closeSubModal();
+  const d = document.createElement('dialog'); d.id = 'subModal';
+  const color = sub ? sub.color : nextSubColor();
+  d.innerHTML = modalShell({title:sub ? 'Edit calendar' : 'Add calendar', cardClass:'entry-sheet', body:`<div class="modal-body">
+      <form id="subForm" class="sub-form" data-id="${sub ? esc(sub.id) : ''}" autocomplete="off" novalidate>
+        <div class="field"><input class="input" id="subName" maxlength="80" placeholder="Calendar name" aria-label="Calendar name" value="${sub ? esc(sub.name) : ''}"></div>
+        <div class="field"><input class="input" id="subUrl" type="url" placeholder="https:// or webcal:// link" aria-label="Calendar link" value="${sub ? esc(sub.url) : ''}"></div>
+        <input type="hidden" id="subColor" value="${esc(color || '')}">
+        <div class="sub-colors">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${color === c.name ? ' on' : ''}" data-action="sub-pick" data-color="${c.name}" aria-label="${c.label}"></button>`).join('')}</div>
+        <div class="form-error" id="subError" role="alert"></div>
+      </form>
+      ${sub && hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}
+    </div>`, actions:`<div class="ds-acts"><button type="submit" form="subForm" class="btn btn-sm btn-icon btn-primary" id="subSave" aria-label="Save"${sub ? '' : ' hidden'}>${icon('check')}</button><button type="button" class="modal-close" data-action="cal-back" aria-label="Close without saving">×</button></div>`});
+  d.onclose = () => d.remove();
+  document.body.appendChild(d); d.showModal();
   const url = $('#subUrl');
   url.addEventListener('input', () => { $('#subSave').hidden = !url.value.trim(); });
+}
+function updateSubscription(id, name, url, color) {
+  const sub = (state.subscriptions || []).find(x => x.id === id);
+  if (!sub) return;
+  if (state.subscriptions.some(x => x.id !== id && x.url === url)) { syncModalError('subError', 'That calendar link is already in your list.'); return; }
+  const moved = sub.url !== url;
+  if (!commit('Edit calendar', () => {
+    sub.url = url; if (name) sub.name = name.slice(0, 80); if (color) sub.color = color;
+    if (moved) state.entries = state.entries.filter(e => !(e.source === 'ics-sub' && e.subId === id));
+    applySubColors();
+  })) return;
+  closeSubModal(); renderSyncModalAll(); renderAll();
+  if (moved && !sub.archived) refreshSubscriptions({manual:true, forceId:id});
+}
+function askRemoveSub(id) {
+  const sub = (state.subscriptions || []).find(x => x.id === id);
+  if (sub) confirmDel(() => removeSubscription(id), `Delete “${sub.name}”? Its events leave the planner.`);
 }
 function openSyncModal(opts) {
   openModal(modalShell({title:'Sync &amp; calendar', sub:'Offline copy first. Optional sync, feed and subscriptions.', body:syncModalBodyHtml(), wide:true, actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="cal-refresh" aria-label="Refresh all">${icon('repeat')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
@@ -9257,7 +9295,10 @@ function renderSyncStatus() {
   if (!btn) return;
   const info = syncStateInfo();
   const on = !!(syncMeta && syncMeta.key);
-  const label = on ? `sync: ${info.title.toLowerCase()}` : 'sync and calendar (off)';
+  const at = on && syncMeta.lastSyncAt && info.title.toLowerCase() === 'synced' ? new Date(syncMeta.lastSyncAt) : null;
+  const clock = at ? at.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}).replace(/\s/g, '').toLowerCase() : '';
+  const day = at && at.toDateString() !== new Date().toDateString() ? at.toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + ', ' : '';
+  const label = at ? `last synced: ${day}${clock}` : on ? `sync: ${info.title.toLowerCase()}` : 'sync and calendar (off)';
   btn.setAttribute('data-tt', label); btn.setAttribute('aria-label', label);
   btn.dataset.state = on ? info.cls : 'idle';
   const want = on ? 'cloud' : 'cloudoff';
@@ -9430,15 +9471,17 @@ async function addSubscriptionFromForm() {
     if (urlEl) urlEl.focus();
     return;
   }
+  const form = $('#subForm'), colorEl = $('#subColor'), picked = colorEl ? colorEl.value : '';
+  if (form && form.dataset.id) { updateSubscription(form.dataset.id, name, url, picked); return; }
   const subs = state.subscriptions || [];
   if (subs.some(s => s.url === url)) { syncModalError('subError', 'That calendar link is already in your list.'); return; }
   if (subs.length >= 20) { syncModalError('subError', 'You can subscribe to up to 20 calendars.'); return; }
   let finalName = name.slice(0, 80);
   if (!finalName) { try { finalName = new URL(url).host.replace(/^www\./, ''); } catch (e) { finalName = 'Calendar'; } }
   const id = uid('s');
-  const ok = commit('Subscribe to calendar', () => { if (!Array.isArray(state.subscriptions)) state.subscriptions = []; state.subscriptions.push({id, name:finalName, url, color:nextSubColor()}); });
+  const ok = commit('Subscribe to calendar', () => { if (!Array.isArray(state.subscriptions)) state.subscriptions = []; state.subscriptions.push({id, name:finalName, url, color:picked || nextSubColor()}); });
   if (!ok) return;
-  if ($('#modal').open && $('#subForm')) openSyncModal({back:true});
+  closeSubModal(); renderSyncModalAll();
   toast(`Calendar “${finalName}” added. Checking it now…`, {ms:2200});
   await refreshSubscriptions({manual:false, forceId:id});
   renderSyncModalAll();
@@ -9781,7 +9824,7 @@ function readSwipePrefs() {
 function swipeActionsFor(row, side) {
   // delete and edit on every row, done and snooze only where they apply, archive beside delete on calendars
   const want = readSwipePrefs()[side], basic = want.filter(k => k === 'delete' || k === 'edit');
-  if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : want.includes('delete') ? basic.concat(x.archived ? 'restore' : 'archive') : basic; }
+  if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : side === 'left' ? [x.archived ? 'restore' : 'archive'] : ['delete']; }
   if (/^(txn|habit|routine)$/.test(row.dataset.swipe)) return basic;
   if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
@@ -9832,7 +9875,7 @@ function swRun(key, row) {
     const sid = row.dataset.id;
     swFinish(row, {});
     if (key === 'edit') { ui.subEdit = sid; renderSyncModalAll(); }
-    else if (key === 'delete') removeSubscription(sid);
+    else if (key === 'delete') askRemoveSub(sid);
     else archiveSub(sid, key === 'archive');
     return;
   }

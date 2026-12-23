@@ -677,3 +677,10 @@ Rule: one planner, so the same gesture does the same thing on every tab.
 - Fix: a previously synced device with nothing unsent now takes the cloud copy. Removed calendar ids are kept in `removedSubs` and filtered out of every merge.
 - Each device also keeps its own last synced copy (IndexedDB `cal_syncbase`) and merges against that first, so deletions of any kind survive pruning. Update both phones and sync each once.
 - New features follow the consistency rules: icon buttons, in-app confirmation (no system alerts), popup add for dated items. Also done: wallet entries open details first, habits and vision swipe between months (not on the board itself), goal "How often" is one list, the empty planner is a "goals +" card.
+
+### Sync & calendar page (23 Dec 2026)
+
+- Calendar rows: colour dot, eye, pencil; compact height. Pencil and + open a popup stacked above Sync & calendar (name, link, colour).
+- Calendar swipe: left archives or restores, right deletes after a confirmation. This is an exception to the app-wide swipe settings.
+- Section renamed Sync & Encryption; each setting is one row. Sync icon hover shows "last synced" time.
+
