@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 24 Dec 2026 (round 25). **Read section 0 before changing anything.**
+Last updated: 24 Dec 2026 (round 26). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -766,3 +766,22 @@ A dot marks a day with an entry that does not fill it, such as a weigh-in.
 **Checked:** JavaScript syntax; headless Chrome at 390 px and 1200 px, light and dark; J, and creating a goal as W; merging two devices' new goal entries in code.
 
 **Not tested:** a real iPhone or Safari, a real Apple Watch feed, the live trading journal feed, the live Worker and sync between two real devices. Worker tests were not run; no Worker file changed.
+
+### Alerts without cron (24 Dec 2026)
+
+- Cause: no free Cloudflare cron slot, and the GitHub Actions timer (set to 5 minutes) ran far less often.
+- Fix: `worker/src/cal-clock.js`, a SQLite-backed Durable Object. Its alarm is set to the earliest unsent alert; alert upload, subscribe, test and tick re-arm it. A failed send retries after 60 s; the 6-hour drop rule is unchanged.
+- `.github/workflows/cal-alerts.yml` is now only a backup and can be deleted once alerts are confirmed.
+- Tested against a stand-in alarm and database. Not yet tested on the live Worker or a phone.
+
+Net worth tab (decided direction, not built): personal first; a joint view later, where items are added directly or linked from personal (linked, not copied).
+
+### Round 26: screenshot export (24 Dec 2026)
+
+- **Asked by the owner:** export the cards picked (one or many, from any tab), select or unselect calendars and colours, looks like the planner itself, light or dark, share sheet and download.
+- **Where:** more menu, image icon. Starts with the current tab's cards, current calendar filters and theme.
+- **How:** the real cards are redrawn with the filters and cloned into a hidden frame with its own theme, then saved as PNG. Add buttons and board tools are hidden. Nothing is saved or changed in the planner. New `section.card` cards appear in the picker without extra code.
+- **Calendar:** month, week and day, using the date now selected.
+- **Filters:** calendars, colours, types. Grocery items have none, so they always show.
+- **Library:** modern-screenshot 4.6.6 (MIT), inside `cal.html`; no outside request.
+- **Checked:** headless Chromium at 390 px and 1200 px, all cards, both themes, download. **Not tested:** iPhone or Safari, the share sheet, photos on the vision board.
