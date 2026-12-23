@@ -605,9 +605,10 @@ This repo is public, so personal targets are not written here.
 - **Admin scope rule:** it belongs in `cal` only if it has a date, an amount or a goal.
 
 ### 12.3 Constraints found (22 Dec 2026)
-- **The cloud copy is not encrypted.** No encryption is in the sync code, so the line in section 9 saying the page "merges and encrypts state" is not correct. The PIN only locks the screen.
+- *(Fixed 23 Dec 2026, see 12.8.)* **The cloud copy is not encrypted.** No encryption is in the sync code, so the line in section 9 saying the page "merges and encrypts state" is not correct. The PIN only locks the screen.
 - Before net worth: encrypt net worth and personal data. Shared lists stay readable by the Worker so widgets can use them.
-- **Sync is not live:** it runs after an edit and when the page is opened or refocused. Live sync and widgets need shared lists stored item by item on the Worker. Build that before widgets.
+- **Sync is near-live while the page is open** (corrected 23 Dec 2026): it pushes about half a second after an edit and checks for changes every 12 seconds. Widgets still need lists the Worker can read without opening the page.
+- The cloud keeps only the last 8 saves, so it is not a backup.
 - A web page cannot make a widget or read Apple Health. Free route: Shortcuts buttons for adding and ticking, Scriptable for view-only widgets, a Shortcuts "Apple Watch Workout" automation that logs type and date. Ticking inside a widget needs a native app (paid developer account); widgets have no text fields.
 - Free limits: Cloudflare Workers free plan (100,000 requests a day, 10 ms CPU each) and D1 free plan, shared with the dashboard Worker. GitHub Actions timers can run late and stop after 60 days without repo activity.
 - The journal's Drive mirror is readable by anyone with the link and holds reflections. Never put net worth in it.
@@ -621,7 +622,7 @@ This repo is public, so personal targets are not written here.
 2. Back Tap quick log and workout automation.
 3. Shared lists stored item by item; live sync.
 4. Widgets.
-5. Encryption, then net worth tab.
+5. Encryption (done 23 Dec 2026, moved up), then net worth tab.
 
 ### 12.6 Open
 - Net worth: personal, joint or both?
@@ -634,3 +635,16 @@ This repo is public, so personal targets are not written here.
 - Trading headline is the current month against the December target, so it restarts at zero on the 1st.
 - Not built yet: shared goals, saving your own template, net worth tab.
 - Tested in desktop Chrome at phone and desktop widths with a stand-in journal feed. Not tested on an iPhone or against the live feed.
+
+### 12.8 Built (23 Dec 2026): encryption and backups
+
+Decided by the owner: one household passphrase; the calendar feed carries titles, times and places only (notes and amounts stay in cal); daily cloud copies; an iCloud copy.
+
+- `cal.html`: passphrase set, unlock and change; the cloud copy is encrypted before upload; a device that cannot open it sends nothing; locked backup file (readable export still offered); restore a daily copy; backup link.
+- `worker/src/drift.js`: daily copies (30 days), backup link routes, new tables `drift_snaps`, `drift_snap_chunks`, `drift_backup`. New test `worker/test/cal-lock.test.mjs`.
+- Setup, routes and the iCloud Shortcut: `worker/README-cal.md`.
+- Not encrypted: the calendar feed, alert titles and times, and data in the browser itself. The PIN is still only a screen lock, and both people can read everything.
+- Older readable cloud revisions roll off after 8 saves. Daily copies and locked files keep the passphrase they were made with.
+- Storage: 30 daily copies of a planner with many photos could reach a large share of the 500 MB D1 database shared with the dashboard.
+- Later widgets need their own readable lists; encryption does not block that.
+- Tested: Worker tests, and two simulated devices against the Worker code. Not tested on an iPhone, the live Worker or the Shortcut.

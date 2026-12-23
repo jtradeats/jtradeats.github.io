@@ -6478,7 +6478,7 @@ function openBackupModal(errorMessage) {
       <div class="backup-grid">
         <section class="backup-box">
           <h3>Export a backup</h3>
-          <div class="button-row"><button type="button" class="btn btn-primary" data-action="export-backup">${icon('download')} Export backup</button></div>
+          <div class="button-row"><button type="button" class="btn btn-primary" data-action="export-locked">${icon('download')} Locked</button><button type="button" class="btn" data-action="export-backup">${icon('download')} Readable</button></div>
         </section>
         <section class="backup-box">
           <h3>Restore a backup</h3>
@@ -6514,6 +6514,7 @@ async function handleRestoreFile(file) {
     const text = await file.text();
     let obj;
     try { obj = JSON.parse(text); } catch (e) { throw new Error('That file is not valid JSON. Your existing plans were not changed.'); }
+    if (obj && isSealed(obj.locked)) { await withOpened(obj.locked, inner => applyRestore(asBackup(inner))); return; }
     let result;
     try { result = restoreFromBackupObject(obj); }
     catch (e) { showErr(e.message || 'The backup could not be restored. Your existing plans were not changed.'); return; }
@@ -7290,6 +7291,13 @@ function handleActionClick(ev) {
     case 'me-pin-save': savePin(); break;
     case 'me-pin-del': setProfile({pin:''}); writeLocal(UNLOCK_KEY, ''); break;
     case 'sync-now': syncNow({manual:true, toast:true}); break;
+    case 'lock-set': startSetLock(false); break;
+    case 'lock-change': startSetLock(true); break;
+    case 'lock-open': startUnlock(); break;
+    case 'export-locked': exportLocked(); break;
+    case 'copy-restore': restoreDay(); break;
+    case 'backup-new-link': newBackupLink(); break;
+    case 'backup-copy-link': copyBackupLink(); break;
     case 'sync-create': createSyncFromModal(); break;
     case 'sync-disconnect': disconnectSyncDevice(); break;
     case 'sync-delete-cloud': deleteCloudCopy(); break;
@@ -7814,6 +7822,240 @@ function keyForDisplay(key) {
   return m ? 'DRIFT-' + m.match(/.{1,4}/g).join('-') : '';
 }
 
+/* ---------- Lock: the cloud copy and locked backups are encrypted here with a household passphrase.
+   The server only ever gets the locked text; the passphrase and key never leave the device. ---------- */
+const LOCK_KEY = 'drift_lock_v1', LOCK_DB = 'cal_lock_v1', LOCK_TAG = 'CALE1.', LOCK_ITER = 600000, LOCK_MIN = 12;
+const lockKeys = new Map();   // salt -> CryptoKey, for this visit
+let syncLocked = null;        // set while this device cannot open the cloud copy: {salt, iter, sample}
+let lockAsk = null, cloudExtra = null;
+class LockedError extends Error { constructor(header) { super('Enter your passphrase to sync.'); this.lock = header; } }
+const isSealed = s => typeof s === 'string' && s.startsWith(LOCK_TAG);
+function lockInfo() {
+  try { const v = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); return v && v.salt && v.iter && isSealed(v.check) ? v : null; }
+  catch (e) { return null; }
+}
+function lockHeader(text) {
+  const p = String(text).split('.'), iter = Number(p[1]);
+  if (p.length !== 5 || !(iter >= 100000 && iter <= 5000000)) throw new Error('This locked copy is damaged.');
+  return {iter, salt:p[2], iv:p[3], data:p[4], sample:text};
+}
+function lockDb() {
+  return new Promise((res, rej) => { const r = indexedDB.open(LOCK_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function keepKey(salt, key) {
+  lockKeys.set(salt, key);
+  try {
+    const db = await lockDb();
+    await new Promise((res, rej) => { const tx = db.transaction('keys', 'readwrite'); tx.objectStore('keys').put(key, salt); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    db.close();
+  } catch (e) {}   // not kept: the passphrase is asked for again next time
+}
+async function findKey(salt) {
+  if (lockKeys.has(salt)) return lockKeys.get(salt);
+  try {
+    const db = await lockDb();
+    const key = await new Promise((res, rej) => { const r = db.transaction('keys').objectStore('keys').get(salt); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    db.close();
+    if (key) lockKeys.set(salt, key);
+    return key || null;
+  } catch (e) { return null; }
+}
+async function deriveKey(pass, salt, iter) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:b64ToBytes(salt), iterations:iter}, raw, {name:'AES-GCM', length:256}, false, ['encrypt', 'decrypt']);
+}
+const streamBytes = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function seal(obj, salt, iter, key) {
+  let body = new TextEncoder().encode(JSON.stringify(obj)), zip = 0;
+  if (typeof CompressionStream !== 'undefined') { body = await streamBytes(body, new CompressionStream('gzip')); zip = 1; }
+  const plain = new Uint8Array(body.length + 1); plain[0] = zip; plain.set(body, 1);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), head = LOCK_TAG + iter + '.' + salt;
+  const out = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:new TextEncoder().encode(head)}, key, plain);
+  return head + '.' + bytesToB64(iv) + '.' + bytesToB64(new Uint8Array(out));
+}
+async function unseal(text, key) {
+  const h = lockHeader(text);
+  const plain = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64ToBytes(h.iv), additionalData:new TextEncoder().encode(LOCK_TAG + h.iter + '.' + h.salt)}, key, b64ToBytes(h.data)));
+  let body = plain.subarray(1);
+  if (plain[0] === 1) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack the copy. Update it and try again.');
+    body = await streamBytes(body, new DecompressionStream('gzip'));
+  }
+  return JSON.parse(new TextDecoder().decode(body));
+}
+async function openSealed(text) {
+  const h = lockHeader(text), key = await findKey(h.salt);
+  if (!key) throw new LockedError(h);
+  return unseal(text, key);
+}
+async function setLock(salt, iter, key) {
+  const check = await seal('ok', salt, iter, key);
+  await keepKey(salt, key);
+  localStorage.setItem(LOCK_KEY, JSON.stringify({salt, iter, check}));
+}
+async function sealWithLock(obj) {
+  const info = lockInfo(), key = await findKey(info.salt);
+  if (!key) throw new LockedError(lockHeader(info.check));
+  return seal(obj, info.salt, info.iter, key);
+}
+
+/* ---------- passphrase sheet ---------- */
+function openLockSheet(mode, run, then) {
+  lockAsk = {mode, run, then};
+  const set = mode === 'set' || mode === 'change';
+  const field = (id, name, label, auto) => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" name="${name}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false"></div>`;
+  openModal(modalShell({title:mode === 'change' ? 'New passphrase' : set ? 'Set passphrase' : 'Unlock', body:`<form id="lockForm" novalidate><div class="modal-body">
+    <input type="text" name="username" autocomplete="username" value="cal household" hidden>
+    ${field('lockPass', 'pass', 'Passphrase', set ? 'new-password' : 'current-password')}
+    ${set ? field('lockAgain', 'again', 'Again', 'new-password') + `<p class="small muted">${LOCK_MIN} characters or more. If it is forgotten, the cloud copy cannot be recovered.</p>` : ''}
+    <div class="form-error" id="lockError" role="alert"></div>
+  </div><div class="modal-foot"><button type="submit" class="btn btn-primary">Save</button></div></form>`}));
+}
+async function submitLock(form) {
+  const ask = lockAsk;
+  if (!ask || ask.busy) return;
+  const pass = form.elements.pass.value.trim();
+  const fail = msg => { const box = form.querySelector('#lockError'); box.textContent = msg; box.classList.add('show'); };
+  if (ask.mode === 'set' || ask.mode === 'change') {
+    if (pass.length < LOCK_MIN) return fail(`Use ${LOCK_MIN} characters or more.`);
+    if (pass !== form.elements.again.value.trim()) return fail('The two do not match.');
+  } else if (!pass) return;
+  ask.busy = true;
+  let msg = '';
+  try { msg = await ask.run(pass) || ''; } catch (e) { msg = (e && e.message) || 'That did not work.'; }
+  ask.busy = false;
+  if (msg) return fail(msg);
+  lockAsk = null;
+  if (ask.then) ask.then(); else closeModal();   // `then` opens the next sheet in place, or closes
+}
+function startSetLock(change, then) {
+  openLockSheet(change ? 'change' : 'set', async pass => {
+    // Another device may have locked the cloud copy already: use its passphrase rather than making a second one.
+    if (!change && syncMeta && syncMeta.key) {
+      if (!navigator.onLine) return 'Go online first.';
+      const res = await syncApi('/drift/sync');
+      const data = await parseJsonSafe(res);
+      if (!res.ok) return syncErrorFor(res.status, data.error);
+      if (data.exists && isSealed(data.payload)) {
+        const h = lockHeader(data.payload), key = await deriveKey(pass, h.salt, h.iter);
+        try { await unseal(data.payload, key); } catch (e) { return 'The cloud copy is already locked with a different passphrase.'; }
+        await setLock(h.salt, h.iter, key);
+        return '';
+      }
+    }
+    const salt = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+    await setLock(salt, LOCK_ITER, await deriveKey(pass, salt, LOCK_ITER));
+    return '';
+  }, () => {
+    syncLocked = null;
+    if (syncMeta && syncMeta.key) { syncMeta.dirty = true; saveSyncMeta(); }
+    if (then) then(); else openSyncModal();
+  });
+}
+// Ask for the passphrase that opens `sample`. keep: make it this device's lock.
+function askToOpen(header, keep, then) {
+  let opened;
+  openLockSheet('unlock', async pass => {
+    const key = await deriveKey(pass, header.salt, header.iter);
+    try { opened = await unseal(header.sample, key); } catch (e) { return 'Wrong passphrase.'; }
+    if (keep) await setLock(header.salt, header.iter, key);
+    return '';
+  }, () => then(opened));
+}
+function startUnlock() {
+  if (!syncLocked) return;
+  askToOpen(syncLocked, true, () => { syncLocked = null; syncRuntime.status = 'idle'; openSyncModal(); });
+}
+
+/* ---------- locked backup, daily copies, iCloud link ---------- */
+async function exportLocked() {
+  if (!lockInfo()) { startSetLock(false, () => { openBackupModal(); exportLocked(); }); return; }
+  try {
+    const locked = await sealWithLock(makeBackup());
+    const name = `planner-backup-locked-${todayStr()}.json`;
+    const url = URL.createObjectURL(new Blob([JSON.stringify({app:APP, locked, exportedAt:new Date().toISOString()})], {type:'application/json'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    try { localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString()); } catch (e) {}
+    toast(`Backup exported as ${name}`);
+  } catch (e) {
+    if (e instanceof LockedError) askToOpen(e.lock, true, () => { openBackupModal(); exportLocked(); });
+    else toast('Could not export the backup. Try again.', {error:true});
+  }
+}
+const asBackup = obj => obj && obj.app ? obj : {app:APP, version:VERSION, data:obj};
+async function withOpened(text, then) {
+  try { then(await openSealed(text)); }
+  catch (e) {
+    if (e instanceof LockedError) askToOpen(e.lock, false, then);
+    else toast('That copy could not be opened.', {error:true});
+  }
+}
+function applyRestore(obj) {
+  try {
+    const result = restoreFromBackupObject(obj);
+    closeModal();
+    renderAll();
+    toast(`Backup restored (${result.entries} ${result.entries === 1 ? 'entry' : 'entries'}). Your previous copy is kept.`, {actionLabel:'Undo restore', action:undoRestore, ms:8000});
+  } catch (e) { toast((e && e.message) || 'The backup could not be restored. Nothing was changed.', {error:true}); }
+}
+async function loadCloudExtra() {
+  cloudExtra = null;
+  if (syncMeta && syncMeta.key && lockInfo() && navigator.onLine) {
+    try {
+      const [a, b] = await Promise.all([syncApi('/drift/sync/days'), syncApi('/drift/backup/token')]);
+      if (a.ok && b.ok) cloudExtra = {days:(await a.json()).days || [], token:(await b.json()).token || ''};   // an older Worker answers 404: stay hidden
+    } catch (e) {}
+  }
+  renderCopies();
+}
+function renderCopies() {
+  const el = $('#copiesSection');
+  if (!el) return;
+  el.hidden = !cloudExtra;
+  if (!cloudExtra) { el.innerHTML = ''; return; }
+  const {days, token} = cloudExtra;
+  el.innerHTML = (days.length ? `<h3>Daily copies</h3><div class="copy-row"><select class="input" id="copyDay" aria-label="day">${days.map(d => `<option value="${esc(d.day)}">${esc(d.day)}</option>`).join('')}</select><button class="btn btn-sm" type="button" data-action="copy-restore">Restore</button></div>` : '')
+    + `<h3>iCloud backup link</h3><div class="button-row">${token
+      ? '<button class="btn btn-sm" type="button" data-action="backup-copy-link">Copy link</button><button class="btn btn-sm" type="button" data-action="backup-new-link">Reset link</button>'
+      : '<button class="btn btn-sm" type="button" data-action="backup-new-link">Create link</button>'}</div>`;
+}
+async function restoreDay() {
+  const day = $('#copyDay') && $('#copyDay').value;
+  if (!day) return;
+  try {
+    const res = await syncApi('/drift/sync/days?day=' + encodeURIComponent(day));
+    const data = await parseJsonSafe(res);
+    if (!res.ok || !isSealed(data.payload)) throw new Error(data.error || 'That copy could not be read.');
+    withOpened(data.payload, raw => {
+      if (window.confirm(`Replace the planner, for both of you, with the copy from ${day}?`)) applyRestore(asBackup(raw)); else openSyncModal();
+    });
+  } catch (e) { toast((e && e.message) || 'That copy could not be read.', {error:true}); }
+}
+async function newBackupLink() {
+  if (cloudExtra && cloudExtra.token && !window.confirm('Reset the backup link? The Shortcut will need the new one.')) return;
+  try {
+    const res = await syncApi('/drift/backup/token', {method:'POST'});
+    const data = await parseJsonSafe(res);
+    if (!res.ok || !data.token) throw new Error(data.error || 'Could not make the link.');
+    if (cloudExtra) cloudExtra.token = data.token;
+    renderCopies();
+    copyBackupLink();
+  } catch (e) { toast((e && e.message) || 'Could not make the link.', {error:true}); }
+}
+function copyBackupLink() {
+  if (cloudExtra && cloudExtra.token) copySyncText(`${SYNC_BASE}/drift/backup/${cloudExtra.token}.json`, 'Backup link copied.');
+}
+function lockSectionHtml() {
+  const on = !!lockInfo();
+  return `<h3>Encryption${on && !syncLocked ? ' on' : ''}</h3><div class="button-row">${syncLocked
+    ? '<button class="btn btn-primary" type="button" data-action="lock-open">Unlock</button>'
+    : on ? '<button class="btn btn-sm" type="button" data-action="lock-change">Change passphrase</button>'
+      : '<button class="btn btn-primary" type="button" data-action="lock-set">Set passphrase</button>'}</div>`;
+}
+
 /* ---------- Payload packing ---------- */
 function bytesToB64(bytes) {
   let s = '';
@@ -7828,6 +8070,7 @@ function b64ToBytes(b64) {
   return out;
 }
 async function packPlanner(obj) {
+  if (lockInfo()) return {enc:'json', payload:await sealWithLock(obj)};
   const text = JSON.stringify(obj);
   if (typeof CompressionStream !== 'undefined') {
     try {
@@ -7839,6 +8082,7 @@ async function packPlanner(obj) {
   return {enc:'json', payload:text};
 }
 async function unpackPlanner(payload, enc) {
+  if (isSealed(payload)) return openSealed(payload);
   if (enc === 'json') return JSON.parse(payload);
   if (enc === 'gzip-b64') {
     if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack the cloud copy. Update the browser and try again.');
@@ -7959,7 +8203,7 @@ function addMinutesToTime(t, mins) {
   total = ((total % 1440) + 1440) % 1440;
   return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
 }
-function eventIcsLines(e) {
+function eventIcsLines(e, lean) {
   const rec = recOf(e);
   const timed = !!e.startTime;
   const lines = [];
@@ -7990,8 +8234,8 @@ function eventIcsLines(e) {
   const descBits = [];
   if (TYPES[e.type] && e.type !== 'event') descBits.push(TYPES[e.type].label + (e.goalAction ? ' · goal action' : ''));
   else if (e.goalAction) descBits.push('Goal action');
-  if ((e.type === 'bill' || e.type === 'income') && e.amount) descBits.push('Amount: ' + money(e.amount, curOf(e)));
-  if (e.notes) descBits.push(String(e.notes));
+  if (!lean && (e.type === 'bill' || e.type === 'income') && e.amount) descBits.push('Amount: ' + money(e.amount, curOf(e)));
+  if (!lean && e.notes) descBits.push(String(e.notes));
   if (descBits.length) lines.push('DESCRIPTION:' + icsEsc(descBits.join('\n')));
   if (TYPES[e.type]) lines.push('CATEGORIES:' + icsEsc(TYPES[e.type].label));
   if (e.goalAction) lines.push('X-DRIFT-GOAL-ACTION:YES');
@@ -7999,7 +8243,7 @@ function eventIcsLines(e) {
   lines.push('END:VEVENT');
   return lines;
 }
-function buildICS(st) {
+function buildICS(st, lean) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -8013,7 +8257,7 @@ function buildICS(st) {
   (st.entries || []).forEach(e => {
     if (!e || !isDateStr(e.start)) return;
     if (e.source === 'ics-sub') return; // external subscriptions stay read-only in the planner; do not echo them back out
-    const ev = ['BEGIN:VEVENT'].concat(eventIcsLines(e)).concat(['END:VEVENT']);
+    const ev = ['BEGIN:VEVENT'].concat(eventIcsLines(e, lean)).concat(['END:VEVENT']);
     ev.forEach(x => lines.push(x));
   });
   lines.push('END:VCALENDAR');
@@ -8059,10 +8303,10 @@ async function syncApi(path, opts) {
 async function pushSnapshot(baseRev) {
   const packedRev = syncLocalRev;
   const packed = await packPlanner(canon(stripSubs(state)));   // subscribed events are refetched on each device
-  const feedIcs = buildICS(state);
+  const feedIcs = buildICS(state, true);
   const res = await syncApi('/drift/sync', {
     method:'PUT', timeout:28000,
-    body:{ baseRev, payload:packed.payload, enc:packed.enc, feedIcs, updatedAt:new Date().toISOString(), deviceId:syncMeta.deviceId }
+    body:{ baseRev, payload:packed.payload, enc:packed.enc, feedIcs, updatedAt:new Date().toISOString(), deviceId:syncMeta.deviceId, day:todayStr() }
   });
   const data = await parseJsonSafe(res);
   if (res.status === 409) return {conflict:true, rev:data.rev};
@@ -8376,6 +8620,7 @@ function onSyncSuccess(result, info) {
   syncMeta.lastSyncAt = result.updatedAt || new Date().toISOString();
   if (i.joining) syncMeta.joining = false;
   syncMeta.profiles = true;
+  if (lockInfo() && !i.noPush) syncMeta.sealed = true;
   syncMeta.dirty = i.noPush ? false : (syncLocalRev !== i.packedRev);
   saveSyncMeta();
   syncAuthFailed = false;
@@ -8405,6 +8650,7 @@ async function syncNow(opts) {
     if (o.manual || o.toast) toast('You are offline. Changes stay on this device and sync when you are back online.', {ms:3500});
     return;
   }
+  if (syncLocked && !o.manual && !o.join) return;
   if (syncBusy) { syncQueued = true; return; }
   syncBusy = true;
   clearTimeout(syncTimer); syncTimer = null;
@@ -8429,12 +8675,15 @@ async function syncNow(opts) {
       }
       applyFeedInfo(head);
       const remoteRev = head.rev;
-      if (remoteRev !== syncMeta.remoteRev || joining) {
+      if (remoteRev !== syncMeta.remoteRev || joining || (syncMeta.sealed && !lockInfo())) {
         const revAtFetch = syncLocalRev;
         const remoteFull = await fetchRemoteLatest();
         applyFeedInfo(remoteFull);
         const remoteRaw = await unpackPlanner(remoteFull.payload, remoteFull.enc || 'json');
         const remoteOld = !remoteRaw.profiles;
+        const remoteSealed = isSealed(remoteFull.payload);
+        if (remoteSealed && !lockInfo()) { const h = lockHeader(remoteFull.payload); await setLock(h.salt, h.iter, await findKey(h.salt)); }
+        if (remoteSealed) syncMeta.sealed = true;
         if (remoteOld) adoptProfiles(remoteRaw, canon(state));
         const remoteState = stripSubs(normalizeState(remoteRaw));   // older cloud copies may still carry them
         const localState = stripSubs(canon(state));
@@ -8458,7 +8707,7 @@ async function syncNow(opts) {
         if (changedLocal) {
           applyMergedState(merged, {fromRemote:true, toastText: joining ? 'Connected. Plans from this device and the cloud were merged.' : 'Merged changes from another device.'});
         }
-        if (remoteOld || JSON.stringify(merged) !== JSON.stringify(remoteState)) {
+        if (remoteOld || (lockInfo() && !remoteSealed) || JSON.stringify(merged) !== JSON.stringify(remoteState)) {
           const result = await pushSnapshot(remoteFull.rev);
           if (result.conflict) continue;
           onSyncSuccess(result, {joining, preferLocal:null, changedLocal, packedRev:result.packedRev, noPush:false});
@@ -8482,6 +8731,13 @@ async function syncNow(opts) {
   } catch (e) { err = e; }
   syncBusy = false;
   const wasQueued = syncQueued; syncQueued = false;
+  if (err instanceof LockedError) {   // nothing is sent until it is unlocked
+    syncLocked = err.lock; syncRuntime.status = 'locked'; syncRuntime.error = '';
+    updateSyncStatusUi();
+    if (o.manual || o.join) startUnlock();
+    return;
+  }
+  if (!err) syncLocked = null;
   if (err) {
     handleSyncError(err, !!(o.manual || o.toast));
     scheduleSyncRetry();
@@ -8672,6 +8928,7 @@ function syncStateInfo() {
   }
   const online = navigator.onLine !== false;
   if (!online) return {cls:'warn', title:'Offline — saved on this device', detail:'Your changes are stored here. Sync starts by itself when you are back online.'};
+  if (syncLocked) return {cls:'warn', title:'Locked', detail:'Enter your passphrase to sync.'};
   if (syncBusy) return {cls:'busy', title:'Syncing…', detail:'Your plans are already saved on this device.'};
   if (syncRuntime.error) return {cls:'err', title:'Sync needs attention', detail:syncRuntime.error + ' Your plans are still saved on this device.'};
   if (syncMeta.dirty) return {cls:'warn', title:'Changes waiting to sync', detail:'Saved on this device. Sync will start shortly.'};
@@ -8701,7 +8958,7 @@ function syncStatusBoxHtml() {
         <button class="btn btn-sm" type="button" data-action="sync-disconnect">Disconnect this device</button>
         ${who === 'j' ? '<button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>' : ''}
       </div>
-      <p class="small muted" style="margin-top:8px">Anyone with this key can open your planner.</p>`;
+      ${lockInfo() ? '' : '<p class="small muted" style="margin-top:8px">Anyone with this key can open your planner.</p>'}`;
   }
   return h;
 }
@@ -8776,6 +9033,8 @@ function syncModalBodyHtml() {
   return `<div class="modal-body sync-modal" id="syncModal">
       <div id="syncStatusBox">${syncStatusBoxHtml()}</div>
       <div id="syncKeySection">${syncKeySectionHtml()}</div>
+      <section class="backup-box" id="lockSection">${lockSectionHtml()}</section>
+      <section class="backup-box" id="copiesSection" hidden></section>
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
             <section class="backup-box">
         <h3>Subscribe to a calendar link</h3>
@@ -8798,7 +9057,7 @@ function syncModalBodyHtml() {
 function openSyncModal() {
   openModal(modalShell({title:'Sync &amp; calendar', sub:'Offline copy first. Optional sync, feed and subscriptions.', body:syncModalBodyHtml(), wide:true}));
   updateSyncStatusUi();
-  if (syncMeta && syncMeta.key && navigator.onLine && !syncBusy) syncNow({auto:true});
+  if (syncMeta && syncMeta.key && navigator.onLine && !syncBusy) syncNow({auto:true}).then(loadCloudExtra); else loadCloudExtra();
 }
 function updateSyncStatusUi() {
   renderSyncStatus();
@@ -8821,6 +9080,7 @@ function renderSyncBar() {
   if (!bar) return;
   if (!syncMeta || !syncMeta.key) { bar.hidden = true; bar.innerHTML = ''; return; }
   const info = syncStateInfo();
+  if (syncLocked) { bar.hidden = false; bar.className = 'banner warn'; bar.innerHTML = '<span><strong>Locked.</strong></span><button class="btn btn-sm" type="button" data-action="lock-open">unlock</button>'; return; }
   // quiet states stay in the icon; only problems get a banner
   if (info.cls === 'ok' || info.cls === 'busy' || (info.cls === 'warn' && syncMeta.dirty && navigator.onLine)) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
@@ -8830,6 +9090,7 @@ function renderSyncBar() {
 function updateSyncModalParts() {
   if (!($('#modal') && $('#modal').open)) return;
   const sb = $('#syncStatusBox'); if (sb) sb.innerHTML = syncStatusBoxHtml();
+  const lk = $('#lockSection'); if (lk) lk.innerHTML = lockSectionHtml();
   const fs = $('#feedSection'); if (fs) fs.innerHTML = feedSectionHtml();
   refreshAlertSection();
   const ls = $('#subsList'); if (ls) ls.innerHTML = subsListHtml();
@@ -8872,7 +9133,7 @@ function copyFeedLink(webcal) {
 async function createSyncFromModal() {
   if (syncMeta && syncMeta.key) { syncNow({manual:true, toast:true}); return; }
   syncMeta.key = normalizeClientKey(generateSyncKey());
-  syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = true; syncMeta.joining = false; syncMeta.lastSyncAt = '';
+  syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = true; syncMeta.joining = false; syncMeta.lastSyncAt = ''; syncMeta.sealed = false; syncLocked = null;
   syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
   syncAuthFailed = false; syncRuntime.error = '';
   saveSyncMeta();
@@ -8882,6 +9143,7 @@ async function createSyncFromModal() {
     return;
   }
   await syncNow({manual:true, toast:false});
+  if (syncLocked) return;
   if (syncRuntime.error) toast('Sync key created, but the cloud copy was not made yet. It will retry. ' + syncRuntime.error, {error:true, ms:5000});
   else toast('Sync key created and cloud sync is on. Keep the key private.', {ms:3200});
 }
@@ -8903,7 +9165,7 @@ async function joinSyncFromModal() {
     return;
   }
   syncMeta.key = key;
-  syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.joining = true;
+  syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.joining = true; syncMeta.sealed = false; syncLocked = null;
   syncMeta.dirty = !isFreshState(canon(state));
   syncMeta.lastSyncAt = ''; syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
   syncAuthFailed = false; syncRuntime.error = '';
@@ -8911,12 +9173,13 @@ async function joinSyncFromModal() {
   renderSyncModalAll();
   if (!navigator.onLine) { toast('Key saved. This device will join the cloud copy when you are online.', {ms:4500}); return; }
   await syncNow({manual:true, join:true, toast:false});
+  if (syncLocked) return;
   if (syncRuntime.error) toast(syncRuntime.error, {error:true, ms:4500});
   else toast('This device is connected. Plans are merged and saved in the cloud.', {ms:3200});
 }
 function disconnectSyncDevice() {
   if (!syncMeta || !syncMeta.key) return;
-  syncMeta.key = ''; syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = false; syncMeta.joining = false;
+  syncMeta.key = ''; syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = false; syncMeta.joining = false; syncMeta.sealed = false; syncLocked = null;
   syncMeta.lastSyncAt = ''; syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
   saveSyncMeta();
   syncAuthFailed = false; syncRuntime.error = ''; syncRuntime.status = 'idle';
@@ -8934,7 +9197,7 @@ async function deleteCloudCopy() {
     const res = await syncApi('/drift/sync/delete', {method:'POST'});
     const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(syncErrorFor(res.status, data.error));
-    syncMeta.key = ''; syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = false; syncMeta.joining = false;
+    syncMeta.key = ''; syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = false; syncMeta.joining = false; syncMeta.sealed = false; syncLocked = null;
     syncMeta.lastSyncAt = ''; syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
     saveSyncMeta();
     syncRuntime.status = 'idle'; syncRuntime.error = '';
@@ -9022,6 +9285,7 @@ function bindSyncEvents() {
     const form = ev.target;
     if (!form || !form.id) return;
     if (form.id === 'syncJoinForm') { ev.preventDefault(); joinSyncFromModal(); }
+    else if (form.id === 'lockForm') { ev.preventDefault(); submitLock(form); }
     else if (form.id === 'subForm') { ev.preventDefault(); addSubscriptionFromForm(); }
   });
 }
