@@ -19,6 +19,14 @@
 //   POST   /drift/feed/rotate          bearer key; new feed token, old feed URL stops working
 //   GET    /drift/calendar/<token>.ics public read-only calendar feed (ETag, Last-Modified, HEAD ok)
 //   GET    /drift/ics?url=<https ics>  guarded proxy for subscribing to an external calendar
+//   GET    /drift/sync/days            bearer key; list of daily copies ({day, at, size})
+//   GET    /drift/sync/days?day=D      bearer key; one daily copy
+//   GET    /drift/backup/token         bearer key; the backup link token, if made
+//   POST   /drift/backup/token         bearer key; make or replace it
+//   GET    /drift/backup/<token>.json  the latest cloud copy, only if it is locked (encrypted on the device)
+//
+// The page encrypts the payload before sending it (it starts with LOCK_TAG); this file never holds the key.
+// Daily copies and the backup link only ever carry locked payloads.
 
 export const SYNC_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS drift_sync (
@@ -34,7 +42,10 @@ export const SYNC_SCHEMA = [
     feed_updated_at TEXT
   )`,
   'CREATE TABLE IF NOT EXISTS drift_chunks (id TEXT NOT NULL, rev INTEGER NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, rev, idx))',
-  'CREATE TABLE IF NOT EXISTS drift_revs (id TEXT NOT NULL, rev INTEGER NOT NULL, updated_at TEXT NOT NULL, enc TEXT NOT NULL DEFAULT \'json\', PRIMARY KEY (id, rev))'
+  'CREATE TABLE IF NOT EXISTS drift_revs (id TEXT NOT NULL, rev INTEGER NOT NULL, updated_at TEXT NOT NULL, enc TEXT NOT NULL DEFAULT \'json\', PRIMARY KEY (id, rev))',
+  'CREATE TABLE IF NOT EXISTS drift_snaps (id TEXT NOT NULL, day TEXT NOT NULL, at TEXT NOT NULL, size INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (id, day))',
+  'CREATE TABLE IF NOT EXISTS drift_snap_chunks (id TEXT NOT NULL, day TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, day, idx))',
+  'CREATE TABLE IF NOT EXISTS drift_backup (id TEXT PRIMARY KEY, token TEXT NOT NULL)'
 ];
 
 export const CHUNK_CHARS = 350000;              // base64 chars per D1 row (well under the row limit)
@@ -42,6 +53,8 @@ export const MAX_PAYLOAD_CHARS = 10 * 1024 * 1024; // compressed payload sent by
 export const MAX_FEED_CHARS = 900000;           // calendar feed text kept on the head row
 export const MAX_ICS_CHARS = 12 * 1024 * 1024;   // external subscription feed size limit (a Gmail feed with years of history passes 2 MB, and a feed over the limit stopped refreshing, which left deleted events on the calendar)
 export const KEEP_REVS = 8;                     // retained revisions for 3-way merge
+export const KEEP_DAYS = 30;                    // daily copies
+export const LOCK_TAG = 'CALE1.';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -102,6 +115,32 @@ async function readPayload(env, id, rev) {
   const r = await env.DB.prepare('SELECT data FROM drift_chunks WHERE id = ?1 AND rev = ?2 ORDER BY idx ASC').bind(id, rev).all();
   const rows = r.results || [];
   return rows.map(x => x.data).join('');
+}
+
+// The day the writing device says it is, if it is close to the server's date; otherwise the server's.
+function copyDay(raw, now) {
+  const d = typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
+  return d && Math.abs(Date.parse(d) - Date.parse(now)) < 3 * 86400000 ? d : now.slice(0, 10);
+}
+
+// On the first save of a day, keep the copy as it stood before that save (or this one, if there is no locked copy before it).
+async function dailyCopy(env, id, head, payload, newRev, day, now) {
+  const d = env.DB;
+  if (await d.prepare('SELECT day FROM drift_snaps WHERE id = ?1 AND day = ?2').bind(id, day).first()) return [];
+  let rev = 0, at = now, size = payload.length;
+  if (head) {
+    const first = await d.prepare('SELECT substr(data, 1, 6) AS tag FROM drift_chunks WHERE id = ?1 AND rev = ?2 AND idx = 0').bind(id, head.rev).first();
+    if (first && first.tag === LOCK_TAG) { rev = head.rev; at = head.updated_at; size = head.size; }
+  }
+  if (!rev && payload.startsWith(LOCK_TAG)) rev = newRev;
+  if (!rev) return [];
+  const old = `day NOT IN (SELECT day FROM drift_snaps WHERE id = ?1 ORDER BY day DESC LIMIT ${KEEP_DAYS})`;
+  return [
+    d.prepare('INSERT OR IGNORE INTO drift_snap_chunks (id, day, idx, data) SELECT id, ?2, idx, data FROM drift_chunks WHERE id = ?1 AND rev = ?3').bind(id, day, rev),
+    d.prepare('INSERT OR IGNORE INTO drift_snaps (id, day, at, size) VALUES (?1, ?2, ?3, ?4)').bind(id, day, at, size),
+    d.prepare(`DELETE FROM drift_snap_chunks WHERE id = ?1 AND ${old}`).bind(id),
+    d.prepare(`DELETE FROM drift_snaps WHERE id = ?1 AND ${old}`).bind(id)
+  ];
 }
 
 export function splitChunks(text, size = CHUNK_CHARS) {
@@ -237,7 +276,22 @@ export async function driftRoute(req, env, ctx, url) {
   }
 
   if (path === '/drift/ics') return icsProxy(req, url);
-  if (!path.startsWith('/drift/sync') && path !== '/drift/feed/rotate') return jsonReply({ error: 'not found' }, 404);
+
+  // Backup link, for a Shortcut that files a copy in iCloud Drive. Locked payloads only.
+  const bm = /^\/drift\/backup\/([a-f0-9]{32})\.json$/.exec(path);
+  if (bm) {
+    if (req.method !== 'GET') return jsonReply({ error: 'GET only' }, 405);
+    try {
+      await ensureSchema(env);
+      const row = await env.DB.prepare('SELECT id FROM drift_backup WHERE token = ?1').bind(bm[1]).first();
+      const head = row ? await getHead(env, row.id) : null;
+      if (!head) return jsonReply({ error: 'Backup link not found.' }, 404);
+      const locked = await readPayload(env, row.id, head.rev);
+      if (!locked.startsWith(LOCK_TAG)) return jsonReply({ error: 'The cloud copy is not encrypted, so it is not served here.' }, 409);
+      return jsonReply({ app: 'drift', locked, exportedAt: head.updated_at }, 200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="planner-backup-locked.json"' });
+    } catch (e) { return jsonReply({ error: 'Backup is unavailable right now.' }, 503); }
+  }
+  if (!path.startsWith('/drift/sync') && path !== '/drift/feed/rotate' && path !== '/drift/backup/token') return jsonReply({ error: 'not found' }, 404);
 
   if (!dbOf(env)) return jsonReply({ error: 'Sync storage is not set up on the server yet.' }, 503);
   const key = bearerKey(req);
@@ -247,6 +301,30 @@ export async function driftRoute(req, env, ctx, url) {
   catch (e) { return jsonReply({ error: String((e && e.message) || e).slice(0, 180) }, 503); }
 
   try {
+    if (path === '/drift/backup/token') {
+      if (req.method === 'GET') {
+        const row = await env.DB.prepare('SELECT token FROM drift_backup WHERE id = ?1').bind(id).first();
+        return jsonReply({ token: row ? row.token : '' });
+      }
+      if (req.method !== 'POST') return jsonReply({ error: 'GET or POST only' }, 405);
+      if (!await getHead(env, id)) return jsonReply({ error: 'No cloud copy exists for that key yet.' }, 404);
+      const token = newFeedToken();
+      await env.DB.prepare('INSERT INTO drift_backup (id, token) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET token = excluded.token').bind(id, token).run();
+      return jsonReply({ ok: true, token });
+    }
+
+    if (path === '/drift/sync/days') {
+      if (req.method !== 'GET') return jsonReply({ error: 'GET only' }, 405);
+      const day = url.searchParams.get('day');
+      if (day === null) {
+        const r = await env.DB.prepare('SELECT day, at, size FROM drift_snaps WHERE id = ?1 ORDER BY day DESC').bind(id).all();
+        return jsonReply({ days: r.results || [] });
+      }
+      const r = await env.DB.prepare('SELECT data FROM drift_snap_chunks WHERE id = ?1 AND day = ?2 ORDER BY idx ASC').bind(id, day.slice(0, 10)).all();
+      if (!(r.results || []).length) return jsonReply({ error: 'No copy is kept for that day.' }, 404);
+      return jsonReply({ day: day.slice(0, 10), payload: r.results.map(x => x.data).join('') });
+    }
+
     if (path === '/drift/feed/rotate') {
       if (req.method !== 'POST') return jsonReply({ error: 'POST only' }, 405);
       const head = await getHead(env, id);
@@ -262,7 +340,10 @@ export async function driftRoute(req, env, ctx, url) {
       const stmts = [
         d.prepare('DELETE FROM drift_chunks WHERE id = ?1').bind(id),
         d.prepare('DELETE FROM drift_revs WHERE id = ?1').bind(id),
-        d.prepare('DELETE FROM drift_sync WHERE id = ?1').bind(id)
+        d.prepare('DELETE FROM drift_sync WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_snap_chunks WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_snaps WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_backup WHERE id = ?1').bind(id)
       ];
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
       return jsonReply({ ok: true });
@@ -322,6 +403,7 @@ export async function driftRoute(req, env, ctx, url) {
           stmts.push(d.prepare('INSERT INTO drift_sync (id, rev, updated_at, updated_by, enc, size, feed_token, feed_rev, feed_ics, feed_updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)')
             .bind(id, newRev, now, updatedBy, enc, payload.length, feedToken, feedRev, feedIcs, feedUpdatedAt));
         }
+        stmts.push(...await dailyCopy(env, id, head, payload, newRev, copyDay(body.day, now), now));
         const cutoff = newRev - KEEP_REVS;
         if (cutoff > 0) {
           stmts.push(d.prepare('DELETE FROM drift_chunks WHERE id = ?1 AND rev <= ?2').bind(id, cutoff));
