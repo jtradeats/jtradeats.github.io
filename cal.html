@@ -762,7 +762,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .mtheme svg{width:12px;height:12px;opacity:.6}
 .mtheme:hover{color:var(--t)}
 .mday{position:relative;min-height:104px}
-.mday::before{content:"";position:absolute;inset:0;background:var(--jade);opacity:calc(min(var(--n,0),8) * .012);pointer-events:none}
 .mday>*{position:relative}
 .mchip{display:flex;align-items:center;gap:4px;border:none;border-left:2px solid var(--ec);background:var(--ebg);color:var(--etx);border-radius:3px 5px 5px 3px;min-height:20px;padding:1px 4px 1px 3px;font-size:var(--fxs);line-height:1.2;min-width:0;width:100%}
 .mchip:hover{box-shadow:inset 0 0 0 .5px var(--ec)}
@@ -1206,6 +1205,22 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .appv .pvb{color:var(--t2);font-size:var(--fsm);min-height:1.2em}
 .mchip:has(>.ck),.tge:has(>.ck){border-left:0}
 .mlunar.m1,.lun.m1,.wlun.m1{display:inline-block;border-bottom:1px solid #e5453b;padding-bottom:1px}
+html:not(.mobile) .mday{min-height:124px;padding:9px 5px 9px;gap:3px}
+html:not(.mobile) .mday-top{justify-content:center;align-items:flex-start;position:relative;margin-bottom:6px}
+html:not(.mobile) .madd{position:absolute;right:0;top:0}
+html:not(.mobile) .mlunar{margin-top:3px}
+.yearpill[hidden]{display:none}
+.swp-lay:not(.full) [data-swipe-act="done"]:has(+[data-swipe-act="assign"]),.swp-lay.full [data-swipe-act="done"]+[data-swipe-act="assign"]{display:none}
+[data-assign].who{cursor:pointer;width:auto;min-width:18px;height:18px;padding:0 3px;border-radius:9px}
+.who.none{background:none;border:1px dashed var(--t3);color:var(--t3);opacity:0}
+.ai:hover .who.none,.who.none:focus-visible{opacity:1}
+html.mobile .who.none{display:none}
+#asMenu{position:fixed;z-index:999;display:grid;gap:4px;padding:6px;background:var(--s2);border:.5px solid var(--bd);border-radius:10px}
+.ds-bar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 18px;padding:10px 0;background:var(--s1,var(--s2));border-top:.5px solid var(--bd)}
+.ds-bar .field{width:100%}
+form:has(#entryGoal:not(:checked)) .ds-bar .field{display:none}
+.subrow .swp-b{font-size:0}
+.sdrag{cursor:grab;touch-action:none;color:var(--t3);padding:6px 4px;user-select:none}
 .topbar{row-gap:2px}
 .topbar>.wordmark{grid-column:1/-1}
 .topbar>.wordmark{font-family:var(--sans);font-weight:400;font-size:var(--fxs);letter-spacing:.1em;color:var(--t3)}
@@ -1569,6 +1584,7 @@ function icon(name, cls) {
     close:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
     undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     back:'<polyline points="15 18 9 12 15 6"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     forward:'<polyline points="9 18 15 12 9 6"/>',
     target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
@@ -2973,6 +2989,7 @@ function normalizeProfiles(raw) {
     out[id] = {
       pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.pic || '') && r.pic.length < 60000 ? r.pic : '',
       pin: /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(r.pin || '') ? r.pin : '',
+      mark: Array.from(String(r.mark || '')).slice(0, 8).join(''),
       off: (Array.isArray(r.off) ? r.off : []).filter((v, i, a) => NAV.some(n => n.view === v) && a.indexOf(v) === i).slice(0, NAV.length - 1)
     };
   });
@@ -2996,7 +3013,12 @@ function ownerOf(item) {
 }
 function isMine(item) { return ownerOf(item) === who; }
 const forWhom = item => (item && item.to) || ownerOf(item);   // assigned profile, else whoever added it
-function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${o.toUpperCase()}</i>`; }
+function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${esc(markOf(o))}</i>`; }
+const markOf = id => (state.profiles[id] || {}).mark || id.toUpperCase();
+function asMark(item) {
+  if (isSubEntry(item)) return '';
+  return `<i class="who ${item.to || 'none'}" role="button" tabindex="0" data-assign="${esc(item.id)}" aria-label="assign">${item.to ? esc(markOf(item.to)) : '+'}</i>`;
+}
 // Assigned: that profile only. Unassigned: both. A subscribed calendar stays with whoever subscribed.
 function alertsMe(e) { return isSubEntry(e) ? isMine(e) : (!e.to || e.to === who); }
 /* whatever a change adds belongs to the profile on screen */
@@ -3529,16 +3551,17 @@ function renderPbar() {
   const nav = (prev, next, label, aria) => `<div class="pbnav"><button type="button" class="pbarrow" data-action="${prev}" aria-label="previous ${aria}" data-tt="previous ${aria}">‹</button><span class="pblabel">${label}</span><button type="button" class="pbarrow" data-action="${next}" aria-label="next ${aria}" data-tt="next ${aria}">›</button></div>`;
   const seg = (items, cur, act, key, label, extra) => `<div class="seg${extra ? ' ' + extra : ''}" role="group" aria-label="${label}">${items.map(i => `<button type="button" class="pbtn${cur === i[0] ? ' on' : ''}" data-action="${act}" data-${key}="${i[0]}">${i[1]}</button>`).join('')}</div>`;
   const subWarn = subsNotUpdating() ? `<button type="button" class="topicon pbgear warn" data-action="sync" aria-label="a subscribed calendar is not updating" data-tt="a subscribed calendar is not updating">${icon('cloudoff')}</button>` : '';
+  const yp = $('.yearpill'); if (yp) yp.hidden = ui.view === 'calendar';
   let h = '';
   if (ui.view === 'planner') {
-    h = (year !== now.getFullYear() ? `<button type="button" class="pbtoday" data-action="today">today</button>` : '');
+    h = '';
   } else if (ui.view === 'vision' || ui.view === 'habits' || ui.view === 'money') {
     h = nav('month-prev', 'month-next', `${MONTH_NAMES[m]} ${year}`, 'month')
       + (!isThisMonth ? `<button type="button" class="pbtoday" data-action="today">today</button>` : '');
   } else if (ui.view === 'calendar') {
     const pl = planState();
     h = nav('plan-prev', 'plan-next', planLabel(), pl.mode)
-      + (pl.date !== todayStr() ? `<button type="button" class="pbtoday" data-action="plan-today">today</button>` : '')
+      + `<div class="pbnav"><button type="button" class="pbarrow" data-action="cal-year" data-d="-12" aria-label="previous year">‹</button><button type="button" class="pbtoday" data-action="plan-today" aria-label="${pl.date.slice(0, 4)}, jump to today">${pl.date.slice(0, 4)}</button><button type="button" class="pbarrow" data-action="cal-year" data-d="12" aria-label="next year">›</button></div>`
       + subWarn + `<div class="pbrow2">` + seg([['day', 'day'], ['week', 'week'], ['month', 'month']], pl.mode, 'plan-mode', 'mode', 'calendar range')
       + (pl.mode !== 'month' ? '<span class="pbsep">|</span>' : '')
       + (pl.mode === 'day' ? seg([['list', 'list'], ['hours', 'hours']], pl.dayStyle === 'hours' ? 'hours' : 'list', 'plan-day-style', 'style', 'day layout', 'seg2') : '')
@@ -3825,7 +3848,7 @@ function agendaItemHTML(o, opts) {
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -3848,7 +3871,7 @@ function dayEventRow(o, week) {
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -4016,7 +4039,7 @@ function todoBuckets(kind) {
   return b;
 }
 function todoQuickForm(kind) {
-  return `<div style="display:flex;justify-content:flex-end"><button type="button" class="btn btn-sm btn-icon" data-action="add-entry" data-type="task"${kind === 'reminders' ? ' data-remind="1"' : ''} data-date="${todayStr()}" aria-label="${kind === 'reminders' ? 'Add reminder' : 'Add to-do'}">${icon('plus')}</button></div>`;
+  return `<div style="margin-left:auto"><button type="button" class="btn btn-sm btn-icon" data-action="add-entry" data-type="task"${kind === 'reminders' ? ' data-remind="1"' : ''} data-date="${todayStr()}" aria-label="${kind === 'reminders' ? 'Add reminder' : 'Add to-do'}">${icon('plus')}</button></div>`;
 }
 function todoColumnHTML(kind, label) {
   const today = todayStr();
@@ -4027,8 +4050,7 @@ function todoColumnHTML(kind, label) {
     return `<div class="tsec ${key}"><h4><span>${title}</span></h4><div class="alist">${items}</div></div>`;
   };
   return `<section class="card tcol${ui.todoCol === kind ? ' on' : ''}" data-col="${kind}">
-    <div class="ch"><span class="plbl">${label}</span></div>
-    ${todoQuickForm(kind)}
+    <div class="ch"><span class="plbl">${label}</span>${todoQuickForm(kind)}</div>
     ${sec('overdue', 'overdue', b.overdue)}${sec('today', 'today', b.today)}${sec('week', 'this week', b.week)}${sec('next', 'next week', b.next)}${sec('later', 'later', b.later)}${sec('doneToday', 'done', b.doneToday)}
   </section>`;
 }
@@ -4037,7 +4059,7 @@ function groceryColHTML() {
   const open = g.filter(x => !x.done), done = g.filter(x => x.done);
   const row = x => `<div class="ai gi${x.done ? ' done' : ''}" data-swipe="grocery" data-id="${esc(x.id)}"><div class="swp-in">
     <span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="grocery-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span>
-    <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${whoMark(x)}</span></span>
+    <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${asMark(x)}</span></span>
     <span class="acts"><button type="button" class="miniact" data-action="grocery-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></span>
   </div></div>`;
   return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}" data-col="grocery">
@@ -4275,6 +4297,11 @@ function normalizeTxns(raw, baseCur) {
   return out;
 }
 function normalizeGrocery(raw) {
+  const out0 = normalizeGroceryBase(raw);
+  (Array.isArray(raw) ? raw : []).forEach(g => { const x = g && out0.find(o => o.id === g.id); if (x && (g.to === 'j' || g.to === 'w')) x.to = g.to; });
+  return out0;
+}
+function normalizeGroceryBase(raw) {
   const out = [], used = new Set();
   (Array.isArray(raw) ? raw : []).slice(0, 1000).forEach(g => {
     if (!g || typeof g !== 'object') return;
@@ -4755,6 +4782,7 @@ function extraAction(action, el, ev) {
     }
     case 'plan-prev': turnPage(-1, () => planShift(-1)); return true;
     case 'plan-next': turnPage(1, () => planShift(1)); return true;
+    case 'cal-year': planState().date = addMonths(planState().date, Number(el.dataset.d)); ui.selectedDate = null; renderAll(); break;
     case 'plan-today': planState().date = todayStr(); ui.selectedDate = null; ui.month = new Date().getMonth(); if (state.year !== new Date().getFullYear()) { state.year = clamp(new Date().getFullYear(), MIN_YEAR, MAX_YEAR); ensureYear(state.year); persist(); } renderAll(); return true;
     case 'plan-mode': planState().mode = el.dataset.mode === 'day' ? 'day' : el.dataset.mode === 'month' ? 'month' : 'week'; savePlanState(); renderAll(); return true;
     case 'plan-style': planState().style = el.dataset.style === 'days' ? 'days' : 'hours'; savePlanState(); renderAll(); return true;
@@ -4939,6 +4967,7 @@ function initColourPickers() {
     openColourPop(lab, now, chosen => {
       if (lab.dataset.cwSub) { setSubColor(lab.dataset.cwSub, chosen); return; }
       if (inp) inp.value = chosen;
+      if (lab.closest('#subForm')) $('#subColor').value = chosen;
       const picker = lab.closest('.colour-picker');
       if (picker) picker.querySelectorAll('input[type="radio"]').forEach(r => { r.checked = false; });
       lab.classList.add('on');
@@ -5686,7 +5715,7 @@ function goalSelectHTML(e) {
 }
 function goalYears(sel) {
   const n = new Date().getFullYear();
-  return Array.from(new Set([n - 1, n, n + 1, n + 2, n + 3, n + 4, n + 5, Number(sel)])).sort((a, b) => a - b);
+  return Array.from(new Set(Array.from({length:2101 - n}, (_, i) => n - 1 + i).concat(Number(sel)))).sort((a, b) => a - b);
 }
 function openGoalSheet(g, preset) {
   if (g && g.id.startsWith('old-')) { gSheet('Page layout', gTone(g.tone) + gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
@@ -6077,10 +6106,12 @@ function openEntryFormModal(id, defaults) {
         <div class="field repeat-only end-date"><label for="entryUntil">End date</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' || endMode !== 'date' ? ' disabled' : ''}></div>
         <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly, monthly, quarterly and half-yearly repeats step from the start date (bi-annual means every 6 months). “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
       </div>
-      <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
+      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><span class="label">Assign to</span><input type="hidden" name="to" value="${e.to || ''}"><div class="button-row">${PROFILE_IDS.map(id => `<button type="button" class="btn btn-sm${e.to === id ? ' on' : ''}" data-to="${id}" aria-pressed="${e.to === id}">${esc(markOf(id))}</button>`).join('')}</div></div>`}
+      <div class="ds-bar">
       ${goalSelectHTML(e)}
-      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><label for="entryTo">For</label><select class="input" id="entryTo" name="to">${[['', 'J + W'], ['j', 'J'], ['w', 'W']].map(x => `<option value="${x[0]}"${(e.to || '') === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>`}
+      <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Show in reminders</b></span></label>
+      </div>
     </div>
     
   </form>
@@ -9135,7 +9166,7 @@ function feedUrlFor(token, webcal) {
 function syncStatusBoxHtml() {
   const info = syncStateInfo();
   const detail = info.cls === 'ok' ? `<i>last synced ${esc(syncTimeLabel(syncMeta.lastSyncAt))}</i>` : esc(info.detail);
-  let h = `<div class="sync-state ${info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text"><b>${esc(info.title)}</b><p>${detail}</p>`;
+  let h = `<div class="sync-state ${syncRuntime.feedWarning ? 'err' : info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text">${info.cls === 'ok' ? '' : `<b>${esc(info.title)}</b>`}<p>${detail}</p>`;
   if (syncRuntime.feedWarning) h += `<p style="color:var(--warn)">${esc(syncRuntime.feedWarning)}</p>`;
   return h + '</div></div>';
 }
@@ -9189,7 +9220,7 @@ function setSubColor(id, color) {
 function subRowHtml(sub) {
   const err = (subStatus[sub.id] || {}).lastError, id = esc(sub.id), name = esc(sub.name), hid = hiddenCals().includes(sub.id);
   const tone = colourClass(sub.color, 'blue');
-  return `<div class="subrow" data-swipe="sub" data-id="${id}"><div class="swp-in"><span class="subdot ${tone}" aria-hidden="true"></span><span class="subname">${name}</span>${err ? `<span class="sub-status err">${esc(err)}</span>` : ''}<span class="subacts">${sub.archived ? '' : `<button class="btn btn-sm btn-icon" type="button" data-action="sub-eye" data-id="${id}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${name}">${icon(hid ? 'eyeoff' : 'eye')}</button>`}<button class="btn btn-sm btn-icon" type="button" data-action="sub-edit-open" data-id="${id}" aria-label="Edit ${name}">${icon('pencil')}</button></span></div></div>`;
+  return `<div class="subrow" data-swipe="sub" data-id="${id}"><div class="swp-in">${sub.archived ? '' : '<span class="sdrag" aria-hidden="true">⠿</span>'}<span class="subdot ${tone}" aria-hidden="true"></span><span class="subname">${name}</span>${err ? `<span class="sub-status err">${esc(err)}</span>` : ''}<span class="subacts">${sub.archived ? '' : `<button class="btn btn-sm btn-icon" type="button" data-action="sub-eye" data-id="${id}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${name}">${icon(hid ? 'eyeoff' : 'eye')}</button>`}<button class="btn btn-sm btn-icon" type="button" data-action="sub-edit-open" data-id="${id}" aria-label="Edit ${name}">${icon('pencil')}</button></span></div></div>`;
 }
 function subsListHtml() {
   const all = state.subscriptions || [], on = all.filter(x => !x.archived), off = all.filter(x => x.archived);
@@ -9253,7 +9284,7 @@ function openSubModal(id) {
         <div class="field"><input class="input" id="subName" maxlength="80" placeholder="Calendar name" aria-label="Calendar name" value="${sub ? esc(sub.name) : ''}"></div>
         <div class="field"><input class="input" id="subUrl" type="url" placeholder="https:// or webcal:// link" aria-label="Calendar link" value="${sub ? esc(sub.url) : ''}"></div>
         <input type="hidden" id="subColor" value="${esc(color || '')}">
-        <div class="sub-colors">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${color === c.name ? ' on' : ''}" data-action="sub-pick" data-color="${c.name}" aria-label="${c.label}"></button>`).join('')}</div>
+        <div class="sub-colors">${colourPickerHTML(color, 'subcol')}</div>
         <div class="form-error" id="subError" role="alert"></div>
       </form>
       ${sub && hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}
@@ -9812,6 +9843,7 @@ const SWIPE_ACTS = {
 };
 Object.defineProperty(SWIPE_ACTS, 'archive', {value:{label:'archive', icon:'archive', tone:'lav'}});
 Object.defineProperty(SWIPE_ACTS, 'restore', {value:{label:'restore', icon:'undo', tone:'jade'}});
+Object.defineProperty(SWIPE_ACTS, 'assign', {value:{label:'assign', icon:'user', tone:'blue'}});
 const SWIPE_DEFAULT = {right:['done', 'snooze'], left:['delete', 'edit']};
 const SW_W = 72, SW_GAP = 8;
 let swState = null, swOpen = null, swBlockUntil = 0;
@@ -9824,12 +9856,14 @@ function readSwipePrefs() {
 function swipeActionsFor(row, side) {
   // delete and edit on every row, done and snooze only where they apply, archive beside delete on calendars
   const want = readSwipePrefs()[side], basic = want.filter(k => k === 'delete' || k === 'edit');
-  if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : side === 'left' ? [x.archived ? 'restore' : 'archive'] : ['delete']; }
+  if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : side === 'left' ? ['delete'] : [x.archived ? 'restore' : 'archive']; }
   if (/^(txn|habit|routine)$/.test(row.dataset.swipe)) return basic;
+  if (row.dataset.swipe === 'grocery' && side === 'right') return ['done', 'assign'];
   if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
   if (!e) return [];
   const sub = isSubEntry(e);
+  if (side === 'right' && !sub) return completionApplicable(e) ? ['done', 'assign'] : ['assign'];
   return readSwipePrefs()[side].filter(k => {
     if (k === 'done') return completionApplicable(e);
     if (k === 'delete') return true;
@@ -9871,6 +9905,7 @@ function swClose(instant) {
 }
 function swRun(key, row) {
   swOpen = null;
+  if (key === 'assign') { swFinish(row, {}); openAssign(row.dataset.entryId || row.dataset.id, row); return; }
   if (row.dataset.swipe === 'sub') {
     const sid = row.dataset.id;
     swFinish(row, {});
@@ -9925,7 +9960,7 @@ function swEnd(ev, cancel) {
   st.row.classList.remove('swp-drag');
   st.inner.classList.remove('dragging');
   const off = st.off, side = off > 0 ? 'right' : 'left', lay = st.lays[side];
-  const rowW = st.row.offsetWidth, n = lay ? lay.keys.length : 0, openW = n * SW_W + (n ? SW_GAP : 0);
+  const rowW = st.row.offsetWidth, n = lay ? lay.keys.length - (lay.keys[1] === 'assign' ? 1 : 0) : 0, openW = n * SW_W + (n ? SW_GAP : 0);
   const full = !cancel && lay && Math.abs(off) > Math.max(rowW * 0.55, openW + 56);
   if (full) {
     const dir = off > 0 ? 1 : -1;
@@ -9949,6 +9984,64 @@ function initCalm() {
   const calm = () => { root.classList.add('calm'); clearTimeout(t); t = setTimeout(() => root.classList.remove('calm'), 1100); };
   ['pointerdown', 'touchstart', 'touchmove', 'scroll', 'wheel', 'keydown'].forEach(ev => window.addEventListener(ev, calm, {passive:true, capture:true}));
 }
+document.addEventListener('change', ev => { if (ev.target.name === 'subcol') $('#subColor').value = ev.target.value; });
+let subDrag = null;
+document.addEventListener('pointerdown', ev => {
+  const h = ev.target.closest && ev.target.closest('.sdrag');
+  if (h) { ev.preventDefault(); ev.stopPropagation(); subDrag = h.closest('.subrow'); }
+}, true);
+document.addEventListener('pointermove', ev => {
+  if (!subDrag) return;
+  const el = document.elementFromPoint(ev.clientX, ev.clientY), over = el && el.closest('.subrow');
+  if (!over || over === subDrag || over.parentNode !== subDrag.parentNode) return;
+  const box = over.getBoundingClientRect();
+  over.parentNode.insertBefore(subDrag, ev.clientY > box.top + box.height / 2 ? over.nextSibling : over);
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => {
+  if (!subDrag) return;
+  const ids = Array.from(subDrag.parentNode.querySelectorAll(':scope > .subrow'), x => x.dataset.id);
+  subDrag = null;
+  const at = x => { const i = ids.indexOf(x.id); return i < 0 ? ids.length : i; };
+  commit('Reorder calendars', () => { state.subscriptions.sort((a, b) => at(a) - at(b)); });
+  renderSyncModalAll();
+}));
+function closeAssign() { const m = $('#asMenu'); if (m) m.remove(); }
+const assignItem = id => getEntry(id) || (state.grocery || []).find(x => x.id === id);
+function openAssign(id, anchor) {
+  const item = assignItem(id);
+  if (!item) return;
+  closeAssign();
+  const m = document.createElement('div'); m.id = 'asMenu'; m.dataset.id = id;
+  m.innerHTML = PROFILE_IDS.map(p => `<button type="button" class="btn btn-sm" data-as="${p}">Assign to ${esc(markOf(p))}${item.to === p ? ' ✓' : ''}</button>`).join('');
+  (anchor.closest('dialog') || document.body).appendChild(m);
+  const b = anchor.getBoundingClientRect(), h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = (b.bottom + h + 90 > innerHeight ? b.top - h - 4 : b.bottom + 4) + 'px';
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest ? ev.target : null;
+  if (!t) return;
+  const badge = t.closest('[data-assign]'), pick = t.closest('[data-as]'), mark = t.closest('[data-mark]'), to = t.closest('[data-to]');
+  if (badge) { ev.preventDefault(); ev.stopPropagation(); openAssign(badge.dataset.assign, badge); }
+  else if (pick) {
+    const item = assignItem($('#asMenu').dataset.id), p = pick.dataset.as;
+    closeAssign();
+    if (item) commit('Assign', () => { if (item.to === p) delete item.to; else item.to = p; });
+  } else if (mark) setProfile({mark:mark.dataset.mark});
+  else if (to) {
+    to.setAttribute('aria-pressed', to.classList.toggle('on'));
+    const on = to.parentNode.querySelectorAll('.on'), inp = to.parentNode.previousElementSibling;
+    inp.value = on.length === 1 ? on[0].dataset.to : '';
+    ['input', 'change'].forEach(n => inp.dispatchEvent(new Event(n, {bubbles:true})));
+  }
+}, true);
+document.addEventListener('change', ev => { if (ev.target.id === 'meMark') setProfile({mark:ev.target.value.trim()}); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') closeAssign();
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-assign]')) { ev.preventDefault(); ev.target.click(); }
+});
+document.addEventListener('pointerdown', ev => { if (!(ev.target.closest && ev.target.closest('#asMenu'))) closeAssign(); }, true);
+window.addEventListener('scroll', closeAssign, {passive:true});
 function initSwipe() {
   document.addEventListener('pointerdown', ev => {
     const modal = $('#modal');
@@ -10042,6 +10135,7 @@ function meBodyHTML() {
   return `<div class="modal-body mebody">
     ${pickHTML('data-action="me-switch" data-who', who)}
     <div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div>
+    <div class="merow"><span>Shown as</span><div class="button-row">${['', '★', '♥', '🐱', '🌸', '⚡'].map(m => `<button type="button" class="btn btn-sm${(p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || who.toUpperCase()}</button>`).join('')}<input class="input" id="meMark" maxlength="8" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div>
     <div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>
     <div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div>
     ${who === 'j' ? `<div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}">${n.label}</button>`).join('')}</div></div><div><div class="merow"><span>W can see</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${state.profiles.w.off.indexOf(n.view) < 0 ? ' on' : ''}" data-action="me-section-w" data-view="${n.view}" aria-pressed="${state.profiles.w.off.indexOf(n.view) < 0}">${n.label}</button>`).join('')}</div></div>` : ''}
@@ -10100,6 +10194,7 @@ function switchProfile(id) {
   const old = who;
   if (id !== who) { state = swapProfile(state); who = id; }
   writeLocal(WHO_KEY, id);
+  if (first) setTimeout(() => { if (!locked() && !prof().mark) openMeModal(); }, 500);
   writeLocal(UNLOCK_KEY, '');   // coming back to a locked profile asks again
   undoStack = [];
   Object.assign(ui, {selectedDate:null, prioAdd:null, visionSelected:null, visionCrop:false, visionZoom:1, pulseYM:null, filterType:'all', filterColor:'all', goalMode:false});
