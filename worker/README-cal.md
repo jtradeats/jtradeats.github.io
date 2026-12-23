@@ -57,6 +57,25 @@ The D1 binding reuses the existing `market-dashboard` database. The Worker creat
 - `GET /drift/push/key` — public alert key for the browser.
 - `PUT /drift/push/subscription`, `POST /drift/push/unsubscribe`, `PUT /drift/push/alerts`, `POST /drift/push/test` — bearer key.
 - `POST /drift/push/tick` — sends due alerts; needs `Authorization: Bearer <CAL_TICK_SECRET>`.
+- `GET /drift/sync/days` and `?day=YYYY-MM-DD` — daily copies (30 kept), bearer key.
+- `GET /drift/backup/token`, `POST /drift/backup/token` — read or replace the backup link token, bearer key.
+- `GET /drift/backup/<token>.json` — latest cloud copy, only when it is encrypted. No key needed.
+
+## Encryption and backups
+
+- The page encrypts the whole synced copy with a household passphrase (PBKDF2-SHA256, 600,000 rounds, AES-256-GCM). The Worker never gets the passphrase or key.
+- The calendar feed (titles, times, places) and the alert list (titles, times) stay readable on the server.
+- A forgotten passphrase cannot be recovered. A device that still opens the planner can export a readable backup.
+- Daily copies start once encryption is on: the first save of a day keeps the copy from before it.
+
+### iCloud copy each day (iPhone)
+
+1. In the planner: sync and calendar > **Create link** (or **Copy link**).
+2. Shortcuts app > new Shortcut: **Get Contents of URL** (paste the link); **Current Date**; **Format Date**, custom `yyyy-MM-dd`; **Save File** with **Ask Where to Save** off and subpath `cal/backup-` + the formatted date + `.json`.
+3. **Automation** > **Time of Day** > daily > **Run Immediately** > choose that Shortcut.
+4. Run it once by hand and allow the permissions. Files appear in iCloud Drive > Shortcuts > cal.
+
+To restore one: planner > import / export > Choose backup file, then type the passphrase. The link gives only the encrypted copy; **Reset link** ends the old one. Not yet tried on a real phone.
 
 ## Test
 
