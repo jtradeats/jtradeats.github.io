@@ -25,6 +25,21 @@ export const MAX_SUBS = 5;
 export const STALE_MS = 6 * 3600 * 1000;   // an alert missed by more than this is dropped, not sent late
 export const BATCH = 20;                    // pushes per cron run (free-plan CPU budget)
 
+/** Ask the planner's clock (cal-clock.js) to re-read the next due time. Never fails the request. */
+export async function armClock(env) {
+  if (!env.CLOCK) return false;
+  try { return (await env.CLOCK.get(env.CLOCK.idFromName('cal')).fetch('https://clock/arm', { method: 'POST' })).ok; }
+  catch (e) { return false; }
+}
+
+/** Time (ms) of the earliest unsent alert, or null when there is nothing to wake for. */
+export async function nextAlertAt(env) {
+  if (!dbOf(env) || !pushConfigured(env)) return null;
+  await ensureAlertSchema(env);
+  const r = await env.DB.prepare('SELECT MIN(at) AS at FROM drift_alerts WHERE sent = 0').first();
+  return r && r.at ? Date.parse(r.at) : null;
+}
+
 const alertReadyBy = new WeakMap();
 async function ensureAlertSchema(env) {
   const d = dbOf(env);
@@ -47,7 +62,7 @@ export async function alertRoute(req, env, ctx, url) {
   if (path === '/drift/push/key') {
     if (req.method !== 'GET') return jsonReply({ error: 'GET only' }, 405);
     if (!pushConfigured(env)) return jsonReply({ error: 'Alerts are not set up on the server yet.' }, 503);
-    return jsonReply({ publicKey: env.VAPID_PUBLIC_KEY, profiles: true });
+    return jsonReply({ publicKey: env.VAPID_PUBLIC_KEY, profiles: true, clock: !!env.CLOCK });
   }
   if (path === '/drift/push/tick') {
     // For an outside timer (cron-job.org, GitHub Actions) when Cloudflare cron is not available.
@@ -56,7 +71,7 @@ export async function alertRoute(req, env, ctx, url) {
     const m = /^Bearer\s+(.+)$/i.exec((req.headers.get('Authorization') || '').trim());
     if (secret.length < 16 || !m || !sameText(m[1], secret)) return jsonReply({ error: 'unauthorized' }, 401);
     if (!dbOf(env)) return jsonReply({ error: 'Sync storage is not set up on the server yet.' }, 503);
-    try { return jsonReply({ ok: true, ...(await runDueAlerts(env)) }); }
+    try { const done = await runDueAlerts(env); await armClock(env); return jsonReply({ ok: true, ...done }); }
     catch (e) { return jsonReply({ error: clip((e && e.message) || e, 180) }, 500); }
   }
   if (!dbOf(env)) return jsonReply({ error: 'Sync storage is not set up on the server yet.' }, 503);
@@ -83,6 +98,7 @@ export async function alertRoute(req, env, ctx, url) {
       if (!list.includes(sub.endpoint) && list.length >= MAX_SUBS) await d.prepare('DELETE FROM drift_push_subs WHERE id = ?1 AND endpoint = ?2').bind(id, list[0]).run();
       await d.prepare('INSERT INTO drift_push_subs (id, endpoint, p256dh, auth, created_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id, endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth')
         .bind(id, clip(sub.endpoint, 1000), clip(k.p256dh, 200), clip(k.auth, 100), new Date().toISOString()).run();
+      await armClock(env);
       return jsonReply({ ok: true });
     }
     if (path === '/drift/push/unsubscribe') {
@@ -107,6 +123,7 @@ export async function alertRoute(req, env, ctx, url) {
       const stmts = [d.prepare('DELETE FROM drift_alerts WHERE id = ?1 AND sent = 0').bind(id)];
       for (const a of clean) stmts.push(d.prepare('INSERT OR IGNORE INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0)').bind(id, a.k, a.at, a.title, a.body));
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
+      await armClock(env);
       return jsonReply({ ok: true, count: clean.length });
     }
     if (path === '/drift/push/test') {
@@ -115,6 +132,7 @@ export async function alertRoute(req, env, ctx, url) {
       const subs = await d.prepare('SELECT endpoint, p256dh, auth FROM drift_push_subs WHERE id = ?1').bind(id).all();
       const rows = subs.results || [];
       if (!rows.length) return jsonReply({ error: 'No device is subscribed.' }, 404);
+      await armClock(env);
       let ok = 0;
       for (const s of rows) {
         const r = await sendPush(env, s, { title: clip(body && body.title, 80) || 'planner', body: clip(body && body.body, 200) || 'Alerts work.', tag: 'test' }).catch(() => ({ ok: false }));

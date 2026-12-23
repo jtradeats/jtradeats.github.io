@@ -3,8 +3,9 @@
 // Deploy this Worker with: npx wrangler deploy -c wrangler.cal.toml
 import { driftRoute } from './drift.js';
 import { alertRoute, runDueAlerts } from './cal-alert.js';
+import { CalClock } from './cal-clock.js';
 
-export { driftRoute, alertRoute, runDueAlerts };
+export { driftRoute, alertRoute, runDueAlerts, CalClock };
 
 export default {
   async fetch(req, env, ctx) {
@@ -26,7 +27,7 @@ export default {
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
   },
-  // Optional Cloudflare cron trigger. Not needed: an outside timer can call POST /drift/push/tick instead.
+  // Optional Cloudflare cron trigger. Not needed: the CalClock alarm sends due alerts.
   async scheduled(event, env, ctx) {
     const job = runDueAlerts(env).catch(() => null);
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(job); else await job;
