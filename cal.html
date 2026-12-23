@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta id="vp" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>planner</title>
-<meta name="description" content="JUJUWUWU planner: year, month, week and day plans, to-dos, habits, money, goal and vision board in one file. Works offline; optional sync."/>
+<meta name="description" content="JUJUWUWU planner: year, month, week and day plans, to-dos, habits, wallet, goal and vision board in one file. Works offline; optional sync."/>
 <meta name="theme-color" content="#112A27"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
@@ -388,7 +388,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .journal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .journal>div{padding:14px 16px;min-width:0}
 .journal>div+div{border-left:.5px solid var(--bd);display:flex;flex-direction:column;gap:12px}
-.jinput{width:100%;min-height:240px;border:none;outline:none;resize:vertical;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--bd) 28px);line-height:28px;font-size:var(--finput);color:var(--t);padding:0 2px;margin-top:6px}
+.jinput{width:100%;min-height:84px;height:84px;border:none;outline:none;resize:none;overflow:hidden;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--bd) 28px);line-height:28px;font-size:var(--finput);color:var(--t);padding:0 2px;margin-top:6px}
 .jfoot{display:flex;justify-content:space-between;font-size:var(--fxs);color:var(--t3);margin-top:6px}
 .jq{font-size:var(--fmd);line-height:1.4;font-style:italic;color:var(--t)}
 .journal.turn-next>div:first-child{animation:turnNext .55s cubic-bezier(.3,.7,.3,1) both;transform-origin:left center}
@@ -1153,6 +1153,10 @@ html.mobile .dayhero .dayart{height:auto}
 html.mobile .dayhero .daystat{padding:10px 14px 12px}
 
 /* swipe actions: roomy buttons, same rhythm as the rows */
+.txrow[data-swipe] .swp-in,.hhead[data-swipe] .swp-in,.rh[data-swipe] .swp-in{align-items:center}
+.hhead .swp-in h3{flex:1;min-width:0}
+.rh .swp-in{justify-content:space-between}
+.txrow[data-swipe],.hhead[data-swipe],.rh[data-swipe]{position:relative;overflow:hidden;min-height:52px}
 .ai[data-swipe]{min-height:52px;align-items:center}
 .ai[data-swipe] .swp-in{align-items:center}
 .ai[data-swipe] .chk{margin-top:0}
@@ -1167,6 +1171,14 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 #mbook.book .under>.card{margin:0}
 
 /* alert settings */
+#subsList:empty{display:none}
+.subrow{position:relative;overflow:hidden;border-top:.5px solid var(--bd)}
+.subrow .swp-in{padding:12px 0;align-items:center}
+.subname{font-weight:600}
+.subedit{flex:1;display:flex;flex-direction:column;gap:8px}
+.keyhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.al2box:not(:has(input:checked))>select{display:none}
+.alerts-modal .apmode{flex:0 0 150px;width:150px}
 .alerts-modal{display:flex;flex-direction:column}
 .apcat{padding:var(--sp2) 0;border-top:.5px solid var(--bd)}
 .apcat:first-child{border-top:none;padding-top:0}
@@ -1259,8 +1271,8 @@ html.mobile .rwrap{grid-template-columns:minmax(0,1fr)}
 .curl-front>*{margin:0!important;width:100%;height:100%;box-sizing:border-box}
 .curl-flap{background-color:var(--bg)}
 /* curl gesture belongs to the page */
-#monthpanel,#bookpage,#calpage{touch-action:pan-y}
-@media (hover:none){#monthpanel,#bookpage,#calpage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+#monthpanel,#bookpage,#calpage,#moneypage,#habitpage,#visionpage{touch-action:pan-y}
+@media (hover:none){#monthpanel,#bookpage,#calpage,#moneypage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 /* amount on single-line rows */
 .ai.solo .swp-in{align-items:center}
 .ai.solo .amtside{order:9;text-align:right;padding-left:8px}
@@ -1290,6 +1302,10 @@ html.mobile .mday .mdots{margin-top:4px}
 .walletbar .wallets.gl .wallet.on{background:transparent}
 .walletbar .wallets.gl>.glider.pb{border-radius:999px}
 .walletbar>.btn{flex:none}
+.gacts{display:flex;gap:6px;flex:none}
+.walletbar.gbar-top .wallet.on{color:var(--etx);background:var(--ebg)}
+.walletbar.gbar-top .wallets.gl .wallet.on{background:transparent}
+.walletbar.gbar-top .wallets.gl>.glider.pb{background:var(--ebg);border-color:var(--etx)}
 .jx-dd{position:fixed;inset:auto;margin:0;padding:0;overflow:auto;background:var(--elev);border:.5px solid var(--bdm);border-radius:var(--rad);color:inherit}
 .jx-dd button{display:block;width:100%;text-align:left;padding:11px 12px;background:none;border:0;border-bottom:.5px solid var(--bdm);color:inherit}
 .jx-dd button:last-child{border-bottom:0}.jx-dd button.on{background:var(--s2)}
@@ -1301,9 +1317,6 @@ html.mobile .mday .mdots{margin-top:4px}
 .wkd .wb .mchip .tm{font-size:var(--fsm)}
 .mesecs{gap:10px;padding:10px 0 6px}.mesecs .btn{padding:8px 15px}
 .gpage{display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto;width:100%}
-.gpills{display:flex;gap:8px;overflow-x:auto;padding:2px}
-.gpill{flex:none;padding:8px 16px;border-radius:999px;border:1px solid var(--bdm);background:none;color:inherit}
-.gpill.on{background:var(--ebg);color:var(--etx);border-color:var(--etx)}.gpill.skel{width:110px;height:38px;border-style:dashed}
 .gcard{padding:14px 16px}.gempty{text-align:center}.gempty p{margin:14px 0 10px;color:var(--t3)}
 .gph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.gph h2{margin:0}.gph span{color:var(--t3);font-size:var(--fxs)}
 .gbig{font-size:1.9em;font-weight:600}.gbig small{font-size:.45em;color:var(--t3);font-weight:400}
@@ -1318,7 +1331,6 @@ html.mobile .mday .mdots{margin-top:4px}
 .gbody{display:flex;flex-direction:column;gap:12px}.gsky{padding:0;overflow:hidden}
 .gy.no-summit>.herocard,.gy.no-timeline>:not(.herocard){display:none}
 .gline li.none{padding-bottom:4px}.gline li.cur>time{color:var(--etx);font-weight:700}
-.gpill svg{width:15px;height:15px;vertical-align:middle}
 .gblocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gblocks label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0}
 .gbar{position:relative}.gbar b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--t)}.gbar.over i{background:var(--coral)}
 .gpct{font-variant-numeric:tabular-nums;font-size:var(--fmd)!important;color:var(--t)!important;font-weight:600}
@@ -1470,7 +1482,7 @@ const NAV = [
   {view:'calendar', label:'calendar', icon:'calendar'},
   {view:'todo',     label:'to-do',    icon:'checkcircle'},
   {view:'habits',   label:'habits',   icon:'repeat'},
-  {view:'money',    label:'money',    icon:'wallet'},
+  {view:'money',    label:'wallet',   icon:'wallet'},
   {view:'vision',   label:'vision',   icon:'image'}
 ];
 const VIEWS = NAV.map(n => n.view);
@@ -1548,6 +1560,7 @@ function icon(name, cls) {
     target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
     sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>',
+    archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
     copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>',
     download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
@@ -1570,6 +1583,8 @@ function icon(name, cls) {
     cloud:'<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
     cloudoff:'<path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/>',
     bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="20" x2="20" y2="4"/>',
     pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
     alarm:'<circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><path d="M5 3 2 6M19 3l3 3M6 19l-2 2M18 19l2 2"/>',
     clock:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
@@ -2181,6 +2196,7 @@ function undo() {
 
 /* ---------- Toasts ---------- */
 function toast(message, opts) {
+  if (/ Undo is available\.$/.test(message) && !(opts && opts.actionLabel)) { message = message.replace(/ Undo is available\.$/, ''); opts = Object.assign({}, opts, {actionLabel:'undo', action:undo}); }
   // plain "added / saved" confirmations are left out: the screen already shows the change
   if (!(arguments[1] && (arguments[1].error || arguments[1].actionLabel)) && /^[^.]{0,40}\b(added|saved)( for \w+ \d+)?\.( Tick it off on any day\.)?$/.test(message)) return;
   const wrap = $('#toasts');
@@ -2609,6 +2625,19 @@ function allOccurrences(rangeStart, rangeEnd) {
   return out;
 }
 
+const hideKey = () => 'cal_hidden_cals_' + who;
+function hiddenCals() { try { const a = JSON.parse(readLocal(hideKey()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+// for drawing only: alerts and the feed still use allOccurrences
+function shownOccurrences(a, b) {
+  const off = new Set(hiddenCals());
+  return allOccurrences(a, b).filter(o => !(o.entry.source === 'ics-sub' && off.has(o.entry.subId)));
+}
+function toggleCal(id) {
+  const off = hiddenCals(), i = off.indexOf(id);
+  if (i >= 0) off.splice(i, 1); else off.push(id);
+  writeLocal(hideKey(), off.length ? JSON.stringify(off) : '');
+  renderAll(); updateSyncModalParts();
+}
 function isOccDone(occ) {
   const e = occ.entry || getEntry(occ.entryId);
   if (!e) return false;
@@ -2763,6 +2792,7 @@ function normalizeEntry(raw, baseCur) {
     goalAction: !!raw.goalAction,
     remind: !!raw.remind,
     alerts: (Array.isArray(raw.alerts) ? raw.alerts : []).map(Number).filter(m => m >= 0 && m <= 525600).slice(0, 2),
+    alertOff: !!raw.alertOff,
     amount: round2(Math.abs(clamp(finiteOr(raw.amount, 0), 0, 1e9))),
     done: !!raw.done,
     doneOn,
@@ -2770,7 +2800,7 @@ function normalizeEntry(raw, baseCur) {
     source,
     subId,
     uid: typeof raw.uid === 'string' ? raw.uid.slice(0, 220) : ''
-  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {}, raw.by === 'w' ? {by: 'w'} : {});
+  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {}, raw.by === 'w' ? {by: 'w'} : {}, raw.to === 'j' || raw.to === 'w' ? {to: raw.to} : {});
 }
 // Subscribed events the person deleted here. A feed would bring them straight back on its next refresh, so the deletion is remembered as 'subId|uid'.
 function normalizeHidden(raw) {
@@ -2896,7 +2926,7 @@ function normalizeSubscriptions(raw) {
     while (used.has(id)) id = uid('s');
     used.add(id);
     let name = strOr(sub.name, '', 80).trim() || 'Calendar';
-    out.push({id, name, url, color: validColour(sub.color), ...(sub.by === 'w' ? {by:'w'} : {})});
+    out.push({id, name, url, color: validColour(sub.color), ...(sub.by === 'w' ? {by:'w'} : {}), ...(sub.archived ? {archived:true} : {})});
   });
   return out.slice(0, 20);
 }
@@ -2952,7 +2982,10 @@ function ownerOf(item) {
   return item && item.by === 'w' ? 'w' : 'j';
 }
 function isMine(item) { return ownerOf(item) === who; }
-function whoMark(item) { const o = ownerOf(item); return o === who ? '' : `<i class="who ${o}" title="added by ${o.toUpperCase()}">${o.toUpperCase()}</i>`; }
+const forWhom = item => (item && item.to) || ownerOf(item);   // assigned profile, else whoever added it
+function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${o.toUpperCase()}</i>`; }
+// Assigned: that profile only. Unassigned: both. A subscribed calendar stays with whoever subscribed.
+function alertsMe(e) { return isSubEntry(e) ? isMine(e) : (!e.to || e.to === who); }
 /* whatever a change adds belongs to the profile on screen */
 function stampOwner(before) {
   if (who !== 'w' || !before) return;
@@ -2996,7 +3029,8 @@ function normalizeState(raw) {
     out.years[String(n)] = normalizePlan(raw.years[y], n);
   });
   out.vision = normalizeVision(raw.vision);
-  out.subscriptions = normalizeSubscriptions(raw.subscriptions);
+  out.removedSubs = isPlainObj(raw.removedSubs) ? Object.assign({}, raw.removedSubs) : {};
+  out.subscriptions = normalizeSubscriptions(raw.subscriptions).filter(x => !out.removedSubs[x.id]);
   out.habits = normalizeHabits(raw.habits);
   out.habitLog = normalizeHabitLog(raw.habitLog, out.habits);
   out.routines = normalizeRoutines(raw.routines);
@@ -3484,7 +3518,7 @@ function renderPbar() {
   const subWarn = subsNotUpdating() ? `<button type="button" class="topicon pbgear warn" data-action="sync" aria-label="a subscribed calendar is not updating" data-tt="a subscribed calendar is not updating">${icon('cloudoff')}</button>` : '';
   let h = '';
   if (ui.view === 'planner') {
-    h = (year !== now.getFullYear() ? `<button type="button" class="pbtoday" data-action="today">this year</button>` : '');
+    h = (year !== now.getFullYear() ? `<button type="button" class="pbtoday" data-action="today">today</button>` : '');
   } else if (ui.view === 'vision' || ui.view === 'habits' || ui.view === 'money') {
     h = nav('month-prev', 'month-next', `${MONTH_NAMES[m]} ${year}`, 'month')
       + (!isThisMonth ? `<button type="button" class="pbtoday" data-action="today">today</button>` : '');
@@ -3783,7 +3817,7 @@ function agendaItemHTML(o, opts) {
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
     ${op.compact ? (time ? `<span class="aitime">${timeStack(e)}</span>` : '') : `<span class="acts">
-      <button type="button" class="miniact bell${e.remind ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!e.remind}" aria-label="${e.remind ? 'Turn off reminder' : 'Remind me'}" data-tt="${e.remind ? `reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}` : 'remind me'}">${icon('bell')}</button>
+      <button type="button" class="miniact bell${alLeads(e).length ? ' on' : ''}" data-action="toggle-remind" data-id="${esc(e.id)}" aria-pressed="${!!alLeads(e).length}" aria-label="${alLeads(e).length ? 'Turn off alert' : 'Alert me'}">${icon('bell')}</button>
       <button type="button" class="miniact${e.goalAction ? ' on' : ''}" data-action="toggle-goal" data-id="${esc(e.id)}" aria-pressed="${!!e.goalAction}" aria-label="${e.goalAction ? 'Remove goal action mark' : 'Mark as goal action'}" data-tt="${e.goalAction ? 'goal action · click to unmark' : 'mark as goal action'}">◆</button>
     </span><span class="aitime">${timeStack(e)}</span>`}
   </div></div>`;
@@ -3810,7 +3844,7 @@ function dayEventRow(o, week) {
 }
 function monthByDate(first, last) {
   const byDate = {};
-  allOccurrences(first, last).forEach(o => {
+  shownOccurrences(first, last).forEach(o => {
     let ds = o.date, guard = 0;
     while (ds <= o.end && guard < 60) {
       if (ds >= first && ds <= last) (byDate[ds] || (byDate[ds] = [])).push(o);
@@ -3912,7 +3946,7 @@ function renderPlanner() {
   const root = $('#view-planner');
   if (!root) return;
   root.innerHTML = goalsPageHTML();
-  requestAnimationFrame(growJournal);
+  requestAnimationFrame(() => { glideAll(); growJournal(); });
 }
 
 function openThemeModal(month) {
@@ -3969,15 +4003,7 @@ function todoBuckets(kind) {
   return b;
 }
 function todoQuickForm(kind) {
-  const today = todayStr();
-  const rep = `<select class="input qrep" name="repeat" aria-label="Repeat"><option value="none">once</option><option value="daily">daily</option><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="quarterly">quarterly</option><option value="biannual">bi-annual</option><option value="yearly">yearly</option></select>`;
-  return `<form class="qa" id="qf-${kind}" data-kind="${kind}" autocomplete="off" novalidate>
-    <input class="input qtitle" name="title" maxlength="200" placeholder="${kind === 'reminders' ? 'new reminder' : 'new to-do'}" aria-label="${kind === 'reminders' ? 'Reminder' : 'To-do'} title">
-    <input class="input qdate" name="date" type="date" value="${today}" aria-label="Date">
-    ${kind === 'reminders' ? `<input class="input qtime" name="time" type="time" aria-label="Time">` : ''}
-    ${rep}
-    <button type="submit" class="btn btn-primary qadd-btn" aria-label="Add">${icon('plus')}</button>
-  </form>`;
+  return `<div style="display:flex;justify-content:flex-end"><button type="button" class="btn btn-sm btn-icon" data-action="add-entry" data-type="task"${kind === 'reminders' ? ' data-remind="1"' : ''} data-date="${todayStr()}" aria-label="${kind === 'reminders' ? 'Add reminder' : 'Add to-do'}">${icon('plus')}</button></div>`;
 }
 function todoColumnHTML(kind, label) {
   const today = todayStr();
@@ -4045,7 +4071,7 @@ function submitTodoForm(form) {
     state.entries.push({id:uid('e'), title:title.slice(0, 200), type:'task', start:date, end:date, startTime:time, endTime:'', ...(time && deviceZone() ? {tz:deviceZone()} : {}), location:'', notes:'', color:TYPES.task.color, goalAction:false, remind, done:false, doneOn:[], recurrence:{freq, interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal'});
   });
   if (!ok) return;
-  if (remind) askNotificationPermission();
+  if (remind) offerPush();
 }
 
 /* ---------- Reminders: fire while the planner is open (a web page cannot wake a closed browser) ---------- */
@@ -4126,6 +4152,7 @@ function renderVision() {
     
     <input type="file" id="vbPhotoInput" accept="image/*" multiple hidden>
   </section>`;
+  pageWrap(root, 'vision');
 }
 
 /* ---------- glider (the sliding pill, from news.html) ---------- */
@@ -4152,7 +4179,7 @@ function glide(gr) {
   g.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`; g.style.width = b.offsetWidth + 'px'; g.style.height = b.offsetHeight + 'px'; g.style.opacity = '1';
   glideMem.set(key, g.style.cssText);
   if (firstTime) requestAnimationFrame(() => requestAnimationFrame(() => { if (g.parentNode === gr) g.classList.remove('snap'); }));
-  if (gr.classList.contains('pillnav') && gr.scrollWidth > gr.clientWidth + 2) {
+  if ((gr.classList.contains('pillnav') || gr.classList.contains('gpills')) && gr.scrollWidth > gr.clientWidth + 2) {
     try { gr.scrollTo({left:Math.max(0, b.offsetLeft - (gr.clientWidth - b.offsetWidth) / 2), behavior:firstTime ? 'auto' : 'smooth'}); } catch (e) {}
   }
 }
@@ -4419,7 +4446,7 @@ function chipHTML(o, ds, showTime) {
 }
 function occsByDate(first, last) {
   const by = {};
-  allOccurrences(first, last).forEach(o => {
+  shownOccurrences(first, last).forEach(o => {
     let ds = o.date < first ? first : o.date, guard = 0;
     while (ds <= o.end && ds <= last && guard < 400) { (by[ds] || (by[ds] = [])).push(o); ds = addDays(ds, 1); guard++; }
   });
@@ -4429,14 +4456,14 @@ function occsByDate(first, last) {
 /* ---------- Plan state ---------- */
 function planState() {
   if (!ui.plan) {
-    let mode = isMob() ? 'day' : 'week', style = 'hours', dayStyle = 'list';
-    try { const j = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); if (j.mode === 'day' || j.mode === 'week' || j.mode === 'month') mode = j.mode; if (j.style === 'days' || j.style === 'hours') style = j.style; if (j.dayStyle === 'list' || j.dayStyle === 'hours') dayStyle = j.dayStyle; } catch (e) {}
+    let mode = isMob() ? 'day' : 'week', style = 'days', dayStyle = 'list';
+    try { const j = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}'); if (j.mode === 'day' || j.mode === 'week' || j.mode === 'month') mode = j.mode; if (j.v === 2 && (j.style === 'days' || j.style === 'hours')) style = j.style; if (j.v === 2 && (j.dayStyle === 'list' || j.dayStyle === 'hours')) dayStyle = j.dayStyle; } catch (e) {}
     ui.plan = {mode, style, dayStyle, date:todayStr()};
   }
   if (ui.plan.dayStyle !== 'hours' && ui.plan.dayStyle !== 'list') ui.plan.dayStyle = 'list';
   return ui.plan;
 }
-function savePlanState() { try { localStorage.setItem(PLAN_KEY, JSON.stringify({mode:ui.plan.mode, style:ui.plan.style, dayStyle:ui.plan.dayStyle})); } catch (e) {} }
+function savePlanState() { try { localStorage.setItem(PLAN_KEY, JSON.stringify({v:2, mode:ui.plan.mode, style:ui.plan.style, dayStyle:ui.plan.dayStyle})); } catch (e) {} }
 function planDates() {
   const pl = planState();
   if (pl.mode === 'day' || pl.mode === 'month') return [pl.date];
@@ -4493,7 +4520,7 @@ function entryRange(o) {
 }
 function timeGridHTML(dates) {
   const today = todayStr();
-  const occs = allOccurrences(dates[0], dates[dates.length - 1]);
+  const occs = shownOccurrences(dates[0], dates[dates.length - 1]);
   const timed = {}, allday = {};
   dates.forEach(d => { timed[d] = []; allday[d] = []; });
   occs.forEach(o => {
@@ -4536,7 +4563,7 @@ function timeGridHTML(dates) {
 function gridFocusScroll(dates, gs) {
   const today = todayStr(), hh = 46;
   let hour = 8, first = 1440;
-  allOccurrences(dates[0], dates[dates.length - 1]).forEach(o => { if (o.entry.startTime && o.date === o.end) first = Math.min(first, toMin(o.entry.startTime)); });
+  shownOccurrences(dates[0], dates[dates.length - 1]).forEach(o => { if (o.entry.startTime && o.date === o.end) first = Math.min(first, toMin(o.entry.startTime)); });
   if (first < 1440) hour = Math.floor(first / 60) - 1;
   if (dates.indexOf(today) >= 0) hour = Math.min(first < 1440 ? hour : 99, new Date().getHours() - 1);
   return Math.max(0, (hour - gs) * (isMob() ? 44 : hh));
@@ -4723,7 +4750,7 @@ function extraAction(action, el, ev) {
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderAll(); return true; }
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
-    case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); else renderPlan(); return true; }
+    case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) { savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); toast('Priority deleted. Undo is available.'); } else renderPlan(); return true; }
     case 'prio-add': ui.prioAdd = el.dataset.date; renderPlan(); { const inp = $('[data-prio-new]'); if (inp) inp.focus(); } return true;
     case 'currency-pick': openCurrencyModal(); return true;
     case 'currency-use': {
@@ -4735,13 +4762,14 @@ function extraAction(action, el, ev) {
     case 'habit-add': openHabitModal(null, ''); return true;
     case 'habit-idea': openHabitModal(null, HABIT_IDEAS[Number(el.dataset.i)] || ''); return true;
     case 'habit-edit': openHabitModal(el.dataset.id, ''); return true;
-    case 'habit-delete': deleteHabit(el.dataset.id); return true;
+    case 'habit-delete': confirmDel(() => deleteHabit(el.dataset.id)); return true;
     case 'routine-add': openRoutineModal(null, el.dataset.when); return true;
     case 'routine-edit': openRoutineModal(el.dataset.id, ''); return true;
-    case 'routine-delete': deleteRoutine(el.dataset.id); return true;
+    case 'routine-delete': confirmDel(() => deleteRoutine(el.dataset.id)); return true;
     case 'txn-add': openTxnModal(null, el.dataset.kind || 'out'); return true;
+    case 'txn-view': openTxnDetails(el.dataset.id); return true;
     case 'txn-edit': openTxnModal(el.dataset.id, ''); return true;
-    case 'txn-delete': deleteTxn(el.dataset.id); return true;
+    case 'txn-delete': confirmDel(() => deleteTxn(el.dataset.id)); return true;
     case 'budget-edit': openBudgetModal(); return true;
     default: return false;
   }
@@ -4964,7 +4992,7 @@ function renderHabits() {
       cells += `<button type="button" class="hd${on ? ' on' : ''}${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${esc(fmtLongDate(ds))}"${ds > today ? ' tabindex="-1"' : ''}>${d}</button>`;
     }
     const cad = h.freq === 'weekly' ? `${h.target}×/wk` : (h.freq === 'monthly' ? `${h.target}×/mo` : 'daily');
-    return `<section class="card hcard ${colourClass(h.color, 'jade')}"><div class="hhead"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div>
+    return `<section class="card hcard ${colourClass(h.color, 'jade')}"><div class="hhead" data-swipe="habit" data-id="${esc(h.id)}"><div class="swp-in"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div></div>
       <div class="hmg">${dowRow}${cells}</div>
       <div class="hnote"><b>${cnt}</b>/${dim} this month · <b>${s.n}</b> ${s.unit} in a row</div>
       <div class="hnote2">${prog}${yc} ${yc === 1 ? 'day' : 'days'} in ${year}${best ? ` · best on ${best}s` : ''}</div></section>`;
@@ -4979,6 +5007,7 @@ function renderHabits() {
   <div class="hcards">${cards}</div>
   ${routinesHTML(today)}
   <section class="card gap"><div class="ch"><span class="plbl">your year · ${year}</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
+  pageWrap(root, 'habit');
 }
 function yearlyHTML() {
   const all = (state.yearly || []).filter(x => x.year === state.year);
@@ -5000,7 +5029,7 @@ function routinesHTML(today) {
   const cards = rs.map(r => {
     const done = r.items.filter(i => routineDone(r, i, today)).length, pct = r.items.length ? Math.round(done / r.items.length * 100) : 0;
     const w = ROUTINE_WHEN.find(x => x.k === r.when);
-    return `<section class="card rcard"><div class="rh"><span class="plbl">${esc(w ? w.label : r.when)}</span><button type="button" class="miniact" data-action="routine-edit" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" data-tt="edit">${icon('pencil')}</button></div>
+    return `<section class="card rcard"><div class="rh" data-swipe="routine" data-id="${esc(r.id)}"><div class="swp-in"><span class="plbl">${esc(w ? w.label : r.when)}</span><button type="button" class="miniact" data-action="routine-edit" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" data-tt="edit">${icon('pencil')}</button></div></div>
       <div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rtrack"><i style="--pct:${pct}%"></i></div>
       <div class="rlist">${r.items.map(i => { const on = routineDone(r, i, today); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${today}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('') || ''}</div></section>`;
   }).join('');
@@ -5077,11 +5106,11 @@ function deleteRoutine(id) {
 /* ---------- Money ---------- */
 function billRow(o) {
   const e = o.entry, done = isOccDone(o);
-  return `<div class="txrow ${entryColourClass(e)}">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div>`;
+  return `<div class="txrow ${entryColourClass(e)}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div></div>`;
 }
 function txnRow(t) {
   const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
-  return `<div class="txrow c-${c.c}"><span class="bi" style="width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700;flex:none">${esc(c.i)}</span><button type="button" class="tn" data-action="txn-edit" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div>`;
+  return `<div class="txrow c-${c.c}" data-swipe="txn" data-id="${esc(t.id)}"><div class="swp-in"><span class="bi" style="width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700;flex:none">${esc(c.i)}</span><button type="button" class="tn" data-action="txn-view" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div></div>`;
 }
 function renderMoney() {
   const root = $('#view-money');
@@ -5135,7 +5164,7 @@ function renderMoney() {
   const mob = document.documentElement.classList.contains('mobile');
   const sumCards = `<section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur}</span></div>${bars}<div style="height:10px"></div></section>
       <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>`;
-  root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div>` + hero + `<div class="mgrid2">
+  root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div><div class="turnbook" id="moneybook"><div class="turnpage" id="moneypage">` + hero + `<div class="mgrid2">
     <div class="col">
       <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
       <section class="card"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
@@ -5146,7 +5175,16 @@ function renderMoney() {
       <section class="card"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} at a glance</span></div><div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>
       ${mob ? sumCards : ''}
     </div>
-  </div>`;
+  </div></div></div>`;
+}
+function openTxnDetails(id) {
+  const t = (state.txns || []).find(x => x.id === id);
+  if (!t) return;
+  const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
+  const rows = [['when', esc(fmtLongDate(t.date))], ['amount', esc(money(t.amount, curOf(t)))], ['type', t.kind === 'in' ? 'Money in' : 'Spending'], ['category', esc(c.label)]];
+  openModal(modalShell({title:esc(t.note || c.label), cardClass:'entry-sheet',
+    body:`<div class="modal-body"><div class="ds-rows">${rows.map(([k, v]) => `<div class="ds-row"><span class="ds-k">${k}</span><span class="ds-v">${v}</span></div>`).join('')}</div></div>`,
+    actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="txn-edit" data-id="${esc(t.id)}" aria-label="Edit">${icon('pencil')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
 }
 function openTxnModal(id, kind) {
   const t = id ? (state.txns || []).find(x => x.id === id) : null;
@@ -5292,7 +5330,7 @@ function normalizeGoals(raw) {
   return rows(raw).map(g => {
     const kind = KINDS[g.kind] ? g.kind : 'money', area = str(g.area, 24).trim() || KINDS[kind][0].replace('Money', 'Wealth').replace('Health', 'Fitness');
     return Object.assign({}, g, {   // unknown fields are kept, so a newer copy is not stripped by this one
-      id:str(g.id, 60), year:num(g.year), name:str(g.name, 80), kind, area, tone:TONES.includes(g.tone) ? g.tone : KINDS[kind][1],
+      id:str(g.id, 60), year:num(g.year), name:str(g.name, 80), kind, area, tone:TONES.includes(g.tone) || isHexColour(g.tone) ? g.tone : KINDS[kind][1],
       measure:MEASURES[g.measure] ? g.measure : 'sum', unit:str(g.unit, 12), blocks:Array.isArray(g.blocks) ? g.blocks.filter(b => BLOCKS[b]) : null,
       start:num(g.start), target:num(g.target), period:g.period === 'month' ? 'month' : 'year', deadline:isDateStr(g.deadline) ? g.deadline : '', gone:!!g.gone,
       ramp:Array.isArray(g.ramp) && g.ramp.length === 12 ? g.ramp.map(num) : [], limit:!!g.limit, perWeek:Math.max(0, Math.min(50, num(g.perWeek))),
@@ -5411,7 +5449,7 @@ function watchStatusHTML(g) {
   const why = err ? '' : (other.length ? `not counted: ${Array.from(new Set(other.map(i => i.type))).join(', ')}` : (!last && early ? `received ${early.type}, ${stampText(early.at)} · counting starts 1 Jan ${g.year}` : ''));
   if (why && !last) text = 'watch connected';
   const skipped = why ? `<div class="gfeed"><span class="${other.length ? 'err' : ''}">${esc(why)}</span></div>` : '';
-  return `<div class="gfeed"><span class="${err ? 'err' : ''}">${esc(text)}</span><span>${!syncMeta || !syncMeta.key || syncLocked ? '<button type="button" class="btn btn-sm" data-action="sync">Sync</button>' : textBtn('watch-refresh', 'Refresh') + ' ' + textBtn('watch-link', 'Link')}</span></div>${skipped}`;
+  return `<div class="gfeed"><span class="${err ? 'err' : ''}">${esc(text)}</span><span>${!syncMeta || !syncMeta.key || syncLocked ? '<button type="button" class="btn btn-sm" data-action="sync">Sync</button>' : gIcon('watch-refresh', 'repeat', 'Refresh') + ' ' + gIcon('watch-link', 'copy', 'Workout link')}</span></div>${skipped}`;
 }
 const workoutUrl = type => `${SYNC_BASE}/drift/workout/${hookToken}?who=${who}&type=${encodeURIComponent(type.trim() || 'Workout')}`;
 async function openWorkoutLink(fresh) {
@@ -5494,6 +5532,7 @@ function goalStats(g) {
 const addBtn = (kind, label) => `<button type="button" class="btn btn-sm btn-icon" data-gx="${kind}" aria-label="${label}">${icon('plus')}</button>`;
 const gCard = (title, btn, body) => `<section class="card gcard"><div class="gph"><span class="plbl">${title}</span>${btn}</div>${body}</section>`;
 const itemBtn = (kind, id, html) => `<button type="button" class="gitem" data-gx="${kind}" data-id="${esc(id)}">${html}</button>`;
+const gIcon = (kind, ic, label) => `<button type="button" class="btn btn-sm btn-icon" data-gx="${kind}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
 const textBtn = (kind, label, id) => `<button type="button" class="btn btn-sm" data-gx="${kind}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
 function skyHTML() { const n = new Date(); return `<section class="card gsky">${dayArc((n.getHours() * 60 + n.getMinutes()) / 1440, 'Time of day now')}</section>`; }
 function summitHTML(g, s) {
@@ -5515,7 +5554,7 @@ function monthsHTML(g) {
   if (g.feed === 'journal' && who === 'j') {
     const c = feedCache(), i = refMonth(g.year), live = round2(m[i].live - m[i].cost), paper = round2(m[i].paper);
     feed = `<div class="gkv"><div><span>live, after costs</span><b>${fmtNum(live, g.unit)}</b></div><div><span><i class="gdot"></i>paper</span><b>${fmtNum(paper, g.unit)}</b></div>${g.ramp[11] ? `<div><span>December, live</span><b>${fmtNum(round2(m[11].live - m[11].cost), g.unit)} / ${fmtNum(g.ramp[11], g.unit)}</b></div>` : ''}</div>
-      <div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? feedText(c, g.year) : 'journal')}</span>${textBtn('refresh', 'Refresh')}</div>`;
+      <div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? feedText(c, g.year) : 'journal')}</span>${gIcon('refresh', 'repeat', 'Refresh')}</div>`;
   }
   return gCard('months', g.feed ? '' : addBtn('log', 'add amount'), `<div class="gcols">${cols}</div>${feed}`);
 }
@@ -5532,7 +5571,7 @@ function partsHTML(g) {
 }
 const stepsHTML = g => gCard('milestones', addBtn('step', 'add milestone'), byDate(g.steps).map(s => `<div class="gstep"><input type="checkbox" data-gx="tick" data-id="${esc(s.id)}"${s.done ? ' checked' : ''} aria-label="done">${itemBtn('step', s.id, esc(s.text))}</div>`).join(''));
 function actionHTML(g) {
-  return g.action ? gCard('this week', g.perWeek ? `<span class="gpct">${thisWeek(g)} / ${g.perWeek}</span>` : '', `<div class="gact"><span>${esc(g.action)}</span>${textBtn('action', 'Add to calendar')}</div>`) : '';
+  return g.action ? gCard('this week', g.perWeek ? `<span class="gpct">${thisWeek(g)} / ${g.perWeek}</span>` : '', `<div class="gact"><span>${esc(g.action)}</span>${gIcon('action', 'calendar', 'Add to calendar')}</div>`) : '';
 }
 function timelineHTML(g, costs) {
   const part = id => g.parts.find(p => p.id === id);
@@ -5563,7 +5602,7 @@ function overviewHTML(list, sel) {
   const areas = Array.from(new Set(list.map(g => g.area)));
   return gCard('overview', '', areas.map(a => list.filter(g => g.area === a).map(g => {
     const s = g.id.startsWith('old-') ? null : goalStats(g), pct = s ? s.pct : headline(currentPlan(), g.year).pct;
-    return `<button type="button" class="gpart c-${g.tone}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}"><span>${esc(g.name)}</span><span>${Math.round(pct)}%</span>${bar(pct, s ? s.pace : yearFrac(g.year) * 100, s && s.over)}</button>`; }).join('')).join(''));
+    return `<button type="button" class="gpart ${colourClass(g.tone, 'gold')}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}"><span>${esc(g.name)}</span><span>${Math.round(pct)}%</span>${bar(pct, s ? s.pace : yearFrac(g.year) * 100, s && s.over)}</button>`; }).join('')).join(''));
 }
 const openBefore = () => normalizeGoals(state.goals).filter(g => g.year === state.year - 1 && !g.gone && !g.closed && !g.id.startsWith('old-'));
 function rolloverHTML() {
@@ -5573,15 +5612,15 @@ function rolloverHTML() {
 function goalsPageHTML() {
   const list = yearGoals(), g = list.find(x => x.id === ui.goalId) || list[0];
   const old = list.find(x => x.id.startsWith('old-')); if (old && currentPlan().goal.name) old.name = currentPlan().goal.name;
-  const add = '<button type="button" class="gpill add" data-gx="new" aria-label="add goal">+</button>';
-  if (!g) return `<div class="gpage"><nav class="gpills"><span class="gpill skel"></span>${add}</nav>${skyHTML()}${rolloverHTML()}<section class="card gcard gempty">${bar(0, 0)}<p><button type="button" class="btn btn-primary" data-gx="new">Add goal</button></p></section></div>`;
+  const add = gIcon('new', 'plus', 'add goal');
+  if (!g) return `<div class="gpage">${skyHTML()}${rolloverHTML()}${gCard('goals', add, '')}</div>`;
   ui.goalId = g.id;
   if (list.some(x => x.feed === 'journal')) loadTrades();
   if (list.some(wantsWatch)) loadWorkouts();
-  return `<div class="gpage"><nav class="gpills">${list.map(x => `<button type="button" class="gpill c-${x.tone}${x.id === g.id ? ' on' : ''}" data-gx="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}${add}
-    <button type="button" class="gpill" data-gx="edit" aria-label="edit goal and layout">${icon('pencil')}</button></nav>
+  return `<div class="gpage"><div class="walletbar gbar-top"><div class="wallets gpills ${colourClass(g.tone, 'gold')}" role="group" aria-label="Goals">${list.map(x => `<button type="button" class="wallet${x.id === g.id ? ' on' : ''}" data-gx="pick" data-id="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('')}</div>
+    <span class="gacts">${gIcon('edit', 'pencil', 'edit goal and layout')}${add}</span></div>
     ${rolloverHTML()}${list.length > 1 ? overviewHTML(list, g) : ''}
-    <div class="c-${g.tone} gbody">${g.id.startsWith('old-') ? legacyHTML(g) : goalBodyHTML(g)}</div></div>`;
+    <div class="${colourClass(g.tone, 'gold')} gbody">${g.id.startsWith('old-') ? legacyHTML(g) : goalBodyHTML(g)}</div></div>`;
 }
 
 /* ---------- templates (starting points, every field stays editable) ---------- */
@@ -5612,6 +5651,7 @@ function openTemplates() {
 /* ---------- sheets ---------- */
 const gField = (label, name, value, type, extra) => `<div class="field full" data-f="${name}"><label>${label}</label><input class="input" name="${name}" type="${type || 'text'}" value="${esc(String(value == null ? '' : value))}" ${extra || ''}></div>`;
 const gPick = (label, name, value, opts) => `<div class="field full" data-f="${name}"><label>${label}</label><select class="input" name="${name}">${opts.map(o => `<option value="${o[0]}"${o[0] === value ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`;
+const gTone = sel => `<div class="field full"><span class="label">Colour</span>${colourPickerHTML(sel, 'tone')}</div>`;
 const gCheck = (name, label, on) => `<div class="field full" data-f="${name}"><label class="gchk"><input type="checkbox" name="${name}"${on ? ' checked' : ''}> ${label}</label></div>`;
 function gSheet(title, body, ctx, canDelete) {
   openModal(modalShell({title, body:`<form id="gForm" novalidate><div class="modal-body"><div class="form-grid">${body}</div></div><div class="modal-foot">${canDelete ? `<button type="button" class="btn btn-sm btn-icon btn-danger" data-gx="del" aria-label="delete">${icon('trash')}</button>` : ''}<button type="submit" class="btn">Save</button></div></form>`}));
@@ -5631,21 +5671,25 @@ function goalSelectHTML(e) {
   const list = normalizeGoals(state.goals).filter(g => !g.gone && !g.id.startsWith('old-') && (g.year === state.year || g.id === e.goalId));
   return list.length ? `<div class="field full"><label for="entryGoalId">Goal</label><select class="input" id="entryGoalId" name="goalId"><option value="">None</option>${list.map(g => `<option value="${esc(g.id)}"${g.id === e.goalId ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>` : '';
 }
+function goalYears(sel) {
+  const n = new Date().getFullYear();
+  return Array.from(new Set([n - 1, n, n + 1, n + 2, n + 3, n + 4, n + 5, Number(sel)])).sort((a, b) => a - b);
+}
 function openGoalSheet(g, preset) {
-  if (g && g.id.startsWith('old-')) { gSheet('Page layout', gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
-  const v = Object.assign({name:'', year:state.year, area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], blocks:['summit', 'timeline', 'journal']}, preset || {}, g || {});
+  if (g && g.id.startsWith('old-')) { gSheet('Page layout', gTone(g.tone) + gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
+  const v = Object.assign({name:'', year:new Date().getFullYear(), area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], blocks:['summit', 'timeline', 'journal']}, preset || {}, g || {});
   const areas = Array.from(new Set(Object.keys(AREAS).concat(normalizeGoals(state.goals).map(x => x.area))));
   const accounts = Array.from(new Set(feedAccounts().concat(v.live)));
-  gSheet(g ? 'Edit goal' : 'Add goal', gField('Name', 'name', v.name, 'text', 'maxlength="80"') + gField('Year', 'year', v.year, 'number', 'min="2020" max="2100"')
+  gSheet(g ? 'Edit goal' : 'Add goal', gField('Name', 'name', v.name, 'text', 'maxlength="80"') + gPick('Year', 'year', String(v.year), goalYears(v.year).map(y => [String(y), y]))
     + gField('Area', 'area', v.area, 'text', 'maxlength="24" list="gAreas"') + `<datalist id="gAreas">${areas.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>`
-    + gPick('Colour', 'tone', v.tone, TONES.map(t => [t, t])) + gPick('Progress by', 'measure', v.measure, Object.keys(MEASURES).map(k => [k, MEASURES[k]]))
+    + gTone(v.tone) + gPick('Progress by', 'measure', v.measure, Object.keys(MEASURES).map(k => [k, MEASURES[k]]))
     + gField('Unit', 'unit', v.unit, 'text', 'placeholder="US$, RM, kg"') + gField('Start', 'start', v.start, 'number', 'step="any"') + gField('Target', 'target', v.target || '', 'number', 'step="any"')
     + gCheck('useRamp', 'Monthly targets', v.ramp.length) + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp[i] || ''}"></label>`).join('')}</div></div>`
     + gPick('Target is per', 'period', v.period, [['year', 'year'], ['month', 'month']]) + gCheck('limit', 'Stay under', v.limit)
     + (who === 'j' ? gCheck('feed', 'Pull profit from trade journal', v.feed === 'journal') + `<div class="field full" data-f="live"><label>Live accounts</label><div class="gblocks">${acctBoxes(accounts, v.live)}</div></div>` : '')
     + gCheck('watch', 'Count Apple Watch workouts', v.watch) + gField('Workouts to count', 'watchTypes', v.watchTypes, 'text', 'maxlength="200" placeholder="All, or Running, Rowing"')
     + gCheck('timed', 'Target is a time', v.timed) + `<div class="field full" data-f="parts"><label>Parts: name | target | unit</label><textarea class="input" name="parts" rows="10">${esc(partLines(v.parts, v.timed))}</textarea></div>`
-    + gField('Weekly action', 'action', v.action, 'text', 'maxlength="120"') + gField('Times a week', 'perWeek', v.perWeek || '', 'number', 'min="0" max="50"')
+    + gField('Weekly action', 'action', v.action, 'text', 'maxlength="120"') + `<div class="field"><label for="goalOften">How often</label><select class="input" id="goalOften" name="perWeek">${[...new Set([0, 1, 2, 3, 4, 5, 6, 7, Number(v.perWeek) || 0])].map(n => `<option value="${n || ''}"${n === (Number(v.perWeek) || 0) ? ' selected' : ''}>${!n ? 'No weekly count' : n === 1 ? 'Once a week' : n === 7 ? 'Every day' : n + ' times a week'}</option>`).join('')}</select></div>`
     + gField('Review on', 'review', v.review, 'date') + gField('Deadline', 'deadline', v.deadline, 'date') + gBlocks(v.blocks || blocksOf(v)), {kind:'goal', gid:g && g.id, parts:v.parts}, !!g);
   const f = document.getElementById('gForm');
   if (who === 'j' && !feedCache()) loadTrades(true).then(() => {
@@ -5701,9 +5745,10 @@ document.addEventListener('submit', ev => {
   if (c.kind !== 'layout' && !String(need).trim()) { toast('Fill in the first field.', {error:true}); return; }
   if (commit('Goal', () => {
     let g = state.goals.find(x => x.id === c.gid);
-    if (c.kind === 'layout') { g.blocks = fd.getAll('blk'); return; }
+    if (c.kind === 'layout') { g.blocks = fd.getAll('blk'); g.tone = pickedColor(f, 'tone') || g.tone; return; }
     if (c.kind === 'goal') {
       const vals = readGoalForm(d, fd, c.parts);
+      vals.tone = pickedColor(f, 'tone') || 'gold';
       if (!g) { g = {id:uid('g'), logs:[], steps:[], costs:[], journal:{}, gone:false}; state.goals.push(g); }
       Object.assign(g, vals);
       ui.goalId = g.id; return;
@@ -5716,7 +5761,7 @@ document.addEventListener('submit', ev => {
       if (!Number.isFinite(value)) throw new Error('Check the number. Times are m:ss.');
       Object.assign(row, {date:d.date, value, note:d.note.trim()}, d.part ? {part:d.part} : {}, c.kind === 'cost' ? {once:!!d.once} : {});
     }
-  })) { closeModal(); renderPlanner(); if (c.kind === 'goal' && Number(d.year) !== state.year) toast(`Saved under ${d.year}.`); }
+  })) { closeModal(); renderPlanner(); if (c.kind === 'goal' && Number(d.year) !== state.year) setYear(Number(d.year)); }
 }, true);
 document.addEventListener('change', ev => {
   const f = ev.target.form;
@@ -5736,7 +5781,7 @@ document.addEventListener('click', ev => {
   else if (a === 'refresh') loadTrades(true);
   else if (a === 'watch-refresh') loadWorkouts(true);
   else if (a === 'watch-link') openWorkoutLink(false);
-  else if (a === 'watch-reset') { if (window.confirm('Reset the workout link? Every Shortcut will need the new one.')) openWorkoutLink(true); }
+  else if (a === 'watch-reset') { confirmDel(() => openWorkoutLink(true), 'Reset the workout link? Every Shortcut will need the new one.', 'Reset'); }
   else if (a === 'watch-copy') copySyncText($('#hookUrl').value, 'Workout link copied.');
   else if (a === 'action') openEntryModal(null, {type:'task', goalAction:true, goalId:g.id, title:g.action, start:todayStr(), end:todayStr()});
   else if (a === 'tick') { commit('Milestone', () => { const s = state.goals.find(x => x.id === g.id).steps.find(x => x.id === id); s.done = b.checked; }); renderPlanner(); }
@@ -5757,7 +5802,7 @@ document.addEventListener('click', ev => {
   }
 });
 let gx0 = null;
-document.addEventListener('touchstart', ev => { gx0 = ev.target.closest('.gpage') && !ev.target.closest('.gpills, .tlscroll, textarea') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, {passive:true});
+document.addEventListener('touchstart', ev => { gx0 = ev.target.closest('.gpage') && !ev.target.closest('.gpills, .tlscroll, textarea, #monthpanel') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, {passive:true});
 document.addEventListener('touchend', ev => {
   if (!gx0) return; const dx = ev.changedTouches[0].clientX - gx0[0], dy = ev.changedTouches[0].clientY - gx0[1];
   if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
@@ -5766,18 +5811,38 @@ document.addEventListener('touchend', ev => {
 }, {passive:true});
 const NOUNS = {event:'event', task:'to-do', project:'project', milestone:'milestone', birthday:'birthday', trip:'trip', routine:'routine', bill:'bill', income:'income'};
 function nounOf(k) { return NOUNS[k] || 'entry'; }
-const UNITS = [['', 'default'], [1, 'minutes'], [60, 'hours'], [1440, 'days'], [10080, 'weeks']];
-function alertFields(list) {
-  return [0, 1].map(n => { const m = list[n], u = m == null ? '' : [10080, 1440, 60].find(x => m && m % x === 0) || 1;
-    return `<div class="field full"><label>${n ? 'Second alert' : 'Alert'} · before start</label><div class="alrow"><input class="input" type="number" min="0" inputmode="numeric" name="aln${n}" value="${m == null ? '' : m / u}" placeholder="0"><select class="input" name="alu${n}">${UNITS.map(x => `<option value="${x[0]}"${x[0] === u ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div></div>`; }).join('');
+function alertFields(e) {
+  const l = alLeads(e), v0 = l.length ? l[0] : -1, v1 = l.length > 1 ? l[1] : 15;
+  const sel = (n, v) => `<select class="input" name="al${n}" data-init="${v}" aria-label="${n ? 'Second alert' : 'Alert'}">${alOptions(v)}</select>`;
+  return `<div class="field full"><label>Alert</label>${sel(0, v0)}</div><div class="field full al2box"><label class="checkline"><input type="checkbox" name="al2"${l.length > 1 ? ' checked' : ''}><span>Second alert</span></label>${sel(1, v1)}</div>`;
 }
-function readAlerts(f) {
-  return [...new Set([0, 1].filter(n => f.elements['alu' + n] && f.elements['alu' + n].value).map(n => Math.max(0, Number(f.elements['aln' + n].value) || 0) * Number(f.elements['alu' + n].value)))];
+function readAlerts(f, prior) {
+  const a = f.elements.al0, b = f.elements.al1, two = f.elements.al2.checked;
+  if (a.value === a.dataset.init && two === f.elements.al2.defaultChecked && (!two || b.value === b.dataset.init)) return {alerts:(prior && prior.alerts) || [], alertOff:!!(prior && prior.alertOff)};
+  const v = [a.value, two ? b.value : -1].map(Number).filter(x => x >= 0);
+  return {alerts:[...new Set(v)], alertOff:!v.length};
 }
-function othersTodo(e) { return !isMine(e) && (e.type === 'task' || e.remind); }
+document.addEventListener('change', ev => {
+  const t = ev.target, f = t.form; if (!f || f.id !== 'entryForm') return;
+  const a = f.elements.al0;
+  if (/^al/.test(t.name)) a.dataset.touched = '1';
+  else if ((t.name === 'type' || t.name === 'remind') && !a.dataset.touched && !f.dataset.id) { a.value = a.dataset.init = String(alDefault({type:f.elements.type.value, remind:f.elements.remind.checked})); }
+});
+function othersTodo(e) { return forWhom(e) !== who && (e.type === 'task' || e.remind); }
+function confirmDel(go, question, yesLabel, onNo) {
+  const d = document.createElement('dialog'); d.className = 'jx-ask';
+  d.innerHTML = '<p><b></b></p><div class="button-row"><button type="button" class="btn btn-sm">Keep it</button><button type="button" class="btn btn-sm btn-danger"></button></div>';
+  document.body.appendChild(d);
+  const [no, yes] = d.querySelectorAll('button'); let done = false;
+  d.querySelector('b').textContent = question || 'Delete this?'; yes.textContent = yesLabel || 'Delete';
+  no.onclick = () => d.close(); yes.onclick = () => { done = true; d.close(); go(); };
+  d.onclose = () => { d.remove(); if (!done && onNo) onNo(); };
+  d.showModal();
+}
+const ask = (q, yes) => new Promise(r => confirmDel(() => r(true), q, yes, () => r(false)));
 function askOther(e, go) {
   const d = document.createElement('dialog'); d.className = 'jx-ask';
-  d.innerHTML = `<p><b>This is ${ownerOf(e).toUpperCase()}’s ${e.remind ? 'reminder' : 'to-do'}.</b><br>Change “${esc(e.title)}”?</p><div class="button-row"><button type="button" class="btn btn-sm">Cancel</button><button type="button" class="btn btn-sm btn-primary">Change it</button></div>`;
+  d.innerHTML = `<p><b>This is ${forWhom(e).toUpperCase()}’s ${e.remind ? 'reminder' : 'to-do'}.</b><br>Change “${esc(e.title)}”?</p><div class="button-row"><button type="button" class="btn btn-sm">Cancel</button><button type="button" class="btn btn-sm btn-primary">Change it</button></div>`;
   document.body.appendChild(d); d.showModal();
   const [no, yes] = d.querySelectorAll('button');
   no.onclick = () => d.close(); yes.onclick = () => { d.close(); go(); };
@@ -5814,6 +5879,7 @@ function paintType() {
   let g = s.parentNode.querySelector('.tyg');
   if (!g) { g = document.createElement('span'); s.parentNode.appendChild(g); s.parentNode.style.position = 'relative'; }
   g.className = 'tyg c-' + TYPES[s.value].color; g.textContent = TYPES[s.value].symbol;
+  s.style.paddingLeft = `calc(11px + ${String(TYPES[s.value].symbol).length + .8}em)`;
   const h = document.getElementById('modalTitle'); if (h && /^Add /.test(h.textContent)) h.textContent = 'Add ' + nounOf(s.value);
 }
 document.addEventListener('change', ev => { if (ev.target.id === 'entryType') paintType(); });
@@ -5976,10 +6042,10 @@ function openEntryFormModal(id, defaults) {
       ${sourceNote ? `<div class="tiny muted" style="margin-bottom:8px">${esc(sourceNote)}</div>` : ''}
       <div class="field"><label for="entryTitle">Title</label><input class="input" id="entryTitle" name="title" type="text" maxlength="200" value="${esc(e.title)}" placeholder="What is happening?" autocomplete="off" data-autofocus></div>
       <div class="form-grid">
-        <div class="field"><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].symbol} ${TYPES[k].label}</option>`).join('')}</select></div>
+        <div class="field"><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].label}</option>`).join('')}</select></div>
         <div class="field"><span class="label">Colour</span>${colourPickerHTML(e.color)}</div>
         <div class="field"><label for="entryStart">Starts</label><input class="input" id="entryStart" name="start" type="date" value="${e.start}" required></div>
-        <div class="field"><label for="entryEnd">Ends</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required><label class="checkline" style="margin-top:2px"><input type="checkbox" id="entryNoEnd" name="noEnd"${noEndOn ? ' checked' : ''}><span class="small">No end date</span></label></div>
+        <div class="field"><label for="entryEnd">Ends</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required><label class="checkline" style="margin-top:2px"><input type="checkbox" id="entryNoEnd" name="noEnd"${noEndOn ? ' checked' : ''}><span class="small">One day only</span></label></div>
         <div class="field full"><label class="checkline"><input type="checkbox" id="entryAllDay" name="allDay"${allDayOn ? ' checked' : ''}><span><b>All-day</b> <span class="small muted">— hides the times</span></span></label></div>
         <div class="field timefield"><label for="entryStartTime">Start time</label><input class="input" id="entryStartTime" name="startTime" type="time" value="${e.startTime}"${allDayOn ? ' disabled' : ''}></div>
         <div class="field timefield"><label for="entryEndTime">End time</label><input class="input" id="entryEndTime" name="endTime" type="time" value="${e.endTime}"${allDayOn ? ' disabled' : ''}></div>
@@ -5989,7 +6055,7 @@ function openEntryFormModal(id, defaults) {
         <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(locValue)}" placeholder="Where?"><span class="hint" id="locHint"></span></div>
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
-        ${alertFields(e.alerts || [])}
+        ${alertFields(e)}
       <div class="repeat-box" id="repeatBox" data-on="${freq !== 'none' ? 'true' : 'false'}" data-end="${endMode}">
         <div class="field"><label for="entryRepeat">Repeat</label><select class="input" id="entryRepeat" name="repeat"><option value="none"${freq === 'none' ? ' selected' : ''}>Does not repeat</option><option value="daily"${freq === 'daily' ? ' selected' : ''}>Every day ↻</option><option value="weekly"${freq === 'weekly' ? ' selected' : ''}>Weekly ↻</option><option value="monthly"${freq === 'monthly' ? ' selected' : ''}>Monthly ↻</option><option value="quarterly"${freq === 'quarterly' ? ' selected' : ''}>Quarterly ↻</option><option value="biannual"${freq === 'biannual' ? ' selected' : ''}>Bi-annual ↻</option><option value="yearly"${freq === 'yearly' ? ' selected' : ''}>Yearly ↻</option></select></div>
         <div class="field repeat-only"><label for="entryInterval">Every</label><div class="copy-row" style="flex-wrap:nowrap"><input class="input" id="entryInterval" name="interval" type="number" min="1" max="52" step="1" value="${interval}" style="font-family:inherit;font-size:var(--fbase)"${freq === 'none' ? ' disabled' : ''}><span class="every-unit" id="intervalUnit">${unitFor(freq)}</span></div></div>
@@ -6000,7 +6066,8 @@ function openEntryFormModal(id, defaults) {
       </div>
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
       ${goalSelectHTML(e)}
-      <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Remind me</b></span></label>
+      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><label for="entryTo">For</label><select class="input" id="entryTo" name="to">${[['', 'J + W'], ['j', 'J'], ['w', 'W']].map(x => `<option value="${x[0]}"${(e.to || '') === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></div>`}
+      <label class="checkline"><input type="checkbox" id="entryRemind" name="remind"${e.remind ? ' checked' : ''}><span><b>Show in reminders</b></span></label>
     </div>
     
   </form>
@@ -6104,6 +6171,7 @@ function submitEntryForm(form) {
   const count = freq !== 'none' && endMode === 'count' ? clamp(Math.round(finiteOr(form.elements.count.value, 1)), 1, 999) : 0;
   const tzPick = form.elements.tz ? form.elements.tz.value : '';
   const tz = startTime && validZone(tzPick) ? tzPick : '';
+  const to = form.elements.to ? form.elements.to.value : '';
   if (!title) { formError(form, 'Add a short title first.'); form.elements.title.focus(); return; }
   if (!isDateStr(start)) { formError(form, 'Choose a valid start date.'); form.elements.start.focus(); return; }
   if (!isDateStr(endRaw)) { formError(form, 'Choose a valid end date.'); form.elements.end.focus(); return; }
@@ -6113,14 +6181,14 @@ function submitEntryForm(form) {
   const moneyType = type === 'bill' || type === 'income';
   const moneyCur = moneyType ? (validCur(form.elements.cur && form.elements.cur.value) || curCode()) : '';
   const recurrence = count ? {freq, interval, until:'', count} : {freq, interval, until};
-  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, alerts: readAlerts(form), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence};
+  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, ...readAlerts(form, editing), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence, ...(to ? {to} : {})};
   const ok = editing
-    ? commit('Edit entry', () => { delete editing.tz; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
+    ? commit('Edit entry', () => { delete editing.tz; delete editing.to; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
     : commit('Add entry', () => {
         state.entries.push(Object.assign({id:uid('e'), done:false, doneOn:[], source:'', uid:''}, fields));
       });
   if (!ok) return;
-  if (remind) askNotificationPermission();
+  if (alLeads(fields).length) offerPush();
   closeModal();
   const repTxt = freq === 'none' ? '' : (count ? ` · repeats ${count} ${count === 1 ? 'time' : 'times'}` : (until ? ` · repeats until ${fmtShortDate(until)}` : ' · repeats'));
   toast(editing ? 'Entry saved.' : `Plan added for ${fmtShortDate(start)}${repTxt}.`);
@@ -6588,7 +6656,7 @@ function openBackupModal(errorMessage) {
       <div class="divider" style="margin:2px 0"></div>
       <p class="art-credit"><b>Offline first, sync optional.</b> Plans save in this browser before any network call. Cloud sync and the calendar feed need a sync key, which you make on this device; there is no account or API key. iPhone widgets and live two-way Google Calendar editing are not included. Use the .ics import or calendar subscriptions for calendar data. Calendar times are imported as written; time zones are not converted.</p>
     </div>
-    <div class="modal-foot"><div class="small muted">planner</div><div class="right"><button type="button" class="btn" data-close>Close</button></div></div>`;
+    <div class="modal-foot"><div class="small muted">planner</div><div class="right"></div></div>`;
   openModal(modalShell({title:'Import / export', sub:'Keep a copy you control.', body, wide:true}));
 }
 async function handleRestoreFile(file) {
@@ -6750,7 +6818,7 @@ function changeMonth(delta, turn) {
   ui.visionCrop = false;
   ui.visionZoom = 1;
   renderAll();
-  if (ui.view !== 'planner') scrollToTop(true);
+  if (ui.view !== 'planner' && ui.view !== 'money') scrollToTop(true);
   const live = $('#live'); if (live) live.textContent = `${MONTH_NAMES[m]} ${y}.`;
 }
 function selectDay(date) {
@@ -6807,9 +6875,17 @@ function addGoalAction(month) {
 
 /* ---------- Changing month, week or day: a short slide and fade ---------- */
 function pageSig() { const pl = planState(); return [state.year, ui.month, pl.date, pl.mode, ui.view].join('|'); }
+function pageWrap(root, key) {
+  const book = document.createElement('div'), page = document.createElement('div');
+  book.className = 'turnbook'; book.id = key + 'book'; page.className = 'turnpage'; page.id = key + 'page';
+  page.append(...root.childNodes); book.append(page); root.append(book);
+}
 function pageTargets() {
+  if (ui.view === 'habits') return ['#habitbook', '#habitpage'];
+  if (ui.view === 'vision') return ['#visionbook', '#visionpage'];
   if (ui.view === 'planner') return ['#mbook', '#monthpanel'];
   if (ui.view === 'calendar') return planState().mode === 'month' ? ['.book:not(#mbook)', '#bookpage'] : ['#calbook', '#calpage'];
+  if (ui.view === 'money') return ['#moneybook', '#moneypage'];
   return null;
 }
 /* Page curl, Apple Books style: the paper folds along the line halfway between the point you picked up and your finger,
@@ -6910,22 +6986,22 @@ function turnPage(delta, change) {   // arrows and keys: curl from the lower cor
   if (c) c.finish(true);
 }
 function initPageTurn() {
-  const pageChange = d => () => { if (ui.view === 'planner') changeMonth(d, false); else planShift(d); };
+  const pageChange = d => () => { if (ui.view === 'calendar') planShift(d); else changeMonth(d, false); };
   const onPage = t => {
-    if (!t || !t.closest || !t.closest('#monthpanel,#bookpage,#calpage')) return false;
-    if (t.closest('[data-swipe],.tlscroll,.tge,input,textarea,select')) return false;
+    if (!t || !t.closest || !t.closest('#monthpanel,#bookpage,#calpage,#moneypage,#habitpage,#visionpage')) return false;
+    if (t.closest('[data-swipe],.tlscroll,.tge,.vb-stage,input,textarea,select')) return false;
     const sc = t.closest('.tgscroll');
     return !sc || sc.scrollWidth <= sc.clientWidth + 2;   // a grid that scrolls sideways keeps its swipe
   };
   document.addEventListener('keydown', ev => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight')) return;
-    if (ui.view !== 'planner' && ui.view !== 'calendar') return;
+    if (!pageTargets()) return;
     const t = ev.target;
     if (t && t.closest && t.closest('input,textarea,select,[contenteditable],.tlscroll,.tgscroll,.tlb')) return;
     const mo = $('#modal'); if (mo && mo.open) return;
     ev.preventDefault();
     const d = ev.key === 'ArrowRight' ? 1 : -1;
-    if (ui.view === 'planner') turnPage(d, () => changeMonth(d, false)); else turnPage(d, () => planShift(d));
+    turnPage(d, pageChange(d));
   });
   let live = null;
   document.addEventListener('touchstart', ev => {
@@ -6978,11 +7054,10 @@ function toggleTheme() {
 function toggleRemind(id) {
   const e = getEntry(id);
   if (!e) return;
-  const on = !e.remind;
-  const ok = commit(on ? 'Turn on reminder' : 'Turn off reminder', () => { e.remind = on; });
-  if (!ok) return;
-  if (on) askNotificationPermission();
-  toast(on ? `Reminder on${e.startTime ? ' at ' + e.startTime : ' at 09:00'}.` : 'Reminder off.');
+  const on = !alLeads(e).length;
+  if (!commit(on ? 'Turn on alert' : 'Turn off alert', () => { e.alertOff = !on; e.alerts = on && alDefault(e) < 0 ? [0] : []; })) return;
+  toast(on ? 'Alert on.' : 'Alert off.');
+  if (on) offerPush();
 }
 function goToday() {
   const n = new Date();
@@ -7403,6 +7478,10 @@ function handleActionClick(ev) {
     case 'sync-feed-rotate': rotateFeedToken(); break;
     case 'sync-download-ics': downloadICSFile(); break;
     case 'sub-refresh': refreshSubscriptions({manual:true, forceId:el.dataset.id}); break;
+    case 'cal-refresh': syncNow({}); refreshSubscriptions({manual:true}); break;
+    case 'cal-add': openAddCalModal(); break;
+    case 'cal-back': openSyncModal({back:true}); break;
+    case 'sub-done': ui.subEdit = null; renderSyncModalAll(); break;
     case 'subs-refresh-all': refreshSubscriptions({manual:true}); break;
     case 'sub-remove': removeSubscription(el.dataset.id); break;
     case 'sub-unhide': {
@@ -7410,6 +7489,7 @@ function handleActionClick(ev) {
       if (commit('Restore deleted events', () => { state.hidden = (state.hidden || []).filter(k => k.indexOf(sid + '|') !== 0); })) { refreshSubscriptions({manual:true, forceId:sid}); renderSyncModalAll(); }
       break;
     }
+    case 'sub-eye': toggleCal(el.dataset.id); break;
     case 'sub-color': setSubColor(el.dataset.id, el.dataset.color); break;
     case 'jump-month': jumpToMonth(Number(el.dataset.month)); break;
     case 'open-day': {
@@ -7423,7 +7503,7 @@ function handleActionClick(ev) {
     case 'month-prev': turnPage(-1, () => changeMonth(-1, false)); break;
     case 'month-next': turnPage(1, () => changeMonth(1, false)); break;
     case 'select-day': selectDay(el.dataset.date); break;
-    case 'add-entry': openEntryModal(null, {start:el.dataset.date, end:el.dataset.date, type:el.dataset.type || undefined}); break;
+    case 'add-entry': openEntryModal(null, {start:el.dataset.date, end:el.dataset.date, type:el.dataset.type || undefined, ...(el.dataset.remind ? {remind:true} : {})}); break;
     case 'edit-entry': openEntryModal(el.dataset.id, {occDate:el.dataset.occDate}); break;
     case 'entry-edit': {
       const card = el.closest('.modal-card');
@@ -7440,6 +7520,7 @@ function handleActionClick(ev) {
     case 'delete-entry': {
       const id = el.dataset.id, e = getEntry(id);
       if (!e) break;
+      if (othersTodo(e) && !el.dataset.ok) { askOther(e, () => { el.dataset.ok = '1'; el.click(); }); break; }
       const title = e.title;
       if (deleteEntryById(id)) { closeModal(); toast(isSubEntry(e) ? `“${title}” hidden in the planner. Refresh will not bring it back. Restore it in Sync & calendar.` : `“${title}” deleted. Undo is available.`); }
       break;
@@ -7517,7 +7598,7 @@ function handleActionClick(ev) {
     case 'swipe-settings': openSwipeSettings(); break;
     case 'todo-col': ui.todoCol = el.dataset.col; renderAll(); break;
     case 'grocery-tick': { const id = el.dataset.id; commit('Tick grocery item', () => { const g = (state.grocery || []).find(x => x.id === id); if (g) g.done = !g.done; }); break; }
-    case 'grocery-del': { const id = el.dataset.id; commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); }); break; }
+    case 'grocery-del': { const id = el.dataset.id; if (commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); })) toast('Item deleted. Undo is available.'); break; }
     case 'grocery-clear': commit('Clear ticked grocery items', () => { state.grocery = (state.grocery || []).filter(x => !x.done); }); break;
     case 'notif-allow': askNotificationPermission(); break;
     case 'today': goToday(); break;
@@ -7606,7 +7687,7 @@ function handleChange(ev) {
   if (t.matches('[data-filter="type"]')) { ui.filterType = t.value; renderAll(); const n = $('#filterType'); if (n) n.focus(); return; }
   if (t.matches('[data-filter="color"]')) { ui.filterColor = t.value; renderAll(); const n = $('#filterColour'); if (n) n.focus(); return; }
   if (t.matches('input[data-toggle-done]')) { toggleDone(t.dataset.id, t.dataset.occDate, t.checked); return; }
-  if (t.matches('input[name="color"],input[name="noteColor"]')) {
+  if (t.matches('input[name="color"],input[name="noteColor"],input[name="tone"]')) {
     const p = t.closest('.colour-picker'), w = p && p.querySelector('.colour-wheel');
     if (w) w.classList.remove('on');
     return;
@@ -7657,13 +7738,15 @@ function handleChange(ev) {
 let journalTimer = null;
 /* journal: three lines, then one more line for each extra line of writing */
 function growJournal() {
-  const ta = $('#journalInput');
-  if (!ta || !ta.offsetWidth) return;
-  const y = window.scrollY;
-  ta.style.height = '84px';
-  ta.style.height = Math.max(84, ta.scrollHeight) + 'px';
-  if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+  $$('.jinput').forEach(ta => {
+    if (!ta.offsetWidth) return;
+    const y = window.scrollY;
+    ta.style.height = '84px';
+    ta.style.height = Math.max(84, ta.scrollHeight) + 'px';
+    if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+  });
 }
+document.addEventListener('input', ev => { if (ev.target.dataset && ev.target.dataset.gj) growJournal(); });
 function saveJournalInput(ta) {
   growJournal();
   const ym = ta.dataset.journal;
@@ -8119,12 +8202,12 @@ async function restoreDay() {
     const data = await parseJsonSafe(res);
     if (!res.ok || !isSealed(data.payload)) throw new Error(data.error || 'That copy could not be read.');
     withOpened(data.payload, raw => {
-      if (window.confirm(`Replace the planner, for both of you, with the copy from ${day}?`)) applyRestore(asBackup(raw)); else openSyncModal();
+      confirmDel(() => applyRestore(asBackup(raw)), `Replace the planner, for both of you, with the copy from ${day}?`, 'Replace', openSyncModal);
     });
   } catch (e) { toast((e && e.message) || 'That copy could not be read.', {error:true}); }
 }
 async function newBackupLink() {
-  if (cloudExtra && cloudExtra.token && !window.confirm('Reset the backup link? The Shortcut will need the new one.')) return;
+  if (cloudExtra && cloudExtra.token && !(await ask('Reset the backup link? The Shortcut will need the new one.', 'Reset'))) return;
   try {
     const res = await syncApi('/drift/backup/token', {method:'POST'});
     const data = await parseJsonSafe(res);
@@ -8329,7 +8412,6 @@ function eventIcsLines(e, lean) {
   if (TYPES[e.type]) lines.push('CATEGORIES:' + icsEsc(TYPES[e.type].label));
   if (e.goalAction) lines.push('X-DRIFT-GOAL-ACTION:YES');
   lines.push('STATUS:CONFIRMED');
-  lines.push('END:VEVENT');
   return lines;
 }
 function buildICS(st, lean) {
@@ -8389,9 +8471,30 @@ async function syncApi(path, opts) {
   if (o.body !== undefined) headers['Content-Type'] = 'application/json';
   return fetchWithTimeout(SYNC_BASE + path, { method:o.method || 'GET', headers, body:o.body !== undefined ? JSON.stringify(o.body) : undefined, cache:'no-store' }, o.timeout || 18000);
 }
+const BASE_DB = 'cal_syncbase';
+function baseStore(mode, run) {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open(BASE_DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('base');
+      r.onerror = () => res(null);
+      r.onsuccess = () => {
+        const db = r.result, tx = db.transaction('base', mode), q = run(tx.objectStore('base'));
+        tx.oncomplete = () => { db.close(); res(q.result); };
+        tx.onerror = tx.onabort = () => { db.close(); res(null); };
+      };
+    } catch (e) { res(null); }
+  });
+}
+const saveBase = (rev, st) => baseStore('readwrite', o => o.put({key:syncMeta.key, rev, state:st}, 'last'));
+async function readBase(rev) {
+  const k = await baseStore('readonly', o => o.get('last'));
+  return k && k.key === syncMeta.key && k.rev === rev ? k.state : null;
+}
 async function pushSnapshot(baseRev) {
   const packedRev = syncLocalRev;
-  const packed = await packPlanner(canon(stripSubs(state)));   // subscribed events are refetched on each device
+  const sent = deepCopy(canon(stripSubs(state)));
+  const packed = await packPlanner(sent);   // subscribed events are refetched on each device
   const feedIcs = buildICS(state, true);
   const res = await syncApi('/drift/sync', {
     method:'PUT', timeout:28000,
@@ -8400,6 +8503,7 @@ async function pushSnapshot(baseRev) {
   const data = await parseJsonSafe(res);
   if (res.status === 409) return {conflict:true, rev:data.rev};
   if (!res.ok) throw new Error(syncErrorFor(res.status, data.error));
+  if (data.rev) await saveBase(data.rev, sent);
   return Object.assign({ok:true, packedRev, feedIcsLen:feedIcs.length}, data);
 }
 async function fetchRemoteLatest() {
@@ -8491,32 +8595,35 @@ const ALERT_CATS = [
   {id:'sub',      label:'Subscribed calendars', kind:'Event',  source:'Calendar', modes:['off','all'],        mode:'off',  sample:'Team call',        time:'14:00'}
 ];
 const ALERT_MODE_LABEL = {off:'Off', bell:'Bell only', all:'All'};
-function normalizeAlertPrefs(raw) {   // only what differs from the defaults is kept
+const AL_OPTS = [[-1,'Off'],[0,'At time'],[2,'2 min before'],[5,'5 min before'],[15,'15 min before'],[30,'30 min before'],[60,'1 hour before'],[1440,'Day before'],[10080,'Week before']];
+function alOptions(v) { return (AL_OPTS.some(o => o[0] === v) ? AL_OPTS : AL_OPTS.concat([[v, v + ' min before']])).map(o => `<option value="${o[0]}"${o[0] === v ? ' selected' : ''}>${o[1]}</option>`).join(''); }
+function normalizeAlertPrefs(raw) {
   const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  if (!raw || typeof raw !== 'object') return out;
+  const ok = v => Number.isFinite(v) && v >= -1 && v <= 525600;
   ALERT_CATS.forEach(c => {
-    const r = raw[c.id];
-    if (!r || typeof r !== 'object') return;
-    const o = {};
-    if (c.modes.indexOf(r.mode) >= 0 && r.mode !== c.mode) o.mode = r.mode;
-    const lead = Math.round(Number(r.lead));
-    if (ALERT_LEADS.indexOf(lead) > 0) o.lead = lead;
-    if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(r.time || '')) && r.time !== ALERT_TIME) o.time = r.time;
-    const h = strOr(r.header, '', 60).trim(), b = strOr(r.body, '', 100).trim();
-    if (h && h !== ALERT_HEADER) o.header = h;
-    if (b && b !== ALERT_BODY) o.body = b;
-    if (Object.keys(o).length) out[c.id] = o;
+    const r = raw[c.id]; if (!r) return;
+    const v = r.v != null ? r.v : (r.mode === 'off' ? -1 : (r.mode === 'all' || c.mode === 'all') ? Number(r.lead) || 0 : null);
+    if (v != null && ok(v)) out[c.id] = {v};
+    if (/^\d\d:\d\d$/.test(r.time || '')) out.time = r.time;
   });
+  if (/^\d\d:\d\d$/.test(raw.time || '')) out.time = raw.time;
+  if (raw.others) out.others = true;
+  Object.keys(raw.cals || {}).forEach(k => { if (ok(raw.cals[k])) (out.cals = out.cals || {})[k] = raw.cals[k]; });
   return out;
 }
-function alertCfg(c) {
-  const p = (state.alertPrefs && state.alertPrefs[c.id]) || {};
-  return {mode:p.mode || c.mode, lead:p.lead || 0, time:p.time || ALERT_TIME, header:p.header || ALERT_HEADER, body:p.body || ALERT_BODY};
+function alCat(id) { const p = (state.alertPrefs || {})[id]; return p && p.v != null ? p.v : id === 'reminder' ? 0 : -1; }
+function alDefault(e) {
+  const c = alertCatOf(e), cals = (state.alertPrefs || {}).cals || {};
+  let v = c === 'sub' ? (cals[e.subId] != null ? cals[e.subId] : alCat('sub')) : alCat(c);
+  if (v < 0 && e.remind) v = alCat('reminder');
+  return v;
 }
+function alLeads(e) { if (e.alertOff) return []; if ((e.alerts || []).length) return e.alerts; const v = alDefault(e); return v < 0 ? [] : [v]; }
 function alertCatOf(e) {
-  if (isSubEntry(e) || e.source === 'ics') return 'sub';
-  if (isPlannerEntry(e)) return 'planner';
-  if (e.type === 'bill' || e.type === 'income' || e.type === 'routine' || e.type === 'birthday') return e.type;
+  if (isSubEntry(e)) return 'sub';
+  if (e.type === 'income') return 'bill';
+  if (e.type === 'bill' || e.type === 'routine' || e.type === 'birthday') return e.type;
   if (e.remind) return 'reminder';
   return e.type === 'task' ? 'todo' : 'event';
 }
@@ -8528,23 +8635,21 @@ function alertRender(tpl, v) {
 function alertTexts(c, cfg, v) { return {title:alertRender(cfg.header, v).slice(0, 80) || 'planner', body:alertRender(cfg.body, v).slice(0, 160)}; }
 function buildAlertList() {
   const from = todayStr(), to = addDays(from, PUSH_DAYS), floor = Date.now() - 3600000;
-  const cfgs = {};
-  ALERT_CATS.forEach(c => { cfgs[c.id] = alertCfg(c); });
+  const prefs = state.alertPrefs || {};
   const byId = {}; ALERT_CATS.forEach(c => { byId[c.id] = c; });
   const out = [];
   allOccurrences(from, to).forEach(o => {
-    if (!isMine(o.entry)) return;
-    const e = o.entry, c = byId[alertCatOf(e)], cfg = cfgs[c.id];
-    if ((!(e.alerts || []).length && !e.remind && cfg.mode !== 'all') || isOccDone(o)) return;
-    ((e.alerts || []).length ? e.alerts : [cfg.lead]).forEach((lead, n) => {
-    const t = (e.startTime || cfg.time).split(':'), d = o.date.split('-').map(Number);
+    const e = o.entry, c = byId[alertCatOf(e)];
+    if ((!alertsMe(e) && !(prefs.others && !isSubEntry(e) && othersTodo(e))) || isOccDone(o)) return;
+    alLeads(e).forEach((lead, n) => {
+    const t = (e.startTime || prefs.time || ALERT_TIME).split(':'), d = o.date.split('-').map(Number);
     const at = new Date(d[0], d[1] - 1, d[2], Number(t[0]) || 0, Number(t[1]) || 0);
     at.setTime(at.getTime() - lead * 60000);
     if (at.getTime() < floor) return;
     const wd = new Date(Date.UTC(d[0], d[1] - 1, d[2], 12)).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
     const kind = c.id === 'planner' ? (e.goalAction ? 'Goal' : (TYPES[e.type] ? TYPES[e.type].label : 'Item')) : c.kind;
     const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e)) : '', in:alertLeadText(lead)};
-    const tx = alertTexts(c, cfg, v);
+    const tx = alertTexts(c, {header:ALERT_HEADER, body:ALERT_BODY}, v);
     out.push({k:n ? o.key + '#2' : o.key, id:e.id, date:o.date, at:at.toISOString(), title:tx.title, body:tx.body});
     });
   });
@@ -8556,76 +8661,50 @@ function alertSampleTexts(c, cfg) {
   return alertTexts(c, cfg, v);
 }
 function alertsModalBodyHtml() {
-  const leadOpt = cur => ALERT_LEADS.map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${m ? alertLeadText(m).replace('in ', '') + ' before' : 'at the time'}</option>`).join('');
-  const rows = ALERT_CATS.map(c => {
-    const cfg = alertCfg(c), pv = alertSampleTexts(c, cfg);
-    const modes = c.modes.map(m => `<option value="${m}"${m === cfg.mode ? ' selected' : ''}>${c.modes.length === 2 && m === 'all' ? 'On' : ALERT_MODE_LABEL[m]}</option>`).join('');
-    return `<div class="apcat" data-cat="${c.id}" data-off="${cfg.mode === 'off'}">
-      <div class="aprow"><b class="apname">${esc(c.label)}</b>
-        <select class="input apmode" data-ap="${c.id}:mode" aria-label="${esc(c.label)} alerts">${modes}</select>
-        <button type="button" class="btn btn-sm btn-icon" data-action="ap-toggle" aria-label="Edit ${esc(c.label)} alert" data-tt="edit">${icon('sliders')}</button></div>
-      <div class="appanel" hidden>
-        <div class="field"><label for="ap-${c.id}-h">Header</label><input class="input" id="ap-${c.id}-h" data-ap="${c.id}:header" maxlength="60" placeholder="${esc(ALERT_HEADER)}" value="${esc(cfg.header === ALERT_HEADER ? '' : cfg.header)}"></div>
-        <div class="field"><label for="ap-${c.id}-b">Message</label><input class="input" id="ap-${c.id}-b" data-ap="${c.id}:body" maxlength="100" placeholder="${esc(ALERT_BODY)}" value="${esc(cfg.body === ALERT_BODY ? '' : cfg.body)}"></div>
-        <div class="aptwo"><div class="field"><label for="ap-${c.id}-l">Alert</label><select class="input" id="ap-${c.id}-l" data-ap="${c.id}:lead">${leadOpt(cfg.lead)}</select></div>
-          <div class="field"><label for="ap-${c.id}-t">If no time set</label><input class="input" id="ap-${c.id}-t" type="time" data-ap="${c.id}:time" value="${esc(cfg.time)}"></div></div>
-        <div class="appv"><div class="pvh">${esc(pv.title)}</div><div class="pvb">${esc(pv.body)}</div></div>
-        <div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="ap-test" data-cat="${c.id}" aria-label="Send a test of this alert" data-tt="send test">${icon('bell')}</button><button type="button" class="btn btn-sm btn-icon" data-action="ap-reset" data-cat="${c.id}" aria-label="Reset ${esc(c.label)} to default" data-tt="reset">${icon('undo')}</button></div>
-      </div></div>`;
-  }).join('');
-  return `<div class="modal-body alerts-modal"><section class="backup-box" id="alertSection">${alertSectionHtml()}</section>${rows}<p class="art-credit">Header and message can use {kind} {source} {title} {time} {date} {amount} {in}.</p></div>
-    <div class="modal-foot"><div class="right"><button class="btn" type="button" data-close>Close</button></div></div>`;
+  const p = state.alertPrefs || {};
+  const row = (key, name, v, cls) => `<label class="aprow apcat"><span class="apname ${cls ? cls + '" style="color:var(--etx)' : ''}">${esc(name)}</span><select class="input apmode" data-ap="${esc(key)}">${alOptions(v)}</select></label>`;
+  const rows = [['reminder','Reminders'],['todo','To-dos'],['event','Events'],['birthday','Birthdays'],['bill','Bills and income'],['routine','Routines']].map(r => row(r[0], r[1], alCat(r[0]))).join('');
+  const cals = (state.subscriptions || []).filter(c => !c.archived).map(c => row('cal:' + c.id, c.name, (p.cals || {})[c.id] != null ? p.cals[c.id] : alCat('sub'), 'c-' + safeColor(c.color, 'blue'))).join('');
+  return `<div class="modal-body alerts-modal"><section class="backup-box" id="alertSection">${alertSectionHtml()}</section>${rows}
+    <label class="aprow apcat"><span class="apname">All-day items alert at</span><input class="input apmode" type="time" data-ap="time" value="${esc(p.time || ALERT_TIME)}"></label>
+    ${cals ? `<h3>Calendars</h3>${cals}` : ''}
+    <h3>Other profiles</h3><label class="aprow apcat"><span class="apname">Their tasks and reminders</span><input type="checkbox" data-ap="others"${p.others ? ' checked' : ''}></label></div>
+    `;
 }
 function openAlertsModal() { openModal(modalShell({title:'Alerts', body:alertsModalBodyHtml(), wide:true})); }
 function alertCatById(id) { return ALERT_CATS.find(c => c.id === id); }
-function alertPanelCfg(cat) {   // what the panel currently shows (typed text included)
-  const q = f => { const el = cat.querySelector(`[data-ap$=":${f}"]`); return el ? el.value : ''; };
-  const c = alertCatById(cat.dataset.cat);
-  return {mode:q('mode'), lead:Number(q('lead')) || 0, time:q('time') || ALERT_TIME, header:q('header').trim() || ALERT_HEADER, body:q('body').trim() || ALERT_BODY, c};
-}
-function refreshAlertPreview(cat) {
-  if (!cat) return;
-  const cfg = alertPanelCfg(cat), pv = alertSampleTexts(cfg.c, cfg);
-  const h = cat.querySelector('.pvh'), b = cat.querySelector('.pvb');
-  if (h) h.textContent = pv.title;
-  if (b) b.textContent = pv.body;
-}
+function refreshAlertPreview() {}
 function saveAlertPref(t) {
-  const cat = t.closest('.apcat'); if (!cat) return;
-  const id = cat.dataset.cat, cfg = alertPanelCfg(cat);
+  const k = t.dataset.ap;
   commit('Alert settings', () => {
-    state.alertPrefs = state.alertPrefs || {};
-    state.alertPrefs[id] = {mode:cfg.mode, lead:cfg.lead, time:cfg.time, header:cfg.header, body:cfg.body};
-    state.alertPrefs = normalizeAlertPrefs(state.alertPrefs);
+    const p = Object.assign({}, state.alertPrefs);
+    if (k === 'others') p.others = t.checked;
+    else if (k === 'time') p.time = t.value;
+    else if (k.indexOf('cal:') === 0) p.cals = Object.assign({}, p.cals, {[k.slice(4)]:Number(t.value)});
+    else p[k] = {v:Number(t.value)};
+    state.alertPrefs = normalizeAlertPrefs(p);
   });
-  cat.dataset.off = String(cfg.mode === 'off');
-  refreshAlertPreview(cat);
   schedulePushUpload();
 }
-function resetAlertCat(id) {
-  commit('Reset alert settings', () => { if (state.alertPrefs) delete state.alertPrefs[id]; });
-  const cat = $(`.apcat[data-cat="${id}"]`), c = alertCatById(id);
-  if (!cat || !c) return;
-  const cfg = alertCfg(c), set = (f, v) => { const el = cat.querySelector(`[data-ap$=":${f}"]`); if (el) el.value = v; };
-  set('mode', cfg.mode); set('lead', cfg.lead); set('time', cfg.time); set('header', ''); set('body', '');
-  cat.dataset.off = String(cfg.mode === 'off');
-  refreshAlertPreview(cat);
-  schedulePushUpload();
-}
-async function testAlertCat(id) {
-  const cat = $(`.apcat[data-cat="${id}"]`); if (!cat) return;
-  const cfg = alertPanelCfg(cat), pv = alertSampleTexts(cfg.c, cfg);
-  try { const r = await syncApi(pushPath('/drift/push/test'), {method:'POST', body:{title:pv.title, body:pv.body}}); toast(r.ok ? 'Test sent.' : 'Test failed.', {error:!r.ok}); } catch (e) { toast('Test failed.', {error:true}); }
+function alertListFor(id) {
+  if (id === who) return buildAlertList();
+  const mine = state, me = who;
+  try { state = swapProfile(mine); who = id; return buildAlertList(); }   // synchronous, restored straight after
+  finally { state = mine; who = me; }
 }
 async function pushUploadAlerts() {
-  if (!pushOn() || !syncMeta || !syncMeta.key) return;
+  if (!syncMeta || !syncMeta.key) return;
   try {
-    if (who === 'w' && !(await pushKeyInfo()).profiles) return;   // an older Worker would overwrite J's list
-    await syncApi(pushPath('/drift/push/alerts'), {method:'PUT', body:{alerts:buildAlertList()}});
+    const kj = await pushKeyInfo();
+    if (!kj.publicKey) return;
+    for (const id of PROFILE_IDS) {
+      if (!kj.profiles && (id === 'w' || who === 'w')) continue;   // an older Worker would overwrite J's list
+      await syncApi(pushPath('/drift/push/alerts', id), {method:'PUT', body:{alerts:alertListFor(id)}});
+    }
   } catch (e) {}
 }
 function schedulePushUpload() {
-  if (!pushOn() || !syncMeta || !syncMeta.key) return;
+  if (!syncMeta || !syncMeta.key) return;
   clearTimeout(pushUploadTimer);
   pushUploadTimer = setTimeout(pushUploadAlerts, 4000);
 }
@@ -8781,12 +8860,12 @@ async function syncNow(opts) {
         let base = null;
         if (syncMeta.baseRev > 0) {
           if (syncMeta.baseRev === remoteFull.rev) base = remoteState;
-          else base = await fetchRemoteRev(syncMeta.baseRev);
+          else base = (await readBase(syncMeta.baseRev)) || (await fetchRemoteRev(syncMeta.baseRev));
         }
         // This device's first sync since the update: it never held W's data, so that is not something it deleted.
         if (base && !syncMeta.profiles) base = adoptProfiles(deepCopy(base), localState);
         let merged;
-        if (!localDirty && localFresh) merged = remoteState;
+        if (!localDirty && (localFresh || (syncMeta.baseRev > 0 && syncMeta.profiles))) merged = remoteState;
         else {
           const preferLocal = localDirty && !(joining && syncMeta.baseRev === 0);
           merged = mergePlannerStates(base, localState, remoteState, preferLocal);
@@ -8802,6 +8881,7 @@ async function syncNow(opts) {
           onSyncSuccess(result, {joining, preferLocal:null, changedLocal, packedRev:result.packedRev, noPush:false});
           done = true; break;
         }
+        await saveBase(remoteFull.rev, remoteState);
         onSyncSuccess({rev:remoteFull.rev, updatedAt:remoteFull.updatedAt, feedToken:remoteFull.feedToken, feedRev:remoteFull.feedRev, feedUpdatedAt:remoteFull.feedUpdatedAt}, {joining, changedLocal, noPush:true});
         done = true; break;
       }
@@ -8961,7 +9041,7 @@ async function fetchOneSubscription(sub, force) {
 }
 async function refreshSubscriptions(opts) {
   const o = opts || {};
-  const subs = state.subscriptions || [];
+  const subs = (state.subscriptions || []).filter(x => !x.archived);
   if (!subs.length) { if (o.manual) toast('No subscribed calendars yet. Add an .ics link first.'); return; }
   if (!navigator.onLine) {
     subs.forEach(s => { const st = subStatus[s.id] || (subStatus[s.id] = {}); st.lastError = 'Offline'; });
@@ -9001,6 +9081,7 @@ function removeSubscription(id) {
   if (!sub) return;
   const ok = commit('Remove calendar subscription', () => {
     state.subscriptions = state.subscriptions.filter(s => s.id !== id);
+    state.removedSubs = Object.assign({}, state.removedSubs, {[id]:Date.now()});
     state.entries = state.entries.filter(e => !(e.source === 'ics-sub' && e.subId === id));
     state.hidden = (state.hidden || []).filter(k => k.indexOf(id + '|') !== 0);
   });
@@ -9037,19 +9118,10 @@ function feedUrlFor(token, webcal) {
 }
 function syncStatusBoxHtml() {
   const info = syncStateInfo();
-  let h = `<div class="sync-state ${info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text"><b>${esc(info.title)}</b><p>${esc(info.detail)}</p>`;
+  const detail = info.cls === 'ok' ? `<i>last synced ${esc(syncTimeLabel(syncMeta.lastSyncAt))}</i>` : esc(info.detail);
+  let h = `<div class="sync-state ${info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text"><b>${esc(info.title)}</b><p>${detail}</p>`;
   if (syncRuntime.feedWarning) h += `<p style="color:var(--warn)">${esc(syncRuntime.feedWarning)}</p>`;
-  h += '</div></div>';
-  if (syncMeta && syncMeta.key) {
-    h += `<div class="sync-key-line"><label for="syncKeyValue">Private sync key</label><div class="copy-row"><input class="input" id="syncKeyValue" readonly value="${esc(keyForDisplay(syncMeta.key))}" aria-label="Private sync key"><button class="btn btn-sm" type="button" data-action="sync-copy-key">Copy key</button></div></div>
-      <div class="button-row" style="margin-top:10px">
-        <button class="btn btn-primary btn-sm" type="button" data-action="sync-now">Sync now</button>
-        <button class="btn btn-sm" type="button" data-action="sync-disconnect">Disconnect this device</button>
-        ${who === 'j' ? '<button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>' : ''}
-      </div>
-      ${lockInfo() ? '' : '<p class="small muted" style="margin-top:8px">Anyone with this key can open your planner.</p>'}`;
-  }
-  return h;
+  return h + '</div></div>';
 }
 function syncKeySectionHtml() {
   if (syncMeta && syncMeta.key) return '';
@@ -9098,55 +9170,82 @@ function setSubColor(id, color) {
   if (!sub || sub.color === color) return;
   if (commit('Change calendar colour', () => { sub.color = color; applySubColors(); })) renderSyncModalAll();
 }
-function subsListHtml() {
-  const subs = state.subscriptions || [];
-  if (!subs.length) return '';
-  return '<div class="sub-list">' + subs.map(sub => {
-    const st = subStatus[sub.id] || {};
-    const statusBits = [];
-    if (st.fullAt) statusBits.push('Full read ' + (subTimeLabel(st.fullAt) || st.fullAt));
-    else if (st.lastFetchAt) statusBits.push('Checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
-    if (st.lastResult === '304' && st.lastFetchAt) statusBits.push('not modified when checked ' + (subTimeLabel(st.lastFetchAt) || st.lastFetchAt));
-    if (st.lastChangeAt) statusBits.push('feed unchanged since ' + (subTimeLabel(st.lastChangeAt) || st.lastChangeAt));
-    if (st.newestEdit) statusBits.push('newest event edit ' + (subTimeLabel(st.newestEdit) || st.newestEdit));
-    if (st.lastError) statusBits.push(st.lastError);
-    const status = statusBits.length ? statusBits.join(' · ') : 'Not checked yet';
-    return `<div class="sub-row" data-sub-id="${esc(sub.id)}">
-      <div class="sub-info"><b><i class="subdot ${colourClass(sub.color, 'blue')}"></i>${esc(sub.name)}</b><span class="sub-url">${esc(subHost(sub.url))}</span><span class="sub-status${st.lastError ? ' err' : ''}">${esc(status)}</span></div>
-      <div class="sub-actions"><button class="btn btn-sm" type="button" data-action="sub-refresh" data-id="${esc(sub.id)}">Refresh</button>${hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}<button class="btn btn-sm btn-ghost" type="button" data-action="sub-remove" data-id="${esc(sub.id)}">Remove</button></div>
-      <div class="sub-colors" role="group" aria-label="Colour for ${esc(sub.name)}">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-pressed="${sub.color === c.name}" aria-label="${c.label}" title="${c.label}"></button>`).join('')}<label class="swatch swatch-wheel${isHexColour(sub.color) ? ' on custom' : ''}" style="--ec:${isHexColour(sub.color) ? sub.color : 'transparent'}" title="Custom colour" aria-label="Custom colour for ${esc(sub.name)}" data-cw data-cw-sub="${esc(sub.id)}" tabindex="0" role="button"><input type="color" value="${isHexColour(sub.color) ? sub.color : '#4cc3e8'}" data-sub-color-input data-id="${esc(sub.id)}" aria-label="Custom colour for ${esc(sub.name)}"></label></div>
-    </div>`;
-  }).join('') + '</div>';
+function subRowHtml(sub) {
+  const err = (subStatus[sub.id] || {}).lastError;
+  const edit = ui.subEdit === sub.id;
+  const body = edit
+    ? `<div class="subedit"><div class="copy-row"><input class="input" data-subname="${esc(sub.id)}" value="${esc(sub.name)}" maxlength="80" aria-label="Calendar name"><button type="button" class="btn btn-sm btn-icon" data-action="sub-done" aria-label="Done">${icon('check')}</button></div>
+      <div class="sub-colors">${COLORS.map(c => `<button type="button" class="swatch c-${c.name}${sub.color === c.name ? ' on' : ''}" data-action="sub-color" data-id="${esc(sub.id)}" data-color="${c.name}" aria-label="${c.label}"></button>`).join('')}</div>
+      ${hiddenCount(sub.id) ? `<button class="btn btn-sm" type="button" data-action="sub-unhide" data-id="${esc(sub.id)}">Restore ${hiddenCount(sub.id)} deleted</button>` : ''}</div>`
+    : `<span class="subname c-${safeColor(sub.color, 'blue')}" style="color:var(--etx)">${esc(sub.name)}</span>${err ? `<span class="sub-status err">${esc(err)}</span>` : ''}${sub.archived ? '' : `<button class="btn btn-sm btn-icon" type="button" style="margin-left:auto" data-action="sub-eye" data-id="${esc(sub.id)}" aria-pressed="${hiddenCals().includes(sub.id)}" aria-label="${hiddenCals().includes(sub.id) ? 'Show' : 'Hide'} ${esc(sub.name)}">${icon(hiddenCals().includes(sub.id) ? 'eyeoff' : 'eye')}</button>`}`;
+  return `<div class="subrow"${edit ? '' : ` data-swipe="sub" data-id="${esc(sub.id)}"`}><div class="swp-in">${body}</div></div>`;
 }
+function subsListHtml() {
+  const all = state.subscriptions || [], on = all.filter(x => !x.archived), off = all.filter(x => x.archived);
+  if (!all.length) return '';
+  return `<h3>Calendars</h3>${on.map(subRowHtml).join('')}${off.length ? `<details class="subarch"${off.some(x => x.id === ui.subEdit) ? ' open' : ''}><summary>Archived (${off.length})</summary>${off.map(subRowHtml).join('')}</details>` : ''}`;
+}
+function archiveSub(id, on) {
+  const sub = (state.subscriptions || []).find(x => x.id === id);
+  if (!sub) return;
+  if (!commit(on ? 'Archive calendar' : 'Restore calendar', () => {
+    if (on) { sub.archived = true; state.entries = state.entries.filter(e => !(e.source === 'ics-sub' && e.subId === id)); }
+    else delete sub.archived;
+  })) return;
+  renderSyncModalAll();
+  if (!on) refreshSubscriptions({manual:true, forceId:id});
+  toast(on ? 'Calendar archived.' : 'Calendar restored.', {actionLabel:'undo', action:undo});
+}
+function offerPush() {
+  if (pushOn()) return;
+  if (!(syncMeta && syncMeta.key && pushSupported())) { askNotificationPermission(); return; }
+  setTimeout(() => toast('Alerts are off on this device.', {actionLabel:'turn on', action:pushEnable, ms:8000}), 2500);
+}
+document.addEventListener('change', ev => {
+  const id = ev.target.dataset && ev.target.dataset.subname;
+  const sub = id && (state.subscriptions || []).find(x => x.id === id);
+  const name = sub && ev.target.value.trim().slice(0, 80);
+  if (name && name !== sub.name) commit('Rename calendar', () => { sub.name = name; });
+});
 function syncModalBodyHtml() {
+  const keyed = !!(syncMeta && syncMeta.key);
   return `<div class="modal-body sync-modal" id="syncModal">
       <div id="syncStatusBox">${syncStatusBoxHtml()}</div>
       <div id="syncKeySection">${syncKeySectionHtml()}</div>
-      <section class="backup-box" id="lockSection">${lockSectionHtml()}</section>
-      <section class="backup-box" id="copiesSection" hidden></section>
+      <section class="backup-box" id="subsList">${subsListHtml()}</section>
+      <section class="backup-box">
+        <div class="keyhead"><b>Subscribe to a calendar link</b><button type="button" class="btn btn-sm btn-icon" data-action="cal-add" aria-label="Add calendar">${icon('plus')}</button></div>
+      </section>
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
-            <section class="backup-box">
-        <h3>Subscribe to a calendar link</h3>
-        <form id="subForm" class="sub-form" autocomplete="off" novalidate>
-          <div class="field"><label for="subName">Calendar name</label><input class="input" id="subName" name="subName" maxlength="80" placeholder="Work calendar"></div>
-          <div class="field"><label for="subUrl">Calendar link</label><input class="input" id="subUrl" name="subUrl" type="url" placeholder="https://calendar.google.com/…/basic.ics or webcal://…"></div>
-          <div class="button-row"><button class="btn btn-primary" type="submit">Subscribe</button><button class="btn btn-sm" type="button" data-action="subs-refresh-all">Refresh all</button></div>
-          <div class="form-error" id="subError" role="alert"></div>
-        </form>
-        <div id="subsList">${subsListHtml()}</div>
+      <section class="backup-box">
+        <div class="keyhead"><b>Sync key and encryption${lockInfo() ? ' on' : ' off'}</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
+        <details${syncLocked ? ' open' : ''}><summary>Passphrase and daily copies</summary>
+          <div id="lockSection">${lockSectionHtml()}</div>
+          <div id="copiesSection" hidden></div>
+          <div class="button-row" id="keyActs"${keyed ? '' : ' hidden'}><button class="btn btn-sm" type="button" data-action="sync-disconnect">Disconnect this device</button>${who === 'j' ? '<button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>' : ''}</div>
+        </details>
       </section>
       <section class="backup-box">
         <h3>Calendar file</h3>
-        <div class="button-row"><button class="btn" type="button" data-action="sync-download-ics">Download .ics</button><button class="btn" type="button" data-action="backup">Open backup &amp; restore</button></div>
+        <div class="button-row"><button class="btn" type="button" data-action="sync-download-ics">Download .ics</button><button class="btn" type="button" data-action="backup">Open import / export</button></div>
       </section>
-      <p class="art-credit"><b>Offline first.</b> Your plans save in this browser before any sync. Cloud sync keeps a private copy on the server and a calendar feed you can subscribe to. Sync needs the cal Worker route <code>/drift/*</code>; if it is not deployed yet, your local copy still works.</p>
-    </div>
-    <div class="modal-foot"><div class="small muted">Device ID ${esc((syncMeta && syncMeta.deviceId) || '')}</div><div class="right"><button class="btn" type="button" data-close>Close</button></div></div>`;
+    </div>`;
 }
-function openSyncModal() {
-  openModal(modalShell({title:'Sync &amp; calendar', sub:'Offline copy first. Optional sync, feed and subscriptions.', body:syncModalBodyHtml(), wide:true}));
+function openAddCalModal() {
+  openModal(modalShell({title:'Add calendar', cardClass:'entry-sheet', body:`<div class="modal-body">
+        <form id="subForm" class="sub-form" autocomplete="off" novalidate>
+          <div class="field"><input class="input" id="subName" name="subName" maxlength="80" placeholder="Calendar name" aria-label="Calendar name"></div>
+          <div class="field"><input class="input" id="subUrl" name="subUrl" type="url" placeholder="https:// or webcal:// link" aria-label="Calendar link"></div>
+          <div class="form-error" id="subError" role="alert"></div>
+        </form>
+      </div>`, actions:`<div class="ds-acts"><button type="submit" form="subForm" class="btn btn-sm btn-icon btn-primary" id="subSave" aria-label="Subscribe" hidden>${icon('check')}</button><button type="button" class="modal-close" data-action="cal-back" aria-label="Close without saving">×</button></div>`}));
+  const url = $('#subUrl');
+  url.addEventListener('input', () => { $('#subSave').hidden = !url.value.trim(); });
+}
+function openSyncModal(opts) {
+  openModal(modalShell({title:'Sync &amp; calendar', sub:'Offline copy first. Optional sync, feed and subscriptions.', body:syncModalBodyHtml(), wide:true, actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="cal-refresh" aria-label="Refresh all">${icon('repeat')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
   updateSyncStatusUi();
-  if (syncMeta && syncMeta.key && navigator.onLine && !syncBusy) syncNow({auto:true}).then(loadCloudExtra); else loadCloudExtra();
+  if (!(opts && opts.back) && syncMeta && syncMeta.key && navigator.onLine && !syncBusy) syncNow({auto:true}).then(loadCloudExtra); else loadCloudExtra();
 }
 function updateSyncStatusUi() {
   renderSyncStatus();
@@ -9182,11 +9281,12 @@ function updateSyncModalParts() {
   const lk = $('#lockSection'); if (lk) lk.innerHTML = lockSectionHtml();
   const fs = $('#feedSection'); if (fs) fs.innerHTML = feedSectionHtml();
   refreshAlertSection();
-  const ls = $('#subsList'); if (ls) ls.innerHTML = subsListHtml();
+  const ls = $('#subsList'); if (ls && !(document.activeElement && document.activeElement.dataset.subname)) ls.innerHTML = subsListHtml();
 }
 function renderSyncModalAll() {
   if (!( $('#modal') && $('#modal').open) || !$('#syncModal')) { updateSyncStatusUi(); return; }
   const sb = $('#syncStatusBox'); if (sb) sb.innerHTML = syncStatusBoxHtml();
+  ['#keyCopy', '#keyActs'].forEach(q => { const x = $(q); if (x) x.hidden = !(syncMeta && syncMeta.key); });
   const ks = $('#syncKeySection'); if (ks) ks.innerHTML = syncKeySectionHtml();
   const fs = $('#feedSection'); if (fs) fs.innerHTML = feedSectionHtml();
   const ls = $('#subsList'); if (ls) ls.innerHTML = subsListHtml();
@@ -9279,7 +9379,7 @@ function disconnectSyncDevice() {
 async function deleteCloudCopy() {
   if (who !== 'j') { toast('Only J can delete the cloud copy.', {error:true}); return; }
   if (!syncMeta || !syncMeta.key) return;
-  if (!window.confirm('Delete the cloud copy for this sync key? Other devices that still use this key could upload their copy again. Disconnect them first. Your plans on this device stay.')) return;
+  if (!(await ask('Delete the cloud copy for this sync key? Other devices that still use this key could upload their copy again. Disconnect them first. Your plans on this device stay.', 'Delete'))) return;
   if (!navigator.onLine) { toast('You are offline. Connect to the internet to delete the cloud copy.', {error:true}); return; }
   syncRuntime.status = 'syncing'; updateSyncStatusUi();
   try {
@@ -9300,7 +9400,7 @@ async function deleteCloudCopy() {
 async function rotateFeedToken() {
   if (!syncMeta || !syncMeta.key) return;
   if (!syncMeta.feedToken) { toast('The feed link appears after the first sync.', {error:true}); return; }
-  if (!window.confirm('Reset the calendar feed link? The old link will stop working in every subscribed calendar. You will need to paste the new link into each calendar app.')) return;
+  if (!(await ask('Reset the calendar feed link? The old link will stop working in every subscribed calendar. You will need to paste the new link into each calendar app.', 'Reset'))) return;
   if (!navigator.onLine) { toast('You are offline. Connect to the internet to reset the feed link.', {error:true}); return; }
   try {
     const res = await syncApi('/drift/feed/rotate', {method:'POST'});
@@ -9338,9 +9438,7 @@ async function addSubscriptionFromForm() {
   const id = uid('s');
   const ok = commit('Subscribe to calendar', () => { if (!Array.isArray(state.subscriptions)) state.subscriptions = []; state.subscriptions.push({id, name:finalName, url, color:nextSubColor()}); });
   if (!ok) return;
-  if (nameEl) nameEl.value = ''; if (urlEl) urlEl.value = '';
-  const err = $('#subError'); if (err) { err.textContent = ''; err.classList.remove('show'); }
-  renderSyncModalAll();
+  if ($('#modal').open && $('#subForm')) openSyncModal({back:true});
   toast(`Calendar “${finalName}” added. Checking it now…`, {ms:2200});
   await refreshSubscriptions({manual:false, forceId:id});
   renderSyncModalAll();
@@ -9543,7 +9641,7 @@ function submitCurrencyForm(form) {
   const c = validCur(pick.value);
   if (!c) { closeModal(); return; }
   if (c === curCode()) { closeModal(); return; }
-  if (commit('Change currency', () => { rememberCur(curCode()); rememberCur(c); state.currency = c; state.currencyPinned = true; })) { closeModal(); toast('Money now shows in ' + c + '.'); }
+  if (commit('Change currency', () => { rememberCur(curCode()); rememberCur(c); state.currency = c; state.currencyPinned = true; })) { closeModal(); toast('Wallet now shows in ' + c + '.'); }
 }
 function addCurrencyFromForm(form) {
   const code = String(form && form.elements.add.value || '').trim().toUpperCase();
@@ -9554,7 +9652,7 @@ function addCurrencyFromForm(form) {
     if ((state.currencies || []).indexOf(code) < 0 && (state.currencies || []).length >= 24) throw new Error('You can keep up to 24 currencies.');
     rememberCur(code); state.currency = code; state.currencyPinned = true;
   });
-  if (ok) { closeModal(); toast('Money now shows in ' + code + '.'); }
+  if (ok) { closeModal(); toast('Wallet now shows in ' + code + '.'); }
 }
 function initPullToRefresh() {
   if (!('ontouchstart' in window) && !(navigator.maxTouchPoints > 0)) return;
@@ -9669,6 +9767,8 @@ const SWIPE_ACTS = {
   snooze:{label:'snooze', icon:'forward', tone:'lav'},
   goal:{label:'goal', glyph:'◆', tone:'sage'}
 };
+Object.defineProperty(SWIPE_ACTS, 'archive', {value:{label:'archive', icon:'archive', tone:'lav'}});
+Object.defineProperty(SWIPE_ACTS, 'restore', {value:{label:'restore', icon:'undo', tone:'jade'}});
 const SWIPE_DEFAULT = {right:['done', 'snooze'], left:['delete', 'edit']};
 const SW_W = 72, SW_GAP = 8;
 let swState = null, swOpen = null, swBlockUntil = 0;
@@ -9679,6 +9779,10 @@ function readSwipePrefs() {
   return {right:(j && ok(j.right)) || SWIPE_DEFAULT.right.slice(), left:(j && ok(j.left)) || SWIPE_DEFAULT.left.slice()};
 }
 function swipeActionsFor(row, side) {
+  // delete and edit on every row, done and snooze only where they apply, archive beside delete on calendars
+  const want = readSwipePrefs()[side], basic = want.filter(k => k === 'delete' || k === 'edit');
+  if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : want.includes('delete') ? basic.concat(x.archived ? 'restore' : 'archive') : basic; }
+  if (/^(txn|habit|routine)$/.test(row.dataset.swipe)) return basic;
   if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
   if (!e) return [];
@@ -9724,14 +9828,30 @@ function swClose(instant) {
 }
 function swRun(key, row) {
   swOpen = null;
+  if (row.dataset.swipe === 'sub') {
+    const sid = row.dataset.id;
+    swFinish(row, {});
+    if (key === 'edit') { ui.subEdit = sid; renderSyncModalAll(); }
+    else if (key === 'delete') removeSubscription(sid);
+    else archiveSub(sid, key === 'archive');
+    return;
+  }
+  if (/^(txn|habit|routine)$/.test(row.dataset.swipe)) {
+    const kind = row.dataset.swipe, id = row.dataset.id;
+    swFinish(row, {});
+    if (key === 'edit') ({txn:openTxnModal, habit:openHabitModal, routine:openRoutineModal})[kind](id, '');
+    else ({txn:deleteTxn, habit:deleteHabit, routine:deleteRoutine})[kind](id);
+    return;
+  }
   if (row.dataset.swipe === 'grocery') {
     const id = row.dataset.id;
     if (key === 'done') commit('Tick grocery item', () => { const g = (state.grocery || []).find(x => x.id === id); if (g) g.done = !g.done; });
-    else if (key === 'delete') commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); });
+    else if (key === 'delete') if (commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); })) toast('Item deleted. Undo is available.');
     return;
   }
   const id = row.dataset.entryId, occ = row.dataset.occDate, e = getEntry(id);
   if (!e) return;
+  if (/^(delete|snooze|remind|goal)$/.test(key) && othersTodo(e) && !row.dataset.ok) { swFinish(row, {}); askOther(e, () => { row.dataset.ok = '1'; swRun(key, row); delete row.dataset.ok; }); return; }
   switch (key) {
     case 'done': toggleDone(id, occ, !isOccDone({entry:e, date:occ})); break;
     case 'edit': swFinish(row, {}); openEntryModal(id, {occDate:occ}); break;
@@ -9791,7 +9911,7 @@ function initSwipe() {
     const modal = $('#modal');
     const row = ev.target.closest ? ev.target.closest('[data-swipe]') : null;
     if (swOpen && (!row || row !== swOpen.row) && !(ev.target.closest && ev.target.closest('.swp-b'))) swClose();
-    if (!row || swState || (modal && modal.open)) return;
+    if (!row || swState || (modal && modal.open && row.dataset.swipe !== 'sub')) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     if (ev.target.closest('.swp-b, input, textarea, select')) return;
     swState = {row, id:ev.pointerId, x:ev.clientX, y:ev.clientY, mode:'pending', base:swOpen && swOpen.row === row ? swOpen.off : 0, off:0, lays:{}};
@@ -9849,7 +9969,7 @@ function openSwipeSettings() {
   const opts = sel => `<option value="">none</option>` + Object.keys(SWIPE_ACTS).map(k => `<option value="${k}"${sel === k ? ' selected' : ''}>${SWIPE_ACTS[k].label}</option>`).join('');
   const caps = ['all the way', 'then', 'then'];
   const col = (side, title) => `<div class="field"><span class="label">${title}</span>${[0, 1, 2].map(i => `<span class="tiny faint">${caps[i]}</span><select class="input" data-swipe-pref="${side}|${i}" aria-label="${title}, ${caps[i]}">${opts(pr[side][i])}</select>`).join('')}</div>`;
-  openModal(modalShell({title:'swipe actions', body:`<div class="modal-body"><div class="form-grid">${col('right', 'swipe right')}${col('left', 'swipe left')}</div></div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn btn-primary" data-close>Done</button></div></div>`}));
+  openModal(modalShell({title:'Swipe actions', body:`<div class="modal-body"><div class="form-grid">${col('right', 'swipe right')}${col('left', 'swipe left')}</div></div><div class="modal-foot"><div></div><div class="right"></div></div>`}));
 }
 function saveSwipePref() {
   const out = {right:[], left:[]};
@@ -10029,7 +10149,7 @@ function init() {
 function boot(loaded) {
   // open on the real current year when it is planned for, otherwise the saved year
   const real = new Date();
-  if (real.getFullYear() >= MIN_YEAR && real.getFullYear() <= MAX_YEAR && state.years[String(real.getFullYear())]) state.year = real.getFullYear();
+  if (real.getFullYear() >= MIN_YEAR && real.getFullYear() <= MAX_YEAR) state.year = real.getFullYear();
   ensureSubColors();
   ensureYear(state.year);
   ui.month = (state.year === real.getFullYear()) ? real.getMonth() : 0;

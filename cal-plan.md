@@ -657,3 +657,23 @@ Decided by the owner: one household passphrase; the calendar feed carries titles
 - Setup and routes: `worker/README-cal.md`. Tables `drift_hooks`, `drift_inbox`; test `worker/test/cal-watch.test.mjs`.
 - Tested with simulated devices against the Worker code. Not tested with a real watch, iPhone or Shortcut.
 - Strava: not built. Its API has needed a paid Strava subscription since June 2026, against the free-to-run rule. Waiting on the owner.
+
+---
+
+### Consistency pass (23 Dec 2026)
+
+Rule: one planner, so the same gesture does the same thing on every tab.
+
+- Swipe follows the side chosen in Swipe actions. Delete and edit on every swipeable row; done and snooze only where they apply; archive or restore sits beside delete on calendars.
+- Now swipeable: bills and income, wallet entries, habit and routine headers. Priorities keep × (the row is a text box).
+- Delete in a popup asks first; swipe or × deletes at once with an undo button.
+- The other profile's to-do or reminder prompts before delete, snooze, bell or goal too.
+- One close button per popup. "No end date" is now "One day only". The app opens on the current year.
+- Still open: tap behaviour for wallet entries, page swipe on habits and vision, goal "Times a week", to-do inline add, planner empty state and "this year" label.
+
+### Removed calendars coming back (23 Dec 2026)
+
+- Cause: the Worker keeps 8 revisions. A device whose last synced revision was pruned (or could not be fetched) merged with no base, which is a union.
+- Fix: a previously synced device with nothing unsent now takes the cloud copy. Removed calendar ids are kept in `removedSubs` and filtered out of every merge.
+- Each device also keeps its own last synced copy (IndexedDB `cal_syncbase`) and merges against that first, so deletions of any kind survive pruning. Update both phones and sync each once.
+- New features follow the consistency rules: icon buttons, in-app confirmation (no system alerts), popup add for dated items. Also done: wallet entries open details first, habits and vision swipe between months (not on the board itself), goal "How often" is one list, the empty planner is a "goals +" card.
