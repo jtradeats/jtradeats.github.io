@@ -790,4 +790,5 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 ### Round 27: money (net worth) tab (24 Dec 2026)
 - Wallet stays shared and unchanged. `nw` is personal, `nwj` is joint. Joint pulls are links (`owner|id`, percent); nothing is pulled by default.
 - FX: Frankfurter, daily. Stocks and coins: Yahoo Finance through `worker/src/cal-quote.js` (`/drift/quote`), codes only.
-- Not built yet: monthly graph, swipe rows, holdings grouped under a broker account, average cost, property to loan link, debt to bill link, deposit maturity on the calendar, net worth goal reading this total.
+- Added same day: tide hero, allocation bar, history graph (a point is recorded when something is saved), colours per item and section, editable sections, debt repayment and payoff, swipe.
+- Not built yet: holdings grouped under a broker account, average cost, property to loan link, debt to bill link, deposit maturity on the calendar, net worth goal reading this total.
