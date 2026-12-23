@@ -299,6 +299,7 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
 | money | Wallet strip (one chip per currency), then per active currency (round 12 layout): left column money in, bills to pay and spending; right column month at a glance, spent per month and budget; hero above. |
+| money | Net worth (new, separate from wallet): me or joint, grand total in AUD, MYR or USD, retirement (FIRE) setup, currency strip, one card per asset type and debts. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -785,3 +786,8 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - **Filters:** calendars, colours, types. Grocery items have none, so they always show.
 - **Library:** modern-screenshot 4.6.6 (MIT), inside `cal.html`; no outside request.
 - **Checked:** headless Chromium at 390 px and 1200 px, all cards, both themes, download. **Not tested:** iPhone or Safari, the share sheet, photos on the vision board.
+
+### Round 27: money (net worth) tab (24 Dec 2026)
+- Wallet stays shared and unchanged. `nw` is personal, `nwj` is joint. Joint pulls are links (`owner|id`, percent); nothing is pulled by default.
+- FX: Frankfurter, daily. Stocks and coins: Yahoo Finance through `worker/src/cal-quote.js` (`/drift/quote`), codes only.
+- Not built yet: monthly graph, swipe rows, holdings grouped under a broker account, average cost, property to loan link, debt to bill link, deposit maturity on the calendar, net worth goal reading this total.
