@@ -1,10 +1,57 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 22 Dec 2026 (round 23)
+Last updated: 24 Dec 2026 (round 25). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
 This file records what the planner is for, what was built, the design rules, and every file that belongs to it. It sits next to the dashboard project because both share the same `worker/` folder, so the shared parts are marked clearly in section 8.
+
+---
+
+## 0. Standing rules (these take precedence)
+
+### 0.1 How to use this section
+1. Read it before every change. It wins over the history below, over older notes and over your own defaults.
+2. This planner is **one artifact**. A change to something that appears on more than one tab is made on **every** tab, in the same round, without being asked.
+3. Reuse the shared function or style. Do not write a second version for one tab.
+4. New features follow these rules from the first build.
+5. If a request conflicts with a rule, say so and ask before building. If the owner changes a rule, edit this section in the same change.
+6. A later round must not undo an earlier rule. Run the checklist in 0.6 before handing over.
+
+### 0.2 One set of habits
+- **Data:** each thing (habit, habit tick, entry, calendar, profile mark, setting) is stored once and read by every tab. No tab keeps its own copy. A habit added or ticked anywhere shows the same everywhere. Each profile has one habit list, shared by all its tabs.
+- **Behaviour:** the same control looks, sits and responds the same way on every tab. The same gesture does the same thing.
+
+### 0.3 Layout and controls
+- Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
+- Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
+- Icon buttons, with as little text as possible. No hint or filler sentences.
+- One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
+- Dated items are added through the popup.
+- Every colour picker includes the colour wheel (`colourPickerHTML`), for both add and edit.
+- Lists the person orders themselves (calendars) can be dragged.
+
+### 0.4 Calendar, dates and sync
+- Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
+- **No** busy-day background tint, in the month grid or the planner year view. The year grid on a goal page is different (round 25, asked by the owner): a day fills only when something was done towards that goal, never for how busy the day is.
+- Calendar tab: `‹ year ›` sits where "today" was; tapping the year jumps to today; the header year pill is hidden there. Planner has no lone "today" row. No tab has a separate "today" button: tapping the month (habits, money, vision) jumps to today.
+- Year lists run to 2099.
+- Sync status is a dot and the italic "last synced" time, with no "Synced" heading. The dot turns red when sync or a calendar fails. Offline alone stays amber.
+
+### 0.5 Swipe and assign
+- Swipe right on a task, event or grocery row shows only the assign icon. A full swipe marks done; with nothing to tick it opens the assign menu.
+- Swipe left follows the person's swipe settings.
+- Calendar rows: delete on the right side, archive (or restore) on the left, icons only.
+- The assign menu opens upwards when there is no room below. It offers J and W. **Unassigned means everyone**; choosing both is the same.
+- Each person shows as their initial, or a symbol or emoji chosen in Profile.
+- Edit sheet: "Assign to" sits above a fixed bar holding "Goal action" and "Show in reminders". The goal list shows only when "Goal action" is ticked.
+- Subscribed events are not assigned; they stay with whoever subscribed.
+
+### 0.6 Checklist before handing over
+- Is the change applied on every tab that has this element (planner, calendar, to-do, habits, money, vision, popups)?
+- Does it work on phone and desktop, in light and dark, for J and W?
+- Are sections 0 and 3 still true?
+- Say plainly what was not tested.
 
 ---
 
@@ -247,7 +294,7 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 ### Tabs (the pill nav, in order)
 | Tab | What it is |
 |---|---|
-| planner | Hero, 365-day timeline or grid, the selected month (numbers, results, checkpoints, theme, journal), goal chart, month table, costs. |
+| planner | One page per goal (round 25): goal card with target and actual graph, year grid that fills as work is done, splits or milestones, weekly action, journal, costs. The original 2026 goal page keeps its monthly table. |
 | calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
@@ -664,7 +711,7 @@ Decided by the owner: one household passphrase; the calendar feed carries titles
 
 Rule: one planner, so the same gesture does the same thing on every tab.
 
-- Swipe follows the side chosen in Swipe actions. Delete and edit on every swipeable row; done and snooze only where they apply; archive or restore sits beside delete on calendars.
+- Swipe follows the side chosen in Swipe actions (right side of rows now set by section 0.5). Delete and edit on every swipeable row; done and snooze only where they apply; archive or restore sits beside delete on calendars.
 - Now swipeable: bills and income, wallet entries, habit and routine headers. Priorities keep × (the row is a text box).
 - Delete in a popup asks first; swipe or × deletes at once with an undo button.
 - The other profile's to-do or reminder prompts before delete, snooze, bell or goal too.
@@ -681,6 +728,41 @@ Rule: one planner, so the same gesture does the same thing on every tab.
 ### Sync & calendar page (23 Dec 2026)
 
 - Calendar rows: colour dot, eye, pencil; compact height. Pencil and + open a popup stacked above Sync & calendar (name, link, colour).
-- Calendar swipe: left archives or restores, right deletes after a confirmation. This is an exception to the app-wide swipe settings.
+- Calendar swipe: see section 0.5 (sides swapped in round 24). Delete still asks first.
 - Section renamed Sync & Encryption; each setting is one row. Sync icon hover shows "last synced" time.
 
+### Round 24: calendar fixes and assigning (23 Dec 2026)
+- Month grid spacing, no busy tint, colour wheel for calendars, drag to reorder calendars, shorter sync status, year stepper on calendar, goal years to 2099, + in to-do and reminder headers, calendar swipe sides swapped.
+- Assigning: swipe icon and menu, badges, own mark in Profile, "Assign to" and fixed bar in the edit sheet.
+- Checked: JavaScript syntax only. Not tried in a browser or on a phone.
+- Then brought into line: badges on month chips, + popups for grocery and yearly, month label replaces "today", no tint in the year view.
+
+### Round 25: goal graph, fill-in year grid, costs (24 Dec 2026)
+
+**Goal page, top to bottom:** goal pills, optional sky and summit art, goal card, year grid, splits or milestones, weekly action, journal, costs.
+
+**Goal card.** Three stats and a graph of the monthly target (dashed) against actual, with paper months as squares. It replaces the stepped month bars and week rows. The same layout serves every goal type.
+
+**Year grid.** Days across, months down, with a count of filled days per month. Each goal has "A day fills when" in its editor:
+
+| Goal | A day fills when | How it gets there |
+|---|---|---|
+| Trading | A trade was made (paper is lighter) | Automatic, from the trading journal (J only) |
+| Weight loss, Hyrox, workouts | A workout was done | Automatic, from Apple Watch (needs sync on). Tap a day to add by hand |
+| Savings | Money was added | Tap the day, enter the amount |
+| Spending limit | Money was spent | Automatic, from the Money tab. It counts every money-out entry in the goal's currency, because the Money tab is shared |
+| Net worth | A reading was logged | Tap the day, enter the reading |
+| Books, certification, hobby | A session was done | Tap the day to fill or clear it. A finished book or course also fills its day |
+| Places and other milestone lists | A milestone was done | Tick the milestone |
+
+A dot marks a day with an entry that does not fill it, such as a weigh-in.
+
+**Costs.** The earlier form and ledger are back. A cost can repeat monthly, quarterly, half-yearly or yearly, with an optional end date; blank means it repeats forever. A repeat counts only once its date arrives. Cost rows swipe for edit and delete like other rows.
+
+**Also in this file, from the repo's `cal.html` and not recorded here before:** new habits and vision tab icons, a profile colour and uploaded icon in Profile, and one vision board per year. They were carried over as they were and not tested in this round.
+
+**Before using it:** reload every device after uploading. An older copy of the page drops the repeat settings of goal costs when it saves.
+
+**Checked:** JavaScript syntax; headless Chrome at 390 px and 1200 px, light and dark; J, and creating a goal as W; merging two devices' new goal entries in code.
+
+**Not tested:** a real iPhone or Safari, a real Apple Watch feed, the live trading journal feed, the live Worker and sync between two real devices. Worker tests were not run; no Worker file changed.

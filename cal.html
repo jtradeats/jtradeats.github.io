@@ -1355,24 +1355,32 @@ html.mobile .mday .mdots{margin-top:4px}
 .gbig{font-size:1.9em;font-weight:600}.gbig small{font-size:.45em;color:var(--t3);font-weight:400}
 .gbar{height:10px;border-radius:999px;background:var(--s2);overflow:hidden;margin:8px 0}.gbar i{display:block;height:100%;background:var(--etx,var(--jade))}
 .gends{display:flex;justify-content:space-between;color:var(--t3);font-size:var(--fxs)}
-.gline{list-style:none;margin:0 0 0 5px;padding:0;border-left:2px solid var(--bdm)}
-.gline li{position:relative;padding:4px 0 10px 16px}.gline li::before{content:"";position:absolute;left:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--etx,var(--bdm))}
-.gline time{display:block;color:var(--t3);font-size:var(--fxs)}.gitem{background:none;border:0;padding:0;color:inherit;text-align:left;margin:0;white-space:pre-wrap}
+.gitem{background:none;border:0;padding:0;color:inherit;text-align:left;margin:0;white-space:pre-wrap}
 .gstep{display:flex;gap:8px;align-items:center}
-.gline.skel li{height:34px}.gline.skel li::after{content:"";position:absolute;left:16px;right:30%;top:8px;height:10px;border-radius:6px;background:var(--s2)}
 [data-f][hidden]{display:none!important}
 .gbody{display:flex;flex-direction:column;gap:12px}.gsky{padding:0;overflow:hidden}
 .gy.no-summit>.herocard,.gy.no-timeline>:not(.herocard){display:none}
-.gline li.none{padding-bottom:4px}.gline li.cur>time{color:var(--etx);font-weight:700}
 .gblocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gblocks label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0}
 .gbar{position:relative}.gbar b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--t)}.gbar.over i{background:var(--coral)}
 .gpct{font-variant-numeric:tabular-nums;font-size:var(--fmd)!important;color:var(--t)!important;font-weight:600}
 .gpart{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;background:none;border:0;padding:6px 0;color:inherit;text-align:left}.gpart .gbar{grid-column:1/-1;height:6px;margin:5px 0 0}.gpart.on>span:first-child{font-weight:700}.gpart em{font-style:normal}.gpart em.dn{color:var(--coral-tx)}.gpart em.up{color:var(--jade-tx)}
-.gcols{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.gcol{display:flex;flex-direction:column;align-items:stretch;text-align:center;font-size:var(--f2xs);color:var(--t3)}
-.gup{position:relative;height:96px;display:flex;align-items:flex-end;border-bottom:1px solid var(--bdm)}.gdn{height:40px}.gup i,.gdn i{display:block;width:100%}.gup i{background:var(--etx,var(--jade));border-radius:3px 3px 0 0;position:relative}.gup u{position:absolute;left:0;right:0;top:0;background:var(--ebg,var(--jade-hl));box-shadow:inset 0 0 0 1px var(--etx,var(--jade))}.gdn i{background:var(--coral);border-radius:0 0 3px 3px}.gup b{position:absolute;left:-1px;right:-1px;height:2px;background:var(--t)}
-.gkv{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px}.gkv span{display:block;font-size:var(--fxs);color:var(--t3)}.gdot{display:inline-block;width:8px;height:8px;margin-right:4px;background:var(--ebg);box-shadow:inset 0 0 0 1px var(--etx)}
 .gfeed{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:var(--fxs);color:var(--t3)}.gfeed .err{color:var(--coral-tx)}
-.gweeks{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.gweeks i{aspect-ratio:1;border-radius:4px;background:var(--s2)}.gweeks i.part{background:var(--ebg);box-shadow:inset 0 0 0 1px var(--etx)}.gweeks i.full{background:var(--etx)}.gweeks i.now{outline:2px solid var(--t);outline-offset:1px}
+.ghead .gwide{grid-column:1/-1;margin:0;gap:10px}
+.tl.gyg{min-width:0}
+.gyg .tlr{grid-template-columns:46px minmax(0,1fr) 36px}
+.gyg .tlcells{position:static;height:28px}
+.gyg .tlm{display:flex;align-items:center}
+.gyg .gyn{border-left:.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:var(--f2xs);color:var(--t2);font-variant-numeric:tabular-nums}
+.gyg .tlhead .gyn{color:var(--t3);text-transform:uppercase}
+.gyg .tlc.gon,.gsw.gon{background:var(--ec,var(--jade));box-shadow:inset 0 0 0 1px var(--surface)}
+.gyg .tlc.gsoft,.gsw.gsoft{background:color-mix(in srgb,var(--ec,var(--jade)) 45%,var(--surface));box-shadow:inset 0 0 0 1px var(--surface)}
+.gyg .tlc.today{box-shadow:inset 0 0 0 1.5px var(--t)}
+.gyg .tlc.gmk,.gsw.gmk{background-image:radial-gradient(circle,var(--ec,var(--jade)) 0 2.5px,transparent 3px)}
+.gsw{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+html.mobile .tl.gyg{min-width:640px}
+.lrow[data-swipe]{position:relative;overflow:hidden;min-height:52px}
+html.mobile .ghead .scard b{font-size:var(--fsm)}
+.lrow[data-swipe] .swp-in{align-items:center}
 .gact{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.groll{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px 0}.groll>span:last-child{display:flex;gap:var(--btn-gap)}
 .gtpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gtpl .btn{justify-content:center}.gtpl .btn[class*="c-"]{background:var(--ebg);color:var(--etx);border-color:transparent}
 .gramp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gramp label{display:flex;flex-direction:column;gap:3px}.gramp .input{width:100%;min-width:0}
@@ -3083,7 +3091,7 @@ function normalizeState(raw) {
   (raw.expenses || []).forEach((x, i) => {
     if (!x || typeof x !== 'object') return;
     const date = isDateStr(x.date) ? x.date : todayStr();
-    out.expenses.push({id:typeof x.id === 'string' && x.id.trim() ? x.id.trim().slice(0, 90) : uid('x'), date, label:strOr(x.label, 'Cost', 160).trim() || 'Cost', amount:round2(Math.abs(clamp(finiteOr(x.amount, 0), 0, 1e12))), category:['Learning','Tools','Data','Other'].indexOf(x.category) >= 0 ? x.category : 'Other'});
+    out.expenses.push({id:typeof x.id === 'string' && x.id.trim() ? x.id.trim().slice(0, 90) : uid('x'), date, label:strOr(x.label, 'Cost', 160).trim() || 'Cost', amount:round2(Math.abs(clamp(finiteOr(x.amount, 0), 0, 1e12))), category:COST_CATS.indexOf(x.category) >= 0 ? x.category : 'Other', ...(COST_STEP[x.every] ? {every:x.every, until:isDateStr(x.until) ? x.until : ''} : {})});
   });
   Object.keys(raw.years || {}).forEach(y => {
     const n = Number(y);
@@ -3745,38 +3753,42 @@ function yearGridHtml(year, p) {
 }
 
 /* ---------- Goal view ---------- */
+function seriesChartSVG({year, targets, actual, zero, axis, tip, label}) {
+  const vals = targets.concat(actual.map(a => a.v), zero ? [0] : []);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { const d = zero ? 1 : Math.max(1, Math.abs(lo) * .1); hi = lo + d; if (!zero) lo -= d; }
+  const pad = (hi - lo) * .12; lo -= (!zero || lo < 0) ? pad : 0; hi += pad;
+  const fs = isMob() ? 15 : 10;
+  const longest = Math.max(...[0, .5, 1].map(k => axis(lo + (hi - lo) * k).length));
+  const W = 520, H = isMob() ? 240 : 200, L = Math.max(isMob() ? 58 : 44, Math.ceil(longest * fs * .62) + 8), R = 10, T = 12, B = isMob() ? 32 : 26, iw = W - L - R, ih = H - T - B;
+  const x = i => L + ((i + .5) / 12) * iw, y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
+  const now = new Date();
+  const curI = now.getFullYear() === year ? now.getMonth() : -1;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+  for (let g = 0; g <= 2; g++) {
+    const v = lo + (hi - lo) * (g / 2), gy = y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--bd)" stroke-width="1"${g ? ' stroke-dasharray="2 4"' : ''}/><text x="${L - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--t3)">${esc(axis(v))}</text>`;
+  }
+  if (curI >= 0) s += `<line x1="${x(curI).toFixed(1)}" x2="${x(curI).toFixed(1)}" y1="${T}" y2="${T + ih}" stroke="var(--jade)" stroke-width="1" stroke-dasharray="1 3"/>`;
+  for (let i = 0; i < 12; i++) s += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="${i === curI ? 'var(--jade)' : 'var(--t3)'}" font-weight="${i === curI ? 700 : 400}">${MONTH_SHORT[i][0]}</text>`;
+  s += `<path d="${targets.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--t3)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  targets.forEach((v, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"><title>${MONTH_NAMES[i]} target ${esc(tip(v))}</title></circle>`; });
+  if (actual.length > 1) s += `<path d="${actual.map((a, k) => `${k ? 'L' : 'M'}${x(a.i).toFixed(1)} ${y(a.v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  actual.forEach(a => {
+    const t = `<title>${MONTH_NAMES[a.i]} ${a.paper ? 'paper' : 'actual'} ${esc(tip(a.v))}</title>`;
+    s += a.paper ? `<rect x="${(x(a.i) - 4).toFixed(1)}" y="${(y(a.v) - 4).toFixed(1)}" width="8" height="8" fill="var(--surface)" stroke="var(--gold)" stroke-width="2">${t}</rect>`
+      : `<circle cx="${x(a.i).toFixed(1)}" cy="${y(a.v).toFixed(1)}" r="4" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5">${t}</circle>`;
+  });
+  return s + '</svg>';
+}
 function goalChartSVG(p, year) {
   const total = p.goal.targetMode === 'total';
-  const targets = p.targets.map(t => Number(t) || 0);
   const actual = [];
   for (let i = 0; i < 12; i++) {
     const r = state.results[ymFor(year, i)];
     if (r) actual.push({i, v:total ? round2(startsWith(p) + sumResultsThrough(p, year, i)) : (Number(r.amount) || 0)});
   }
-  const vals = targets.concat(actual.map(a => a.v), [0]);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (hi === lo) hi = lo + 1;
-  const pad = (hi - lo) * .12; lo -= lo < 0 ? pad : 0; hi += pad;
-  const fs = isMob() ? 15 : 10;
-  const W = 520, H = isMob() ? 240 : 200, L = isMob() ? 58 : 44, R = 10, T = 12, B = isMob() ? 32 : 26, iw = W - L - R, ih = H - T - B;
-  const x = i => L + ((i + .5) / 12) * iw, y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
-  const now = new Date();
-  const curI = now.getFullYear() === year ? now.getMonth() : -1;
-  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${total ? 'Cumulative' : 'Monthly'} targets and logged results for ${year}">`;
-  for (let g = 0; g <= 2; g++) {
-    const v = lo + (hi - lo) * (g / 2), gy = y(v);
-    s += `<line x1="${L}" x2="${W - R}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--bd)" stroke-width="1"${g ? ' stroke-dasharray="2 4"' : ''}/><text x="${L - 6}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--t3)">${esc(compactMoney(v, 'USD'))}</text>`;
-  }
-  if (curI >= 0) s += `<line x1="${x(curI).toFixed(1)}" x2="${x(curI).toFixed(1)}" y1="${T}" y2="${T + ih}" stroke="var(--jade)" stroke-width="1" stroke-dasharray="1 3"/>`;
-  for (let i = 0; i < 12; i++) s += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="${i === curI ? 'var(--jade)' : 'var(--t3)'}" font-weight="${i === curI ? 700 : 400}">${MONTH_SHORT[i][0]}</text>`;
-  s += `<path d="${targets.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--t3)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
-  targets.forEach((v, i) => { s += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--jade)" stroke-width="1.5"><title>${MONTH_NAMES[i]} target ${usd(v)}</title></circle>`; });
-  if (actual.length) {
-    if (actual.length > 1) s += `<path d="${actual.map((a, k) => `${k ? 'L' : 'M'}${x(a.i).toFixed(1)} ${y(a.v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    actual.forEach(a => { s += `<circle cx="${x(a.i).toFixed(1)}" cy="${y(a.v).toFixed(1)}" r="4" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"><title>${MONTH_NAMES[a.i]} actual ${usd(a.v)}</title></circle>`; });
-  } else {
-  }
-  return s + '</svg>';
+  return seriesChartSVG({year, targets:p.targets.map(t => Number(t) || 0), actual, zero:true, axis:v => compactMoney(v, 'USD'), tip:usd, label:`${total ? 'Cumulative' : 'Monthly'} targets and logged results for ${year}`});
 }
 function goalSectionHTML() {
   const gp = currentPlan().goal;
@@ -3798,9 +3810,7 @@ function goalSectionHTML() {
   const now = new Date();
   const nowM = now.getFullYear() === year ? now.getMonth() : 0;
   const yearIncome = summary.months.reduce((a, m) => a + (m.result ? (Number(m.result.amount) || 0) : 0), 0);
-  const yearExpenses = state.expenses.filter(x => x.date.startsWith(String(year) + '-')).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  const totalCosts = round2(yearExpenses.reduce((a, x) => a + (Number(x.amount) || 0), 0));
-  const netAfter = round2(yearIncome - totalCosts);
+  const costRows = state.expenses.map(c => Object.assign({}, c, {goal:'', dates:costCharges(c, year)})).filter(c => c.dates.length);
   const rows = summary.months.map((m, i) => {
     const ym = ymFor(year, i), cmp = m.compare, r = m.result;
     const actualTxt = total ? (r ? usd(cmp.actualValue) : '—') : (r ? usd(cmp.actualValue) : '—');
@@ -3818,7 +3828,6 @@ function goalSectionHTML() {
       <td class="acts"><button type="button" class="btn btn-sm${r ? '' : ' btn-primary'}" data-action="log-result" data-ym="${ym}">${r ? 'correct' : 'log'}</button> <button type="button" class="btn btn-sm btn-ghost" data-action="edit-month-plan" data-month="${i}" aria-label="Edit ${MONTH_NAMES[i]} plan" data-tt="priority and weekly checkpoints">${icon('pencil')}</button></td>
     </tr>`;
   }).join('');
-  const ledgerRows = yearExpenses.length ? yearExpenses.map(x => `<div class="lrow"><button type="button" class="lm" data-action="edit-expense" data-id="${esc(x.id)}">${esc(x.label)}<span>${esc(fmtShortDate(x.date))} · ${esc(x.category.toLowerCase())}</span></button><span class="la">−${usd(x.amount)}</span><button type="button" class="miniact" data-action="delete-expense" data-id="${esc(x.id)}" aria-label="Delete cost ${esc(x.label)}" data-tt="delete">${icon('close')}</button></div>`).join('') : '';
   return `
   <section class="card ghead gap">
     <div>
@@ -3841,17 +3850,7 @@ function goalSectionHTML() {
     <div class="ch"><span class="plbl">months</span></div>
     <div class="twrap"><table class="gt"><thead><tr><th>month</th><th class="pri">priority</th><th class="n">target</th><th class="n">actual</th><th class="n hide-m">vs target</th><th class="n hide-m">done</th><th class="hide-m">next action</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   </section>
-  <section class="card gap">
-    <div class="ch"><span class="plbl">costs</span>${iconBtn('add-expense', 'plus', 'add cost', '', 'btn-primary')}</div>
-    <div class="cb ledger${yearExpenses.length ? '' : ' solo'}">
-      ${yearExpenses.length ? `<div>${ledgerRows}</div>` : ''}
-      <div>
-        <div class="lt"><span>trading profit logged</span><b>${usd(yearIncome)}</b></div>
-        <div class="lt"><span>learning &amp; tools</span><b>${totalCosts ? '−' : ''}${usd(totalCosts)}</b></div>
-        <div class="lt net${netAfter < 0 ? ' neg' : ''}"><span>net after costs</span><b>${usd(netAfter)}</b></div>
-              </div>
-    </div>
-  </section>`;
+  <div class="gap">${ledgerCardHTML({year, rows:costRows, goal:'', code:'USD', income:yearIncome})}</div>`;
 }
 
 /* ---------- Month view ---------- */
@@ -4008,8 +4007,18 @@ function monthSectionHTML() {
 function renderPlanner() {
   const root = $('#view-planner');
   if (!root) return;
+  const was = root.querySelector('.tlscroll[data-placed]'), at = was && {grid:was.dataset.grid, x:was.scrollLeft};
   root.innerHTML = goalsPageHTML();
-  requestAnimationFrame(() => { glideAll(); growJournal(); });
+  placeGrid(at);
+  requestAnimationFrame(() => { glideAll(); growJournal(); placeGrid(); });
+}
+function placeGrid(at) {   // narrow screens: the year grid stays where it was, and first opens with today in view
+  const box = $('#view-planner .tlscroll[data-grid]');
+  if (!box || box.dataset.placed || !box.clientWidth) return;
+  box.dataset.placed = '1';
+  if (at && at.grid === box.dataset.grid) { box.scrollLeft = at.x; return; }
+  const t = box.querySelector('.tlc.today');
+  if (t) box.scrollLeft = Math.max(0, t.getBoundingClientRect().right - box.getBoundingClientRect().right + t.offsetWidth * 4);
 }
 
 function openThemeModal(month) {
@@ -5251,11 +5260,11 @@ function openTxnDetails(id) {
     body:`<div class="modal-body"><div class="ds-rows">${rows.map(([k, v]) => `<div class="ds-row"><span class="ds-k">${k}</span><span class="ds-v">${v}</span></div>`).join('')}</div></div>`,
     actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="txn-edit" data-id="${esc(t.id)}" aria-label="Edit">${icon('pencil')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
 }
-function openTxnModal(id, kind) {
+function openTxnModal(id, kind, date, code) {
   const t = id ? (state.txns || []).find(x => x.id === id) : null;
   const year = state.year, m = clamp(ui.month || 0, 0, 11), now = new Date();
-  const defDate = now.getFullYear() === year && now.getMonth() === m ? todayStr() : dateOf(year, m, 1);
-  const cur = curCode();
+  const defDate = date || (now.getFullYear() === year && now.getMonth() === m ? todayStr() : dateOf(year, m, 1));
+  const cur = code || curCode();
   const e = t || {kind:kind === 'in' ? 'in' : 'out', amount:'', cat:'other', date:defDate, note:'', cur};
   const form = `<form id="txnForm" data-id="${t ? esc(t.id) : ''}" data-kind="${e.kind}" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="form-grid"><div class="field"><label for="txnKind">Type</label><select class="input" id="txnKind" name="kind"><option value="out"${e.kind === 'out' ? ' selected' : ''}>Spent</option><option value="in"${e.kind === 'in' ? ' selected' : ''}>Money in</option></select></div>
@@ -5386,9 +5395,19 @@ function openModalRaw(html, cls) {
 const KINDS = {money:['Money', 'gold', 'sum'], health:['Health', 'sage', 'target'], hobby:['Hobby', 'lavender', 'steps']};   // older goals carry a kind
 const TONES = ['jade', 'gold', 'sage', 'blue', 'lavender', 'rose', 'coral', 'burgundy'];
 const AREAS = {Wealth:'gold', Fitness:'sage', Learning:'blue', Travel:'jade', Hobby:'lavender'};
-const BLOCKS = {summit:'Summit climb', sky:'Sun and moon', timeline:'Year timeline', journal:'Journal', costs:'Costs'};
+const BLOCKS = {summit:'Summit climb', sky:'Sun and moon', timeline:'Year grid', journal:'Journal', costs:'Costs'};   // 'timeline' is only optional on the original goal page
 const blocksOf = g => g.blocks || Object.keys(BLOCKS).filter(b => b !== 'costs' || g.kind === 'money');
 const MEASURES = {sum:'Total built up', target:'Number that moves', often:'How often', steps:'Milestones', parts:'Made of parts'};
+/* What fills a day on the year grid: [setting label, legend word] */
+const FILLS = {trade:['Trade made', 'trade'], workout:['Workout (Apple Watch)', 'workout'], money:['Money added', 'saved'], spend:['Money spent (Money tab)', 'spent'],
+  reading:['Reading logged', 'logged'], session:['Session done', 'done'], step:['Milestone done', 'milestone']};
+const UNIT_CUR = {'US$':'USD', 'A$':'AUD', RM:'MYR', 'S$':'SGD', 'HK$':'HKD', 'NZ$':'NZD', USD:'USD', AUD:'AUD', MYR:'MYR'};
+const unitCur = u => UNIT_CUR[u] || (u === '$' ? curCode() : '');
+const fillOf = g => FILLS[g.fill] ? g.fill : g.feed === 'journal' ? 'trade' : (g.watch || g.area === 'Fitness') ? 'workout' : g.measure === 'steps' ? (g.action ? 'session' : 'step')
+  : (g.measure === 'sum' && g.limit) ? 'spend' : g.measure === 'target' ? 'reading' : (g.measure === 'sum' && unitCur(g.unit)) ? 'money' : 'session';
+const COST_CATS = ['Learning', 'Tools', 'Data', 'Other'];
+const COST_STEP = {monthly:1, quarterly:3, biannual:6, yearly:12};
+const COST_EVERY = {monthly:'monthly', quarterly:'quarterly', biannual:'half-yearly', yearly:'yearly'};
 function normalizeGoals(raw) {
   const str = (v, n) => String(v == null ? '' : v).slice(0, n), num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
   const rows = v => (Array.isArray(v) ? v : []).filter(x => x && x.id).slice(0, 1000);
@@ -5400,12 +5419,14 @@ function normalizeGoals(raw) {
       start:num(g.start), target:num(g.target), period:g.period === 'month' ? 'month' : 'year', deadline:isDateStr(g.deadline) ? g.deadline : '', gone:!!g.gone,
       ramp:Array.isArray(g.ramp) && g.ramp.length === 12 ? g.ramp.map(num) : [], limit:!!g.limit, perWeek:Math.max(0, Math.min(50, num(g.perWeek))),
       action:str(g.action, 120), review:isDateStr(g.review) ? g.review : '', feed:g.feed === 'journal' ? 'journal' : '', live:(Array.isArray(g.live) ? g.live : []).map(a => str(a, 60)).slice(0, 20),
-      timed:!!g.timed, watch:!!g.watch, watchTypes:str(g.watchTypes, 200), links:(Array.isArray(g.links) ? g.links : []).map(a => str(a, 60)).slice(-10), closed:['carried', 'reset', 'retired'].includes(g.closed) ? g.closed : '',
+      timed:!!g.timed, watch:!!g.watch, fill:FILLS[g.fill] ? g.fill : '', watchTypes:str(g.watchTypes, 200), links:(Array.isArray(g.links) ? g.links : []).map(a => str(a, 60)).slice(-10), closed:['carried', 'reset', 'retired'].includes(g.closed) ? g.closed : '',
       parts:rows(g.parts).slice(0, 30).map(p => ({id:str(p.id, 60), name:str(p.name, 60), unit:str(p.unit, 12), target:num(p.target)})),
       journal:Object.fromEntries(Object.entries(g.journal || {}).map(([k, v]) => [k, str(v, 10000)])),
-      costs:rows(g.costs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), once:!!l.once})),
+      costs:rows(g.costs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), once:!!l.once,
+        ...(COST_CATS.includes(l.cat) ? {cat:l.cat} : {}), ...(COST_STEP[l.every] ? {every:l.every, until:isDateStr(l.until) ? l.until : ''} : {})})),
+      marks:rows(g.marks).map(l => ({id:str(l.id, 60), date:str(l.date, 10), note:str(l.note, 500), ...(l.at ? {at:str(l.at, 30)} : {})})),
       logs:rows(g.logs).map(l => ({id:str(l.id, 60), date:str(l.date, 10), value:num(l.value), note:str(l.note, 500), ...(l.part ? {part:str(l.part, 60)} : {}), ...(l.at ? {at:str(l.at, 30)} : {})})),
-      steps:rows(g.steps).map(s => ({id:str(s.id, 60), date:str(s.date, 10), text:str(s.text, 200), done:!!s.done}))
+      steps:rows(g.steps).map(s => ({id:str(s.id, 60), date:str(s.date, 10), text:str(s.text, 200), done:!!s.done, ...(isDateStr(s.doneOn) ? {doneOn:s.doneOn} : {})}))
     });
   });
 }
@@ -5461,7 +5482,7 @@ async function loadTrades(force) {
 let watchBusy = false, watchErr = '', watchTried = 0, watchPending = [], hookToken = '';
 const localStamp = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const stampText = iso => { const d = new Date(iso); return `${fmtShortDate(localStamp(iso))} ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`; };
-const wantsWatch = g => !g.gone && g.watch && g.measure === 'often';
+const wantsWatch = g => !g.gone && !g.id.startsWith('old-') && fillOf(g) === 'workout';
 const watchGoals = () => normalizeGoals(state.goals).filter(wantsWatch);
 function watchMatch(g, item) {
   const want = g.watchTypes.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -5479,13 +5500,14 @@ async function loadWorkouts(force) {
       const goals = watchGoals(), mine = (data.items || []).filter(i => i.who === me);
       const matched = mine.filter(i => goals.some(g => watchMatch(g, i)));
       watchPending = mine.filter(i => !matched.includes(i));
-      const has = (g, i) => (g.logs || []).some(l => l.id === 'w-' + i.id);
+      const has = (g, i) => (g.logs || []).concat(g.marks || []).some(l => l.id === 'w-' + i.id);
       if (matched.some(i => goals.some(g => watchMatch(g, i) && !has(g, i)))) {
         commit('Workout', () => {
           state.goals.forEach(raw => {
             const g = goals.find(x => x.id === raw.id); if (!g) return;
             const add = matched.filter(i => watchMatch(g, i) && !has(raw, i)).map(i => ({id:'w-' + i.id, date:localStamp(i.at), value:1, note:i.type, at:i.at}));
-            if (add.length) raw.logs = (raw.logs || []).concat(add);
+            const key = g.measure === 'often' ? 'logs' : 'marks';   // elsewhere a log is a reading or an amount, so workouts are kept apart
+            if (add.length) raw[key] = (raw[key] || []).concat(add);
           });
         });
       }
@@ -5501,9 +5523,9 @@ async function loadWorkouts(force) {
   if (ui.view === 'planner' && !busyTyping()) renderPlanner();
 }
 function watchStatusHTML(g) {
-  if (!g.watch) return '';
+  if (!wantsWatch(g)) return '';
   let text, err = false;
-  const last = g.logs.filter(l => l.id.startsWith('w-') && l.at).sort((a, b) => a.at < b.at ? -1 : 1).pop();
+  const last = watchEntries(g).filter(l => l.at).sort((a, b) => a.at < b.at ? -1 : 1).pop();
   if (!syncMeta || !syncMeta.key) { text = 'watch needs sync on'; err = true; }
   else if (syncLocked) { text = 'watch waits for the passphrase'; err = true; }
   else if (watchErr) { text = watchErr; err = true; }
@@ -5533,25 +5555,63 @@ async function openWorkoutLink(fresh) {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ui.view === 'planner') loadWorkouts(true); });
 
 /* ---------- numbers ---------- */
-function linkedDates(g) {   // completed calendar entries linked to this goal
+function linkedOccurrences(g) {   // calendar entries linked to this goal
   const ids = [g.id].concat(g.links || []);
-  return allOccurrences(`${g.year}-01-01`, `${g.year}-12-31`).filter(o => ids.includes(o.entry.goalId) && isOccDone(o)).map(o => o.date);
+  return allOccurrences(`${g.year}-01-01`, `${g.year}-12-31`).filter(o => ids.includes(o.entry.goalId));
 }
-function doneDates(g) {
-  const logs = g.logs.filter(l => !l.part && l.date.startsWith(g.year + '-')), watched = {};
-  logs.filter(l => l.id.startsWith('w-')).forEach(l => { watched[l.date] = (watched[l.date] || 0) + 1; });
-  return linkedDates(g).filter(d => { if (!watched[d]) return true; watched[d]--; return false; }).concat(logs.map(l => l.date));
+const linkedDates = g => linkedOccurrences(g).filter(isOccDone).map(o => o.date);
+function watchEntries(g) {   // one list for every workout goal, so a goal added later still sees earlier workouts
+  const want = (g.watchTypes || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean), seen = new Set(), out = [];
+  (state.goals || []).forEach(o => (o.logs || []).concat(o.marks || []).forEach(l => {
+    if (!String(l.id).startsWith('w-') || seen.has(l.id) || !String(l.date).startsWith(g.year + '-') || (want.length && !want.includes(String(l.note).toLowerCase()))) return;
+    seen.add(l.id); out.push(l);
+  }));
+  return out;
+}
+function doneDates(g) {   // one row per session; weigh-ins and amounts are not sessions
+  const inYear = l => l.date.startsWith(g.year + '-'), isWatch = l => l.id.startsWith('w-');
+  const own = (g.measure === 'often' ? g.logs.filter(l => !l.part && inYear(l)) : []).concat((g.marks || []).filter(inYear));
+  const watch = fillOf(g) === 'workout' ? watchEntries(g) : own.filter(isWatch), seen = {};
+  watch.forEach(l => { seen[l.date] = (seen[l.date] || 0) + 1; });
+  return linkedDates(g).filter(d => { if (!seen[d]) return true; seen[d]--; return false; }).concat(own.filter(l => !isWatch(l)).map(l => l.date), watch.map(l => l.date));
 }
 function weekCounts(g) {
   const out = {}; doneDates(g).forEach(d => { const k = addDays(d, -parseDate(d).getUTCDay()); out[k] = (out[k] || 0) + 1; }); return out;
 }
 const thisWeek = g => { const t = todayStr(); return weekCounts(g)[addDays(t, -parseDate(t).getUTCDay())] || 0; };
+const journalTrades = g => g.feed === 'journal' && who === 'j';
+const spendTxns = g => (state.txns || []).filter(t => t.kind === 'out' && curOf(t) === (unitCur(g.unit) || curCode()) && t.date.startsWith(g.year + '-'));
+function costCharges(c, year) {   // the days a cost lands in a year: its first date, then each repeat once it falls due
+  const step = COST_STEP[c.every], today = todayStr(), out = [];
+  if (!isDateStr(c.date)) return out;
+  for (let n = 0; n < 1200; n++) {
+    const d = n ? addMonths(c.date, n * step) : c.date, y = Number(d.slice(0, 4));
+    if (y > year || (n && (d > today || (c.until && d > c.until)))) break;
+    if (y === year) out.push(d);
+    if (!step) break;
+  }
+  return out;
+}
+function goalCostList(g) {   // this goal's costs, plus repeating ones still running from earlier years of the same goal
+  const ids = g.links || [];
+  return normalizeGoals(state.goals).filter(o => !o.gone && (o.id === g.id || (o.year < g.year && (ids.includes(o.id) || (g.feed && o.feed === g.feed)))))
+    .flatMap(o => o.costs.filter(c => o.id === g.id || c.every).map(c => {
+      const x = {id:c.id, goal:o.id, label:c.note || 'Cost', amount:c.value, date:c.date, category:c.cat || '', every:c.every || '', until:c.until || '', once:c.once};
+      let dates = costCharges(x, g.year);
+      if (o.id === g.id && !dates.length) dates = [c.date];   // entered on this goal but dated outside its year: still shown
+      return Object.assign(x, {dates});
+    })).filter(x => x.dates.length);
+}
+// Tool and repeating costs come off the month they land in; one-off course fees only count in the year total.
+const monthlyCost = c => !!c.every || (c.category ? (c.category === 'Tools' || c.category === 'Data') : !c.once);
 function monthValues(g) {   // per month: live, paper (journal trades on accounts not marked live) and net after that month's costs
-  const m = Array.from({length:12}, () => ({live:0, paper:0, cost:0}));
-  g.logs.forEach(l => { if (!l.part && l.date.startsWith(g.year + '-')) m[Number(l.date.slice(5, 7)) - 1].live += l.value; });
-  if (g.feed === 'journal' && who === 'j') {
-    ((feedCache() || {}).trades || []).forEach(t => { if (t.d.startsWith(g.year + '-')) m[Number(t.d.slice(5, 7)) - 1][g.live.includes(t.a) ? 'live' : 'paper'] += t.r; });
-    g.costs.forEach(c => { if (!c.once && c.date.startsWith(g.year + '-')) m[Number(c.date.slice(5, 7)) - 1].cost += c.value; });
+  const m = Array.from({length:12}, () => ({live:0, paper:0, cost:0, n:0}));
+  const put = (d, k, v) => { if (d.startsWith(g.year + '-')) { const x = m[Number(d.slice(5, 7)) - 1]; x[k] += v; x.n++; } };
+  g.logs.forEach(l => { if (!l.part) put(l.date, 'live', l.value); });
+  if (fillOf(g) === 'spend') spendTxns(g).forEach(t => put(t.date, 'live', t.amount));
+  if (journalTrades(g)) {
+    ((feedCache() || {}).trades || []).forEach(t => put(t.d, g.live.includes(t.a) ? 'live' : 'paper', t.r));
+    goalCostList(g).filter(monthlyCost).forEach(c => c.dates.forEach(d => { if (d.startsWith(g.year + '-')) m[Number(d.slice(5, 7)) - 1].cost += c.amount; }));
   }
   return m.map(x => Object.assign(x, {net:round2(x.live + x.paper - x.cost)}));
 }
@@ -5597,7 +5657,7 @@ function goalStats(g) {
 const addBtn = (kind, label) => `<button type="button" class="btn btn-sm btn-icon" data-gx="${kind}" aria-label="${label}">${icon('plus')}</button>`;
 const gCard = (title, btn, body) => `<section class="card gcard"><div class="gph"><span class="plbl">${title}</span>${btn}</div>${body}</section>`;
 const itemBtn = (kind, id, html) => `<button type="button" class="gitem" data-gx="${kind}" data-id="${esc(id)}">${html}</button>`;
-const gIcon = (kind, ic, label) => `<button type="button" class="btn btn-sm btn-icon" data-gx="${kind}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
+const gIcon = (kind, ic, label, cls) => `<button type="button" class="btn btn-sm btn-icon${cls ? ' ' + cls : ''}" data-gx="${kind}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
 const textBtn = (kind, label, id) => `<button type="button" class="btn btn-sm" data-gx="${kind}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
 function skyHTML() { const n = new Date(); return `<section class="card gsky">${dayArc((n.getHours() * 60 + n.getMinutes()) / 1440, 'Time of day now')}</section>`; }
 function summitHTML(g, s) {
@@ -5605,29 +5665,217 @@ function summitHTML(g, s) {
   return `<section class="card herocard"><div class="heroart">${heroScene({progress:pct / 100, yearT:yearFrac(y), month:now.getMonth(), pct:Math.round(s.pct), mob:isMob()})}</div><div class="herofade"></div>
     <div class="herotext"><div class="display">${y}</div><div class="gname">${esc(g.name)}</div><div class="hv">${esc(s.big)}<small>${esc(s.small)}</small></div></div></section>`;
 }
-function progressHTML(g, s) {
-  return gCard(esc(g.area), `<span class="gpct">${Math.round(s.pct)}%</span>`, (blocksOf(g).includes('summit') ? '' : `<div class="gbig">${esc(s.big)}<small> ${esc(s.small)}</small></div>`) + bar(s.pct, s.pace, s.over));
-}
-function monthsHTML(g) {
-  const m = monthValues(g), max = Math.max(1, ...m.map(x => Math.abs(x.net)), ...g.ramp.map(Math.abs)), neg = m.some(x => x.net < 0);
-  const cols = m.map((x, i) => {
-    const h = Math.abs(x.net) / max * 100, gross = Math.max(x.live, 0) + Math.max(x.paper, 0), paper = gross ? Math.max(x.paper, 0) / gross * 100 : 0;
-    const tip = `${MONTH_SHORT[i]} ${fmtNum(x.net, g.unit)}${g.ramp.length ? ' / ' + fmtNum(g.ramp[i], g.unit) : ''}`;
-    return `<div class="gcol" data-tt="${esc(tip)}" title="${esc(tip)}"><div class="gup">${x.net > 0 ? `<i style="height:${h}%"><u style="height:${paper}%"></u></i>` : ''}${g.ramp[i] > 0 ? `<b style="bottom:${g.ramp[i] / max * 100}%"></b>` : ''}</div>${neg ? `<div class="gdn">${x.net < 0 ? `<i style="height:${h}%"></i>` : ''}</div>` : ''}<span>${MONTH_SHORT[i][0]}</span></div>`;
-  }).join('');
-  let feed = '';
-  if (g.feed === 'journal' && who === 'j') {
-    const c = feedCache(), i = refMonth(g.year), live = round2(m[i].live - m[i].cost), paper = round2(m[i].paper);
-    feed = `<div class="gkv"><div><span>live, after costs</span><b>${fmtNum(live, g.unit)}</b></div><div><span><i class="gdot"></i>paper</span><b>${fmtNum(paper, g.unit)}</b></div>${g.ramp[11] ? `<div><span>December, live</span><b>${fmtNum(round2(m[11].live - m[11].cost), g.unit)} / ${fmtNum(g.ramp[11], g.unit)}</b></div>` : ''}</div>
-      <div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? feedText(c, g.year) : 'journal')}</span>${gIcon('refresh', 'repeat', 'Refresh')}</div>`;
+const goalNum = (g, v) => { if (g.timed && g.measure === 'parts') return fmtDur(v); const c = unitCur(g.unit); return c ? money(v, c) : fmtNum(round2(v), g.unit); };
+/* Every goal becomes the same picture: 12 target points, and an actual point for each month that has something in it. */
+function goalSeries(g) {
+  const y = g.year, inY = d => d.startsWith(y + '-'), mi = d => Number(d.slice(5, 7)) - 1, thisY = new Date().getFullYear() === y, ref = refMonth(y);
+  const months = Array.from({length:12}, (_, i) => i), ramped = end => months.map(i => end * (i + 1) / 12), f = v => goalNum(g, v);
+  const c = unitCur(g.unit), axis = c ? (v => compactMoney(v, c)) : (g.timed && g.measure === 'parts' ? (v => fmtDur(Math.max(0, v))) : (v => String(Math.round(v * 10) / 10)));
+  const r = {targets:months.map(() => 0), actual:[], zero:true, fmt:f, axis, latest:0, latestLabel:'so far', endLabel:'target', end:'', sub:''};
+  const running = dates => {   // cumulative count, from the first month with one up to now
+    const ds = dates.filter(inY); if (!ds.length) return;
+    const last = Math.max(thisY ? ref : 0, ...ds.map(mi));
+    for (let i = Math.min(...ds.map(mi)); i <= last; i++) r.actual.push({i, v:ds.filter(d => mi(d) <= i).length});
+    r.latest = r.actual[r.actual.length - 1].v;
+  };
+  if (g.measure === 'sum') {
+    const m = monthValues(g), ramp = g.ramp.length === 12, monthly = ramp || g.period === 'month';
+    r.targets = ramp ? g.ramp.slice() : (monthly ? months.map(() => g.target) : ramped(g.target));
+    if (monthly) m.forEach((x, i) => { if (x.n) r.actual.push({i, v:x.net, paper:!!x.paper && !x.live}); });
+    else if (m.some(x => x.n)) {
+      const first = m.findIndex(x => x.n), last = Math.max(thisY ? ref : 0, ...months.filter(i => m[i].n));
+      for (let i = first; i <= last; i++) r.actual.push({i, v:round2(m.slice(0, i + 1).reduce((a, x) => a + x.net, 0))});
+    }
+    r.latest = r.actual.length ? r.actual[r.actual.length - 1].v : 0;
+    r.latestLabel = monthly ? 'latest' : 'so far';
+    r.endLabel = g.limit ? 'limit' : (ramp ? 'dec' : 'target');
+    r.end = f(monthly ? r.targets[11] : g.target);
+    r.sub = `${g.limit ? 'under ' : ''}${r.end}${monthly ? ' / month' : ''}${!g.limit && (ramp || g.start) ? ' · from ' + f(g.start) : ''}`;
+    r.canSuggest = !g.limit && monthly;
+  } else if (g.measure === 'target') {
+    const logs = byDate(g.logs.filter(l => !l.part && inY(l.date))), all = byDate(g.logs.filter(l => !l.part));
+    r.targets = months.map(i => g.start + (g.target - g.start) * (i + 1) / 12);
+    months.forEach(i => { const x = logs.filter(l => mi(l.date) === i).pop(); if (x) r.actual.push({i, v:x.value}); });
+    r.zero = false; r.latestLabel = 'latest'; r.latest = all.length ? all[all.length - 1].value : g.start;
+    r.end = f(g.target); r.sub = `${r.end} · from ${f(g.start)}`;
+  } else if (g.measure === 'often') {
+    const total = g.target || Math.round(g.perWeek * 52);
+    r.fmt = v => String(Math.round(v)); r.axis = v => String(Math.round(v));
+    r.targets = ramped(total); running(doneDates(g));
+    r.end = String(total); r.sub = `${total} sessions${g.perWeek ? ` · ${g.perWeek} a week` : ''}`;
+  } else if (g.measure === 'steps') {
+    const n = g.steps.length;
+    r.fmt = v => String(Math.round(v * 10) / 10); r.axis = v => String(Math.round(v));
+    r.targets = ramped(n); running(g.steps.filter(s => s.done).map(s => s.doneOn || s.date));
+    r.end = String(n); r.sub = `${n} milestone${n === 1 ? '' : 's'}`;
+  } else {
+    const logs = byDate(g.logs.filter(l => l.part && inY(l.date)));
+    const latest = (p, i) => logs.filter(l => l.part === p.id && mi(l.date) <= i).pop();
+    if (g.timed) {
+      const budget = g.parts.reduce((a, p) => a + p.target, 0);
+      r.targets = months.map(() => budget); r.zero = false;
+      months.forEach(i => { if (!logs.some(l => mi(l.date) === i)) return; const v = g.parts.map(p => latest(p, i)); if (v.every(Boolean)) r.actual.push({i, v:v.reduce((a, l) => a + l.value, 0)}); });
+      r.latestLabel = 'estimate'; r.latest = r.actual.length ? r.actual[r.actual.length - 1].v : null;
+      r.end = fmtDur(budget); r.sub = `${r.end} finish`;
+    } else {
+      r.fmt = v => Math.round(v) + '%'; r.axis = r.fmt; r.targets = ramped(100);
+      months.forEach(i => { if (!logs.some(l => mi(l.date) === i)) return;
+        r.actual.push({i, v:g.parts.reduce((a, p) => { const l = latest(p, i); return a + (l && p.target > 0 ? Math.min(100, l.value / p.target * 100) : 0); }, 0) / (g.parts.length || 1)}); });
+      r.latestLabel = 'ready'; r.latest = r.actual.length ? r.actual[r.actual.length - 1].v : 0;
+      r.end = '100%'; r.sub = `${g.parts.length} parts`;
+    }
   }
-  return gCard('months', g.feed ? '' : addBtn('log', 'add amount'), `<div class="gcols">${cols}</div>${feed}`);
+  return r;
 }
-function weeksHTML(g) {
-  const counts = weekCounts(g), first = `${g.year}-01-01`, start = addDays(first, -parseDate(first).getUTCDay()), want = g.perWeek || 1;
-  const cells = Array.from({length:53}, (_, i) => { const d = addDays(start, i * 7), n = counts[d] || 0;
-    return d > `${g.year}-12-31` ? '' : `<i class="${n >= want ? 'full' : (n ? 'part' : '')}${d <= todayStr() && todayStr() < addDays(d, 7) ? ' now' : ''}" title="${esc(fmtShortDate(d))} · ${n}"></i>`; }).join('');
-  return gCard('weeks', addBtn('log', 'log a session'), `<div class="gweeks">${cells}</div>${watchStatusHTML(g)}`);
+function statFit(t) {   // stat cards are narrow: no ".00", and six figures or more are shortened
+  const m = /^(-?[^\d\s-]*)([\d,]+(?:\.\d+)?)$/.exec(t); if (!m) return t;
+  const n = Number(m[2].replace(/,/g, ''));
+  return m[1] && n >= 100000 ? m[1] + +(n / (n >= 1e6 ? 1e6 : 1e3)).toFixed(2) + (n >= 1e6 ? 'm' : 'k') : t.replace(/\.00$/, '');
+}
+function goalCardHTML(g) {
+  const s = goalSeries(g), occ = linkedOccurrences(g);
+  const card = (label, v) => `<div class="scard"><span>${label}</span><b>${v}</b></div>`;
+  let feed = '';
+  if (journalTrades(g)) {
+    const c = feedCache(), m = monthValues(g)[refMonth(g.year)];
+    const split = m.live || m.paper ? ` · live ${goalNum(g, round2(m.live - m.cost))} · paper ${goalNum(g, round2(m.paper))}` : '';
+    feed = `<div class="gfeed gwide"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? esc(feedText(c, g.year) + split) : 'journal')}</span>${gIcon('refresh', 'repeat', 'Refresh')}</div>`;
+  }
+  return `<section class="card ghead">
+    <div>
+      <div class="ghd"><div class="plbl">goal</div><div class="hacts">${gIcon('edit', 'pencil', 'edit goal', 'btn-primary')}${s.canSuggest ? gIcon('suggest', 'sparkle', 'suggest targets') : ''}</div></div>
+      <h2 style="margin:4px 0 2px">${esc(g.name)}</h2>
+      <div class="small muted">${esc(s.sub)}</div>
+      <div class="sgrid">${card(s.latestLabel, esc(s.latest == null ? '—' : statFit(s.fmt(s.latest))))}${card('actions', `${occ.filter(isOccDone).length} / ${occ.length}`)}${card(s.endLabel, esc(statFit(s.end)))}</div>
+    </div>
+    <div>
+      ${seriesChartSVG({year:g.year, targets:s.targets, actual:s.actual, zero:s.zero, axis:s.axis, tip:s.fmt, label:`Target and actual for ${g.name}, ${g.year}`})}
+      <div class="chartlg"><span><i></i>target</span><span><i class="a"></i>actual</span>${s.actual.some(a => a.paper) ? '<span>◻ paper</span>' : ''}</div>
+    </div>
+    ${feed}
+  </section>`;
+}
+
+/* ---------- the year grid: a day fills when something was done towards the goal ---------- */
+function fillDays(g) {
+  const f = fillOf(g), days = {}, add = (d, kind) => { if (String(d).startsWith(g.year + '-') && days[d] !== 'on') days[d] = kind || 'on'; };
+  const logs = g.logs.filter(l => !l.part);
+  if (f === 'trade' && journalTrades(g)) ((feedCache() || {}).trades || []).forEach(t => add(t.d, g.live.includes(t.a) ? 'on' : 'soft'));
+  else if (f === 'money') logs.forEach(l => { if (l.value > 0) add(l.date); });
+  else if (f === 'spend') { logs.forEach(l => add(l.date)); spendTxns(g).forEach(t => add(t.date)); }
+  else if (f === 'reading') logs.forEach(l => add(l.date));
+  else if (f === 'step') g.steps.forEach(s => { if (s.done) add(s.doneOn || s.date); });
+  else {
+    doneDates(g).forEach(d => add(d));
+    if (f === 'workout') g.logs.forEach(l => { if (l.part) add(l.date); });   // a split logged means it was trained
+    if (g.measure === 'sum') logs.forEach(l => add(l.date));   // a book or course finished
+  }
+  return days;
+}
+function goalGridHTML(g) {
+  const y = g.year, f = fillOf(g), days = fillDays(g), today = todayStr(), word = FILLS[f][1];
+  const logged = new Set(g.logs.map(l => l.date));   // entries that do not fill a day (weigh-ins and the like) get a dot
+  let soft = false, dot = false;
+  let rows = `<div class="tlr tlhead"><span class="tlm">day</span><div class="tldays">${Array.from({length:31}, (_, i) => `<span class="tld">${i + 1}</span>`).join('')}</div><span class="gyn">days</span></div>`;
+  for (let m = 0; m < 12; m++) {
+    const dim = daysInMonth(y, m), firstDow = weekdayOf(dateOf(y, m, 1));
+    let cells = '', n = 0;
+    for (let d = 1; d <= 31; d++) {
+      if (d > dim) { cells += '<span class="tlc blank" aria-hidden="true"></span>'; continue; }
+      const ds = dateOf(y, m, d), dow = (firstDow + d - 1) % 7, on = days[ds], mk = !on && logged.has(ds);
+      if (on) n++;
+      if (on === 'soft') soft = true;
+      if (mk) dot = true;
+      const tip = `${DOW_3[dow]}, ${MONTH_SHORT[m]} ${d}${on ? ' · ' + (on === 'soft' ? 'paper ' : '') + word : (mk ? ' · entry' : '')}`;
+      cells += `<button type="button" class="tlc${dow === 0 || dow === 6 ? ' we' : ''}${ds === today ? ' today' : ''}${on ? ' g' + on : ''}${mk ? ' gmk' : ''}" data-gx="day" data-date="${ds}" aria-label="${esc(tip)}" data-tt="${esc(tip)}"></button>`;
+    }
+    rows += `<div class="tlr"><span class="tlm">${MONTH_SHORT[m]}</span><div class="tlcells">${cells}</div><span class="gyn">${n || ''}</span></div>`;
+  }
+  const sw = (cls, text) => `<span class="lg"><i class="gsw ${cls}"></i>${text}</span>`;
+  const auto = f === 'trade' && journalTrades(g);
+  const add = auto || (g.measure === 'steps' && f !== 'step') ? '' : gIcon(f === 'spend' ? 'spend' : (g.measure === 'steps' ? 'step' : 'log'), 'plus', 'add', 'btn-primary');
+  return `<section class="card">
+    <div class="ch"><span class="plbl">year</span><div class="legend">${sw('gon', word)}${soft ? sw('gsoft', 'paper') : ''}${dot ? sw('gmk', 'entry') : ''}</div>${add}</div>
+    <div class="tlscroll" tabindex="0" data-grid="${esc(g.id)}-${y}" aria-label="${y} grid, scrolls sideways"><div class="tl gyg">${rows}</div></div>
+    ${watchStatusHTML(g) ? `<div class="cb">${watchStatusHTML(g)}</div>` : ''}
+  </section>`;
+}
+function dayItems(g, date) {   // what sits behind one day of the grid
+  const logs = g.logs.filter(l => l.date === date), marks = (g.marks || []).filter(l => l.date === date && !l.id.startsWith('w-'));
+  const watch = fillOf(g) === 'workout' ? watchEntries(g).filter(l => l.date === date && !logs.some(x => x.id === l.id)) : [];
+  const ticked = ['session', 'workout'].includes(fillOf(g)) ? linkedOccurrences(g).filter(o => o.date === date && isOccDone(o)) : [];
+  const trades = journalTrades(g) ? ((feedCache() || {}).trades || []).filter(t => t.d === date) : [];
+  const spent = fillOf(g) === 'spend' ? spendTxns(g).filter(t => t.date === date) : [];
+  const steps = g.steps.filter(s => s.done && (s.doneOn || s.date) === date);
+  return {logs, marks, watch, ticked, trades, spent, steps, n:logs.length + marks.length + watch.length + ticked.length + trades.length + spent.length + steps.length};
+}
+function logLabel(g, l) {
+  if (l.id.startsWith('w-')) return esc(l.note || 'workout');
+  if (l.part) { const p = g.parts.find(x => x.id === l.part); return p ? `${esc(p.name)} <b>${esc(partVal(g, p, l.value))}</b>` : 'split'; }
+  return g.measure === 'often' ? esc(l.note || 'session') : `<b>${esc(goalNum(g, l.value))}</b>${l.note ? ' · ' + esc(l.note) : ''}`;
+}
+function openDaySheet(g, date) {
+  const d = dayItems(g, date), x = (kind, id) => `<button type="button" class="miniact" data-gx="${kind}" data-id="${esc(id)}" data-date="${date}" aria-label="remove">${icon('close')}</button>`;
+  const row = (html, btn) => `<div class="lrow"><span class="lm">${html}</span>${btn || ''}</div>`;
+  const rows = d.logs.map(l => l.id.startsWith('w-') ? row(logLabel(g, l), x('unwatch', l.id)) : `<div class="lrow"><button type="button" class="lm" data-gx="log" data-id="${esc(l.id)}">${logLabel(g, l)}</button></div>`)
+    .concat(d.marks.map(l => row(FILLS[fillOf(g)][1], x('unmark', l.id))), d.watch.map(l => row(esc(l.note || 'workout'), x('unwatch', l.id))),
+      d.ticked.map(o => row(esc(o.entry.title))), d.steps.map(s => `<div class="lrow"><button type="button" class="lm" data-gx="step" data-id="${esc(s.id)}">${esc(s.text)}</button></div>`),
+      d.spent.map(t => row(`<b>${esc(goalNum(g, t.amount))}</b>${t.note ? ' · ' + esc(t.note) : ''}`)),
+      d.trades.length ? [row(`${d.trades.length} trade${d.trades.length === 1 ? '' : 's'} · <b>${esc(goalNum(g, round2(d.trades.reduce((a, t) => a + t.r, 0))))}</b>`)] : []).join('');
+  const canAdd = !journalTrades(g) && !(g.measure === 'steps' && fillOf(g) !== 'step');
+  openModal(modalShell({title:esc(fmtLongDate(date)), cardClass:'entry-sheet', body:`<div class="modal-body">${rows}</div>`,
+    actions:`<div class="ds-acts">${canAdd ? `<button type="button" class="btn btn-sm btn-icon btn-primary" data-gx="dayadd" data-date="${date}" aria-label="Add">${icon('plus')}</button>` : ''}<button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
+}
+function addForDay(g, date) {
+  const f = fillOf(g);
+  if (f === 'spend') openTxnModal(null, 'out', date, unitCur(g.unit));
+  else if (g.measure === 'steps') openItemSheet('step', g, null, null, date);
+  else openItemSheet('log', g, null, null, date);
+}
+function markDay(g, date) {
+  commit('Fill day', () => {
+    const raw = state.goals.find(x => x.id === g.id), key = g.measure === 'often' ? 'logs' : 'marks';
+    (raw[key] || (raw[key] = [])).push(Object.assign({id:uid('k'), date, note:''}, key === 'logs' ? {value:1} : {}));
+  });
+}
+function dropItem(goalId, key, id) { if (commit('Clear day', () => { const x = state.goals.find(o => o.id === goalId); x[key] = (x[key] || []).filter(l => l.id !== id); })) toast('Day cleared. Undo is available.'); }
+function tapDay(g, date) {
+  if (date > todayStr()) { toast('That day is still ahead.', {error:true}); return; }
+  const f = fillOf(g), d = dayItems(g, date), toggles = f === 'session' || f === 'workout' || (f === 'trade' && !journalTrades(g));
+  if (!d.n) {
+    if (toggles) { markDay(g, date); renderPlanner(); }
+    else if (f === 'trade') toast('No trades that day in the journal.', {error:true});
+    else addForDay(g, date);
+    return;
+  }
+  const manual = g.measure === 'often' ? d.logs.filter(l => l.id.startsWith('k-') && !l.note) : d.marks;
+  if (toggles && d.n === 1 && manual.length === 1) { dropItem(g.id, g.measure === 'often' ? 'logs' : 'marks', manual[0].id); renderPlanner(); }   // second tap clears it
+  else openDaySheet(g, date);
+}
+
+/* ---------- costs ---------- */
+function ledgerCardHTML({year, rows, goal, income, code}) {
+  const m = v => money(v, code), at = goal ? ` data-goal="${esc(goal)}"` : '';
+  const total = round2(rows.reduce((a, x) => a + x.amount * x.dates.length, 0));
+  const list = rows.slice().sort((a, b) => b.dates[b.dates.length - 1].localeCompare(a.dates[a.dates.length - 1]) || b.id.localeCompare(a.id)).map(x => {
+    const meta = [fmtShortDate(x.dates[x.dates.length - 1]), (x.category || '').toLowerCase(), x.every ? COST_EVERY[x.every] : '', x.until ? 'until ' + fmtShortDate(x.until) + (x.until.startsWith(year + '-') ? '' : ' ' + x.until.slice(0, 4)) : '',
+      x.dates.length > 1 ? `${x.dates.length} × ${m(x.amount)}` : ''].filter(Boolean).join(' · ');
+    const own = x.goal ? ` data-goal="${esc(x.goal)}"` : '';
+    return `<div class="lrow" data-swipe="cost" data-id="${esc(x.id)}"${own}><div class="swp-in"><button type="button" class="lm" data-action="edit-expense" data-id="${esc(x.id)}"${own}>${esc(x.label)}<span>${esc(meta)}</span></button><span class="la">−${m(round2(x.amount * x.dates.length))}</span><button type="button" class="miniact" data-action="delete-expense" data-id="${esc(x.id)}"${own} aria-label="Delete cost ${esc(x.label)}" data-tt="delete">${icon('close')}</button></div></div>`;
+  }).join('');
+  const line = (label, v, cls) => `<div class="lt${cls || ''}"><span>${label}</span><b>${v}</b></div>`;
+  const net = income == null ? 0 : round2(income - total);
+  const sums = income == null ? line('spent in ' + year, m(total), ' net')
+    : line('trading profit logged', m(income)) + line('learning &amp; tools', (total ? '−' : '') + m(total)) + line('net after costs', m(net), ' net' + (net < 0 ? ' neg' : ''));
+  return `<section class="card">
+    <div class="ch"><span class="plbl">costs</span>${iconBtn('add-expense', 'plus', 'add cost', at.trim(), 'btn-primary')}</div>
+    <div class="cb ledger${rows.length ? '' : ' solo'}">${rows.length ? `<div>${list}</div>` : ''}<div>${sums}</div></div>
+  </section>`;
+}
+function goalCostsHTML(g) {
+  const trading = g.feed === 'journal' || fillOf(g) === 'trade';
+  return ledgerCardHTML({year:g.year, rows:goalCostList(g), goal:g.id, code:unitCur(g.unit) || curCode(),
+    income:trading ? round2(monthValues(g).reduce((a, x) => a + x.live + x.paper, 0)) : null});
 }
 function partsHTML(g) {
   return gCard(g.timed ? 'splits' : 'stations', addBtn('log', 'log'), partStats(g).map(x => {
@@ -5648,14 +5896,14 @@ function timelineHTML(g, costs) {
     return `<li class="${todayStr().startsWith(ym) ? 'cur' : ''}${list.length ? '' : ' none'}"><time>${m}</time>${list.map(x => `<div><small>${Number(x[0].slice(8))}</small> ${x[1]}</div>`).join('')}</li>`; }).join('')}</ol>`);
 }
 function goalBodyHTML(g) {
-  const on = blocksOf(g), s = goalStats(g), ym = ymFor(g.year, clamp(ui.month || 0, 0, 11)), cost = g.costs.reduce((a, c) => a + c.value, 0);
-  return (on.includes('sky') ? skyHTML() : '') + (on.includes('summit') ? summitHTML(g, s) : '') + progressHTML(g, s)
+  const on = blocksOf(g), s = goalStats(g), ym = ymFor(g.year, clamp(ui.month || 0, 0, 11));
+  return (on.includes('sky') ? skyHTML() : '') + (on.includes('summit') ? summitHTML(g, s) : '') + goalCardHTML(g)
     + (g.review && g.review <= todayStr() ? gCard('review', '', `<div class="gact">${textBtn('edit', 'Set a target')}${textBtn('drop', 'Drop')}</div>`) : '')
-    + ({sum:monthsHTML, often:weeksHTML, parts:partsHTML, steps:stepsHTML}[g.measure] || (() => gCard('readings', addBtn('log', 'add reading'), '')))(g)
+    + goalGridHTML(g)
+    + (g.measure === 'parts' ? partsHTML(g) : (g.measure === 'steps' ? stepsHTML(g) : ''))
     + actionHTML(g)
-    + (on.includes('timeline') ? timelineHTML(g, on.includes('costs')) : '')
     + (on.includes('journal') ? gCard(`journal · ${MONTH_NAMES[Number(ym.slice(5)) - 1]}`, '', `<textarea class="jinput" rows="3" data-gj="${ym}" aria-label="journal">${esc(g.journal[ym] || '')}</textarea>`) : '')
-    + (on.includes('costs') ? gCard('costs', addBtn('cost', 'add cost'), `<div class="gbig">${esc(fmtNum(cost, g.unit))}<small> spent in ${g.year}</small></div>${byDate(g.costs).reverse().map(c => `<div>${itemBtn('cost', c.id, `${esc(fmtShortDate(c.date))} · ${esc(c.note || 'cost')} · ${esc(fmtNum(c.value, g.unit))}${c.once ? ' · one-off' : ''}`)}</div>`).join('')}`) : '');
+    + (on.includes('costs') ? goalCostsHTML(g) : '');
 }
 function legacyHTML(g) {   // J's original goal keeps its original page and data
   const on = blocksOf({blocks:g.blocks, kind:'money'});
@@ -5683,7 +5931,7 @@ function goalsPageHTML() {
   if (list.some(x => x.feed === 'journal')) loadTrades();
   if (list.some(wantsWatch)) loadWorkouts();
   return `<div class="gpage"><div class="walletbar gbar-top"><div class="wallets gpills ${colourClass(g.tone, 'gold')}" role="group" aria-label="Goals">${list.map(x => `<button type="button" class="wallet${x.id === g.id ? ' on' : ''}" data-gx="pick" data-id="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('')}</div>
-    <span class="gacts">${gIcon('edit', 'pencil', 'edit goal and layout')}${add}</span></div>
+    <span class="gacts">${g.id.startsWith('old-') ? gIcon('edit', 'pencil', 'edit page layout') : ''}${add}</span></div>
     ${rolloverHTML()}${list.length > 1 ? overviewHTML(list, g) : ''}
     <div class="${colourClass(g.tone, 'gold')} gbody">${g.id.startsWith('old-') ? legacyHTML(g) : goalBodyHTML(g)}</div></div>`;
 }
@@ -5691,18 +5939,18 @@ function goalsPageHTML() {
 /* ---------- templates (starting points, every field stays editable) ---------- */
 const stations = list => list.map(([name, target, unit]) => ({name, target, unit}));
 const TEMPLATES = [
-  {name:'Trading income', area:'Wealth', measure:'sum', unit:'US$', period:'month', ramp:true, feed:'journal', blocks:['summit', 'journal', 'costs'], action:'Trade by my rules', perWeek:5},
-  {name:'Net worth', area:'Wealth', measure:'target', unit:'RM'},
-  {name:'Savings', area:'Wealth', measure:'sum', unit:'A$'},
-  {name:'Spending limit', area:'Wealth', measure:'sum', unit:'RM', period:'month', limit:true},
-  {name:'Lose weight', area:'Fitness', measure:'target', unit:'kg', action:'Train', perWeek:3},
-  {name:'Hyrox finish', area:'Fitness', measure:'parts', action:'Hyrox training', perWeek:3, parts:stations([['Run', 8, 'km'], ['SkiErg', 500, 'm'], ['Sled push', 25, 'm'], ['Sled pull', 25, 'm'], ['Burpee broad jumps', 40, 'm'], ['Row', 500, 'm'], ['Farmers carry', 100, 'm'], ['Sandbag lunges', 50, 'm'], ['Wall balls', 50, 'reps']])},
-  {name:'Hyrox time', area:'Fitness', measure:'parts', timed:true, action:'Hyrox training', perWeek:3, parts:stations([['Run 8 km', 2880], ['SkiErg', 270], ['Sled push', 165], ['Sled pull', 270], ['Burpee broad jumps', 300], ['Row', 285], ['Farmers carry', 120], ['Sandbag lunges', 285], ['Wall balls', 405], ['Transitions', 420]])},
-  {name:'Workouts', area:'Fitness', measure:'often', perWeek:3, action:'Workout', watch:true},
-  {name:'Books or courses', area:'Learning', measure:'sum', unit:'done'},
-  {name:'Certification', area:'Learning', measure:'steps', action:'Study', perWeek:3},
-  {name:'Places to visit', area:'Travel', measure:'steps'},
-  {name:'Try a hobby', area:'Hobby', measure:'often', target:10, review:true}
+  {name:'Trading income', fill:'trade', area:'Wealth', measure:'sum', unit:'US$', period:'month', ramp:true, feed:'journal', blocks:['summit', 'journal', 'costs'], action:'Trade by my rules', perWeek:5},
+  {name:'Net worth', fill:'reading', area:'Wealth', measure:'target', unit:'RM'},
+  {name:'Savings', fill:'money', area:'Wealth', measure:'sum', unit:'A$'},
+  {name:'Spending limit', fill:'spend', area:'Wealth', measure:'sum', unit:'RM', period:'month', limit:true},
+  {name:'Lose weight', fill:'workout', area:'Fitness', measure:'target', unit:'kg', action:'Train', perWeek:3},
+  {name:'Hyrox finish', fill:'workout', area:'Fitness', measure:'parts', action:'Hyrox training', perWeek:3, parts:stations([['Run', 8, 'km'], ['SkiErg', 500, 'm'], ['Sled push', 25, 'm'], ['Sled pull', 25, 'm'], ['Burpee broad jumps', 40, 'm'], ['Row', 500, 'm'], ['Farmers carry', 100, 'm'], ['Sandbag lunges', 50, 'm'], ['Wall balls', 50, 'reps']])},
+  {name:'Hyrox time', fill:'workout', area:'Fitness', measure:'parts', timed:true, action:'Hyrox training', perWeek:3, parts:stations([['Run 8 km', 2880], ['SkiErg', 270], ['Sled push', 165], ['Sled pull', 270], ['Burpee broad jumps', 300], ['Row', 285], ['Farmers carry', 120], ['Sandbag lunges', 285], ['Wall balls', 405], ['Transitions', 420]])},
+  {name:'Workouts', fill:'workout', area:'Fitness', measure:'often', perWeek:3, action:'Workout', watch:true},
+  {name:'Books or courses', fill:'session', area:'Learning', measure:'sum', unit:'done'},
+  {name:'Certification', fill:'session', area:'Learning', measure:'steps', action:'Study', perWeek:3},
+  {name:'Places to visit', fill:'step', area:'Travel', measure:'steps'},
+  {name:'Try a hobby', fill:'session', area:'Hobby', measure:'often', target:10, review:true}
 ];
 function templateGoal(t) {
   const d = new Date(); d.setMonth(d.getMonth() + 3);
@@ -5725,11 +5973,12 @@ function gSheet(title, body, ctx, canDelete) {
 function shapeGoalForm(f) {
   const m = f.elements.measure; if (!m) return;
   const v = m.value, ramp = v === 'sum' && f.elements.useRamp.checked;
+  const el = f.elements, fill = fillOf({fill:el.fill.value, feed:el.feed && el.feed.checked ? 'journal' : '', area:el.area.value.trim(), measure:v, limit:el.limit.checked, unit:el.unit.value.trim(), action:el.action.value.trim()});
   const show = {unit:v === 'sum' || v === 'target', start:v === 'target', target:(v === 'sum' && !ramp) || v === 'target' || v === 'often', period:v === 'sum' && !ramp, limit:v === 'sum' && !ramp,
-    useRamp:v === 'sum', ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often', watch:v === 'often', watchTypes:v === 'often' && !!f.elements.watch && f.elements.watch.checked};
+    useRamp:v === 'sum', ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often', watchTypes:fill === 'workout'};
   Object.keys(show).forEach(k => { const el = f.querySelector(`[data-f="${k}"]`); if (el) el.hidden = !show[k]; });
 }
-const gBlocks = on => `<div class="field full"><label>Show on this page</label><div class="gblocks">${Object.keys(BLOCKS).map(b => `<label><input type="checkbox" name="blk" value="${b}"${on.includes(b) ? ' checked' : ''}> ${BLOCKS[b]}</label>`).join('')}</div></div>`;
+const gBlocks = (on, keys) => `<div class="field full"><label>Show on this page</label><div class="gblocks">${(keys || Object.keys(BLOCKS)).map(b => `<label><input type="checkbox" name="blk" value="${b}"${on.includes(b) ? ' checked' : ''}> ${BLOCKS[b]}</label>`).join('')}</div></div>`;
 const partLines = (parts, timed) => parts.map(p => [p.name, timed ? fmtDur(p.target) : p.target, timed ? '' : p.unit].filter((x, i) => i < 2 || x).join(' | ')).join('\n');
 const acctBoxes = (list, on) => list.map(a => `<label><input type="checkbox" name="acct" value="${esc(a)}"${on.includes(a) ? ' checked' : ''}> ${esc(a)}</label>`).join('');
 function goalSelectHTML(e) {
@@ -5742,7 +5991,7 @@ function goalYears(sel) {
 }
 function openGoalSheet(g, preset) {
   if (g && g.id.startsWith('old-')) { gSheet('Page layout', gTone(g.tone) + gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
-  const v = Object.assign({name:'', year:new Date().getFullYear(), area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], blocks:['summit', 'timeline', 'journal']}, preset || {}, g || {});
+  const v = Object.assign({name:'', year:new Date().getFullYear(), area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], fill:'', blocks:['summit', 'journal']}, preset || {}, g || {});
   const areas = Array.from(new Set(Object.keys(AREAS).concat(normalizeGoals(state.goals).map(x => x.area))));
   const accounts = Array.from(new Set(feedAccounts().concat(v.live)));
   gSheet(g ? 'Edit goal' : 'Add goal', gField('Name', 'name', v.name, 'text', 'maxlength="80"') + gPick('Year', 'year', String(v.year), goalYears(v.year).map(y => [String(y), y]))
@@ -5752,26 +6001,27 @@ function openGoalSheet(g, preset) {
     + gCheck('useRamp', 'Monthly targets', v.ramp.length) + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp[i] || ''}"></label>`).join('')}</div></div>`
     + gPick('Target is per', 'period', v.period, [['year', 'year'], ['month', 'month']]) + gCheck('limit', 'Stay under', v.limit)
     + (who === 'j' ? gCheck('feed', 'Pull profit from trade journal', v.feed === 'journal') + `<div class="field full" data-f="live"><label>Live accounts</label><div class="gblocks">${acctBoxes(accounts, v.live)}</div></div>` : '')
-    + gCheck('watch', 'Count Apple Watch workouts', v.watch) + gField('Workouts to count', 'watchTypes', v.watchTypes, 'text', 'maxlength="200" placeholder="All, or Running, Rowing"')
+    + gPick('A day fills when', 'fill', v.fill || (v.watch ? 'workout' : ''), [['', 'Automatic']].concat(Object.keys(FILLS).map(k => [k, FILLS[k][0]]))) + gField('Workouts to count', 'watchTypes', v.watchTypes, 'text', 'maxlength="200" placeholder="All, or Running, Rowing"')
     + gCheck('timed', 'Target is a time', v.timed) + `<div class="field full" data-f="parts"><label>Parts: name | target | unit</label><textarea class="input" name="parts" rows="10">${esc(partLines(v.parts, v.timed))}</textarea></div>`
     + gField('Weekly action', 'action', v.action, 'text', 'maxlength="120"') + `<div class="field"><label for="goalOften">How often</label><select class="input" id="goalOften" name="perWeek">${[...new Set([0, 1, 2, 3, 4, 5, 6, 7, Number(v.perWeek) || 0])].map(n => `<option value="${n || ''}"${n === (Number(v.perWeek) || 0) ? ' selected' : ''}>${!n ? 'No weekly count' : n === 1 ? 'Once a week' : n === 7 ? 'Every day' : n + ' times a week'}</option>`).join('')}</select></div>`
-    + gField('Review on', 'review', v.review, 'date') + gField('Deadline', 'deadline', v.deadline, 'date') + gBlocks(v.blocks || blocksOf(v)), {kind:'goal', gid:g && g.id, parts:v.parts}, !!g);
+    + gField('Review on', 'review', v.review, 'date') + gField('Deadline', 'deadline', v.deadline, 'date') + gBlocks((v.blocks || blocksOf(v)).filter(b => b !== 'timeline'), Object.keys(BLOCKS).filter(b => b !== 'timeline')), {kind:'goal', gid:g && g.id, parts:v.parts}, !!g);
   const f = document.getElementById('gForm');
   if (who === 'j' && !feedCache()) loadTrades(true).then(() => {
     const box = f.querySelector('[data-f="live"] .gblocks'); if (!f.isConnected || !box) return;
     box.innerHTML = acctBoxes(feedAccounts(), v.live); shapeGoalForm(f);
   });
 }
-function openItemSheet(type, g, it, partId) {
-  const v = it || {date:todayStr(), value:'', note:'', text:'', part:partId || (g.parts[0] || {}).id, once:false}, parts = g.measure === 'parts' && type === 'log';
+function openItemSheet(type, g, it, partId, date) {
+  const day = date || (todayStr().startsWith(g.year + '-') ? todayStr() : `${g.year}-01-01`);
+  const v = it || {date:day, value:'', note:'', text:'', part:partId || (g.parts[0] || {}).id}, parts = g.measure === 'parts' && type === 'log';
   const body = type === 'step' ? gField('Milestone', 'text', v.text)
     : (parts ? gPick('Part', 'part', v.part, g.parts.map(p => [esc(p.id), esc(p.name)])) : '')
-      + (type === 'log' && g.measure === 'often' ? '' : gField(parts ? (g.timed ? 'Time (m:ss)' : 'Done so far') : (type === 'log' && g.measure === 'target' ? 'Latest reading' : 'Amount'), 'value', it && parts && g.timed ? fmtDur(v.value) : v.value, parts && g.timed ? 'text' : 'number', 'step="any"'))
-      + gField('Note', 'note', v.note) + (type === 'cost' ? gCheck('once', 'One-off', v.once) : '');
-  gSheet(`${it ? 'Edit' : 'Add'} ${type === 'cost' ? 'cost' : type === 'log' ? 'entry' : 'milestone'}`, body + gField('Date', 'date', v.date, 'date'), {kind:type, gid:g.id, id:it && it.id}, !!it);
+      + (type === 'log' && g.measure === 'often' ? '' : gField(parts ? (g.timed ? 'Time (m:ss)' : 'Done so far') : (g.measure === 'target' ? 'Latest reading' : 'Amount'), 'value', it && parts && g.timed ? fmtDur(v.value) : v.value, parts && g.timed ? 'text' : 'number', 'step="any"'))
+      + gField('Note', 'note', v.note);
+  gSheet(`${it ? 'Edit' : 'Add'} ${type === 'log' ? 'entry' : 'milestone'}`, body + gField('Date', 'date', v.date, 'date'), {kind:type, gid:g.id, id:it && it.id, doneOn:type === 'step' && !it && date ? date : ''}, !!it);
 }
 function copyGoal(src, mode) {
-  const y = state.year, n = Object.assign(deepCopy(src), {id:uid('g'), year:y, logs:[], costs:[], journal:{}, closed:'', deadline:'', review:'', links:(src.links || []).concat(src.id)});
+  const y = state.year, n = Object.assign(deepCopy(src), {id:uid('g'), year:y, logs:[], marks:[], costs:[], journal:{}, closed:'', deadline:'', review:'', links:(src.links || []).concat(src.id)});
   const seed = (value, part) => n.logs.push({id:uid('i'), date:`${y}-01-01`, value, note:'carried', ...(part ? {part} : {})});
   const logs = byDate(src.logs.filter(l => !l.part)), last = logs.length ? logs[logs.length - 1].value : src.start;
   if (src.measure === 'parts') partStats(src).forEach(x => { if (x.has) seed(x.now, x.p.id); });
@@ -5796,7 +6046,8 @@ function readGoalForm(d, fd, old) {
   const ramp = d.measure === 'sum' && d.useRamp ? Array.from({length:12}, (_, i) => num(d['r' + i])) : [];
   return {name:d.name.trim(), year:Number(d.year) || state.year, area:d.area.trim() || 'Wealth', tone:d.tone, measure:d.measure, unit:d.unit.trim(), start:num(d.start),
     target:ramp.length ? ramp[11] : num(d.target), period:ramp.length ? 'month' : d.period, limit:!ramp.length && d.measure === 'sum' && !!d.limit, ramp, timed, parts, action:d.action.trim(),
-    perWeek:num(d.perWeek), review:d.measure === 'often' ? d.review : '', deadline:d.deadline, feed:d.measure === 'sum' && d.feed ? 'journal' : '', live:fd.getAll('acct'), watch:d.measure === 'often' && !!d.watch, watchTypes:String(d.watchTypes || '').trim(), blocks:fd.getAll('blk')};
+    perWeek:num(d.perWeek), review:d.measure === 'often' ? d.review : '', deadline:d.deadline, feed:d.measure === 'sum' && d.feed ? 'journal' : '', live:fd.getAll('acct'), fill:FILLS[d.fill] ? d.fill : '',
+    watch:fillOf({fill:d.fill, feed:d.measure === 'sum' && d.feed ? 'journal' : '', area:d.area.trim(), measure:d.measure, limit:!!d.limit, unit:d.unit.trim(), action:d.action.trim()}) === 'workout', watchTypes:String(d.watchTypes || '').trim(), blocks:fd.getAll('blk')};
 }
 document.addEventListener('change', ev => {
   const ym = ev.target.dataset && ev.target.dataset.gj; if (!ym) return;
@@ -5820,11 +6071,11 @@ document.addEventListener('submit', ev => {
     }
     const key = c.kind + 's', arr = g[key] || (g[key] = []), row = arr.find(x => x.id === c.id) || {id:uid('i')};
     if (!arr.includes(row)) arr.push(row);
-    if (c.kind === 'step') Object.assign(row, {date:d.date, text:d.text.trim(), done:!!row.done});
+    if (c.kind === 'step') Object.assign(row, {date:d.date, text:d.text.trim(), done:!!row.done || !!c.doneOn}, c.doneOn ? {doneOn:d.date} : {});
     else {
       const value = !('value' in d) ? 1 : (d.part && g.timed ? parseDur(d.value) : Number(d.value));
       if (!Number.isFinite(value)) throw new Error('Check the number. Times are m:ss.');
-      Object.assign(row, {date:d.date, value, note:d.note.trim()}, d.part ? {part:d.part} : {}, c.kind === 'cost' ? {once:!!d.once} : {});
+      Object.assign(row, {date:d.date, value, note:d.note.trim()}, d.part ? {part:d.part} : {});
     }
   })) { closeModal(); renderPlanner(); if (c.kind === 'goal' && Number(d.year) !== state.year) setYear(Number(d.year)); }
 }, true);
@@ -5842,14 +6093,24 @@ document.addEventListener('click', ev => {
   else if (a === 'log') openItemSheet('log', g, g.logs.find(x => x.id === id));
   else if (a === 'part') openItemSheet('log', g, null, id);
   else if (a === 'step') openItemSheet('step', g, g.steps.find(x => x.id === id));
-  else if (a === 'cost') openItemSheet('cost', g, g.costs.find(x => x.id === id));
+  else if (a === 'day') tapDay(g, b.dataset.date);
+  else if (a === 'dayadd') addForDay(g, b.dataset.date);
+  else if (a === 'spend') openTxnModal(null, 'out', todayStr(), unitCur(g.unit));
+  else if (a === 'unmark') { dropItem(g.id, g.measure === 'often' ? 'logs' : 'marks', id); closeModal(); renderPlanner(); }
+  else if (a === 'unwatch') { if (commit('Remove workout', () => { state.goals.forEach(x => ['logs', 'marks'].forEach(k => { if (x[k]) x[k] = x[k].filter(l => l.id !== id); })); })) toast('Workout removed. Undo is available.'); closeModal(); renderPlanner(); }
+  else if (a === 'suggest') {
+    const end = g.ramp[11] || g.target;
+    if (!(end > 0)) { toast('Set a target first.', {error:true}); return; }
+    const run = () => { commit('Suggest targets', () => { const x = state.goals.find(o => o.id === g.id); Object.assign(x, {ramp:suggestTargets({goal:{targetMode:'monthly', target:end, start:g.start}}, currentPlan().busyWeeks, g.year), target:end, period:'month'}); }); renderPlanner(); };
+    if (g.ramp.some(Boolean)) confirmDel(run, `Replace the monthly targets with a new ramp to ${goalNum(g, end)}?`, 'Replace'); else run();
+  }
   else if (a === 'refresh') loadTrades(true);
   else if (a === 'watch-refresh') loadWorkouts(true);
   else if (a === 'watch-link') openWorkoutLink(false);
   else if (a === 'watch-reset') { confirmDel(() => openWorkoutLink(true), 'Reset the workout link? Every Shortcut will need the new one.', 'Reset'); }
   else if (a === 'watch-copy') copySyncText($('#hookUrl').value, 'Workout link copied.');
   else if (a === 'action') openEntryModal(null, {type:'task', goalAction:true, goalId:g.id, title:g.action, start:todayStr(), end:todayStr()});
-  else if (a === 'tick') { commit('Milestone', () => { const s = state.goals.find(x => x.id === g.id).steps.find(x => x.id === id); s.done = b.checked; }); renderPlanner(); }
+  else if (a === 'tick') { commit('Milestone', () => { const s = state.goals.find(x => x.id === g.id).steps.find(x => x.id === id); s.done = b.checked; s.doneOn = b.checked ? todayStr() : ''; }); renderPlanner(); }
   else if (a === 'drop') { commit('Drop goal', () => { state.goals.find(x => x.id === g.id).gone = true; }); renderPlanner(); }
   else if (a === 'carry' || a === 'reset' || a === 'retire') {
     const src = goalById(id);
@@ -5867,7 +6128,7 @@ document.addEventListener('click', ev => {
   }
 });
 let gx0 = null;
-document.addEventListener('touchstart', ev => { gx0 = ev.target.closest('.gpage') && !ev.target.closest('.gpills, .tlscroll, textarea, #monthpanel') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, {passive:true});
+document.addEventListener('touchstart', ev => { gx0 = ev.target.closest('.gpage') && !ev.target.closest('.gpills, .tlscroll, textarea, #monthpanel, [data-swipe]') ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, {passive:true});
 document.addEventListener('touchend', ev => {
   if (!gx0) return; const dx = ev.changedTouches[0].clientX - gx0[0], dy = ev.changedTouches[0].clientY - gx0[1];
   if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
@@ -6372,53 +6633,78 @@ function deleteResult(ym) {
 }
 
 /* ---------- Costs ---------- */
-function openExpenseModal(id) {
-  const existing = id ? state.expenses.find(x => x.id === id) : null;
-  const year = state.year;
+function findCost(id, gid) {   // a goal's own cost, or one on the original goal page
+  if (!gid) return state.expenses.find(x => x.id === id) || null;
+  const c = ((goalById(gid) || {}).costs || []).find(x => x.id === id);
+  return c ? {id:c.id, date:c.date, label:c.note, amount:c.value, category:c.cat || 'Learning', every:c.every || '', until:c.until || ''} : null;
+}
+function openExpenseModal(id, gid) {
+  const goal = gid ? goalById(gid) : null;
+  const existing = id ? findCost(id, gid) : null;
+  const year = goal ? goal.year : state.year;
   const baseDate = todayStr().startsWith(String(year) + '-') ? todayStr() : `${year}-01-01`;
   const x = existing || {date:baseDate, label:'', amount:'', category:'Learning'};
-  const cats = ['Learning','Tools','Data','Other'];
-  const form = `<form id="expenseForm" data-id="${existing ? esc(existing.id) : ''}" novalidate>
+  const code = goal ? (unitCur(goal.unit) || curCode()) : 'USD';
+  const form = `<form id="expenseForm" data-id="${existing ? esc(existing.id) : ''}" data-goal="${esc(gid || '')}" novalidate>
     <div class="modal-body">
       <div class="form-error" role="alert"></div>
       
       <div class="form-grid">
         <div class="field full"><label for="expenseLabel">What did you pay for?</label><input class="input" id="expenseLabel" name="label" type="text" maxlength="160" value="${esc(x.label)}" placeholder="e.g. Charting platform" data-autofocus></div>
-        <div class="field"><label for="expenseAmount">Amount (USD)</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label for="expenseAmount">Amount (${code})</label><input class="input" id="expenseAmount" name="amount" type="number" step="0.01" min="0" value="${x.amount}" inputmode="decimal" placeholder="0"></div>
         <div class="field"><label for="expenseDate">Date</label><input class="input" id="expenseDate" name="date" type="date" value="${x.date}"></div>
-        <div class="field full"><label for="expenseCategory">Category</label><select class="input" id="expenseCategory" name="category">${cats.map(c => `<option value="${c}"${x.category === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div class="field full"><label for="expenseCategory">Category</label><select class="input" id="expenseCategory" name="category">${COST_CATS.map(c => `<option value="${c}"${x.category === c ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div class="field${x.every ? '' : ' full'}" id="expenseEveryField"><label for="expenseEvery">Repeats</label><select class="input" id="expenseEvery" name="every"><option value="">Does not repeat</option>${Object.keys(COST_EVERY).map(k => `<option value="${k}"${x.every === k ? ' selected' : ''}>${COST_EVERY[k][0].toUpperCase() + COST_EVERY[k].slice(1)}</option>`).join('')}</select></div>
+        <div class="field" id="expenseUntilField"${x.every ? '' : ' hidden'}><label for="expenseUntil">End date</label><input class="input" id="expenseUntil" name="until" type="date" value="${x.until || ''}"></div>
       </div>
     </div>
     <div class="modal-foot">
-      <div>${existing ? `<button type="button" class="btn btn-sm btn-danger" data-action="delete-expense-modal" data-id="${esc(existing.id)}">Remove cost</button>` : ''}</div>
+      <div>${existing ? `<button type="button" class="btn btn-sm btn-danger" data-action="delete-expense-modal" data-id="${esc(existing.id)}" data-goal="${esc(gid || '')}">Remove cost</button>` : ''}</div>
       <div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${existing ? 'Save cost' : 'Add cost'}</button></div>
     </div>
   </form>`;
-  openModal(modalShell({title:existing ? 'Edit cost' : 'Add a cost', sub:'Learning and tools have a price. Keep it visible without confusing it with trading profit.', body:form}));
+  openModal(modalShell({title:existing ? 'Edit cost' : 'Add a cost', body:form}));
 }
+document.addEventListener('change', ev => {
+  if (ev.target.id !== 'expenseEvery') return;
+  const on = !!ev.target.value;
+  document.getElementById('expenseUntilField').hidden = !on;
+  document.getElementById('expenseEveryField').classList.toggle('full', !on);
+});
 function submitExpenseForm(form) {
-  const id = form.dataset.id || '';
-  const existing = id ? state.expenses.find(x => x.id === id) : null;
+  const id = form.dataset.id || '', gid = form.dataset.goal || '';
+  const existing = id ? findCost(id, gid) : null;
   const label = (form.elements.label.value || '').trim();
   const amount = Number(form.elements.amount.value);
   const date = form.elements.date.value;
-  const category = ['Learning','Tools','Data','Other'].indexOf(form.elements.category.value) >= 0 ? form.elements.category.value : 'Other';
+  const category = COST_CATS.indexOf(form.elements.category.value) >= 0 ? form.elements.category.value : 'Other';
+  const every = COST_STEP[form.elements.every.value] ? form.elements.every.value : '';
+  const until = every ? form.elements.until.value : '';
   if (!label) { formError(form, 'Add a short description for the cost.'); form.elements.label.focus(); return; }
   if (form.elements.amount.value === '' || !Number.isFinite(amount) || amount < 0) { formError(form, 'Enter a cost of zero or more.'); form.elements.amount.focus(); return; }
   if (!isDateStr(date)) { formError(form, 'Choose a valid date.'); form.elements.date.focus(); return; }
-  const fields = {date, label, amount:round2(amount), category};
-  const ok = existing ? commit('Edit cost', () => Object.assign(existing, fields)) : commit('Add cost', () => { state.expenses.push(Object.assign({id:uid('x')}, fields)); });
+  if (until && (!isDateStr(until) || until < date)) { formError(form, 'The end date is before the start date.'); form.elements.until.focus(); return; }
+  const ok = commit(existing ? 'Edit cost' : 'Add cost', () => {
+    const list = gid ? (g => g.costs || (g.costs = []))(state.goals.find(x => x.id === gid)) : state.expenses;
+    let row = list.find(x => x.id === id);
+    if (!row) { row = {id:uid('x')}; list.push(row); }
+    Object.assign(row, {date}, gid ? {note:label, value:round2(amount), cat:category, once:!every} : {label, amount:round2(amount), category});
+    if (every) Object.assign(row, {every, until}); else { delete row.every; delete row.until; }
+  });
   if (!ok) return;
   closeModal();
   toast(existing ? 'Cost updated.' : 'Cost added.');
 }
-function deleteExpense(id, fromModal) {
-  const x = state.expenses.find(v => v.id === id);
+function deleteExpense(id, fromModal, gid) {
+  const x = findCost(id, gid);
   if (!x) return;
-  const ok = commit(`Delete cost “${x.label}”`, () => { state.expenses = state.expenses.filter(v => v.id !== id); });
+  const ok = commit(`Delete cost “${x.label}”`, () => {
+    if (gid) { const g = state.goals.find(o => o.id === gid); g.costs = g.costs.filter(v => v.id !== id); }
+    else state.expenses = state.expenses.filter(v => v.id !== id);
+  });
   if (!ok) return;
   if (fromModal) closeModal();
-  toast('Cost removed.');
+  toast('Cost removed. Undo is available.');
 }
 
 /* ---------- Month plan: priority + weekly checkpoints ---------- */
@@ -7606,10 +7892,10 @@ function handleActionClick(ev) {
     case 'log-result': openResultModal(el.dataset.ym); break;
     case 'delete-result': deleteResult(el.dataset.ym); break;
     case 'edit-month-plan': openMonthPlanModal(Number(el.dataset.month)); break;
-    case 'add-expense': openExpenseModal(null); break;
-    case 'edit-expense': openExpenseModal(el.dataset.id); break;
-    case 'delete-expense': deleteExpense(el.dataset.id, false); break;
-    case 'delete-expense-modal': deleteExpense(el.dataset.id, true); break;
+    case 'add-expense': openExpenseModal(null, el.dataset.goal); break;
+    case 'edit-expense': openExpenseModal(el.dataset.id, el.dataset.goal); break;
+    case 'delete-expense': deleteExpense(el.dataset.id, false, el.dataset.goal); break;
+    case 'delete-expense-modal': { const {id, goal} = el.dataset; confirmDel(() => deleteExpense(id, true, goal), 'Delete this cost?'); break; }
     case 'open-planning': openPlanningModal(Number(el.dataset.month)); break;
     case 'prepare-suggestions': preparePlanningReview(Number(el.dataset.month)); break;
     case 'planning-back': planningBack(Number(el.dataset.month), el.dataset.prompt || '', el.dataset.hours == null ? '' : el.dataset.hours); break;
@@ -9880,7 +10166,7 @@ function swipeActionsFor(row, side) {
   // delete and edit on every row, done and snooze only where they apply, archive beside delete on calendars
   const want = readSwipePrefs()[side], basic = want.filter(k => k === 'delete' || k === 'edit');
   if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : side === 'left' ? ['delete'] : [x.archived ? 'restore' : 'archive']; }
-  if (/^(txn|habit|routine)$/.test(row.dataset.swipe)) return basic;
+  if (/^(txn|habit|routine|cost)$/.test(row.dataset.swipe)) return basic;
   if (row.dataset.swipe === 'grocery' && side === 'right') return ['done', 'assign'];
   if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
@@ -9942,6 +10228,12 @@ function swRun(key, row) {
     swFinish(row, {});
     if (key === 'edit') ({txn:openTxnModal, habit:openHabitModal, routine:openRoutineModal})[kind](id, '');
     else ({txn:deleteTxn, habit:deleteHabit, routine:deleteRoutine})[kind](id);
+    return;
+  }
+  if (row.dataset.swipe === 'cost') {
+    const {id, goal} = row.dataset;
+    swFinish(row, {});
+    if (key === 'edit') openExpenseModal(id, goal); else deleteExpense(id, false, goal);
     return;
   }
   if (row.dataset.swipe === 'grocery') {
