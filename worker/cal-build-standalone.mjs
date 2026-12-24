@@ -1,7 +1,7 @@
 // Builds cal-standalone.js (one file to paste into the Cloudflare dashboard editor) from the cal Worker sources.
 // Run from the worker folder: node cal-build-standalone.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
-const order = ['src/drift.js', 'src/cal-push.js', 'src/cal-alert.js', 'src/cal-clock.js', 'src/cal-quote.js', 'src/cal.js'];
+const order = ['src/drift.js', 'src/cal-push.js', 'src/cal-alert.js', 'src/cal-clock.js', 'src/cal-quote.js', 'src/cal-quick.js', 'src/cal.js'];
 let out = `// Single-file J. planner Worker for the Cloudflare dashboard code editor (browser deploy).
 // Paste this whole file into the Worker named cal (https://cal.jtradeats.workers.dev),
 // then add a D1 binding: variable DB -> database market-dashboard.
