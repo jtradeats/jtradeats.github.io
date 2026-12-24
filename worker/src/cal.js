@@ -1,10 +1,11 @@
 // J. planner (cal.html) sync/calendar/alerts Worker entry, served at https://cal.jtradeats.workers.dev.
 // Separate from the news/market Worker in src/index.js.
 // Deploy this Worker with: npx wrangler deploy -c wrangler.cal.toml
-import { driftRoute } from './drift.js';
+import { driftRoute, syncIdOf, bearerKey } from './drift.js';
 import { alertRoute, runDueAlerts } from './cal-alert.js';
 import { CalClock } from './cal-clock.js';
 import { quoteRoute } from './cal-quote.js';
+import { quickRoute } from './cal-quick.js';
 
 export { driftRoute, alertRoute, runDueAlerts, CalClock };
 
@@ -13,6 +14,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/drift/push/') && req.method !== 'OPTIONS') return alertRoute(req, env, ctx, url);
     if (url.pathname === '/drift/quote') return quoteRoute(req, url);
+    if (url.pathname.startsWith('/drift/quick/')) return quickRoute(req, env, url, syncIdOf, bearerKey);
     if (url.pathname.startsWith('/drift/')) return driftRoute(req, env, ctx, url);
     if (req.method === 'OPTIONS') {
       return new Response(null, {
