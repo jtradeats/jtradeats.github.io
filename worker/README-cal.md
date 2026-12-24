@@ -97,7 +97,7 @@ One-time setup, all in the browser:
 
 1. Make a key pair on any computer with Node: `node cal-vapid-keys.mjs`. It prints three lines.
 2. Cloudflare dashboard > Worker `cal` > **Settings > Variables and Secrets**. Add `VAPID_PUBLIC_KEY` (text), `VAPID_PRIVATE_KEY` (secret), `VAPID_SUBJECT` (text, `mailto:` your email) and `CAL_TICK_SECRET` (secret, any random string of 16+ characters). Redeploy `cal-standalone.js` (it has the new routes).
-3. Put `cal-sw.js` and `cal.webmanifest` next to `cal.html` in the repo, and `favicon/planner-favicon-512.png` where the manifest points.
+3. Put `cal-sw.js` and `cal.webmanifest` next to `cal.html` in the repo, and `icons/planner-favicon-512.png` where the manifest points.
 4. Timer: nothing to set up. Deploying with `wrangler.cal.toml` creates the `CalClock` Durable Object, whose alarm wakes the Worker when the next reminder is due. To check, open `https://cal.jtradeats.workers.dev/drift/push/key`: it should show `"clock": true`. Pasting `cal-standalone.js` into the dashboard alone does not create it. `POST /drift/push/tick` still works as a backup.
 5. In the planner: sync and calendar dialog > **Turn on alerts** (needs a sync key), allow notifications, then **Send test**.
 
