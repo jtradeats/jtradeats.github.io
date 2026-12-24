@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 24 Dec 2026 (round 30). **Read section 0 before changing anything.**
+Last updated: 24 Dec 2026 (round 31). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -815,3 +815,10 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - **Asked by the owner:** desktop only, as described under 0.4. Replaces the seven columns from round 28.
 - The tasks card scrolls past about 440 px; image export shows it in full.
 - **Checked:** headless Chromium at 1440 px (light) and 950 px (dark): card order, ticking in the tasks card, no sideways scroll; phone week markup identical to round 29. **Not tested:** Safari, the image export of this view.
+
+### Round 31: faster opening (24 Dec 2026)
+
+- **Asked by the owner:** the page takes a moment before it opens.
+- **Fixed:** every redraw and save serialised the whole planner, photos included, just to check how full storage is. It now uses the size of the last save. Saving, sync start and reminder checks now run after the first frame.
+- **Measured** (Chromium, 390 px, CPU slowed 4x, 2,300 feed events and about 3 MB of photos): 1.16 s to 0.86 s. Not measured on an iPhone or over a network.
+- **Not done:** keep a copy of the page on the phone (`cal-sw.js`, which was not supplied) so it does not wait for the download; move vision photos out of localStorage into IndexedDB.

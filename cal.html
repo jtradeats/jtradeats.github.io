@@ -2368,6 +2368,7 @@ function applyTheme(theme) {
   }
 }
 let lastPersistedJson = '';
+let savedSize = 0;   // length of the saved copy; 0 = not known, so measure
 function persist(rollbackState) {
   if (shotAll) return true;
   try {
@@ -2375,12 +2376,14 @@ function persist(rollbackState) {
     localStorage.setItem(STORE_KEY, json);
     const changed = json !== lastPersistedJson;   // a calendar refresh that only touches the cache needs no cloud sync
     lastPersistedJson = json;
+    savedSize = json.length;
     updateStorageWarning(false);
     scheduleSubCacheSave();
     if (changed && typeof syncOnLocalChange === 'function') syncOnLocalChange();
     return true;
   } catch (e) {
     if (rollbackState) state = rollbackState;
+    savedSize = 0;
     updateStorageWarning(true);
     return false;
   }
@@ -2388,7 +2391,7 @@ function persist(rollbackState) {
 function updateStorageWarning(failed) {
   const wrap = $('#storageWarning');
   if (!wrap) return;
-  const bytes = storageBytes();
+  const bytes = savedSize || storageBytes();
   const ratio = bytes / QUOTA_GUIDE;
   const foot = $('#footStorage'); if (foot) { const nSub = subCache.mode === 'idb' ? state.entries.filter(isSubEntry).length : 0; foot.textContent = ''; void `local copy ${Math.max(1, Math.round(bytes / 1024))} KB` + (nSub ? ` · ${nSub} calendar events cached` : ''); }
   if (failed || ratio >= 0.8) {
@@ -11050,6 +11053,7 @@ function loadInitialState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries) || !parsed.results || typeof parsed.results !== 'object' || !parsed.years || typeof parsed.years !== 'object') throw new Error('Stored planner shape is invalid');
+      savedSize = raw.length;
       return {state:asView(normalizeState(parsed)), warning:''};
     }
   } catch (e) {
@@ -11088,12 +11092,19 @@ function boot(loaded) {
   renderAll();
   gateCheck();
   setTimeout(openOnToday, 0);
-  if (!loaded.keepOld) persist();
-  updateStorageWarning(false);
-  updateUndoButton();
-  if (typeof initSync === 'function') initSync();
-  if (loaded.warning) setTimeout(() => toast(loaded.warning, {error:true, ms:9000}), 150);
-  checkReminders();
+  // the page goes on screen first; saving, sync and reminders start straight after
+  let started = false;
+  const afterPaint = () => {
+    if (started) return;
+    started = true;
+    if (!loaded.keepOld) persist();
+    updateUndoButton();
+    if (typeof initSync === 'function') initSync();
+    if (loaded.warning) setTimeout(() => toast(loaded.warning, {error:true, ms:9000}), 150);
+    checkReminders();
+  };
+  requestAnimationFrame(() => setTimeout(afterPaint, 0));
+  setTimeout(afterPaint, 600);   // a page opened in the background gets no frame
   setInterval(checkReminders, 30000);
   setInterval(checkZoneChange, 60000);
   shownDay = todayStr();
