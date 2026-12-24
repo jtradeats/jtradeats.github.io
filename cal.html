@@ -5934,9 +5934,10 @@ function widgetData(money) {
   };
   probe.remove();
   if (money) {
-    const sums = {};
-    (state.txns || []).filter(t => t.kind === 'out' && t.date.startsWith(month) && curOf(t) === cur).forEach(t => sums[t.cat] = (sums[t.cat] || 0) + Number(t.amount || 0));
-    data.spend = {month, currency:cur, cats:Object.entries(sums).map(([k, v]) => { const c = ALL_CATS.find(x => x.k === k); return [c ? `${c.i || '•'} ${c.label}` : '• Other', Math.round(v * 100) / 100]; })};
+    const by = {};
+    (state.txns || []).filter(t => t.kind === 'out' && t.date.startsWith(month)).forEach(t => { const sums = by[curOf(t)] || (by[curOf(t)] = {}); sums[t.cat] = (sums[t.cat] || 0) + Number(t.amount || 0); });
+    const list = sums => Object.entries(sums || {}).map(([k, v]) => { const c = ALL_CATS.find(x => x.k === k); return [c ? `${c.i || '•'} ${c.label}` : '• Other', Math.round(v * 100) / 100]; });
+    data.spend = {month, currency:cur, cats:list(by[cur]), by:Object.fromEntries(Object.entries(by).map(([code, sums]) => [code, list(sums)]))};
   }
   return data;
 }
