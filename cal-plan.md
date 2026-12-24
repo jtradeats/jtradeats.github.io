@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 24 Dec 2026 (round 31). **Read section 0 before changing anything.**
+Last updated: 24 Dec 2026 (round 32). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -16,7 +16,7 @@ This file records what the planner is for, what was built, the design rules, and
 3. Reuse the shared function or style. Do not write a second version for one tab.
 4. New features follow these rules from the first build.
 5. If a request conflicts with a rule, say so and ask before building. If the owner changes a rule, edit this section in the same change.
-6. A later round must not undo an earlier rule. Run the checklist in 0.6 before handing over.
+6. A later round must not undo an earlier rule. Run the checklist in 0.7 before handing over.
 
 ### 0.2 One set of habits
 - **Data:** each thing (habit, habit tick, entry, calendar, profile mark, setting) is stored once and read by every tab. No tab keeps its own copy. A habit added or ticked anywhere shows the same everywhere. Each profile has one habit list, shared by all its tabs.
@@ -26,6 +26,13 @@ This file records what the planner is for, what was built, the design rules, and
 - Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
 - Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
 - Icon buttons, with as little text as possible. No hint or filler sentences.
+- Every popup keeps its title bar in view while its contents scroll.
+- A delete icon that needs a second tap widens from the icon to show the question (`growSure`).
+- One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
+- Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
+- Wallet and money: a double tap on a card header folds or opens the card, remembered on the device (round 32, these two tabs only).
+- Currency pills show the currency only.
+- The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. Calendar files and alerts keep real amounts.
 - One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
 - Dated items are added through the popup.
 - Every colour picker includes the colour wheel (`colourPickerHTML`), for both add and edit.
@@ -40,10 +47,11 @@ This file records what the planner is for, what was built, the design rules, and
 - Morning and evening routines start unticked each day, including on a page left open overnight. They do not count towards habits.
 - Money tab icon is the money bag (`moneybag`). The line-chart icon (`money`) is unused and kept for a future investment tab.
 - Year lists run to 2099.
-- Sync status is a dot and the italic "last synced" time, with no "Synced" heading. The dot turns red when sync or a calendar fails. Offline alone stays amber.
+- Sync status is a dot and the italic "last synced" time, with no "Synced" heading; in the Sync popup it sits under the title, and a box appears only when something needs attention. The dot turns red when sync or a calendar fails. Offline alone stays amber.
 
 ### 0.5 Swipe and assign
-- Swipe right on a task, event or grocery row shows only the assign icon. A full swipe marks done; with nothing to tick it opens the assign menu.
+- Swipe right on a task or event row shows only the assign icon. A full swipe marks done; with nothing to tick it opens the assign menu.
+- Grocery is shared and never assigned. Each row shows who added it; swipe right marks done.
 - Swipe left follows the person's swipe settings.
 - Calendar rows: delete on the right side, archive (or restore) on the left, icons only.
 - The assign menu opens upwards when there is no room below. It offers J and W. **Unassigned means everyone**; choosing both is the same.
@@ -51,7 +59,13 @@ This file records what the planner is for, what was built, the design rules, and
 - Edit sheet: "Assign to" sits above a fixed bar holding "Goal action" and "Show in reminders". The goal list shows only when "Goal action" is ticked.
 - Subscribed events are not assigned; they stay with whoever subscribed.
 
-### 0.6 Checklist before handing over
+### 0.6 Money categories
+- Spending (things bought), most to least common: 🛒 Groceries, 🍽️ Dining, 🚕 Transportation, 🛍️ Shopping, 🛁 Personal Care, 💊 Health, 🎡 Fun, 💪🏻 Fitness, 💐 Gifts, ✈️ Travel, Other.
+- Bills (things billed: memberships, hospital bills): 🏡 Housing, 🔌 Utilities, 🎵 Subscriptions, ⛑️ Insurance, ⛽️ Gas, 🏋🏻 Fitness, 🏥 Health, 🏛️ Council tax, Other.
+- Health and Fitness appear in both on purpose. They are never merged or added together.
+- Old spending saved as Bills or Business keeps its label; neither is offered for new spending.
+
+### 0.7 Checklist before handing over
 - Is the change applied on every tab that has this element (planner, calendar, to-do, habits, money, vision, popups)?
 - Does it work on phone and desktop, in light and dark, for J and W?
 - Are sections 0 and 3 still true?
@@ -822,3 +836,10 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - **Fixed:** every redraw and save serialised the whole planner, photos included, just to check how full storage is. It now uses the size of the last save. Saving, sync start and reminder checks now run after the first frame.
 - **Measured** (Chromium, 390 px, CPU slowed 4x, 2,300 feed events and about 3 MB of photos): 1.16 s to 0.86 s. Not measured on an iPhone or over a network.
 - **Not done:** keep a copy of the page on the phone (`cal-sw.js`, which was not supplied) so it does not wait for the download; move vision photos out of localStorage into IndexedDB.
+
+### Round 32: popups, categories, money privacy (24 Dec 2026)
+
+- **Asked by the owner:** delete button grows from its icon; one dropdown on phones; month page as light as the cards in light mode; grocery shows who added, no assigning; fixed popup headers; bill categories separate from spending categories, with icons; Travel; small "last synced"; currency-only pills; hide figures; double-tap folding; number pads.
+- **Bills** now carry `billCat`. The Add bill form asks for a category instead of an entry type. The budget keeps one figure for all bills and lists what was paid under each category.
+- Built on round 31.
+- **Checked:** headless Chromium, 390 px and 1200 px, light and dark, J and W profiles. **Not tested:** iPhone or Safari (so the real keyboard, number pad and native picker), live sync between two devices, the screenshot export with folded or hidden cards. No Worker file changed.

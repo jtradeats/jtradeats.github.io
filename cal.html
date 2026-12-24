@@ -170,6 +170,9 @@ html.mobile .legend .iconsep{display:none}
 .cb{padding:12px}
 .plbl{font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
 .ch .plbl{margin-right:auto}
+[data-fold]>.ch{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.card.folded>:not(.ch){display:none}
+.card.folded>.ch{border-bottom:0}
 .stamp{font-size:var(--fxs);color:var(--t3);white-space:nowrap}
 .view{display:none}
 .view.on{display:block;animation:fadein .25s ease both}
@@ -524,6 +527,8 @@ dialog.dialog-wide{max-width:800px}
 .modal-card{background:var(--surface);border:.5px solid var(--bdm);border-radius:var(--radl);padding:16px 18px;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 60px -24px rgba(0,0,0,.5);overscroll-behavior:contain}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:12px;border-bottom:.5px solid var(--bd)}
 .modal-head h2{font-size:var(--flg)}
+.modal-card{--mx:18px;--mt:16px}
+.modal-card:not(.entry-sheet)>.modal-head{position:sticky;top:calc(-1 * var(--mt));z-index:3;margin:calc(-1 * var(--mt)) calc(-1 * var(--mx)) 12px;padding:var(--mt) var(--mx) 10px;background:var(--surface)}
 .modal-head p{font-size:var(--fsm);color:var(--t2);margin-top:3px}
 .modal-close{flex:none;width:28px;height:28px;border:none;background:none;border-radius:6px;color:var(--t3);font-size:var(--flg);line-height:1;display:grid;place-items:center;padding:0}
 .modal-close:hover{color:var(--t);background:var(--s3)}
@@ -604,6 +609,11 @@ html.mobile .ds-row{grid-template-columns:74px minmax(0,1fr);gap:10px}
 .safety-box{grid-column:1/-1;border:.5px solid var(--gold);background:var(--gold-hl);color:var(--gold-tx);border-radius:var(--rad);padding:8px 10px;font-size:var(--fsm);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .art-credit{font-size:var(--fxs);color:var(--t3);line-height:1.5}
 .sync-modal .backup-box{margin:0}
+#syncStatusBox:empty,#syncKeySection:empty{display:none}
+.syncwhen{display:inline-flex;align-items:center;gap:6px;font-size:var(--fxs);color:var(--t3)}
+.syncwhen .sync-state-dot{width:6px;height:6px;margin:0}
+.syncwhen.ok .sync-state-dot{background:var(--jade)}
+.syncwhen.busy .sync-state-dot{background:var(--jade);animation:blink 1s ease-in-out infinite}
 .sync-state{display:flex;gap:10px;align-items:flex-start;border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:10px 12px}
 .sync-state-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--t3)}
 .sync-state.ok .sync-state-dot{background:var(--jade)}
@@ -674,7 +684,7 @@ html.mobile .vb-viewport{padding:8px;max-height:66vh}
 html.mobile .form-grid,html.mobile .repeat-box,html.mobile .backup-grid{grid-template-columns:1fr}
 html.mobile .busy-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.mobile .sug-row,html.mobile .sug-head{grid-template-columns:22px 118px 50px minmax(0,1fr);gap:4px}
-html.mobile .modal-card{padding:14px}
+html.mobile .modal-card{--mx:14px;--mt:14px;padding:14px}
 html.mobile .tlb .rz{width:16px}
 html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 @media (hover:none){.madd{opacity:.6}.tlb .rz::after{opacity:.6}}
@@ -738,6 +748,7 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 .book,.turnbook{position:relative;perspective:2600px;perspective-origin:50% 40%}
 .turnpage{position:relative}
 .bookpage{position:relative;background:var(--s2);border:.5px solid var(--bdm);border-radius:6px 14px 14px 6px;padding:14px 14px 14px 26px;box-shadow:1px 1px 0 -.5px var(--surface2),3px 3px 0 -1px var(--bd),5px 5px 0 -2px var(--surface2),7px 7px 0 -3px var(--bd),0 20px 30px -24px rgba(0,0,0,.5)}
+:root:not([data-theme="dark"]) .bookpage{background:var(--surface)}
 .bookpage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;border-radius:6px 0 0 6px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent 60%);pointer-events:none}
 .bookpage::after{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:6px;background:radial-gradient(circle at 3px 7px,var(--bdm) 1.6px,transparent 2px) 0 0/6px 28px repeat-y;opacity:.7;pointer-events:none}
 /* Apple Books style page curl: the turning page is a chain of narrow segments. Each segment turns a little around
@@ -901,6 +912,9 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .mhero2{position:relative;overflow:hidden;margin-bottom:10px}
 .mhero2 .tide{display:block;width:100%;height:auto}
 .mhero2 .mt{position:absolute;left:18px;top:14px;pointer-events:none}
+.figline{display:flex;align-items:center;gap:8px}
+.figeye{pointer-events:auto;flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--t3);border-radius:8px}
+.figeye svg{width:18px;height:18px}
 .mhero2 .mt .display{font-size:var(--fxl);font-variant-numeric:tabular-nums}
 .mhero2 .mt small{display:block;font-size:var(--fsm);color:var(--t2);margin-top:2px}
 .mhero2 .mr{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.5px solid var(--bd);background:var(--surface)}
@@ -918,8 +932,11 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .spentbars span{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase}
 .spentbars b{font-size:var(--f2xs);font-weight:500;color:var(--t2);font-variant-numeric:tabular-nums}
 .bdg{display:flex;flex-direction:column;gap:11px;padding:12px}
-.bdg .b{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:var(--fsm)}
-.bdg .b .bi{grid-row:1/3;width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700}
+.bdg .b{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:var(--fsm)}
+.bdg .b .bi{grid-row:1/3;width:26px;height:26px;border-radius:7px;background:var(--s2);display:grid;place-items:center;font-size:var(--fbase);line-height:1}
+.bdg .bsub{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:var(--fsm);color:var(--t2)}
+.bdg .bsub .bi{text-align:center}
+.bdg .bsub .bl{font-variant-numeric:tabular-nums}
 .bdg .b .bn{font-size:var(--fbase)}
 .bdg .b .bl{font-variant-numeric:tabular-nums;color:var(--t2);text-align:right}
 .bdg .b .bl.over{color:var(--coral-tx);font-weight:600}
@@ -945,6 +962,10 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .txrow .ta.in{color:var(--jade-tx)}
 .amtfield{display:none}
 form[data-type="bill"] .amtfield,form[data-type="income"] .amtfield{display:flex}
+.billfield{display:none}
+form[data-type="bill"] .billfield{display:flex}
+.field[hidden]{display:none}
+.catic{width:26px;height:26px;border-radius:7px;background:var(--s2);display:grid;place-items:center;font-size:var(--fbase);line-height:1;flex:none}
 
 /* ---------- small things ---------- */
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
@@ -1011,7 +1032,7 @@ html.mobile .mhero .mscene{height:auto}
 html.mobile .mhero .mbtns{justify-content:flex-start}
 html.mobile .mhero .mtext{left:14px;top:10px}
 html.mobile .mhero2 .tide{height:auto}
-html.mobile .mhero2 .mt{left:14px;top:12px}
+html.mobile .mhero2 .mt{position:relative;left:0;top:0;padding:12px 14px}
 html.mobile .mhero2 .mr div{padding:10px 4px}
 html.mobile .mhero2 .mr div b{font-size:var(--fbase)}
 html.mobile .dayhero .daystat{position:static;padding:0 14px 10px}
@@ -1235,6 +1256,9 @@ html.mobile .topbar>.pillnav{margin-top:6px}
 html.mobile .modal-card.entry-sheet{padding:0}
 .entry-sheet>.ds-rows{padding:12px 16px 14px}
 .ds-started{display:block;font-style:italic;color:var(--t3);font-size:var(--fsm)}
+.btn-icon.btn-danger{overflow:hidden;white-space:nowrap;transition:width .22s ease}
+.btn-icon.btn-danger[data-sure]{justify-content:flex-start;gap:6px;padding:0 9px}
+.btn-icon.btn-danger svg{flex:none}
 .ds-foot{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-start;padding:10px 16px;background:var(--surface);border-top:.5px solid var(--bd)}
 /* round 17 */
 html.mobile .mday{min-height:70px;padding:6px 2px 10px;justify-content:center}
@@ -1351,6 +1375,7 @@ html.mobile .mday .mdots{margin-top:4px}
 .walletbar.gbar-top .wallet.on{color:var(--etx);background:var(--ebg)}
 .walletbar.gbar-top .wallets.gl .wallet.on{background:transparent}
 .walletbar.gbar-top .wallets.gl>.glider.pb{background:var(--ebg);border-color:var(--etx)}
+@media (pointer:coarse){select{pointer-events:none}}
 .jx-dd{position:fixed;inset:auto;margin:0;padding:0;overflow:auto;background:var(--elev);border:.5px solid var(--bdm);border-radius:var(--rad);color:inherit}
 .jx-dd button{display:block;width:100%;text-align:left;padding:11px 12px;background:none;border:0;border-bottom:.5px solid var(--bdm);color:inherit}
 .jx-dd button:last-child{border-bottom:0}.jx-dd button.on{background:var(--s2)}
@@ -1577,19 +1602,43 @@ const NAV = [
 ];
 const VIEWS = NAV.map(n => n.view);
 const PLAN_KEY = 'drift_planmode';
+// Spending = things bought. Bills = things billed (memberships, hospital bills). Both lists run most to least common.
+// Health and Fitness exist in both on purpose: separate keys, separate totals.
 const MONEY_CATS = [
-  {k:'groceries', label:'Groceries',  c:'sage',     i:'G'},
-  {k:'transport', label:'Transport',  c:'blue',     i:'T'},
-  {k:'eating',    label:'Eating out', c:'coral',    i:'E'},
-  {k:'fun',       label:'Fun',        c:'lavender', i:'F'},
-  {k:'shopping',  label:'Shopping',   c:'rose',     i:'S'},
-  {k:'selfcare',  label:'Self-care',  c:'jade',     i:'C'},
-  {k:'bills',     label:'Bills',      c:'gold',     i:'B'},
-  {k:'business',  label:'Business',   c:'burgundy', i:'W'},
-  {k:'gifts',     label:'Gifts',      c:'rose',     i:'+'},
-  {k:'other',     label:'Other',      c:'blue',     i:'·'}
+  {k:'groceries', label:'Groceries',      c:'sage',     i:'🛒'},
+  {k:'eating',    label:'Dining',         c:'coral',    i:'🍽️'},
+  {k:'transport', label:'Transportation', c:'blue',     i:'🚕'},
+  {k:'shopping',  label:'Shopping',       c:'rose',     i:'🛍️'},
+  {k:'selfcare',  label:'Personal Care',  c:'jade',     i:'🛁'},
+  {k:'health',    label:'Health',         c:'burgundy', i:'💊'},
+  {k:'fun',       label:'Fun',            c:'lavender', i:'🎡'},
+  {k:'fitness',   label:'Fitness',        c:'gold',     i:'💪🏻'},
+  {k:'gifts',     label:'Gifts',          c:'rose',     i:'💐'},
+  {k:'travel',    label:'Travel',         c:'sage',     i:'✈️'},
+  {k:'other',     label:'Other',          c:'blue',     i:'🏷️'}
 ];
-const CAT_KEYS = MONEY_CATS.map(c => c.k);
+// No longer offered for spending, still read so older records keep their label and total.
+const OLD_CATS = [
+  {k:'bills',    label:'Bills',    c:'gold',     i:'🧾', old:true},
+  {k:'business', label:'Business', c:'burgundy', i:'💼', old:true}
+];
+const ALL_CATS = MONEY_CATS.concat(OLD_CATS);
+const CAT_KEYS = ALL_CATS.map(c => c.k);
+const spendCat = k => ALL_CATS.find(c => c.k === k) || MONEY_CATS[MONEY_CATS.length - 1];
+const BILL_CATS = [
+  {k:'housing',       label:'Housing',       i:'🏡'},
+  {k:'utilities',     label:'Utilities',     i:'🔌'},
+  {k:'subscriptions', label:'Subscriptions', i:'🎵'},
+  {k:'insurance',     label:'Insurance',     i:'⛑️'},
+  {k:'gas',           label:'Gas',           i:'⛽️'},
+  {k:'fitness',       label:'Fitness',       i:'🏋🏻'},
+  {k:'health',        label:'Health',        i:'🏥'},
+  {k:'council',       label:'Council tax',   i:'🏛️'},
+  {k:'other',         label:'Other',         i:'🧾'}
+];
+const BILL_KEYS = BILL_CATS.map(c => c.k);
+const billCat = k => BILL_CATS.find(c => c.k === k) || BILL_CATS[BILL_CATS.length - 1];
+const catIcon = c => `<span class="catic" title="${c.label}" aria-hidden="true">${c.i}</span>`;
 const ROUTINE_WHEN = [
   {k:'morning', label:'every morning'}, {k:'evening', label:'every evening'},
   {k:'weekly',  label:'every week'},    {k:'monthly', label:'every month'}
@@ -1896,7 +1945,7 @@ function nwPayoff(x,extra){
 const nwSpan=n=>(n>=12?Math.floor(n/12)+'y ':'')+(n%12?n%12+'m':'');
 function nwRow(r,cat,joint){
   const x=r.x,a=nwVal(r),col=cssVar(x.color||cat.c);
-  const sub=[a.px?`${x.qty} × ${money(a.px.p,a.cur)}`:'',x.cat==='fd'&&x.rate?x.rate+'%':'',x.due?'matures '+x.due:'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
+  const sub=[a.px?`${fig(x.qty)} × ${money(a.px.p,a.cur)}`:'',x.cat==='fd'&&x.rate?fig(x.rate)+'%':'',x.due?'matures '+x.due:'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
   let debt='';
   if(x.cat==='debt'){
     const p=nwPayoff(x),q=x.extra?nwPayoff(x,x.extra):null;
@@ -1910,8 +1959,23 @@ function nwChart(hist,g){
   const pts=Object.keys(hist||{}).sort().slice(-12).map(k=>[k,nwConv(hist[k],'USD',g)]).filter(p=>p[1]!=null);
   if(pts.length<2)return'';
   const v=pts.map(p=>p[1]),lo=Math.min(...v),sp=Math.max(...v)-lo||1,xy=v.map((n,i)=>`${(i/(v.length-1)*300).toFixed(1)},${(72-(n-lo)/sp*62).toFixed(1)}`).join(' ');
-  return `<section class="card"><div class="ch"><span class="plbl">over time</span><span class="stamp">${pts[0][0]} to ${pts[pts.length-1][0]}</span></div><div class="cb"><svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:96px;color:var(--jade)"><polygon points="0,80 ${xy} 300,80" fill="currentColor" opacity=".15"/><polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div></section>`;
+  return `<section class="card${folded('n-time')}" data-fold="n-time"><div class="ch"><span class="plbl">over time</span><span class="stamp">${pts[0][0]} to ${pts[pts.length-1][0]}</span></div><div class="cb"><svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:96px;color:var(--jade)"><polygon points="0,80 ${xy} 300,80" fill="currentColor" opacity=".15"/><polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div></section>`;
 }
+// Folded cards are remembered on this device. Double tap or double click a card header to fold or open it.
+function foldList() { try { const a = JSON.parse(localStorage.getItem('cal_folded') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function folded(k) { return foldList().includes(k) ? ' folded' : ''; }
+let foldTap = ['', 0];
+document.addEventListener('click', ev => {
+  const eye = ev.target.closest('[data-action="fig-hide"]');
+  if (eye) { writeLocal('cal_hidefig', figsHidden() ? '' : '1'); renderAll(); return; }
+  const head = ev.target.closest('[data-fold]>.ch'); if (!head || ev.target.closest('button, a, input, select, label')) return;
+  const card = head.parentNode, k = card.dataset.fold, now = Date.now();
+  if (foldTap[0] !== k || now - foldTap[1] > 400) { foldTap = [k, now]; return; }
+  foldTap = ['', 0];
+  const on = card.classList.toggle('folded'), list = foldList().filter(x => x !== k);
+  if (on) list.push(k);
+  writeLocal('cal_folded', JSON.stringify(list));
+});
 function renderNetworth(){
   const joint=nwJoint(),rows=nwRows(joint),g=nwGrand(),tot=nwSum(rows,g),cats=nwCats(joint).filter(c=>!c.off);
   const assets=nwSum(rows.filter(r=>r.x.cat!=='debt'),g).t,debts=Math.abs(nwSum(rows.filter(r=>r.x.cat==='debt'),g).t);
@@ -1921,18 +1985,18 @@ function renderNetworth(){
   const grp=(inner,key)=>`<div class="wallets" role="group" aria-label="${key}">${inner}</div>`;
   const hist=((joint?state.nwj:state.nw)||{}).hist||{},ym=todayStr().slice(0,7),prev=Object.keys(hist).filter(k=>k<ym).sort().pop();
   const was=prev?nwConv(hist[prev],'USD',g):null,diff=was==null?null:tot.t-was;
-  const hero=`<section class="card mhero2">${tideScene(assets?clamp(tot.t/assets,0,1):.5)}<div class="mt"><span class="eyebrow">${joint?'joint ':''}net worth · ${g}</span><div class="display">${money(tot.t,g)}</div>${tot.miss?`<small>${tot.miss} not priced yet</small>`:nwFx.date?`<small>rates ${nwFx.date}</small>`:''}</div><div class="mr"><div><b>${compactMoney(assets,g)}</b><span>assets</span></div><div><b>${compactMoney(debts,g)}</b><span>debts</span></div><div><b>${diff==null?'—':(diff>0?'+':diff<0?'-':'')+compactMoney(Math.abs(diff),g)}</b><span>since last</span></div></div></section>`;
+  const hero=`<section class="card mhero2">${tideScene(assets?clamp(tot.t/assets,0,1):.5)}<div class="mt"><span class="eyebrow">${joint?'joint ':''}net worth · ${g}</span><div class="figline"><div class="display">${money(tot.t,g)}</div>${figEye()}</div>${tot.miss?`<small>${tot.miss} not priced yet</small>`:nwFx.date?`<small>rates ${nwFx.date}</small>`:''}</div><div class="mr"><div><b>${compactMoney(assets,g)}</b><span>assets</span></div><div><b>${compactMoney(debts,g)}</b><span>debts</span></div><div><b>${diff==null?'—':(diff>0?'+':diff<0?'-':'')+compactMoney(Math.abs(diff),g)}</b><span>since last</span></div></div></section>`;
   const mix=cats.filter(c=>c.k!=='debt').map(c=>({c,v:nwSum(rows.filter(r=>r.x.cat===c.k),g).t})).filter(m=>m.v>0);
-  const alloc=mix.length?`<section class="card"><div class="ch"><span class="plbl">where it sits</span></div><div class="cb"><span class="nwbar big">${mix.map(m=>`<i style="width:${m.v/assets*100}%;background:${cssVar(m.c.c)}"></i>`).join('')}</span><div class="nwkey">${mix.map(m=>`<span><i style="background:${cssVar(m.c.c)}"></i>${esc(m.c.n)} <b>${Math.round(m.v/assets*100)}%</b></span>`).join('')}</div></div></section>`:'';
+  const alloc=mix.length?`<section class="card${folded('n-mix')}" data-fold="n-mix"><div class="ch"><span class="plbl">where it sits</span></div><div class="cb"><span class="nwbar big">${mix.map(m=>`<i style="width:${m.v/assets*100}%;background:${cssVar(m.c.c)}"></i>`).join('')}</span><div class="nwkey">${mix.map(m=>`<span><i style="background:${cssVar(m.c.c)}"></i>${esc(m.c.n)} <b>${fig(Math.round(m.v/assets*100))}%</b></span>`).join('')}</div></div></section>`:'';
   const F=joint?null:nwFire();
-  const fire=joint?'':`<section class="card"><div class="ch"><span class="plbl">retirement</span><span class="stamp">${F?Math.round(F.pct)+'% of '+compactMoney(F.goal,F.cur):''}</span>${iconBtn('nw-fire','pencil','retirement setup')}</div>${F?`<div class="cb"><span class="nwbar big"><i style="width:${F.pct}%;background:var(--jade)"></i></span><div class="nwkey"><span>${F.years==null?'not reached at this rate':F.age?'free at <b>'+Math.ceil(F.age+F.years)+'</b>':'<b>'+F.years.toFixed(1)+'</b> years to go'}</span></div></div>`:''}</section>`;
+  const fire=joint?'':`<section class="card${folded('n-fire')}" data-fold="n-fire"><div class="ch"><span class="plbl">retirement</span><span class="stamp">${F?fig(Math.round(F.pct))+'% of '+compactMoney(F.goal,F.cur):''}</span>${iconBtn('nw-fire','pencil','retirement setup')}</div>${F?`<div class="cb"><span class="nwbar big"><i style="width:${F.pct}%;background:var(--jade)"></i></span><div class="nwkey"><span>${F.years==null?'not reached at this rate':F.age?'free at <b>'+fig(Math.ceil(F.age+F.years))+'</b>':'<b>'+fig(F.years.toFixed(1))+'</b> years to go'}</span></div></div>`:''}</section>`;
   const cards=cats.map(c=>{
     const list=rows.filter(r=>r.x.cat===c.k&&nwVal(r).cur===cur);
-    return `<section class="card"><div class="ch"><i class="nwdot" style="background:${cssVar(c.c)}"></i><span class="plbl">${esc(c.n)}</span><span class="stamp">${list.length?money(nwSum(list,cur).t,cur):''}</span>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>${list.length?`<div class="cb tight">${list.map(r=>nwRow(r,c,joint)).join('')}</div>`:''}</section>`;
+    return `<section class="card${folded('n-' + c.k)}" data-fold="n-${c.k}"><div class="ch"><i class="nwdot" style="background:${cssVar(c.c)}"></i><span class="plbl">${esc(c.n)}</span><span class="stamp">${list.length?money(nwSum(list,cur).t,cur):''}</span>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>${list.length?`<div class="cb tight">${list.map(r=>nwRow(r,c,joint)).join('')}</div>`:''}</section>`;
   }).join('');
   $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in')}</div>`
   +hero+alloc+nwChart(hist,g)+fire
-  +`<div class="walletbar">${grp(curs.map(c=>pill('nw-cur',c,c===cur,c,compactMoney(nwSum(rows.filter(r=>nwVal(r).cur===c),c).t,c))).join(''),'Net worth currencies')}${iconBtn('currency-pick','plus','currencies')}</div>`+cards
+  +`<div class="walletbar">${grp(curs.map(c=>pill('nw-cur',c,c===cur,c)).join(''),'Net worth currencies')}${iconBtn('currency-pick','plus','currencies')}</div>`+cards
   +`<div class="nwfoot">${joint?iconBtn('nw-pull','copy','pull from mine'):''}${iconBtn('nw-cats','sparkle','sections')}${iconBtn('nw-refresh','undo','refresh prices')}</div>`;
   requestAnimationFrame(glideAll);
   nwRefresh();
@@ -1976,7 +2040,7 @@ function nwClick(el){
   else if(a==='nw-refresh')nwRefresh(true);
   else if(a==='nw-add')nwItemModal(v);
   else if(a==='nw-edit')nwItemModal(null,v,el.dataset.src);
-  else if(a==='nw-del'){const f=el.closest('form');if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Delete?';}else nwDelete(f.dataset.id,f.dataset.src);}
+  else if(a==='nw-del'){const f=el.closest('form');if(!el.dataset.sure)growSure(el,'Delete?');else nwDelete(f.dataset.id,f.dataset.src);}
   else if(a==='nw-cat'){const c=nwCats(nwJoint()).find(c=>c.k===v);
     nwModal('Section','nwCatForm',`data-id="${esc(v)}"`,nwField('name','Name',c.n,'text')+nwField('pos','Position',Math.min(c.o+1,99))+`<div class="field full">${colourPickerHTML(c.c)}</div><label class="field full"><span><input type="checkbox" name="off"> Hide this section</span></label>`);}
   else if(a==='nw-cats'){nwModal('Sections','nwCatsForm','',nwCats(nwJoint()).map(c=>`<label class="field full"><span><input type="checkbox" name="show" value="${esc(c.k)}"${c.off?'':' checked'}> ${esc(c.n)}</span></label>`).join('')+nwField('add','New section','','text'));}
@@ -2070,7 +2134,12 @@ function placeForCur(code) {
 /* Two currencies: the money tab, bills and income use the planner currency (from the device, changeable); the trading goal,
    results and learning costs are always USD, since they are not budget money. */
 function usd(n) { return money(n, 'USD'); }
-function money(n, cur) {
+// One switch hides every amount on screen (the eye beside the big figure). `show` is for text that leaves the screen.
+function figsHidden() { try { return localStorage.getItem('cal_hidefig') === '1'; } catch (e) { return false; } }
+const fig = v => figsHidden() ? '••' : v;
+function figEye() { const on = figsHidden(); return `<button type="button" class="figeye" data-action="fig-hide" aria-pressed="${on}" aria-label="${on ? 'Show figures' : 'Hide figures'}">${icon(on ? 'eyeoff' : 'eye')}</button>`; }
+function money(n, cur, show) {
+  if (!show && figsHidden()) return curSym(cur || curCode()) + '••••';
   // Always the currency's full decimals (two for RM, A$, US$, S$), so 5 shows as RM5.00. Only yen has none.
   const v = Number.isFinite(Number(n)) ? Number(n) : 0;
   const c = cur || curCode(), d = curDigits(c);
@@ -3073,7 +3142,7 @@ function normalizeEntry(raw, baseCur) {
     source,
     subId,
     uid: typeof raw.uid === 'string' ? raw.uid.slice(0, 220) : ''
-  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {}, raw.by === 'w' ? {by: 'w'} : {}, raw.to === 'j' || raw.to === 'w' ? {to: raw.to} : {});
+  }, type === 'bill' || type === 'income' ? {cur: validCur(raw.cur) || baseCur || detectCurrency()} : {}, type === 'bill' && BILL_KEYS.indexOf(raw.billCat) >= 0 ? {billCat: raw.billCat} : {}, exdates.length ? {exdates} : {}, validTime(raw.startTime) && validZone(raw.tz) ? {tz: raw.tz} : {}, raw.scope === 'cal' || raw.scope === 'planner' ? {scope: raw.scope} : {}, raw.by === 'w' ? {by: 'w'} : {}, raw.to === 'j' || raw.to === 'w' ? {to: raw.to} : {});
 }
 // Subscribed events the person deleted here. A feed would bring them straight back on its next refresh, so the deletion is remembered as 'subId|uid'.
 function normalizeHidden(raw) {
@@ -3764,6 +3833,7 @@ function importICS(text) {
 
 /* ---------- Shared bits for the views ---------- */
 function compactMoney(n, cur) {
+  if (figsHidden()) return curSym(cur || curCode()) + '••••';
   const v = Number(n) || 0;
   const a = Math.abs(v);
   const sign = v < 0 ? '-' : '';
@@ -4320,12 +4390,14 @@ function todoColumnHTML(kind, label) {
     ${sec('overdue', 'overdue', b.overdue)}${sec('today', 'today', b.today)}${sec('week', 'this week', b.week)}${sec('next', 'next week', b.next)}${sec('later', 'later', b.later)}${sec('doneToday', 'done', b.doneToday)}
   </section>`;
 }
+// Grocery is shared and never assigned; every row shows who added it.
+function addedMark(item) { const o = ownerOf(item); return `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="added by ${o.toUpperCase()}" aria-label="added by ${o.toUpperCase()}">${markHTML(o)}</i>`; }
 function groceryColHTML() {
   const g = state.grocery || [];
   const open = g.filter(x => !x.done), done = g.filter(x => x.done);
   const row = x => `<div class="ai gi${x.done ? ' done' : ''}" data-swipe="grocery" data-id="${esc(x.id)}"><div class="swp-in">
     <span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="grocery-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span>
-    <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${asMark(x)}</span></span>
+    <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${addedMark(x)}</span></span>
     <span class="acts"><button type="button" class="miniact" data-action="grocery-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></span>
   </div></div>`;
   return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}" data-col="grocery">
@@ -4559,11 +4631,6 @@ function normalizeTxns(raw, baseCur) {
   return out;
 }
 function normalizeGrocery(raw) {
-  const out0 = normalizeGroceryBase(raw);
-  (Array.isArray(raw) ? raw : []).forEach(g => { const x = g && out0.find(o => o.id === g.id); if (x && (g.to === 'j' || g.to === 'w')) x.to = g.to; });
-  return out0;
-}
-function normalizeGroceryBase(raw) {
   const out = [], used = new Set();
   (Array.isArray(raw) ? raw : []).slice(0, 1000).forEach(g => {
     if (!g || typeof g !== 'object') return;
@@ -4711,9 +4778,11 @@ function moneyMonth(year, m, cur) {
   const byCat = {};
   txOut.forEach(t => { byCat[t.cat] = round2((byCat[t.cat] || 0) + t.amount); });
   byCat.bills = round2((byCat.bills || 0) + paid);
+  const byBill = {};
+  billsPaid.forEach(o => { const k = billCat(o.entry.billCat).k; byBill[k] = round2((byBill[k] || 0) + amt(o)); });
   const moneyIn = round2(gotTx + got), spent = round2(spentTx + paid);
   const hasIncome = moneyIn > 0 || expectedIn > 0;
-  return {first, last, tx, txOut, txIn, bills, income, billsPaid, billsDue, incomeGot, incomeDue, spentTx, paid, spent, moneyIn, expectedIn, due, byCat, hasIncome,
+  return {first, last, tx, txOut, txIn, bills, income, billsPaid, billsDue, incomeGot, incomeDue, spentTx, paid, spent, moneyIn, expectedIn, due, byCat, byBill, hasIncome,
     left: hasIncome ? round2(moneyIn - spent - due) : null};
 }
 /* ---------- Shared building blocks for the newer views ---------- */
@@ -5458,11 +5527,11 @@ function deleteRoutine(id) {
 /* ---------- Money ---------- */
 function billRow(o) {
   const e = o.entry, done = isOccDone(o);
-  return `<div class="txrow ${entryColourClass(e)}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">${ckBtn(o)}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div></div>`;
+  return `<div class="txrow ${entryColourClass(e)}" data-swipe="entry" data-entry-id="${esc(e.id)}" data-occ-date="${o.date}"><div class="swp-in">${ckBtn(o)}${e.type === 'bill' ? catIcon(billCat(e.billCat)) : ''}<button type="button" class="tn" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}"><b style="font-weight:500${done ? ';text-decoration:line-through;color:var(--t3)' : ''}">${esc(e.title)}</b><span>${esc(fmtShortDate(o.date))}${isRepeating(e) ? ' · ↻ ' + recOf(e).freq : ''}${done ? ' · ' + (e.type === 'bill' ? 'paid' : 'received') : ''}</span></button><span class="ta${e.type === 'income' ? ' in' : ''}">${e.amount ? (e.type === 'income' ? '+' : '') + money(e.amount, curOf(e)) : '<span class="faint">no amount</span>'}</span></div></div>`;
 }
 function txnRow(t) {
-  const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
-  return `<div class="txrow c-${c.c}" data-swipe="txn" data-id="${esc(t.id)}"><div class="swp-in"><span class="bi" style="width:22px;height:22px;border-radius:6px;background:var(--ebg);color:var(--etx);display:grid;place-items:center;font-size:var(--fxs);font-weight:700;flex:none">${esc(c.i)}</span><button type="button" class="tn" data-action="txn-view" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div></div>`;
+  const c = spendCat(t.cat);
+  return `<div class="txrow c-${c.c}" data-swipe="txn" data-id="${esc(t.id)}"><div class="swp-in">${catIcon(c)}<button type="button" class="tn" data-action="txn-view" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div></div>`;
 }
 function renderMoney() {
   const root = $('#view-money');
@@ -5476,14 +5545,20 @@ function renderMoney() {
   const frac = mm.left != null && totalIn > 0 ? clamp(mm.left / totalIn, 0, 1) : .5;
   const daysLeft = isCur ? dim - now.getDate() + 1 : (dateOf(year, m, 1) > today ? dim : 0);
   const perDay = mm.left != null && mm.left > 0 && daysLeft > 0 ? money(Math.floor(mm.left / daysLeft), cur) + ' a day' : '';
-  const hero = `<section class="card mhero2">${tideScene(frac)}<div class="mt"><span class="eyebrow">${MONTH_NAMES[m].toLowerCase()} ${year} · left to spend · ${cur}</span><div class="display">${mm.left != null ? money(mm.left, cur) : '—'}</div><small>${mm.left == null ? '' : (perDay ? perDay + ' for the rest of the month' : (mm.left < 0 ? 'over by ' + money(-mm.left, cur) : 'after spending and bills'))}</small></div>
+  const hero = `<section class="card mhero2">${tideScene(frac)}<div class="mt"><span class="eyebrow">${MONTH_NAMES[m].toLowerCase()} ${year} · left to spend · ${cur}</span><div class="figline"><div class="display">${mm.left != null ? money(mm.left, cur) : '—'}</div>${figEye()}</div><small>${mm.left == null ? '' : (perDay ? perDay + ' for the rest of the month' : (mm.left < 0 ? 'over by ' + money(-mm.left, cur) : 'after spending and bills'))}</small></div>
     <div class="mr"><div><b>${money(mm.moneyIn, cur)}</b><span>in${mm.expectedIn ? ' · +' + compactMoney(mm.expectedIn, cur) + ' due' : ''}</span></div><div><b>${money(mm.spent, cur)}</b><span>spent</span></div><div><b>${money(mm.due, cur)}</b><span>bills due</span></div></div></section>`;
   // spent each month: the six months up to this one
   const six = Array.from({length:6}, (_, k) => { let mi = m - 5 + k, y = year; while (mi < 0) { mi += 12; y--; } return {y, m:mi, s:moneyMonth(y, mi, cur).spent, cur:k === 5}; });
   const mx = Math.max(1, ...six.map(x => x.s));
   const bars = `<div class="spentbars">${six.map(x => `<div class="${x.cur ? 'cur' : ''}"><b>${x.s ? compactMoney(x.s, cur) : ''}</b><i style="--v:${Math.round(x.s / mx * 100)}"></i><span>${MONTH_SHORT[x.m]}</span></div>`).join('')}</div>`;
-  const cats = MONEY_CATS.filter(c => (bud[c.k] || 0) > 0 || (mm.byCat[c.k] || 0) > 0);
-  const budgetCard = cats.length ? `<div class="bdg">${cats.map(c => { const sp = mm.byCat[c.k] || 0, b = bud[c.k] || 0, over = b > 0 && sp > b; return `<div class="b c-${c.c}"><span class="bi">${esc(c.i)}</span><span class="bn">${esc(c.label)}</span><span class="bl${over ? ' over' : ''}">${money(sp, cur)}${b ? ' / ' + money(b, cur) : ''}</span><div class="bt${over ? ' over' : ''}"><i style="--pct:${b ? clamp(sp / b * 100, 0, 100).toFixed(1) : (sp ? 100 : 0)}%"></i></div></div>`; }).join('')}</div>` : ``;
+  const budLine = (c, sp, b) => { const over = b > 0 && sp > b; return `<div class="b c-${c.c}"><span class="bi">${c.i}</span><span class="bn">${esc(c.label)}</span><span class="bl${over ? ' over' : ''}">${money(sp, cur)}${b ? ' / ' + money(b, cur) : ''}</span><div class="bt${over ? ' over' : ''}"><i style="--pct:${b ? clamp(sp / b * 100, 0, 100).toFixed(1) : (sp ? 100 : 0)}%"></i></div></div>`; };
+  const used = k => (bud[k] || 0) > 0 || (mm.byCat[k] || 0) > 0;
+  const cats = MONEY_CATS.concat(OLD_CATS.filter(c => c.k !== 'bills')).filter(c => used(c.k));
+  const spendLines = cats.map(c => budLine(c, mm.byCat[c.k] || 0, bud[c.k] || 0)).join('');
+  // Bills: one budget for all of them, then what was paid under each bill category.
+  const billLines = used('bills') ? budLine({c:'gold', i:'🧾', label:'All bills'}, mm.byCat.bills || 0, bud.bills || 0)
+    + BILL_CATS.filter(c => mm.byBill[c.k] > 0).map(c => `<div class="bsub"><span class="bi">${c.i}</span><span class="bn">${esc(c.label)}</span><span class="bl">${money(mm.byBill[c.k], cur)}</span></div>`).join('') : '';
+  const budgetCard = (spendLines || billLines) ? `<div class="bdg">${spendLines ? `<span class="plbl">spending</span>${spendLines}` : ''}${billLines ? `<span class="plbl">bills</span>${billLines}` : ''}</div>` : ``;
   const by = {}, dsp = {};
   mm.txOut.forEach(t => { dsp[t.date] = round2((dsp[t.date] || 0) + t.amount); });
   mm.bills.concat(mm.income).forEach(o => { (by[o.date] || (by[o.date] = [])).push(o); });
@@ -5507,24 +5582,20 @@ function renderMoney() {
   const moneyIn = mm.income.map(o => billRow(o)).join('') + mm.txIn.map(t => txnRow(t)).join('');
   const spendList = mm.txOut.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(t => txnRow(t)).join('');
   const first = dateOf(year, m, 1), addDate = isCur ? today : first;
-  const walletHTML = walletCurrencies().map(c => {
-    const wm = c === cur ? mm : moneyMonth(year, m, c);
-    const sub = wm.left != null ? money(wm.left, c) + ' left' : (wm.spent ? money(wm.spent, c) + ' spent' : '');
-    return `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
-  }).join('');
+  const walletHTML = walletCurrencies().map(c => `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b></button>`).join('');
   // Desktop keeps the two summaries under spending in the left column; mobile keeps them after the month calendar.
   const mob = document.documentElement.classList.contains('mobile');
-  const sumCards = `<section class="card"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur}</span></div>${bars}<div style="height:10px"></div></section>
-      <section class="card"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>`;
+  const sumCards = `<section class="card${folded('w-six')}" data-fold="w-six"><div class="ch"><span class="plbl">spent each month</span><span class="stamp">${cur}</span></div>${bars}<div style="height:10px"></div></section>
+      <section class="card${folded('w-budget')}" data-fold="w-budget"><div class="ch"><span class="plbl">budget · ${MONTH_SHORT[m].toLowerCase()} · ${cur}</span>${iconBtn('budget-edit', 'pencil', 'set budget')}</div>${budgetCard}</section>`;
   root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div><div class="turnbook" id="moneybook"><div class="turnpage" id="moneypage">` + hero + `<div class="mgrid2">
     <div class="col">
-      <section class="card"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
-      <section class="card"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
-      <section class="card"><div class="ch"><span class="plbl">spending</span><span class="stamp">${mm.spentTx ? money(mm.spentTx, cur) : ''}</span>${iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'btn-primary')}</div><div class="cb tight">${spendList || ''}</div></section>
+      <section class="card${folded('w-in')}" data-fold="w-in"><div class="ch"><span class="plbl">money in</span><span class="stamp">${mm.moneyIn ? money(mm.moneyIn, cur) + ' received' : ''}</span>${iconBtn('add-entry', 'plus', 'add income', `data-date="${addDate}" data-type="income"`)}</div><div class="cb tight">${moneyIn || ''}</div></section>
+      <section class="card${folded('w-bills')}" data-fold="w-bills"><div class="ch"><span class="plbl">bills to pay</span><span class="stamp">${mm.billsDue.length ? plural(mm.billsDue.length, 'bill') + ' · ' + money(mm.due, cur) + ' due' : (mm.bills.length ? 'all paid' : '')}</span>${iconBtn('add-entry', 'plus', 'add bill', `data-date="${addDate}" data-type="bill"`)}</div><div class="cb tight">${mm.bills.length ? mm.bills.map(o => billRow(o)).join('') : ''}</div></section>
+      <section class="card${folded('w-spend')}" data-fold="w-spend"><div class="ch"><span class="plbl">spending</span><span class="stamp">${mm.spentTx ? money(mm.spentTx, cur) : ''}</span>${iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'btn-primary')}</div><div class="cb tight">${spendList || ''}</div></section>
       ${mob ? '' : sumCards}
     </div>
     <div class="col">
-      <section class="card"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} at a glance</span></div><div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>
+      <section class="card${folded('w-month')}" data-fold="w-month"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} at a glance</span></div><div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>
       ${mob ? sumCards : ''}
     </div>
   </div></div></div>`;
@@ -5532,8 +5603,8 @@ function renderMoney() {
 function openTxnDetails(id) {
   const t = (state.txns || []).find(x => x.id === id);
   if (!t) return;
-  const c = MONEY_CATS.find(x => x.k === t.cat) || MONEY_CATS[MONEY_CATS.length - 1];
-  const rows = [['when', esc(fmtLongDate(t.date))], ['amount', esc(money(t.amount, curOf(t)))], ['type', t.kind === 'in' ? 'Money in' : 'Spending'], ['category', esc(c.label)]];
+  const c = spendCat(t.cat);
+  const rows = [['when', esc(fmtLongDate(t.date))], ['amount', esc(money(t.amount, curOf(t)))], ['type', t.kind === 'in' ? 'Money in' : 'Spending'], ['category', `${c.i} ${esc(c.label)}`]];
   openModal(modalShell({title:esc(t.note || c.label), cardClass:'entry-sheet',
     body:`<div class="modal-body"><div class="ds-rows">${rows.map(([k, v]) => `<div class="ds-row"><span class="ds-k">${k}</span><span class="ds-v">${v}</span></div>`).join('')}</div></div>`,
     actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="txn-edit" data-id="${esc(t.id)}" aria-label="Edit">${icon('pencil')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
@@ -5548,7 +5619,7 @@ function openTxnModal(id, kind, date, code) {
     <div class="form-grid"><div class="field"><label for="txnKind">Type</label><select class="input" id="txnKind" name="kind"><option value="out"${e.kind === 'out' ? ' selected' : ''}>Spent</option><option value="in"${e.kind === 'in' ? ' selected' : ''}>Money in</option></select></div>
     <div class="field"><label for="txnAmount">Amount</label><input class="input" id="txnAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount}" inputmode="decimal" data-autofocus></div>
     <div class="field"><label for="txnCur">Currency</label><select class="input" id="txnCur" name="cur">${curOptionsHTML(curOf(e))}</select></div>
-    <div class="field catfield"><label for="txnCat">Category</label><select class="input" id="txnCat" name="cat">${MONEY_CATS.map(c => `<option value="${c.k}"${e.cat === c.k ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
+    <div class="field catfield"><label for="txnCat">Category</label><select class="input" id="txnCat" name="cat">${MONEY_CATS.concat(OLD_CATS.filter(c => c.k === e.cat)).map(c => `<option value="${c.k}"${e.cat === c.k ? ' selected' : ''}>${c.i} ${c.label}</option>`).join('')}</select></div>
     <div class="field"><label for="txnDate">Date</label><input class="input" id="txnDate" name="date" type="date" value="${e.date}"></div>
     <div class="field full"><label for="txnNote">Note</label><input class="input" id="txnNote" name="note" maxlength="120" value="${esc(e.note)}" placeholder="e.g. Lunch with Sam"></div></div>
   </div><div class="modal-foot"><div>${t ? `<button type="button" class="btn btn-sm btn-danger" data-action="txn-delete" data-id="${esc(t.id)}">${icon('trash')} Delete</button>` : ''}</div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">${t ? 'Save' : 'Add'}</button></div></div></form>`;
@@ -5582,13 +5653,14 @@ function deleteTxn(id) {
 function openBudgetModal() {
   const cur = curCode(), b = (state.budgets || {})[cur] || {};
   const form = `<form id="budgetForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
-    <div class="form-grid">${MONEY_CATS.map((c, i) => `<div class="field"><label for="bud_${c.k}">${c.label}</label><input class="input" id="bud_${c.k}" name="b_${c.k}" type="number" step="1" min="0" value="${b[c.k] || ''}" inputmode="decimal" placeholder="0"${i === 0 ? ' data-autofocus' : ''}></div>`).join('')}</div>
+    <span class="plbl">spending</span><div class="form-grid">${MONEY_CATS.concat(OLD_CATS.filter(c => c.k !== 'bills' && b[c.k])).map((c, i) => `<div class="field"><label for="bud_${c.k}">${c.i} ${c.label}</label><input class="input" id="bud_${c.k}" name="b_${c.k}" type="number" step="1" min="0" value="${b[c.k] || ''}" inputmode="decimal" placeholder="0"${i === 0 ? ' data-autofocus' : ''}></div>`).join('')}</div>
+    <span class="plbl">bills</span><div class="form-grid"><div class="field"><label for="bud_bills">🧾 All bills</label><input class="input" id="bud_bills" name="b_bills" type="number" step="1" min="0" value="${b.bills || ''}" inputmode="decimal" placeholder="0"></div></div>
   </div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save budget</button></div></div></form>`;
   openModal(modalShell({title:'Monthly budget · ' + cur, body:form}));
 }
 function submitBudgetForm(form) {
   const cur = curCode(), next = {};
-  CAT_KEYS.forEach(k => { const v = round2(Math.abs(finiteOr(form.elements['b_' + k].value, 0))); if (v > 0) next[k] = v; });
+  CAT_KEYS.forEach(k => { const f = form.elements['b_' + k]; const v = f ? round2(Math.abs(finiteOr(f.value, 0))) : 0; if (v > 0) next[k] = v; });
   const ok = commit('Edit budget', () => {
     const all = Object.assign({}, state.budgets || {});
     if (Object.keys(next).length) all[cur] = next; else delete all[cur];
@@ -5650,10 +5722,16 @@ function fixHead() {   // every add / edit sheet: save and close stay in a fixed
   const foot = card.querySelector('.modal-foot');
   if (foot) { foot.querySelectorAll('[data-close]').forEach(b => b.remove()); if (foot.querySelector('button')) foot.className = 'ds-foot'; else foot.remove(); }
 }
+/* Phones: number fields open the number pad. data-signed keeps the keyboard with a minus key, for values that can be negative. */
+function numPad(root) {
+  root.querySelectorAll('input[type="number"]:not([inputmode]):not([data-signed])').forEach(i => { i.inputMode = i.step && Number.isInteger(Number(i.step)) && i.min !== '' && Number(i.min) >= 0 ? 'numeric' : 'decimal'; });
+}
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) numPad(n.matches('input') ? n.parentNode : n); }))).observe(document.documentElement, {childList:true, subtree:true});
 function openModalRaw(html, cls) {
   const d = $('#modal');
   d.className = cls || (html.indexOf('modal-card wide') >= 0 ? 'dialog-wide' : '');
   d.innerHTML = html;
+  numPad(d);   // before anything is focused, so the right keyboard opens first time
   d.oninput = null;
   d.onchange = null;
   if (!d.open) d.showModal();
@@ -6275,7 +6353,7 @@ function openGoalSheet(g, preset) {
   gSheet(g ? 'Edit goal' : 'Add goal', gField('Name', 'name', v.name, 'text', 'maxlength="80"') + gPick('Year', 'year', String(v.year), goalYears(v.year).map(y => [String(y), y]))
     + gField('Area', 'area', v.area, 'text', 'maxlength="24" list="gAreas"') + `<datalist id="gAreas">${areas.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>`
     + gTone(v.tone) + gPick('Progress by', 'measure', v.measure, Object.keys(MEASURES).map(k => [k, MEASURES[k]]))
-    + gField('Unit', 'unit', v.unit, 'text', 'placeholder="US$, RM, kg"') + gField('Start', 'start', v.start, 'number', 'step="any"') + gField('Target', 'target', v.target || '', 'number', 'step="any"')
+    + gField('Unit', 'unit', v.unit, 'text', 'placeholder="US$, RM, kg"') + gField('Start', 'start', v.start, 'number', 'step="any" data-signed') + gField('Target', 'target', v.target || '', 'number', 'step="any"')
     + gCheck('useRamp', 'Monthly targets', v.ramp.length) + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp[i] || ''}"></label>`).join('')}</div></div>`
     + gPick('Target is per', 'period', v.period, [['year', 'year'], ['month', 'month']]) + gCheck('limit', 'Stay under', v.limit)
     + (who === 'j' ? gCheck('feed', 'Pull profit from trade journal', v.feed === 'journal') + `<div class="field full" data-f="live"><label>Live accounts</label><div class="gblocks">${acctBoxes(accounts, v.live)}</div></div>` : '')
@@ -6294,7 +6372,7 @@ function openItemSheet(type, g, it, partId, date) {
   const v = it || {date:day, value:'', note:'', text:'', part:partId || (g.parts[0] || {}).id}, parts = g.measure === 'parts' && type === 'log';
   const body = type === 'step' ? gField('Milestone', 'text', v.text)
     : (parts ? gPick('Part', 'part', v.part, g.parts.map(p => [esc(p.id), esc(p.name)])) : '')
-      + (type === 'log' && g.measure === 'often' ? '' : gField(parts ? (g.timed ? 'Time (m:ss)' : 'Done so far') : (g.measure === 'target' ? 'Latest reading' : 'Amount'), 'value', it && parts && g.timed ? fmtDur(v.value) : v.value, parts && g.timed ? 'text' : 'number', 'step="any"'))
+      + (type === 'log' && g.measure === 'often' ? '' : gField(parts ? (g.timed ? 'Time (m:ss)' : 'Done so far') : (g.measure === 'target' ? 'Latest reading' : 'Amount'), 'value', it && parts && g.timed ? fmtDur(v.value) : v.value, parts && g.timed ? 'text' : 'number', g.measure === 'sum' && !g.limit && type === 'log' ? 'step="any" data-signed' : 'step="any"'))
       + gField('Note', 'note', v.note);
   gSheet(`${it ? 'Edit' : 'Add'} ${type === 'log' ? 'entry' : 'milestone'}`, body + gField('Date', 'date', v.date, 'date'), {kind:type, gid:g.id, id:it && it.id, doneOn:type === 'step' && !it && date ? date : ''}, !!it);
 }
@@ -6399,7 +6477,7 @@ document.addEventListener('click', ev => {
     renderPlanner(); if (a === 'reset') openGoalSheet(goalById(ui.goalId));
   }
   else if (a === 'del' && f) {
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; return; }
+    if (!b.dataset.sure) { growSure(b, 'Delete?'); return; }
     const c = f.gctx;
     commit('Delete goal item', () => { const x = state.goals.find(y => y.id === c.gid); if (c.kind === 'goal') x.gone = true; else { const k = c.kind + 's'; x[k] = x[k].filter(y => y.id !== c.id); } });
     closeModal(); renderPlanner();
@@ -6433,6 +6511,15 @@ document.addEventListener('change', ev => {
   else if ((t.name === 'type' || t.name === 'remind') && !a.dataset.touched && !f.dataset.id) { a.value = a.dataset.init = String(alDefault({type:f.elements.type.value, remind:f.elements.remind.checked})); }
 });
 function othersTodo(e) { return forWhom(e) !== who && (e.type === 'task' || e.remind); }
+// First tap on a delete icon: the red button widens from the icon to make room for the question.
+function growSure(b, label) {
+  b.dataset.sure = '1';
+  const from = b.offsetWidth, t = document.createElement('span'); t.textContent = label;
+  b.style.width = from + 'px'; b.appendChild(t);
+  b.style.width = 'auto'; const to = b.offsetWidth;
+  b.style.width = from + 'px'; void b.offsetWidth; b.style.width = to + 'px';
+  b.setAttribute('aria-label', 'Confirm delete');
+}
 function confirmDel(go, question, yesLabel, onNo) {
   const d = document.createElement('dialog'); d.className = 'jx-ask';
   d.innerHTML = '<p><b></b></p><div class="button-row"><button type="button" class="btn btn-sm">Keep it</button><button type="button" class="btn btn-sm btn-danger"></button></div>';
@@ -6459,20 +6546,43 @@ function ddLabel(o) {
 }
 function openDD(sel) {
   if (sel.disabled) return;
+  const typing = document.activeElement;
+  if (typing && /^(INPUT|TEXTAREA)$/.test(typing.tagName)) typing.blur();   // drop the phone keyboard first
   const pop = document.createElement('div'); pop.className = 'jx-dd'; pop.setAttribute('popover', 'auto');
   [...sel.options].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = ddLabel(o); b.disabled = o.disabled; if (o.selected) b.className = 'on';
     b.onclick = () => { sel.value = o.value; pop.hidePopover(); ['input', 'change'].forEach(n => sel.dispatchEvent(new Event(n, {bubbles:true}))); }; pop.appendChild(b); });
   (sel.closest('dialog') || document.body).appendChild(pop); pop.showPopover();
-  const r = sel.getBoundingClientRect(), below = innerHeight - r.bottom - 12, up = below < 220 && r.top > below;
-  Object.assign(pop.style, {left:r.left + 'px', width:r.width + 'px', maxHeight:(up ? r.top - 12 : below) + 'px'});
-  pop.style.top = (up ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + 'px';
-  pop.addEventListener('toggle', ev => { if (ev.newState === 'closed') pop.remove(); });
+  const place = () => {
+    const r = sel.getBoundingClientRect(), below = innerHeight - r.bottom - 12, up = below < 220 && r.top > below;
+    Object.assign(pop.style, {left:r.left + 'px', width:r.width + 'px', maxHeight:(up ? r.top - 12 : below) + 'px'});
+    pop.style.top = (up ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + 'px';
+  };
+  place();
+  addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place);   // keyboard closing moves the box
+  pop.addEventListener('toggle', ev => { if (ev.newState !== 'closed') return; removeEventListener('resize', place); if (window.visualViewport) visualViewport.removeEventListener('resize', place); pop.remove(); });
 }
 if (HTMLElement.prototype.showPopover) {
-  let y0 = 0;
+  // Phones would open their own picker on top of this list, so selects there take no taps of their own (see CSS).
+  const coarse = matchMedia('(pointer:coarse)');
+  let p0 = [0, 0];
   const hit = ev => ev.target.closest && ev.target.closest('select');
-  document.addEventListener('touchstart', ev => { y0 = ev.touches[0].clientY; }, {passive:true});
-  document.addEventListener('touchend', ev => { const s = hit(ev); if (s && Math.abs(ev.changedTouches[0].clientY - y0) < 10) { ev.preventDefault(); openDD(s); } }, {passive:false});
+  const under = (el, x, y) => {
+    if (!el || !el.closest) return null;
+    const lb = el.closest('label'); if (lb && lb.control && lb.control.tagName === 'SELECT') return lb.control;
+    return [...el.querySelectorAll('select')].find(s => { const r = s.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+  };
+  document.addEventListener('touchstart', ev => { p0 = [ev.touches[0].clientX, ev.touches[0].clientY]; }, {passive:true});
+  document.addEventListener('touchend', ev => {
+    const t = ev.changedTouches[0]; if (Math.abs(t.clientX - p0[0]) > 9 || Math.abs(t.clientY - p0[1]) > 9) return;
+    const s = hit(ev) || under(ev.target, t.clientX, t.clientY);
+    if (s) { ev.preventDefault(); openDD(s); }
+  }, {passive:false});
+  // Reached with the keyboard's next/previous arrows: shut the native picker, show the list instead.
+  document.addEventListener('focusin', ev => {
+    const s = ev.target; if (!coarse.matches || s.tagName !== 'SELECT') return;
+    const from = ev.relatedTarget; s.blur();
+    if (from && /^(INPUT|TEXTAREA)$/.test(from.tagName)) openDD(s);
+  });
   document.addEventListener('mousedown', ev => { const s = hit(ev); if (s) { ev.preventDefault(); s.focus(); } });
   document.addEventListener('click', ev => { const s = hit(ev); if (s) openDD(s); });
   document.addEventListener('keydown', ev => { const s = hit(ev); if (s && ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(ev.key)) { ev.preventDefault(); openDD(s); } });
@@ -6577,6 +6687,7 @@ function entryDetailsHtml(e, opts) {
   if (e.startTime && e.tz && validZone(e.tz)) rows.push(['time zone', `${esc(zoneCity(e.tz))} · ${esc(zoneOffsetLabel(e.tz))}`]);
   rows.push(['type', `<span class="ds-cbar ${entryColourClass(e)}" aria-hidden="true"></span>${esc(TYPES[e.type] ? TYPES[e.type].label : 'Entry')}${e.goalAction ? ' · <span class="sym-goal">◆</span> goal action' : ''}`]);
   if (done !== null) rows.push(['status', esc(doneVerb(e, !done))]);   // doneVerb names the next action, so flip it to name the current state
+  if (e.type === 'bill') rows.push(['category', `${billCat(e.billCat).i} ${esc(billCat(e.billCat).label)}`]);
   if (isMoneyType(e) && e.amount) rows.push(['amount', esc(money(e.amount, curOf(e)))]);
   if (e.location) rows.push(['where', esc(e.location)]);
   if (isRepeating(e)) rows.push(['repeats', `${esc(repeatLabel(e) || 'Repeats')}<span class="ds-started">Started ${esc(`${MONTH_NAMES[parseDate(e.start).getUTCMonth()]} ${parseDate(e.start).getUTCDate()}, ${e.start.slice(0, 4)}`)}</span>`]);
@@ -6636,6 +6747,7 @@ function openEntryFormModal(id, defaults) {
   const allDayOn = e.allDay === true || !e.startTime;
   const noEndOn = e.end === e.start;
   const moneyType = e.type === 'bill' || e.type === 'income';
+  const fixedType = moneyType && (editing ? ui.view === 'money' : !!d.type);
   const autoPlace = placeForCur(e.cur || curCode());
   const locValue = editing ? e.location : (moneyType ? autoPlace : '');
   const locTouched = !!(editing && e.location && e.location !== autoPlace);
@@ -6646,7 +6758,8 @@ function openEntryFormModal(id, defaults) {
       ${sourceNote ? `<div class="tiny muted" style="margin-bottom:8px">${esc(sourceNote)}</div>` : ''}
       <div class="field"><label for="entryTitle">Title</label><input class="input" id="entryTitle" name="title" type="text" maxlength="200" value="${esc(e.title)}" placeholder="What is happening?" autocomplete="off" data-autofocus></div>
       <div class="form-grid">
-        <div class="field"><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].label}</option>`).join('')}</select></div>
+        <div class="field"${fixedType ? ' hidden' : ''}><label for="entryType">Type</label><select class="input" id="entryType" name="type">${TYPE_KEYS.map(k => `<option value="${k}"${e.type === k ? ' selected' : ''}>${TYPES[k].label}</option>`).join('')}</select></div>
+        <div class="field billfield"><label for="entryBillCat">Category</label><select class="input" id="entryBillCat" name="billCat">${BILL_CATS.map(c => `<option value="${c.k}"${billCat(e.billCat).k === c.k ? ' selected' : ''}>${c.i} ${c.label}</option>`).join('')}</select></div>
         <div class="field"><span class="label">Colour</span>${colourPickerHTML(e.color)}</div>
         <div class="field"><label for="entryStart">Starts</label><input class="input" id="entryStart" name="start" type="date" value="${e.start}" required></div>
         <div class="field"><label for="entryEnd">Ends</label><input class="input" id="entryEnd" name="end" type="date" value="${e.end}" required><label class="checkline" style="margin-top:2px"><input type="checkbox" id="entryNoEnd" name="noEnd"${noEndOn ? ' checked' : ''}><span class="small">One day only</span></label></div>
@@ -6787,9 +6900,9 @@ function submitEntryForm(form) {
   const moneyType = type === 'bill' || type === 'income';
   const moneyCur = moneyType ? (validCur(form.elements.cur && form.elements.cur.value) || curCode()) : '';
   const recurrence = count ? {freq, interval, until:'', count} : {freq, interval, until};
-  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, ...readAlerts(form, editing), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence, ...(to ? {to} : {})};
+  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, ...readAlerts(form, editing), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence, ...(to ? {to} : {}), ...(type === 'bill' && form.elements.billCat ? {billCat: billCat(form.elements.billCat.value).k} : {})};
   const ok = editing
-    ? commit('Edit entry', () => { delete editing.tz; delete editing.to; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
+    ? commit('Edit entry', () => { delete editing.tz; delete editing.to; delete editing.billCat; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
     : commit('Add entry', () => {
         state.entries.push(Object.assign({id:uid('e'), done:false, doneOn:[], source:'', uid:''}, fields));
       });
@@ -6809,7 +6922,7 @@ function openGoalModal() {
       
       <div class="field"><label for="goalName">Goal name</label><input class="input" id="goalName" name="name" type="text" maxlength="180" value="${esc(g.name)}" data-autofocus></div>
       <div class="form-grid">
-        <div class="field"><label for="goalStart">Starting point</label><input class="input" id="goalStart" name="start" type="number" step="0.01" value="${g.start}" inputmode="decimal"></div>
+        <div class="field"><label for="goalStart">Starting point</label><input class="input" id="goalStart" name="start" type="number" step="0.01" value="${g.start}" data-signed></div>
         <div class="field"><label for="goalTarget">Target amount</label><input class="input" id="goalTarget" name="target" type="number" step="0.01" min="0" value="${g.target}" inputmode="decimal"></div>
         <div class="field full"><label for="goalMode">What does the target mean?</label><select class="input" id="goalMode" name="targetMode"><option value="monthly"${g.targetMode === 'monthly' ? ' selected' : ''}>Monthly profit — reach this amount per month by 31 December ${year}</option><option value="total"${g.targetMode === 'total' ? ' selected' : ''}>Annual total — reach this cumulative profit by 31 December ${year}</option></select></div>
         <div class="field full"><label for="goalHours">Hours a week you can give this goal</label><input class="input" id="goalHours" name="weeklyHours" type="number" min="0" max="168" step="0.5" value="${g.weeklyHours}"></div>
@@ -7042,7 +7155,7 @@ function openSuggestModal() {
       prev = editable;
       html += `<div class="tt-row${busy[i] > 0 ? ' busy' : ''}" data-tt-row="${i}" style="grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 68px" title="${busy[i] > 0 ? busy[i] + ' busy week' + (busy[i] === 1 ? '' : 's') : ''}">
         <span class="mo">${MONTH_SHORT[i]}</span>
-        <input type="number" step="10" value="${editable}" data-target-month="${i}" aria-label="${isTotal ? 'Cumulative target' : 'Monthly target'} for ${MONTH_NAMES[i]}">
+        <input type="number" step="10" value="${editable}" data-signed data-target-month="${i}" aria-label="${isTotal ? 'Cumulative target' : 'Monthly target'} for ${MONTH_NAMES[i]}">
         <span class="derived">${usd(derived)}</span>
         <span class="derived" style="padding-right:2px">${change > 0 ? '+' : ''}${usd(change)}</span>
       </div>`;
@@ -8098,6 +8211,7 @@ function shotNamed(view, root) {
 function shotWrap(node) {
   let el = node.cloneNode(true);
   el.querySelectorAll('.ch button.btn-icon, .qa').forEach(x => x.remove());
+  el.classList.remove('folded');
   if (el.classList.contains('tcol')) el.classList.add('on');
   el.querySelectorAll('.tcol').forEach(x => x.classList.add('on'));
   for (let p = node.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -9196,7 +9310,7 @@ function eventIcsLines(e, lean) {
   const descBits = [];
   if (TYPES[e.type] && e.type !== 'event') descBits.push(TYPES[e.type].label + (e.goalAction ? ' · goal action' : ''));
   else if (e.goalAction) descBits.push('Goal action');
-  if (!lean && (e.type === 'bill' || e.type === 'income') && e.amount) descBits.push('Amount: ' + money(e.amount, curOf(e)));
+  if (!lean && (e.type === 'bill' || e.type === 'income') && e.amount) descBits.push('Amount: ' + money(e.amount, curOf(e), true));
   if (!lean && e.notes) descBits.push(String(e.notes));
   if (descBits.length) lines.push('DESCRIPTION:' + icsEsc(descBits.join('\n')));
   if (TYPES[e.type]) lines.push('CATEGORIES:' + icsEsc(TYPES[e.type].label));
@@ -9438,7 +9552,7 @@ function buildAlertList() {
     if (at.getTime() < floor) return;
     const wd = new Date(Date.UTC(d[0], d[1] - 1, d[2], 12)).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
     const kind = c.id === 'planner' ? (e.goalAction ? 'Goal' : (TYPES[e.type] ? TYPES[e.type].label : 'Item')) : c.kind;
-    const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e)) : '', in:alertLeadText(lead)};
+    const v = {kind, source:c.source, title:e.title, time:e.startTime || '', date:wd, amount:isMoneyType(e) && e.amount ? money(e.amount, curOf(e), true) : '', in:alertLeadText(lead)};
     const tx = alertTexts(c, {header:ALERT_HEADER, body:ALERT_BODY}, v);
     out.push({k:n ? o.key + '#2' : o.key, id:e.id, date:o.date, at:at.toISOString(), title:tx.title, body:tx.body});
     });
@@ -9447,7 +9561,7 @@ function buildAlertList() {
   return out.slice(0, 480);
 }
 function alertSampleTexts(c, cfg) {
-  const v = {kind:c.id === 'planner' ? 'Goal' : c.kind, source:c.source, title:c.sample, time:c.time, date:'Tue 22 Dec', amount:c.amount ? money(c.amount, curCode()) : '', in:alertLeadText(cfg.lead)};
+  const v = {kind:c.id === 'planner' ? 'Goal' : c.kind, source:c.source, title:c.sample, time:c.time, date:'Tue 22 Dec', amount:c.amount ? money(c.amount, curCode(), true) : '', in:alertLeadText(cfg.lead)};
   return alertTexts(c, cfg, v);
 }
 function alertsModalBodyHtml() {
@@ -9907,8 +10021,17 @@ function feedUrlFor(token, webcal) {
   const https = `${SYNC_BASE}/drift/calendar/${token}.ics`;
   return webcal ? https.replace(/^https:\/\//, 'webcal://') : https;
 }
+// All well or syncing: one small line under the popup title. Anything that needs attention keeps the box below it.
+const syncQuiet = info => (info.cls === 'ok' || info.cls === 'busy') && !syncRuntime.feedWarning;
+function syncWhenHtml() {
+  const info = syncStateInfo();
+  if (!syncQuiet(info)) return '';
+  return `<span class="syncwhen ${info.cls}"><span class="sync-state-dot" aria-hidden="true"></span><i>${info.cls === 'busy' ? 'syncing…' : 'last synced ' + esc(syncTimeLabel(syncMeta.lastSyncAt))}</i></span>`;
+}
 function syncStatusBoxHtml() {
   const info = syncStateInfo();
+  const when = $('#syncWhen'); if (when) when.innerHTML = syncWhenHtml();
+  if (syncQuiet(info)) return '';
   const detail = info.cls === 'ok' ? `<i>last synced ${esc(syncTimeLabel(syncMeta.lastSyncAt))}</i>` : esc(info.detail);
   let h = `<div class="sync-state ${syncRuntime.feedWarning ? 'err' : info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text">${info.cls === 'ok' ? '' : `<b>${esc(info.title)}</b>`}<p>${detail}</p>`;
   if (syncRuntime.feedWarning) h += `<p style="color:var(--warn)">${esc(syncRuntime.feedWarning)}</p>`;
@@ -10056,7 +10179,7 @@ function askRemoveSub(id) {
   if (sub) confirmDel(() => removeSubscription(id), `Delete “${sub.name}”? Its events leave the planner.`);
 }
 function openSyncModal(opts) {
-  openModal(modalShell({title:'Sync &amp; calendar', sub:'Offline copy first. Optional sync, feed and subscriptions.', body:syncModalBodyHtml(), wide:true, actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="cal-refresh" aria-label="Refresh all">${icon('repeat')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
+  openModal(modalShell({title:'Sync &amp; calendar', subLine:'<span id="syncWhen">' + syncWhenHtml() + '</span>', body:syncModalBodyHtml(), wide:true, actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon" data-action="cal-refresh" aria-label="Refresh all">${icon('repeat')}</button><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>`}));
   updateSyncStatusUi();
   if (!(opts && opts.back) && syncMeta && syncMeta.key && navigator.onLine && !syncBusy) syncNow({auto:true}).then(loadCloudExtra); else loadCloudExtra();
 }
@@ -10602,7 +10725,7 @@ function swipeActionsFor(row, side) {
   const want = readSwipePrefs()[side], basic = want.filter(k => k === 'delete' || k === 'edit');
   if (row.dataset.swipe === 'sub') { const x = (state.subscriptions || []).find(y => y.id === row.dataset.id); return !x ? [] : side === 'left' ? ['delete'] : [x.archived ? 'restore' : 'archive']; }
   if (/^(txn|habit|routine|cost|nw)$/.test(row.dataset.swipe)) return basic;
-  if (row.dataset.swipe === 'grocery' && side === 'right') return ['done', 'assign'];
+  if (row.dataset.swipe === 'grocery' && side === 'right') return ['done'];
   if (row.dataset.swipe === 'grocery') return readSwipePrefs()[side].filter(k => k === 'done' || k === 'delete');
   const e = getEntry(row.dataset.entryId);
   if (!e) return [];
@@ -10762,7 +10885,7 @@ document.addEventListener('pointermove', ev => {
   renderSyncModalAll();
 }));
 function closeAssign() { const m = $('#asMenu'); if (m) m.remove(); }
-const assignItem = id => getEntry(id) || (state.grocery || []).find(x => x.id === id);
+const assignItem = id => getEntry(id);
 function openAssign(id, anchor) {
   const item = assignItem(id);
   if (!item) return;
