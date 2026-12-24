@@ -2,7 +2,9 @@
 const HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 const reply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers:HEAD});
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-const CATS = [['groceries',/grocer|jaya|lotus|aeon/],['eating',/lunch|dinner|breakfast|brunch|coffee|kopi|makan|food|tea\b/],['transport',/grab(?!food)|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|doctor/],['shopping',/shopee|lazada|uniqlo|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
+const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
+// Ending a line with one of these words sets the category.
+const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare', business:'business'};
 const iso = d => d.toISOString().slice(0, 10);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
@@ -50,8 +52,10 @@ export function parseQuick(input, stamp) {
   else if (kind !== 'spend' && dated && date < today) date = iso(new Date(Date.UTC(base.getUTCFullYear() + 1, mo, d)));
   let text = tidy(t);
   if (kind === 'spend') text = tidy(text.replace(/^(on|for)\b/i, ''));
-  const cat = (CATS.find(c => c[1].test(text.toLowerCase())) || ['other'])[0];
-  return {kind, text, date, time, amount, cur, cat, tz:zone};
+  const word = kind === 'spend' && /^(.+?)\s+#?([a-z]+)$/i.exec(text), said = !!word && Object.hasOwn(SAID, word[2].toLowerCase());
+  if (said) text = tidy(word[1]);
+  const cat = said ? SAID[word[2].toLowerCase()] : (CATS.find(c => c[1].test(text.toLowerCase())) || ['other'])[0];
+  return {kind, text, date, time, amount, cur, cat, said, tz:zone};
 }
 
 const say = p => p.kind === 'grocery' ? 'Grocery: ' + p.items.join(', ')
