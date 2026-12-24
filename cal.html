@@ -110,6 +110,7 @@ h3{font-size:var(--fmd);font-weight:600;line-height:1.25}
 .pillnav .pill{flex:1 1 auto;justify-content:center}
 .pill:hover:not(.on){color:var(--t)}
 .pill.on{color:var(--pill-tx)}
+.pill .pl{display:none}
 .topbaracts{display:flex;align-items:center;gap:4px}
 .yearpill{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px;border:.5px solid var(--bdm);border-radius:999px;background:var(--s2);margin-right:6px}
 .yearpill button{width:24px;height:24px;border:none;background:none;border-radius:50%;color:var(--t3);font-size:var(--fmd);line-height:1;padding:0}
@@ -472,11 +473,11 @@ table.gt{width:100%;border-collapse:collapse;font-size:var(--fsm)}
 .vsel{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 12px;border-bottom:.5px solid var(--bd);min-height:40px;font-size:var(--fsm)}
 .vsel .sel-name,.vsel .no-sel{margin-right:auto;color:var(--t2);font-size:var(--fsm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .vsel .no-sel{color:var(--t3)}
-.vb-tool{border:.5px solid transparent;background:none;border-radius:6px;height:26px;padding:0 8px;font-size:var(--fsm);color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.vb-tool{border:.5px solid transparent;background:none;border-radius:6px;height:30px;min-width:30px;justify-content:center;padding:0 7px;font-size:var(--fsm);color:var(--t2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .vb-tool:hover:not(:disabled){color:var(--t);background:var(--s3)}
 .vb-tool.on{background:var(--jade-hl);border-color:var(--jade);color:var(--jade-tx)}
 .vb-tool.danger{color:var(--coral-tx)}
-.vb-tool svg{width:13px;height:13px}
+.vb-tool svg{width:15px;height:15px}
 .vb-crop-range{display:inline-flex;align-items:center;gap:6px;font-size:var(--fxs);color:var(--t3);padding:0 6px}
 .vb-crop-range input{width:80px;accent-color:var(--jade)}
 .vb-zoom{display:inline-flex;align-items:center;gap:2px}
@@ -650,7 +651,8 @@ dialog.fullscreen[open]{display:flex;flex-direction:column}
 .toast{pointer-events:auto;background:var(--elev);color:var(--t);border:.5px solid var(--bdm);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:var(--fsm);line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:toastIn .22s ease both}
 .toast.err{background:var(--coral-hl);color:var(--coral-tx);border-color:var(--coral)}
 .toast.rem{background:var(--gold-hl);color:var(--gold-tx);border-color:var(--gold)}
-.toast button{border:.5px solid currentColor;background:none;color:inherit;font-size:var(--fxs);font-weight:600;border-radius:6px;height:24px;padding:0 8px;white-space:nowrap;flex:none}
+.toast button{border:.5px solid currentColor;background:none;color:inherit;border-radius:6px;width:30px;height:26px;padding:0;display:grid;place-items:center;flex:none}
+.toast button svg{width:14px;height:14px}
 @keyframes toastIn{from{opacity:0;transform:translateY(6px)}}
 .pagefoot{margin-top:2rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:var(--fxs);color:var(--t3)}
 
@@ -978,7 +980,6 @@ form[data-type="bill"] .billfield{display:flex}
 
 /* ---------- desktop narrow ---------- */
 @media (max-width:1100px){
-  .pill .pl{display:none}.pill.on .pl{display:inline}
   .routines{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -1205,8 +1206,10 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .backup-box .srow .button-row{margin:0;padding:0}
 .srow .copy-row{flex:0 1 260px;flex-wrap:nowrap}
 .backup-box summary{padding:4px 0 8px}
+#feedSection:empty,#syncStatusBox:empty{display:none}
 .backup-box #quickSection,.backup-box #widgetSection{padding:12px 0;margin:4px 0 12px;border-bottom:.5px solid var(--bd)}
-.backup-box #quickSection{margin-bottom:0}.backup-box #widgetSection{margin-top:0;border-top:0}
+.backup-box #quickSection{margin-bottom:0}
+.backup-box #quickSection[hidden],.backup-box #widgetSection[hidden]{display:none}.backup-box #widgetSection{margin-top:0;border-top:0}
 .backup-box #keyActs{border-top:.5px solid var(--bd);padding-top:12px;margin:0}
 .subname{font-weight:600}
 .subedit{flex:1;display:flex;flex-direction:column;gap:8px}
@@ -1315,8 +1318,15 @@ html.mobile .mday{min-height:70px;padding:6px 2px 10px;justify-content:center}
 html.mobile .yh{gap:1px}
 .yh i{width:100%;background:linear-gradient(to top,var(--jade) calc(var(--v) * 1%),var(--s3) calc(var(--v) * 1%))}
 .yh i.x{background:none}
+.ai.solo .aitime:empty{display:none}
 .aitime{flex:none;margin-left:auto;min-width:3.2em;text-align:right;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mchip .cm .tx{flex:1;min-width:0}
+@media (max-width:1150px){
+  html:not(.mobile) .mday .mchip .cm{flex-wrap:wrap;height:auto;min-height:18px;row-gap:0}
+  html:not(.mobile) .mday .mchip .cm .tx{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.mobile) .mday .mchip .cm .tm{margin-left:0;font-size:var(--f2xs);letter-spacing:-.02em}
+  html:not(.mobile) .mday .mchip{gap:2px;padding-right:1px}
+}
 .mchip .tm{margin-left:auto;text-align:right}
 .whenseg{flex-wrap:wrap}
 .routines>.card{margin:0}
@@ -1722,6 +1732,17 @@ function icon(name, cls) {
     pinboard:'<g stroke-width="1.75" transform="translate(12 12) scale(.92) translate(-12 -12)"><rect x="1" y="3" width="22" height="18" rx="1.5"/><rect x="4" y="6.5" width="7.2" height="7.2" rx=".8" transform="rotate(-8 7.6 10.1)"/><path d="m4.8 12.4 2.4-2.6 1.7 1.7 1-1 1.3 1.3M15.8 13.4c-.2-1.4-1.8-2-1.8-3.9a3.3 3.3 0 0 1 6.6 0c0 1.9-1.6 2.5-1.8 3.9zM16 15.8h2.6M11.7 14.7l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3z"/></g>',
     plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
     close:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    unlink:'<path d="m18.5 12.5 2-2a5 5 0 0 0-7-7l-2 2"/><path d="m5.5 11.5-2 2a5 5 0 0 0 7 7l2-2"/><path d="M8 2v3M2 8h3M16 19v3M19 16h3"/>',
+    refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.9L3 9"/><path d="M3 3v6h6"/><path d="M4 13a8 8 0 0 0 14.3 4.9L21 15"/><path d="M21 21v-6h-6"/>',
+    history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    belloff:'<path d="M8.7 3.6A6 6 0 0 1 18 8c0 3 .5 5 1.2 6.4M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M13.7 21a2 2 0 0 1-3.4 0M3 3l18 18"/>',
+    send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
+    tofront:'<rect x="8" y="8" width="13" height="13" rx="2" fill="currentColor" fill-opacity=".35"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
+    toback:'<path d="M8 8h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z" stroke-dasharray="3 3"/><rect x="3" y="3" width="11" height="11" rx="2"/>',
+    rotl:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    rotr:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     back:'<polyline points="15 18 9 12 15 6"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -2048,13 +2069,14 @@ function nwSave(label,fn){
   if(commit(label,()=>{
     state.nw=normalizeNw(state.nw);state.nwj=normalizeNw(state.nwj);fn();
     [false,true].forEach(j=>{const t=nwSum(nwRows(j),'USD');if(!t.miss)(j?state.nwj:state.nw).hist[todayStr().slice(0,7)]=round2(t.t);});
-  })){closeModal();nwRefresh(true);}
+  })){closeModal();nwRefresh(true);return true;}
 }
 function nwDelete(id,src){
-  nwSave(src!=='joint'&&nwJoint()?'Remove from joint':'Delete item',()=>{
+  const done=nwSave(src!=='joint'&&nwJoint()?'Remove from joint':'Delete item',()=>{
     if(nwJoint()&&src!=='joint')state.nwj.pulls=state.nwj.pulls.filter(p=>p.id!==src+'|'+id);
     else{const o=src==='joint'?state.nwj:state.nw;o.items=o.items.filter(i=>i.id!==id);}
   });
+  if(done)toast('Item deleted. Undo is available.');
 }
 const nwColour=form=>{const r=form.querySelector('[name=color]:checked'),w=form.querySelector('.colour-wheel.on [name=colorCustom]');return validColour(w?w.value:r?r.value:'');};
 function nwClick(el){
@@ -2492,7 +2514,7 @@ function updateStorageWarning(failed) {
     const pct = Math.round(Math.min(ratio, 9.99) * 100);
     wrap.hidden = false;
     wrap.className = 'banner err';
-    wrap.innerHTML = `<span><strong>${failed ? 'Browser storage is full.' : 'Browser storage is almost full.'}</strong> ${failed ? 'Your last change was not saved.' : `About ${pct}% of the 5 MB guide is used.`} Export a backup, then remove photos you no longer need.</span><button class="btn btn-sm" type="button" data-action="backup">backup</button>`;
+    wrap.innerHTML = `<span><strong>${failed ? 'Browser storage is full.' : 'Browser storage is almost full.'}</strong> ${failed ? 'Your last change was not saved.' : `About ${pct}% of the 5 MB guide is used.`} Export a backup, then remove photos you no longer need.</span>${iconBtn('backup', 'download', 'Back up')}`;
   } else {
     wrap.hidden = true;
     wrap.innerHTML = '';
@@ -2515,6 +2537,7 @@ function updateUndoButton() {
   const top = undoStack[undoStack.length - 1];
   btn.disabled = !top;
   btn.setAttribute('aria-label', top ? `Undo: ${top.label}` : 'Nothing to undo');
+  document.querySelectorAll('.toast').forEach(t => { if (t.undoOf && t.undoOf !== top) t.remove(); });   // its undo would now hit a different change
 }
 function commit(label, mutateFn, opts) {
   const before = deepCopy(state);
@@ -2577,9 +2600,11 @@ function toast(message, opts) {
   if (o.actionLabel && typeof o.action === 'function') {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = o.actionLabel;
+    btn.innerHTML = icon('undo');   // every message action is an undo
+    btn.setAttribute('aria-label', /restore/i.test(o.actionLabel) ? 'Undo restore' : 'Undo');
     btn.addEventListener('click', () => { o.action(); el.remove(); });
     el.appendChild(btn);
+    if (o.action === undo) el.undoOf = undoStack[undoStack.length - 1];
   }
   wrap.appendChild(el);
   const ms = o.ms || (o.actionLabel ? 7000 : 3600);
@@ -4524,23 +4549,22 @@ function renderVision() {
       </div>
     </div>
     <div class="vsel" aria-label="selected item tools">
-      ${sel ? `<span class="sel-name">${esc(selName)}</span>` : `<span class="no-sel">select a photo or note to move, resize, tilt or crop it</span>`}
-      <button type="button" class="vb-tool" data-action="vb-fill"${isImg ? '' : ' disabled'} data-tt="make the photo cover the board">${icon('fill')} fill board</button>
-      <button type="button" class="vb-tool${ui.visionCrop && isImg ? ' on' : ''}" data-action="vb-crop"${isImg ? '' : ' disabled'} aria-pressed="${ui.visionCrop && isImg}" data-tt="drag inside the photo to reposition">${icon('crop')} crop</button>
+      ${sel ? `<span class="sel-name">${esc(selName)}</span>` : '<span class="no-sel"></span>'}
+      <button type="button" class="vb-tool" data-action="vb-fill"${isImg ? '' : ' disabled'} aria-label="Fill board" data-tt="fill board">${icon('fill')}</button>
+      <button type="button" class="vb-tool${ui.visionCrop && isImg ? ' on' : ''}" data-action="vb-crop"${isImg ? '' : ' disabled'} aria-pressed="${ui.visionCrop && isImg}" aria-label="Crop" data-tt="crop">${icon('crop')}</button>
       ${isImg ? `<label class="vb-crop-range">zoom <input type="range" min="1" max="2.5" step="0.01" value="${sel.crop.scale}" data-vb-crop-scale aria-label="Crop zoom"></label>` : ''}
-      <button type="button" class="vb-tool" data-action="vb-rotate" data-dir="-1"${dis} aria-label="Tilt one degree left">−1°</button>
-      <button type="button" class="vb-tool" data-action="vb-rotate" data-dir="1"${dis} aria-label="Tilt one degree right">+1°</button>
-      ${isNote ? `<button type="button" class="vb-tool" data-action="vb-edit-note">${icon('pencil')} edit</button>` : ''}
-      <button type="button" class="vb-tool" data-action="vb-forward"${dis}>${icon('layers')} forward</button>
-      <button type="button" class="vb-tool" data-action="vb-back"${dis}>back</button>
-      <button type="button" class="vb-tool danger" data-action="vb-delete"${dis}>${icon('trash')} delete</button>
+      <button type="button" class="vb-tool" data-action="vb-rotate" data-dir="-1"${dis} aria-label="Tilt one degree left" data-tt="tilt left">${icon('rotl')}</button>
+      <button type="button" class="vb-tool" data-action="vb-rotate" data-dir="1"${dis} aria-label="Tilt one degree right" data-tt="tilt right">${icon('rotr')}</button>
+      ${isNote ? `<button type="button" class="vb-tool" data-action="vb-edit-note" aria-label="Edit note" data-tt="edit">${icon('pencil')}</button>` : ''}
+      <button type="button" class="vb-tool" data-action="vb-forward"${dis} aria-label="Bring forward" data-tt="bring forward">${icon('tofront')}</button>
+      <button type="button" class="vb-tool" data-action="vb-back"${dis} aria-label="Send back" data-tt="send back">${icon('toback')}</button>
+      <button type="button" class="vb-tool danger" data-action="vb-delete"${dis} aria-label="Delete" data-tt="delete">${icon('trash')}</button>
     </div>
     <div class="vlayout">
       <div class="vb-viewport" id="vbViewport" tabindex="0" aria-label="${year} collage">${boardMarkup(items, {zoom:ui.visionZoom, empty:true, monthName:String(year), selectedId:ui.visionSelected, cropping:ui.visionCrop})}</div>
       <aside class="cb">
-        <div class="plbl" style="margin-bottom:6px">layers</div>
-        ${layers ? `<div class="layer-list">${layers}</div>` : ''}
-        <div class="plbl" style="margin:14px 0 0">local storage</div>
+        ${layers ? `<div class="plbl" style="margin-bottom:6px">layers</div><div class="layer-list" style="margin-bottom:14px">${layers}</div>` : ''}
+        <div class="plbl" style="margin:0">local storage</div>
         <div class="storage-meter${st.warn ? ' warn' : ''}" style="--pct:${Math.max(st.pct, 1)}%"><i></i></div>
       </aside>
     </div>
@@ -5462,7 +5486,7 @@ function yearlyHTML() {
   const row = x => `<div class="ai${x.done ? ' done' : ''}"><span class="chk"><button type="button" class="ck${x.done ? ' on' : ''}" data-action="yearly-tick" data-id="${esc(x.id)}" aria-pressed="${x.done}" aria-label="${esc(x.text)}">${icon('check')}</button></span><span class="main"><span class="tl1"><span>${esc(x.text)}</span></span></span><button type="button" class="miniact" data-action="yearly-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></div>`;
   const open = all.filter(x => !x.done), done = all.filter(x => x.done);
   return `<div class="ryear"><div class="ch gap rhead"><span class="plbl">${state.year}</span><button type="button" class="btn btn-sm btn-icon" style="margin-left:auto" data-popadd="yearly" aria-label="Add yearly to-do">${icon('plus')}</button></div>
-    <section class="card tcol on">
+    <section class="card tcol on"${all.length ? '' : ' hidden'}>
       ${open.length ? `<div class="tsec"><div class="alist">${open.map(row).join('')}</div></div>` : ''}
       ${done.length ? `<div class="tsec"><h4><span>done</span></h4><div class="alist">${done.map(row).join('')}</div></div>` : ''}
     </section></div>`;
@@ -5727,7 +5751,7 @@ function boardMarkup(items, opts) {
   const zoom = o.preview ? 1 : (o.zoom || 1);
   let inner = sorted.map(it => vbItemHTML(it, o)).join('');
   if (!items.length && o.empty) {
-    inner = `<div class="vb-empty" aria-hidden="true">${icon('image')}<b>A blank collage for ${esc(o.monthName || 'this year')}.</b><span>Add photos or a note. Drag to arrange them. This board belongs to the whole year.</span></div>`;
+    inner = `<div class="vb-empty" aria-hidden="true">${icon('image')}<b>${esc(o.monthName || '')}</b></div>`;
   }
   return `<div class="vb-stage${o.preview ? ' vb-preview' : ''}" style="--vzoom:${zoom}">${inner}</div>`;
 }
@@ -5823,7 +5847,7 @@ function yearGoals() {
   return normalizeGoals(state.goals).filter(g => g.year === y && !g.gone);
 }
 const goalById = id => normalizeGoals(state.goals).find(x => x.id === id);
-const fmtNum = (v, u) => (/\$|RM/.test(u) ? u : '') + Number(v).toLocaleString('en-AU', {maximumFractionDigits:2}) + (u && !/\$|RM/.test(u) ? ' ' + u : '');
+const fmtNum = (v, u) => figsHidden() && /\$|RM/.test(u) ? u + '••••' : (/\$|RM/.test(u) ? u : '') + Number(v).toLocaleString('en-AU', {maximumFractionDigits:2}) + (u && !/\$|RM/.test(u) ? ' ' + u : '');
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 const parseDur = v => { const p = String(v).trim().split(':').map(Number); return !String(v).trim() || p.some(n => !Number.isFinite(n) || n < 0) ? NaN : p.reduce((a, n) => a * 60 + n, 0); };
 const partVal = (g, p, v) => g.timed ? fmtDur(v) : fmtNum(v, p.unit);
@@ -5914,9 +5938,10 @@ async function newQuickLink() {
     if (!res.ok) throw new Error();
     const link = `${SYNC_BASE}/drift/quick/${data.token}`, row = document.createElement('div');
     row.className = 'copy-row';
-    row.innerHTML = '<input class="input" readonly aria-label="quick log link"><button class="btn btn-sm" type="button">Copy</button>';
+    row.innerHTML = `<input class="input" readonly aria-label="quick log link"><button class="btn btn-sm btn-icon" type="button" aria-label="Copy quick log link">${icon('copy')}</button>`;
     row.firstChild.value = link;
     row.lastChild.onclick = () => copySyncText(link, 'Quick log link copied.');
+    $$('#quickSection .copy-row').forEach(x => x.remove());   // the older link no longer works
     $('#quickSection').appendChild(row);
   } catch (e) { toast('Could not make the link. Deploy the Worker first.', {error:true}); }
 }
@@ -5937,7 +5962,13 @@ function widgetData(money) {
     const by = {};
     (state.txns || []).filter(t => t.kind === 'out' && t.date.startsWith(month)).forEach(t => { const sums = by[curOf(t)] || (by[curOf(t)] = {}); sums[t.cat] = (sums[t.cat] || 0) + Number(t.amount || 0); });
     const list = sums => Object.entries(sums || {}).map(([k, v]) => { const c = ALL_CATS.find(x => x.k === k); return [c ? `${c.i || '•'} ${c.label}` : '• Other', Math.round(v * 100) / 100]; });
-    data.spend = {month, currency:cur, cats:list(by[cur]), by:Object.fromEntries(Object.entries(by).map(([code, sums]) => [code, list(sums)]))};
+    // Bills use the Wallet's own month totals: paid ones count as outflow, unpaid ones are still due
+    const bills = {};
+    new Set([cur, ...Object.keys(by), ...(state.entries || []).filter(e => e.type === 'bill').map(e => curOf(e))]).forEach(code => {
+      const m = moneyMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, code);
+      bills[code] = {paid:m.paid, due:m.due};
+    });
+    data.spend = {month, currency:cur, cats:list(by[cur]), by:Object.fromEntries(Object.entries(by).map(([code, sums]) => [code, list(sums)])), bills};
   }
   return data;
 }
@@ -5967,9 +5998,10 @@ async function newWidgetLink() {
     widgetOn[who] = {on:true, money}; widgetSent = '';
     const link = `${SYNC_BASE}/drift/widget/${data.token}`, row = document.createElement('div');
     row.className = 'copy-row';
-    row.innerHTML = '<input class="input" readonly aria-label="widget link"><button class="btn btn-sm" type="button">Copy</button>';
+    row.innerHTML = `<input class="input" readonly aria-label="widget link"><button class="btn btn-sm btn-icon" type="button" aria-label="Copy widget link">${icon('copy')}</button>`;
     row.firstChild.value = link;
     row.lastChild.onclick = () => copySyncText(link, 'Widget link copied.');
+    $$('#widgetSection .copy-row').forEach(x => x.remove());   // the older link no longer works
     $('#widgetSection').appendChild(row);
     publishWidget();
   } catch (e) { toast('Could not make the link. Deploy the Worker first.', {error:true}); }
@@ -5979,6 +6011,7 @@ async function removeWidgetLink() {
   try {
     if (!(await syncApi('/drift/widget/off?who=' + who, {method:'POST'})).ok) throw new Error();
     widgetOn[who] = {on:false}; widgetSent = '';
+    $$('#widgetSection .copy-row').forEach(x => x.remove());
     toast('Widgets turned off.');
   } catch (e) { toast('Could not turn widgets off. Try again.', {error:true}); }
 }
@@ -6029,7 +6062,7 @@ function watchStatusHTML(g) {
   const why = err ? '' : (other.length ? `not counted: ${Array.from(new Set(other.map(i => i.type))).join(', ')}` : (!last && early ? `received ${early.type}, ${stampText(early.at)} · counting starts 1 Jan ${g.year}` : ''));
   if (why && !last) text = 'watch connected';
   const skipped = why ? `<div class="gfeed"><span class="${other.length ? 'err' : ''}">${esc(why)}</span></div>` : '';
-  return `<div class="gfeed"><span class="${err ? 'err' : ''}">${esc(text)}</span><span>${!syncMeta || !syncMeta.key || syncLocked ? '<button type="button" class="btn btn-sm" data-action="sync">Sync</button>' : gIcon('watch-refresh', 'repeat', 'Refresh') + ' ' + gIcon('watch-link', 'copy', 'Workout link')}</span></div>${skipped}`;
+  return `<div class="gfeed"><span class="${err ? 'err' : ''}">${esc(text)}</span><span>${!syncMeta || !syncMeta.key || syncLocked ? iconBtn('sync', 'repeat', 'Set up sync') : gIcon('watch-refresh', 'repeat', 'Refresh') + ' ' + gIcon('watch-link', 'copy', 'Workout link')}</span></div>${skipped}`;
 }
 const workoutUrl = type => `${SYNC_BASE}/drift/workout/${hookToken}?who=${who}&type=${encodeURIComponent(type.trim() || 'Workout')}`;
 async function openWorkoutLink(fresh) {
@@ -6041,7 +6074,7 @@ async function openWorkoutLink(fresh) {
     openModal(modalShell({title:'Workout link', body:`<div class="modal-body"><div class="form-grid">
       <div class="field full"><label for="hookType">Workout</label><input class="input" id="hookType" value="Workout" maxlength="40"></div>
       <div class="field full"><label for="hookUrl">Link</label><input class="input" id="hookUrl" readonly value="${esc(workoutUrl('Workout'))}"></div></div></div>
-      <div class="modal-foot"><button type="button" class="btn btn-sm" data-gx="watch-reset">Reset link</button><div class="right"><button type="button" class="btn btn-primary" data-gx="watch-copy">Copy link</button></div></div>`}));
+      <div class="modal-foot"><button type="button" class="btn btn-sm btn-icon" data-gx="watch-reset" aria-label="Reset link" data-tt="Reset link">${icon('refresh')}</button><div class="right"><button type="button" class="btn btn-sm btn-icon btn-primary" data-gx="watch-copy" aria-label="Copy link" data-tt="Copy link">${icon('copy')}</button></div></div>`}));
     $('#hookType').addEventListener('input', ev => { $('#hookUrl').value = workoutUrl(ev.target.value); });
   } catch (e) { toast((e && e.message) || 'Could not make the link.', {error:true}); }
 }
@@ -6604,7 +6637,7 @@ document.addEventListener('click', ev => {
   else if (a === 'watch-copy') copySyncText($('#hookUrl').value, 'Workout link copied.');
   else if (a === 'action') openEntryModal(null, {type:'task', goalAction:true, goalId:g.id, title:g.action, start:todayStr(), end:todayStr()});
   else if (a === 'tick') { commit('Milestone', () => { const s = state.goals.find(x => x.id === g.id).steps.find(x => x.id === id); s.done = b.checked; s.doneOn = b.checked ? todayStr() : ''; }); renderPlanner(); }
-  else if (a === 'drop') { commit('Drop goal', () => { state.goals.find(x => x.id === g.id).gone = true; }); renderPlanner(); }
+  else if (a === 'drop') { if (commit('Drop goal', () => { state.goals.find(x => x.id === g.id).gone = true; })) toast('Goal dropped. Undo is available.'); renderPlanner(); }
   else if (a === 'carry' || a === 'reset' || a === 'retire') {
     const src = goalById(id);
     commit('Year end', () => {
@@ -6616,8 +6649,9 @@ document.addEventListener('click', ev => {
   else if (a === 'del' && f) {
     if (!b.dataset.sure) { growSure(b, 'Delete?'); return; }
     const c = f.gctx;
-    commit('Delete goal item', () => { const x = state.goals.find(y => y.id === c.gid); if (c.kind === 'goal') x.gone = true; else { const k = c.kind + 's'; x[k] = x[k].filter(y => y.id !== c.id); } });
+    const ok = commit('Delete goal item', () => { const x = state.goals.find(y => y.id === c.gid); if (c.kind === 'goal') x.gone = true; else { const k = c.kind + 's'; x[k] = x[k].filter(y => y.id !== c.id); } });
     closeModal(); renderPlanner();
+    if (ok) toast('Deleted. Undo is available.');
   }
 });
 let gx0 = null;
@@ -6661,10 +6695,12 @@ function growSure(b, label) {
 }
 function confirmDel(go, question, yesLabel, onNo) {
   const d = document.createElement('dialog'); d.className = 'jx-ask';
-  d.innerHTML = '<p><b></b></p><div class="button-row"><button type="button" class="btn btn-sm">Keep it</button><button type="button" class="btn btn-sm btn-danger"></button></div>';
+  d.innerHTML = `<p><b></b></p><div class="button-row"><button type="button" class="btn btn-sm" aria-label="Cancel">${icon('close')}</button><button type="button" class="btn btn-sm btn-danger"></button></div>`;
   document.body.appendChild(d);
   const [no, yes] = d.querySelectorAll('button'); let done = false;
-  d.querySelector('b').textContent = question || 'Delete this?'; yes.textContent = yesLabel || 'Delete';
+  const word = yesLabel || 'Delete';
+  d.querySelector('b').textContent = question || 'Delete this?';
+  yes.innerHTML = icon({Delete:'trash', Reset:'refresh', Disconnect:'unlink', Share:'share'}[word] || 'check'); yes.setAttribute('aria-label', word);
   no.onclick = () => d.close(); yes.onclick = () => { done = true; d.close(); go(); };
   d.onclose = () => { d.remove(); if (!done && onNo) onNo(); };
   d.showModal();
@@ -6672,7 +6708,7 @@ function confirmDel(go, question, yesLabel, onNo) {
 const ask = (q, yes) => new Promise(r => confirmDel(() => r(true), q, yes, () => r(false)));
 function askOther(e, go) {
   const d = document.createElement('dialog'); d.className = 'jx-ask';
-  d.innerHTML = `<p><b>This is ${forWhom(e).toUpperCase()}’s ${e.remind ? 'reminder' : 'to-do'}.</b><br>Change “${esc(e.title)}”?</p><div class="button-row"><button type="button" class="btn btn-sm">Cancel</button><button type="button" class="btn btn-sm btn-primary">Change it</button></div>`;
+  d.innerHTML = `<p><b>This is ${forWhom(e).toUpperCase()}’s ${e.remind ? 'reminder' : 'to-do'}.</b><br>Change “${esc(e.title)}”?</p><div class="button-row"><button type="button" class="btn btn-sm" aria-label="Cancel">${icon('close')}</button><button type="button" class="btn btn-sm btn-primary" aria-label="Change it">${icon('check')}</button></div>`;
   document.body.appendChild(d); d.showModal();
   const [no, yes] = d.querySelectorAll('button');
   no.onclick = () => d.close(); yes.onclick = () => { d.close(); go(); };
@@ -6908,7 +6944,7 @@ function openEntryFormModal(id, defaults) {
         <div class="field full tzfield"><label for="entryTz">Time zone</label><select class="input" id="entryTz" name="tz">${zoneOptionsHTML(editing && e.tz && validZone(e.tz) ? e.tz : (deviceZone() || 'UTC'))}</select><span class="hint" id="tzHint"></span></div>
         <div class="field amtfield"><label for="entryAmount">Amount</label><input class="input" id="entryAmount" name="amount" type="number" step="0.01" min="0" value="${e.amount || ''}" inputmode="decimal" placeholder="0.00"></div>
         <div class="field amtfield"><label for="entryCur">Currency</label><select class="input" id="entryCur" name="cur">${curOptionsHTML(e.cur || curCode())}</select></div>
-        <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(locValue)}" placeholder="Where?"><span class="hint" id="locHint"></span></div>
+        <div class="field full"><label for="entryLocation">Location</label><input class="input" id="entryLocation" name="location" type="text" maxlength="180" value="${esc(locValue)}" placeholder="Where?"></div>
         <div class="field full"><label for="entryNotes">Notes</label><textarea class="input" id="entryNotes" name="notes" maxlength="5000" placeholder="Anything to remember…">${esc(e.notes)}</textarea></div>
       </div>
         ${alertFields(e)}
@@ -6933,7 +6969,7 @@ function openEntryFormModal(id, defaults) {
   <div class="ds-confirm" hidden>
     <div class="ds-confirm-card">
       <p><b>Delete “${esc(e.title)}”?</b><br><span class="small muted">${isSubEntry(e) ? 'It is hidden here only. The source calendar is not changed. Undo is available.' : 'Undo is available after you delete it.'}</span></p>
-      <div class="button-row"><button type="button" class="btn btn-sm" data-action="entry-del-cancel">Keep it</button><button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}">${icon('trash')} Delete</button></div>
+      <div class="button-row"><button type="button" class="btn btn-sm" data-action="entry-del-cancel" aria-label="Keep it">${icon('close')}</button><button type="button" class="btn btn-sm btn-danger" data-action="delete-entry" data-id="${esc(editing.id)}" aria-label="Delete">${icon('trash')}</button></div>
     </div></div>` : ''}`;
   openModal(modalShell({
     title: editing ? 'Edit entry' : `Add ${nounOf(e.type)}`,
@@ -6950,7 +6986,6 @@ function openEntryFormModal(id, defaults) {
   if (f) {
     const val = n => f.elements[n].value;
     syncEntryForm(f);
-    updateLocHint(f);
     const mins = (d, t) => d ? daysBetween('2000-01-01', d) * 1440 + (t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : 0) : null;
     let last = {start: val('start'), startTime: val('startTime')};
     const onStart = ev => {
@@ -7510,7 +7545,7 @@ function openBackupModal(errorMessage) {
   let lastBackup = '';
   try { lastBackup = localStorage.getItem(LAST_BACKUP_KEY) || ''; } catch (e) {}
   const safetyHtml = safety
-    ? `<div class="safety-box"><span><b>A copy from before your last restore is kept.</b> Saved ${esc(String(safety.savedAt || safety.exportedAt || '').replace('T', ' ').slice(0, 16))} UTC.</span><button type="button" class="btn btn-sm" data-action="undo-restore">Undo restore</button></div>`
+    ? `<div class="safety-box"><span><b>A copy from before your last restore is kept.</b> Saved ${esc(String(safety.savedAt || safety.exportedAt || '').replace('T', ' ').slice(0, 16))} UTC.</span>${iconBtn('undo-restore', 'undo', 'Undo restore')}</div>`
     : '';
   const body = `<div class="modal-body">
       <div class="form-error${errorMessage ? ' show' : ''}" id="backupError" role="alert">${esc(errorMessage || '')}</div>
@@ -7518,28 +7553,25 @@ function openBackupModal(errorMessage) {
       <div class="backup-grid">
         <section class="backup-box">
           <h3>Export a backup</h3>
-          <div class="button-row"><button type="button" class="btn btn-primary" data-action="export-locked">${icon('download')} Locked</button><button type="button" class="btn" data-action="export-backup">${icon('download')} Readable</button></div>
+          <div class="button-row">${iconBtn('export-locked', 'lock', 'Locked backup', '', 'btn-primary')}${iconBtn('export-backup', 'download', 'Readable backup')}</div>
         </section>
         <section class="backup-box">
           <h3>Restore a backup</h3>
           <input type="file" id="restoreFile" accept=".json,application/json" hidden>
-          <div class="button-row"><button type="button" class="btn" data-action="pick-restore">${icon('upload')} Choose backup file</button></div>
+          <div class="button-row">${iconBtn('pick-restore', 'upload', 'Choose backup file')}</div>
         </section>
         <section class="backup-box">
           <h3>Bring in your calendar</h3>
-          <div class="button-row"><button type="button" class="btn" data-action="pick-ics">${icon('calendar')} Import .ics file</button><button type="button" class="btn" data-action="sync-download-ics">${icon('download')} Download .ics</button><button type="button" class="btn" data-action="sync">Sync &amp; calendar</button></div>
+          <div class="button-row">${iconBtn('pick-ics', 'upload', 'Import .ics file')}${iconBtn('sync-download-ics', 'download', 'Download .ics')}${iconBtn('sync', 'repeat', 'Sync and calendar')}</div>
         </section>
         <section class="backup-box backup-full">
           <h3>Local storage</h3>
           <div class="storage-meter${st.warn ? ' warn' : ''}" style="--pct:${Math.max(st.pct, 1)}%"><i></i></div>
-          <p>About <b>${st.pct}%</b> of the 5 MB browser storage guide used (${Math.round(st.bytes / 1024)} KB). ${st.warn ? 'Storage is getting full. Export a backup, then delete photos you no longer need.' : 'Photos are resized on this device before they are saved.'}</p>
+          <p>About <b>${st.pct}%</b> of the 5 MB browser storage guide used (${Math.round(st.bytes / 1024)} KB). ${st.warn ? 'Storage is getting full. Export a backup, then delete photos you no longer need.' : ''}</p>
         </section>
         ${safetyHtml}
       </div>
-      <div class="divider" style="margin:2px 0"></div>
-      <p class="art-credit"><b>Offline first, sync optional.</b> Plans save in this browser before any network call. Cloud sync and the calendar feed need a sync key, which you make on this device; there is no account or API key. iPhone widgets and live two-way Google Calendar editing are not included. Use the .ics import or calendar subscriptions for calendar data. Calendar times are imported as written; time zones are not converted.</p>
-    </div>
-    <div class="modal-foot"><div class="small muted">planner</div><div class="right"></div></div>`;
+    </div>`;
   openModal(modalShell({title:'Import / export', sub:'Keep a copy you control.', body, wide:true}));
 }
 async function handleRestoreFile(file) {
@@ -8328,7 +8360,7 @@ function shotDraw(view, mode, fn) {
     state.entries = all.filter(e => !shot.off.cal.has(shotCalKey(e)) && !shot.off.col.has(entryColourClass(e)) && !shot.off.type.has(e.type));
     if (mode) pl.mode = mode;
     ui.view = view;
-    ({planner:renderPlanner, calendar:renderPlan, todo:renderTodo, habits:renderHabits, money:renderMoney, vision:renderVision})[view]();
+    ({planner:renderPlanner, calendar:renderPlan, todo:renderTodo, habits:renderHabits, money:renderMoney, networth:renderNetworth, vision:renderVision})[view]();
     return fn($('#view-' + view));
   } finally { state.entries = all; pl.mode = keep.mode; ui.view = keep.view; shotAll = false; }
 }
@@ -8477,7 +8509,7 @@ function handleActionClick(ev) {
     case 'routine-when': { el.closest('form').elements.when.value = el.dataset.when; [...el.parentNode.querySelectorAll('.pbtn')].forEach(b => b.classList.toggle('on', b === el)); glide(el.parentNode); break; }
     case 'yearly-add': openYearlyModal(); break;
     case 'yearly-tick': { const id = el.dataset.id; commit('Tick yearly item', () => { const x = (state.yearly || []).find(y => y.id === id); if (x) x.done = !x.done; }); break; }
-    case 'yearly-del': { const id = el.dataset.id; commit('Delete yearly item', () => { state.yearly = state.yearly.filter(y => y.id !== id); }); break; }
+    case 'yearly-del': { const id = el.dataset.id; if (commit('Delete yearly item', () => { state.yearly = state.yearly.filter(y => y.id !== id); })) toast('Item deleted. Undo is available.'); break; }
     case 'more-toggle': setMoreMenu($('#moreMenu').hidden); break;
     case 'set-view': setView(el.dataset.view); break;
     case 'year-prev': setYear(state.year - 1); break;
@@ -8646,7 +8678,7 @@ function handleActionClick(ev) {
     case 'todo-col': ui.todoCol = el.dataset.col; renderAll(); break;
     case 'grocery-tick': { const id = el.dataset.id; commit('Tick grocery item', () => { const g = (state.grocery || []).find(x => x.id === id); if (g) g.done = !g.done; }); break; }
     case 'grocery-del': { const id = el.dataset.id; if (commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); })) toast('Item deleted. Undo is available.'); break; }
-    case 'grocery-clear': commit('Clear ticked grocery items', () => { state.grocery = (state.grocery || []).filter(x => !x.done); }); break;
+    case 'grocery-clear': if (commit('Clear ticked grocery items', () => { state.grocery = (state.grocery || []).filter(x => !x.done); })) toast('Ticked items cleared. Undo is available.'); break;
     case 'notif-allow': askNotificationPermission(); break;
     case 'today': goToday(); break;
     default: extraAction(action, el, ev); break;
@@ -8671,19 +8703,6 @@ async function copyPrompt() {
 
 /* ---------- Change / input / submit delegation ---------- */
 // Location follows the currency (MYR -> Malaysia) until the person types a place. A typed place is never overwritten.
-function updateLocHint(form) {
-  if (!form) return;
-  const hint = form.querySelector('#locHint');
-  if (!hint) return;
-  const ty = form.elements.type ? form.elements.type.value : '';
-  const money = ty === 'bill' || ty === 'income';
-  const cur = form.elements.cur ? form.elements.cur.value : '';
-  const place = form.dataset.locAuto || '';
-  const val = form.elements.location ? form.elements.location.value.trim() : '';
-  if (money && place && form.dataset.locTouched !== 'true' && val === place) hint.textContent = `Set from the currency (${cur} \u2192 ${place}). Type another place to change it.`;
-  else if (money && place && form.dataset.locTouched === 'true') hint.textContent = `Typed by hand. The currency is still ${cur}.`;
-  else hint.textContent = '';
-}
 function syncEntryLocation(form) {
   if (!form || !form.elements || !form.elements.location) return;
   const loc = form.elements.location;
@@ -8697,7 +8716,6 @@ function syncEntryLocation(form) {
     form.dataset.locTouched = 'false';
     loc.dispatchEvent(new Event('change', {bubbles:true}));
   }
-  updateLocHint(form);
 }
 // Entry form: all-day hides the times; "no end date" locks the end to the start; the repeat end choice shows only its own field.
 function syncEntryForm(form) {
@@ -8744,7 +8762,7 @@ function handleChange(ev) {
     const form = t.closest('form');
     if (form) {
       const ty = form.elements.type ? form.elements.type.value : '';
-      if (ty === 'bill' || ty === 'income') syncEntryLocation(form); else updateLocHint(form);
+      if (ty === 'bill' || ty === 'income') syncEntryLocation(form);
     }
     return;
   }
@@ -8762,7 +8780,6 @@ function handleChange(ev) {
       if (w) w.classList.remove('on');
     }
     if (form && (t.value === 'bill' || t.value === 'income')) syncEntryLocation(form);
-    else if (form) updateLocHint(form);
     return;
   }
   if (t.id === 'txnKind') {
@@ -8832,7 +8849,6 @@ function handleInput(ev) {
     if (form) {
       const v = t.value.trim(), auto = form.dataset.locAuto || '';
       form.dataset.locTouched = (v && v !== auto) ? 'true' : 'false';
-      updateLocHint(form);
     }
     return;
   }
@@ -9236,10 +9252,10 @@ function renderCopies() {
   el.hidden = !cloudExtra;
   if (!cloudExtra) { el.innerHTML = ''; return; }
   const {days, token} = cloudExtra;
-  el.innerHTML = (days.length ? `<div class="srow"><h3>Daily copies</h3><div class="copy-row"><select class="input" id="copyDay" aria-label="day">${days.map(d => `<option value="${esc(d.day)}">${esc(d.day)}</option>`).join('')}</select><button class="btn btn-sm" type="button" data-action="copy-restore">Restore</button></div></div>` : '')
+  el.innerHTML = (days.length ? `<div class="srow"><h3>Daily copies</h3><div class="copy-row"><select class="input" id="copyDay" aria-label="day">${days.map(d => `<option value="${esc(d.day)}">${esc(d.day)}</option>`).join('')}</select>${iconBtn('copy-restore', 'history', 'Restore this day')}</div></div>` : '')
     + `<div class="srow"><h3>iCloud backup link</h3><div class="button-row">${token
-      ? '<button class="btn btn-sm" type="button" data-action="backup-copy-link">Copy link</button><button class="btn btn-sm" type="button" data-action="backup-new-link">Reset link</button>'
-      : '<button class="btn btn-sm" type="button" data-action="backup-new-link">Create link</button>'}</div></div>`;
+      ? iconBtn('backup-copy-link', 'copy', 'Copy backup link') + iconBtn('backup-new-link', 'refresh', 'Reset backup link')
+      : iconBtn('backup-new-link', 'link', 'Create backup link')}</div></div>`;
 }
 async function restoreDay() {
   const day = $('#copyDay') && $('#copyDay').value;
@@ -9271,7 +9287,7 @@ function lockSectionHtml() {
   const on = !!lockInfo();
   return `<div class="srow"><h3>Encryption ${on && !syncLocked ? 'on' : 'off'}</h3><div class="button-row">${syncLocked
     ? '<button class="btn btn-primary" type="button" data-action="lock-open">Unlock</button>'
-    : on ? '<button class="btn btn-sm" type="button" data-action="lock-change">Change passphrase</button>'
+    : on ? iconBtn('lock-change', 'pencil', 'Change passphrase')
       : '<button class="btn btn-primary" type="button" data-action="lock-set">Set passphrase</button>'}</div></div>`;
 }
 
@@ -9795,7 +9811,7 @@ function refreshAlertSection() { const el = $('#alertSection'); if (el) el.inner
 function alertSectionHtml() {
   if (!(syncMeta && syncMeta.key)) return '<p class="small muted">Set up sync to get phone notifications.</p>';
   const on = pushOn();
-  return `<div class="apdev"><span class="apname">Notifications on this device</span>${on ? '<button class="btn btn-sm" type="button" data-action="push-test">Send test</button>' : ''}<button class="sw" type="button" role="switch" aria-checked="${on}" aria-label="Notifications on this device" data-action="${on ? 'push-off' : 'push-on'}"></button></div>`;
+  return `<div class="apdev"><span class="apname">Notifications on this device</span>${on ? iconBtn('push-test', 'send', 'Send a test alert') : ''}<button class="sw" type="button" role="switch" aria-checked="${on}" aria-label="Notifications on this device" data-action="${on ? 'push-off' : 'push-on'}"></button></div>`;
 }
 async function pushEnable() {
   if (!(syncMeta && syncMeta.key)) { toast('Turn on sync first.', {error:true}); return; }
@@ -10208,7 +10224,7 @@ function syncWhenHtml() {
 function syncStatusBoxHtml() {
   const info = syncStateInfo();
   const when = $('#syncWhen'); if (when) when.innerHTML = syncWhenHtml();
-  if (syncQuiet(info)) return '';
+  if (syncQuiet(info) || info.cls === 'idle') return '';   // a box only when something needs attention
   const detail = info.cls === 'ok' ? `<i>last synced ${esc(syncTimeLabel(syncMeta.lastSyncAt))}</i>` : esc(info.detail);
   let h = `<div class="sync-state ${syncRuntime.feedWarning ? 'err' : info.cls}" id="syncStateBox"><span class="sync-state-dot" aria-hidden="true"></span><div class="sync-state-text">${info.cls === 'ok' ? '' : `<b>${esc(info.title)}</b>`}<p>${detail}</p>`;
   if (syncRuntime.feedWarning) h += `<p style="color:var(--warn)">${esc(syncRuntime.feedWarning)}</p>`;
@@ -10228,17 +10244,11 @@ function syncKeySectionHtml() {
   </section>`;
 }
 function feedSectionHtml() {
-  if (!syncMeta || !syncMeta.key) {
-    return `<h3>Subscribe to your planner calendar</h3>`;
-  }
-  if (!syncMeta.feedToken) {
-    return `<h3>Subscribe to your planner calendar</h3>`;
-  }
+  if (!syncMeta || !syncMeta.key || !syncMeta.feedToken) return '';
   const https = feedUrlFor(syncMeta.feedToken, false), webcal = feedUrlFor(syncMeta.feedToken, true);
   const updated = syncMeta.feedUpdatedAt ? `Last feed update ${syncTimeLabel(syncMeta.feedUpdatedAt)}.` : 'The feed updates after each sync.';
   return `<h3>Subscribe to your planner calendar</h3>
-    <div class="field"><label for="feedUrlValue">Calendar feed link</label><div class="copy-row"><input class="input" id="feedUrlValue" readonly value="${esc(https)}" aria-label="Calendar feed link"><button class="btn btn-sm" type="button" data-action="sync-copy-feed">Copy link</button><button class="btn btn-sm" type="button" data-action="sync-copy-webcal">Copy webcal</button></div></div>
-    <div class="button-row" style="margin-top:9px"><button class="btn btn-sm" type="button" data-action="sync-feed-rotate">Reset feed link</button></div>
+    <div class="field"><label for="feedUrlValue">Calendar feed link</label><div class="copy-row"><input class="input" id="feedUrlValue" readonly value="${esc(https)}" aria-label="Calendar feed link">${iconBtn('sync-copy-feed', 'copy', 'Copy feed link')}${iconBtn('sync-copy-webcal', 'calendar', 'Copy webcal link')}${iconBtn('sync-feed-rotate', 'refresh', 'Reset feed link')}</div></div>
     <p class="small muted" style="margin-top:8px">Anyone with this link can read the feed.</p>`;
 }
 /* ---------- Calendar colours ---------- */
@@ -10305,17 +10315,17 @@ function syncModalBodyHtml() {
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
       <section class="backup-box">
         <div class="keyhead"><b>Sync &amp; Encryption</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
-          <div class="srow" id="quickSection"><h3>Quick log</h3><div class="button-row"><button class="btn btn-sm" type="button" data-action="quick-link">Make link</button></div></div>
-          <div class="srow" id="widgetSection"><h3>Widgets</h3><div class="button-row"><button class="btn btn-sm" type="button" data-action="widget-link">Make link</button><button class="btn btn-sm" type="button" data-action="widget-off">Turn off</button></div></div>
+          <div class="srow" id="quickSection"${keyed ? '' : ' hidden'}><h3>Quick log</h3><div class="button-row">${iconBtn('quick-link', 'link', 'Make quick log link')}</div></div>
+          <div class="srow" id="widgetSection"${keyed ? '' : ' hidden'}><h3>Widgets</h3><div class="button-row">${iconBtn('widget-link', 'link', 'Make widget link')}${iconBtn('widget-off', 'close', 'Turn widgets off')}</div></div>
         <details${syncLocked ? ' open' : ''}><summary>Passphrase and daily copies</summary>
           <div id="lockSection">${lockSectionHtml()}</div>
           <div id="copiesSection" hidden></div>
-          <div class="button-row" id="keyActs"${keyed ? '' : ' hidden'}><button class="btn btn-sm" type="button" data-action="sync-disconnect">Disconnect this device</button>${who === 'j' ? '<button class="btn btn-sm btn-danger" type="button" data-action="sync-delete-cloud">Delete cloud copy</button>' : ''}</div>
+          <div class="button-row" id="keyActs"${keyed ? '' : ' hidden'}>${iconBtn('sync-disconnect', 'unlink', 'Disconnect this device')}${who === 'j' ? iconBtn('sync-delete-cloud', 'trash', 'Delete cloud copy', '', 'btn-danger') : ''}</div>
         </details>
       </section>
       <section class="backup-box">
         <h3>Calendar file</h3>
-        <div class="button-row"><button class="btn" type="button" data-action="sync-download-ics">Download .ics</button><button class="btn" type="button" data-action="backup">Open import / export</button></div>
+        <div class="button-row">${iconBtn('sync-download-ics', 'download', 'Download .ics')}${iconBtn('backup', 'share', 'Import and export')}</div>
       </section>
     </div>`;
 }
@@ -10391,7 +10401,7 @@ function renderSyncBar() {
   if (info.cls === 'ok' || info.cls === 'busy' || (info.cls === 'warn' && syncMeta.dirty && navigator.onLine)) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
   bar.className = 'banner ' + (info.cls === 'idle' ? '' : info.cls);
-  bar.innerHTML = `<span><strong>${esc(info.title)}.</strong> ${esc(info.detail)}</span><button class="btn btn-sm" type="button" data-action="sync">open sync</button>`;
+  bar.innerHTML = `<span><strong>${esc(info.title)}.</strong> ${esc(info.detail)}</span>${iconBtn('sync', 'repeat', 'Open sync')}`;
 }
 function updateSyncModalParts() {
   if (!($('#modal') && $('#modal').open)) return;
@@ -10484,8 +10494,8 @@ async function joinSyncFromModal() {
   if (syncRuntime.error) toast(syncRuntime.error, {error:true, ms:4500});
   else toast('This device is connected. Plans are merged and saved in the cloud.', {ms:3200});
 }
-function disconnectSyncDevice() {
-  if (!syncMeta || !syncMeta.key) return;
+async function disconnectSyncDevice() {
+  if (!syncMeta || !syncMeta.key || !(await ask('Disconnect this device from sync? Your plans stay here.', 'Disconnect'))) return;
   syncMeta.key = ''; syncMeta.baseRev = 0; syncMeta.remoteRev = 0; syncMeta.dirty = false; syncMeta.joining = false; syncMeta.sealed = false; syncLocked = null;
   syncMeta.lastSyncAt = ''; syncMeta.feedToken = ''; syncMeta.feedRev = 0; syncMeta.feedUpdatedAt = '';
   saveSyncMeta();
@@ -10751,7 +10761,7 @@ function openCurrencyModal() {
   const prefill = list.indexOf(here) < 0 ? here : '';
   const body = `<form id="currencyForm" novalidate><div class="modal-body"><div class="form-error" role="alert"></div>
     <div class="curlist" role="radiogroup" aria-label="Currency">${list.map(c => `<label class="curopt"><input type="radio" name="cur" value="${c}"${c === cur ? ' checked' : ''}><span><b>${c}</b> ${esc(curName(c))}</span><span class="curs">${esc(curSym(c).trim())}</span></label>`).join('')}</div>
-    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" value="${prefill}" autocapitalize="characters" autocomplete="off"><button type="button" class="btn" data-action="currency-add">Add</button></div></div>
+    <div class="field"><label for="curAdd">Add another currency</label><div class="copy-row"><input class="input" id="curAdd" name="add" maxlength="3" placeholder="e.g. GBP" value="${prefill}" autocapitalize="characters" autocomplete="off"><button type="button" class="btn btn-icon" data-action="currency-add" aria-label="Add currency">${icon('plus')}</button></div></div>
   </div><div class="modal-foot"><div></div><div class="right"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn btn-primary">Use currency</button></div></div></form>`;
   openModal(modalShell({title:'Currencies', body}));
 }
@@ -11286,6 +11296,7 @@ function switchProfile(id) {
   if (first) setTimeout(() => { if (!locked() && !prof().mark && !prof().icon) openMeModal(); }, 500);
   writeLocal(UNLOCK_KEY, '');   // coming back to a locked profile asks again
   undoStack = [];
+  updateUndoButton();
   Object.assign(ui, {selectedDate:null, prioAdd:null, visionSelected:null, visionCrop:false, visionZoom:1, pulseYM:null, filterType:'all', filterColor:'all', goalMode:false});
   ensureYear(state.year);
   ui.view = homeView();

@@ -26,15 +26,17 @@ This file records what the planner is for, what was built, the design rules, and
 - Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
 - Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
 - Icon buttons, with as little text as possible. No hint or filler sentences.
+- An action whose icon reads at a glance (undo, delete, copy, refresh, download, upload, link, cancel, confirm) is icon only, never icon plus word. This includes the navigation and confirmation boxes. Words stay where an icon would be a guess (Create sync key, Join with key, Set passphrase) and on choices such as day / week / month (round 36). Every icon button keeps an `aria-label`.
 - Every popup keeps its title bar in view while its contents scroll.
 - A delete icon that needs a second tap widens from the icon to show the question (`growSure`).
 - One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
 - Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
 - Wallet and money: a double tap on a card header folds or opens the card, remembered on the device (round 32, these two tabs only).
 - Currency pills show the currency only.
-- The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. Calendar files and alerts keep real amounts.
+- The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. It covers goal pages too: format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
 - Every confirmation box: 20px around and between the question and two equal-width buttons.
 - One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
+- Every delete shows a message with the undo icon. That icon only ever reverses the change it was shown for: the message goes away as soon as anything else changes.
 - Dated items are added through the popup.
 - Every colour picker includes the colour wheel (`colourPickerHTML`), for both add and edit.
 - Lists the person orders themselves (calendars) can be dragged.
@@ -493,8 +495,8 @@ The folder holds two Workers that do not touch each other's code. They share one
 ### 8.5 Favicon and previews
 | File | Notes |
 |---|---|
-| `favicon/planner-favicon-32.png` | 32×32, transparent, green. Tab icon (already embedded in `cal.html`). |
-| `favicon/planner-favicon-512.png` | 512×512 master. Re-export other sizes from this. |
+| `icons/planner-favicon-32.png` | 32×32, transparent, green. Tab icon (already embedded in `cal.html`). |
+| `icons/planner-favicon-512.png` | 512×512 master. Re-export other sizes from this. |
 | `planner-preview-month.png`, `planner-preview-plan.png`, `planner-preview-habits.png` | Dark desktop screenshots. |
 | `cal-plan.md` | This file. |
 | `cal-idb.patch` | The IndexedDB cache change as a diff against the previous `cal.html` (about 170 changed lines). Already applied in the current `cal.html`; kept for review. |
@@ -871,3 +873,20 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - Calendar widget: events only. Anything with a tick circle (tasks, reminders, bills, income, goal actions) is left out. Taps go through a Shortcut named `Open cal`, because Scriptable did not open `webapp://` itself.
 - Widget dates: today's circle is an SF Symbol; other dates use the full column width, so numbers are not squeezed.
 - Spending widget: the page sends category totals for every currency used this month (`spend.by`). Parameters `spend aud`, `spend myr`, `spend usd`, stacked to swipe; `spend` alone follows the wallet.
+- `outflow aud|myr|usd` adds paid bills (from `moneyMonth`, as the Wallet does) and shows bills still due.
+- Tabbed widgets (Scriptable 1.8+): Parameter `lists` or `money`. Tabs use `stack.setAction`; the choice is kept in the Keychain. `args.widgetAction.id` carries the tap.
+
+### Round 36: sanity check (25 Dec 2026)
+
+Fixed:
+- The screenshot button crashed for anyone with the money tab on (no renderer listed for it).
+- An old undo message could reverse a newer change. Net worth, yearly list, clear ticked, drop goal and delete goal item had no message.
+- The eye left goal page figures showing.
+- Quick log: an amount before "due" or before a category word was lost; "300 sgd" was not read; `business` still filed to the removed category; pressing Make link again left the dead link on screen.
+- Deleting the cloud copy left the quick log link working.
+- `cal-standalone.js` did not include the widget routes (and could not: three names clashed).
+- App icon path in `cal.webmanifest`.
+- Desktop under 1150px: month chips show the title above the amount. Task titles no longer break mid-word.
+- Word buttons changed to icons; hint sentences removed; empty boxes removed. Disconnect this device now asks first.
+
+**Checked:** headless Chromium at 360, 390, 1000 and 1280px, light and dark; undo after each delete path; Worker tests and the one-file Worker against a stand-in database. **Not tested:** iPhone or Safari, live sync between devices, real push alerts. The Scriptable widget script was run in a stand-in against the page's data (every widget type and size, no errors); not run on a phone.
