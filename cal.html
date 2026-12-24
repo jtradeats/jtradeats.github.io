@@ -1205,6 +1205,7 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .backup-box .srow .button-row{margin:0;padding:0}
 .srow .copy-row{flex:0 1 260px;flex-wrap:nowrap}
 .backup-box summary{padding:4px 0 8px}
+.backup-box #quickSection{padding:12px 0;margin:4px 0 12px;border-bottom:.5px solid var(--bd)}
 .backup-box #keyActs{border-top:.5px solid var(--bd);padding-top:12px;margin:0}
 .subname{font-weight:600}
 .subedit{flex:1;display:flex;flex-direction:column;gap:8px}
@@ -3331,6 +3332,7 @@ function ownerOf(item) {
 function isMine(item) { return ownerOf(item) === who; }
 const forWhom = item => (item && item.to) || ownerOf(item);   // assigned profile, else whoever added it
 function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${item.to ? 'for' : 'added by'} ${o.toUpperCase()}">${markHTML(o)}</i>`; }
+const ownMark = item => { const o = forWhom(item); return `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${o.toUpperCase()}">${markHTML(o)}</i>`; };
 const markOf = id => (state.profiles[id] || {}).mark || id.toUpperCase();
 const isEm = id => { const p = state.profiles[id] || {}; return !!(p.icon || p.mark); };
 const markHTML = id => { const p = state.profiles[id] || {}; return p.icon ? `<img src="${p.icon}" alt="${id.toUpperCase()}">` : esc(markOf(id)); };
@@ -5531,7 +5533,7 @@ function billRow(o) {
 }
 function txnRow(t) {
   const c = spendCat(t.cat);
-  return `<div class="txrow c-${c.c}" data-swipe="txn" data-id="${esc(t.id)}"><div class="swp-in">${catIcon(c)}<button type="button" class="tn" data-action="txn-view" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${whoMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div></div>`;
+  return `<div class="txrow c-${c.c}" data-swipe="txn" data-id="${esc(t.id)}"><div class="swp-in">${catIcon(c)}<button type="button" class="tn" data-action="txn-view" data-id="${esc(t.id)}"><b style="font-weight:500">${esc(t.note || c.label)}</b><span>${esc(fmtShortDate(t.date))} · ${esc(c.label.toLowerCase())}</span></button>${ownMark(t)}<span class="ta${t.kind === 'in' ? ' in' : ''}">${t.kind === 'in' ? '+' : '−'}${money(t.amount, curOf(t))}</span></div></div>`;
 }
 function renderMoney() {
   const root = $('#view-money');
@@ -5845,6 +5847,13 @@ function watchMatch(g, item) {
   return g.year === Number(localStamp(item.at).slice(0, 4)) && (!want.length || want.includes(item.type.toLowerCase()));
 }
 const busyTyping = () => !!document.querySelector('#modal[open]') || !!(document.activeElement && document.activeElement.matches('textarea, input'));
+// The category last used for this name, or for a longer name (two words or more) inside it.
+function pastCat(text) {
+  const norm = s => ' ' + String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+  const now = norm(text), past = (state.txns || []).filter(t => t.kind === 'out' && t.cat !== 'other' && t.note).reverse();
+  const hit = past.find(t => norm(t.note) === now) || past.find(t => norm(t.note).trim().includes(' ') && now.includes(norm(t.note)));
+  return hit ? hit.cat : '';
+}
 let quickBusy = false;
 async function loadQuick() {
   if (quickBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || busyTyping()) return;
@@ -5858,10 +5867,10 @@ async function loadQuick() {
       if (fresh.length && !commit('Quick log', () => fresh.forEach(i => {
         const id = 'q-' + i.id;
         if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text, done:false})); }
-        else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.cat, date:i.date, note:i.text}); }
+        else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.said ? i.cat : pastCat(i.text) || i.cat, date:i.date, note:i.text}); }
         else {
           const bill = i.kind === 'bill', type = bill ? 'bill' : 'task';
-          state.entries.push(Object.assign({id, title:i.text, type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal'}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
+          state.entries.push(Object.assign({id, title:i.text, type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal', to:i.who}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
         }
       }))) return;
       await syncNow({auto:true});

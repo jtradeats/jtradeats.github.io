@@ -504,6 +504,8 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 
 ## 9. Parked (planned, not built)
 
+**Quick log follow-up (24 Dec 2026):** a spend reuses the category last used for that name, or takes a category word at the end of the line; spending rows show the owner mark for both people; quick-logged entries set "Assign to" from the link.
+
 **Round 33 (24 Dec 2026): quick log built.** `worker/src/cal-quick.js` reads one line of text (grocery, spend, bill, reminder, to-do) and holds it in an inbox; `cal.html` files it (`loadQuick`). The link is made in Sync and calendar (Sync & Encryption box, Quick log, Make link), one per person (J or W), shown with its own Copy button; it can only add. The Shortcut sends `text` and `date` as `yyyy-MM-dd VV` (zone sets the currency). Items are filed by a device on the same profile. This replaces the Back Tap design below. Widgets are not built.
 
 **Back Tap quick log from the iPhone (raised 20 Dec 2026, designed 22 Dec 2026, NOT built)**
