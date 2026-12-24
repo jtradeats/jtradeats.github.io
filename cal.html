@@ -5927,7 +5927,7 @@ function widgetData(money) {
   const probe = document.body.appendChild(document.createElement('i'));
   const hex = e => { probe.className = entryColourClass(e); return getComputedStyle(probe).getPropertyValue('--ec').trim() || '#648BA7'; };
   const data = {
-    events: shownOccurrences(from, addDays(from, 41)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
+    events: shownOccurrences(from, addDays(from, 41)).filter(o => !completionApplicable(o.entry)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
     todos: todoOpenOccs().filter(o => alertsMe(o.entry) && o.date <= addDays(today, 14)).sort((a, b) => a.date.localeCompare(b.date))
       .map(o => ({text:o.entry.title, date:o.date, time:o.entry.startTime || '', reminder:!!o.entry.remind})),
     grocery: (state.grocery || []).filter(g => !g.done).map(g => g.text)

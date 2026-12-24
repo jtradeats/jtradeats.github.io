@@ -868,3 +868,5 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - Updates only while the planner is open. View only.
 - Tapping a widget opens the Home Screen web app (`webapp://jtradeats.github.io/cal.html`, an unofficial iOS link).
 - To-do, reminders and grocery: three small widgets in one stack (iOS swipes a stack up and down only).
+- Calendar widget: events only. Anything with a tick circle (tasks, reminders, bills, income, goal actions) is left out. Taps go through a Shortcut named `Open cal`, because Scriptable did not open `webapp://` itself.
+- Widget dates: today's circle is an SF Symbol; other dates use the full column width, so numbers are not squeezed.
