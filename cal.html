@@ -1205,7 +1205,8 @@ html.mobile .dayhero .daystat{padding:10px 14px 12px}
 .backup-box .srow .button-row{margin:0;padding:0}
 .srow .copy-row{flex:0 1 260px;flex-wrap:nowrap}
 .backup-box summary{padding:4px 0 8px}
-.backup-box #quickSection{padding:12px 0;margin:4px 0 12px;border-bottom:.5px solid var(--bd)}
+.backup-box #quickSection,.backup-box #widgetSection{padding:12px 0;margin:4px 0 12px;border-bottom:.5px solid var(--bd)}
+.backup-box #quickSection{margin-bottom:0}.backup-box #widgetSection{margin-top:0;border-top:0}
 .backup-box #keyActs{border-top:.5px solid var(--bd);padding-top:12px;margin:0}
 .subname{font-weight:600}
 .subedit{flex:1;display:flex;flex-direction:column;gap:8px}
@@ -5919,6 +5920,67 @@ async function newQuickLink() {
     $('#quickSection').appendChild(row);
   } catch (e) { toast('Could not make the link. Deploy the Worker first.', {error:true}); }
 }
+/* ---------- Home Screen widgets: publish a small readable summary for the Scriptable script ---------- */
+let widgetOn = {}, widgetSent = '', widgetBusy = false;
+function widgetData(money) {
+  const today = todayStr(), from = addDays(today, -parseDate(today).getUTCDay()), month = today.slice(0, 7), cur = curCode();
+  const probe = document.body.appendChild(document.createElement('i'));
+  const hex = e => { probe.className = entryColourClass(e); return getComputedStyle(probe).getPropertyValue('--ec').trim() || '#648BA7'; };
+  const data = {
+    events: shownOccurrences(from, addDays(from, 41)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
+    todos: todoOpenOccs().filter(o => alertsMe(o.entry) && o.date <= addDays(today, 14)).sort((a, b) => a.date.localeCompare(b.date))
+      .map(o => ({text:o.entry.title, date:o.date, time:o.entry.startTime || '', reminder:!!o.entry.remind})),
+    grocery: (state.grocery || []).filter(g => !g.done).map(g => g.text)
+  };
+  probe.remove();
+  if (money) {
+    const sums = {};
+    (state.txns || []).filter(t => t.kind === 'out' && t.date.startsWith(month) && curOf(t) === cur).forEach(t => sums[t.cat] = (sums[t.cat] || 0) + Number(t.amount || 0));
+    data.spend = {month, currency:cur, cats:Object.entries(sums).map(([k, v]) => { const c = ALL_CATS.find(x => x.k === k); return [c ? `${c.i || '•'} ${c.label}` : '• Other', Math.round(v * 100) / 100]; })};
+  }
+  return data;
+}
+async function publishWidget() {
+  if (widgetBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine) return;
+  widgetBusy = true;
+  const me = who;
+  try {
+    if (!widgetOn[me]) widgetOn[me] = await parseJsonSafe(await syncApi('/drift/widget/status?who=' + me));
+    if (!widgetOn[me].on || who !== me) return;
+    const body = widgetData(widgetOn[me].money), text = me + JSON.stringify(body);
+    if (text === widgetSent) return;
+    const res = await syncApi('/drift/widget/data?who=' + me, {method:'PUT', body});
+    if (res.ok) widgetSent = text;
+  } catch (e) { /* the next run tries again */ }
+  finally { widgetBusy = false; }
+}
+setTimeout(publishWidget, 6000);
+setInterval(publishWidget, 20000);
+document.addEventListener('visibilitychange', publishWidget);
+async function newWidgetLink() {
+  if (!(await ask('Make a widget link? Titles, to-dos and groceries will be readable on the server. Any old link stops working.', 'Make'))) return;
+  const money = await ask('Spending stays private unless shared. Share this month’s category totals?', 'Share');
+  try {
+    const res = await syncApi(`/drift/widget/token?who=${who}&money=${money ? 1 : 0}`, {method:'POST'}), data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error();
+    widgetOn[who] = {on:true, money}; widgetSent = '';
+    const link = `${SYNC_BASE}/drift/widget/${data.token}`, row = document.createElement('div');
+    row.className = 'copy-row';
+    row.innerHTML = '<input class="input" readonly aria-label="widget link"><button class="btn btn-sm" type="button">Copy</button>';
+    row.firstChild.value = link;
+    row.lastChild.onclick = () => copySyncText(link, 'Widget link copied.');
+    $('#widgetSection').appendChild(row);
+    publishWidget();
+  } catch (e) { toast('Could not make the link. Deploy the Worker first.', {error:true}); }
+}
+async function removeWidgetLink() {
+  if (!(await ask('Turn widgets off and delete what they can read?', 'Turn off'))) return;
+  try {
+    if (!(await syncApi('/drift/widget/off?who=' + who, {method:'POST'})).ok) throw new Error();
+    widgetOn[who] = {on:false}; widgetSent = '';
+    toast('Widgets turned off.');
+  } catch (e) { toast('Could not turn widgets off. Try again.', {error:true}); }
+}
 async function loadWorkouts(force) {
   if (watchBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || !watchGoals().length || busyTyping() || (!force && Date.now() - watchTried < 60000)) return;
   watchBusy = true; watchTried = Date.now();
@@ -8440,6 +8502,8 @@ function handleActionClick(ev) {
     case 'backup-new-link': newBackupLink(); break;
     case 'backup-copy-link': copyBackupLink(); break;
     case 'quick-link': newQuickLink(); break;
+    case 'widget-link': newWidgetLink(); break;
+    case 'widget-off': removeWidgetLink(); break;
     case 'sync-create': createSyncFromModal(); break;
     case 'sync-disconnect': disconnectSyncDevice(); break;
     case 'sync-delete-cloud': deleteCloudCopy(); break;
@@ -10241,6 +10305,7 @@ function syncModalBodyHtml() {
       <section class="backup-box">
         <div class="keyhead"><b>Sync &amp; Encryption</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
           <div class="srow" id="quickSection"><h3>Quick log</h3><div class="button-row"><button class="btn btn-sm" type="button" data-action="quick-link">Make link</button></div></div>
+          <div class="srow" id="widgetSection"><h3>Widgets</h3><div class="button-row"><button class="btn btn-sm" type="button" data-action="widget-link">Make link</button><button class="btn btn-sm" type="button" data-action="widget-off">Turn off</button></div></div>
         <details${syncLocked ? ' open' : ''}><summary>Passphrase and daily copies</summary>
           <div id="lockSection">${lockSectionHtml()}</div>
           <div id="copiesSection" hidden></div>

@@ -859,3 +859,12 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - Bills and Income have separate switches. An income item never alerts through the Reminders switch.
 - Calendars are a third collapsible section, one switch each, on by default. A calendar that is on follows the Events switches.
 - An item with no time gets one default alert: at the all-day time on the day (alert 3 timing only if alerts 1 & 2 are off for it). Alerts chosen on the item itself are kept.
+
+### Round 35: Home Screen widgets (24 Dec 2026)
+
+- **Asked by the owner:** widgets read cal only, never the phone's calendars. `cal` widget: medium is the week, large is four weeks. To-do, reminders, grocery and spending in small, medium and large.
+- **How:** `cal.html` (`publishWidget`) sends a readable summary to `worker/src/cal-widget.js`; the Scriptable script `cal-widgets.js` reads it with a read-only link (Sync & Encryption > Widgets), one per person. Table `drift_widget`. Routes `/drift/widget/*`.
+- **Readable on the server:** event titles, times and colours, to-dos, reminders, grocery. Spending category totals only if agreed when making the link. No notes or single amounts. Turn off, or deleting the cloud copy, removes it.
+- Updates only while the planner is open. View only.
+- Tapping a widget opens the Home Screen web app (`webapp://jtradeats.github.io/cal.html`, an unofficial iOS link).
+- To-do, reminders and grocery: three small widgets in one stack (iOS swipes a stack up and down only).
