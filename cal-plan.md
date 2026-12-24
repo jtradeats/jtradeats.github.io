@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 24 Dec 2026 (round 26). **Read section 0 before changing anything.**
+Last updated: 24 Dec 2026 (round 29). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -34,7 +34,10 @@ This file records what the planner is for, what was built, the design rules, and
 ### 0.4 Calendar, dates and sync
 - Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
 - **No** busy-day background tint, in the month grid or the planner year view. The year grid on a goal page is different (round 25, asked by the owner): a day fills only when something was done towards that goal, never for how busy the day is.
-- Calendar tab: `‹ year ›` sits where "today" was; tapping the year jumps to today; the header year pill is hidden there. Planner has no lone "today" row. No tab has a separate "today" button: tapping the month (habits, money, vision) jumps to today.
+- Calendar tab: no year stepper (removed round 29, asked by the owner). The header year pill is hidden there. Tapping the date label jumps to today. Planner has no lone "today" row. No tab has a separate "today" button: tapping the month or date (calendar, habits, wallet, vision) jumps to today.
+- The period bar (arrows, date, day / week / month) is part of the sticky header, on every tab that has one, so it is reachable at any scroll position. Changing view or date from the calendar bar starts at the top (week by days on phones still opens on today).
+- Morning and evening routines start unticked each day, including on a page left open overnight. They do not count towards habits.
+- Money tab icon is the money bag (`moneybag`). The line-chart icon (`money`) is unused and kept for a future investment tab.
 - Year lists run to 2099.
 - Sync status is a dot and the italic "last synced" time, with no "Synced" heading. The dot turns red when sync or a calendar fails. Offline alone stays amber.
 
@@ -792,3 +795,16 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - FX: Frankfurter, daily. Stocks and coins: Yahoo Finance through `worker/src/cal-quote.js` (`/drift/quote`), codes only.
 - Added same day: tide hero, allocation bar, history graph (a point is recorded when something is saved), colours per item and section, editable sections, debt repayment and payoff, swipe.
 - Not built yet: holdings grouped under a broker account, average cost, property to loan link, debt to bill link, deposit maturity on the calendar, net worth goal reading this total.
+
+### Round 28: week by days (24 Dec 2026)
+
+- **Asked by the owner:** keep the phone week view as it is, except open it on today, and put each day's tasks first.
+- **Order:** in each day card, everything with a tick circle (tasks, reminders, bills, income) comes before events. Each group keeps its time order. Same on desktop.
+- **Open on today (phone only):** on opening the calendar tab, week or days, pressing today, starting the app, PIN unlock, or returning after 5 minutes away. Today's card sits under the header; spacing is added below so Friday and Saturday can reach the top. Paging to another week does not scroll, and the first touch releases the position so ticking does not jump. Hours view unchanged.
+- **Checked:** headless Chromium, phone and desktop widths, Sunday, Wednesday, Friday, Saturday. **Not tested:** iPhone or Safari.
+
+### Round 29: period bar, money icon, routines (24 Dec 2026)
+
+- **Asked by the owner:** remove the year beside the calendar date; keep the date and day / week / month bar on screen while scrolling; routines ticked one day must not need unticking the next; money bag icon on the money tab.
+- **Routines.** Ticks were already stored by date. The page did not redraw when the date changed, so an app left open showed yesterday's ticks (reproduced). It now checks on return, on focus and every 30 s.
+- **Checked:** headless Chromium at 390 px (light and dark) and 1200 px: bar stays put when scrolled, view toggles, date tap, next week, midnight rollover, no page errors. **Not tested:** iPhone or Safari, landscape phone, the live Worker. No Worker file changed.
