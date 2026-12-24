@@ -33,10 +33,13 @@ This file records what the planner is for, what was built, the design rules, and
 - Wallet and money: a double tap on a card header folds or opens the card, remembered on the device (round 32, these two tabs only).
 - Currency pills show the currency only.
 - The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. Calendar files and alerts keep real amounts.
+- Every confirmation box: 20px around and between the question and two equal-width buttons.
 - One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
 - Dated items are added through the popup.
 - Every colour picker includes the colour wheel (`colourPickerHTML`), for both add and edit.
 - Lists the person orders themselves (calendars) can be dragged.
+
+- Alerts: three master timings (at time, 15 min, day before). 1 and 2 share one on/off switch per kind and calendar; 3 has its own. Two collapsible sections, saved as the default with the header tick. An entry follows these ("Default") unless it sets its own.
 
 ### 0.4 Calendar, dates and sync
 - Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
@@ -847,3 +850,12 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - **Bills** now carry `billCat`. The Add bill form asks for a category instead of an entry type. The budget keeps one figure for all bills and lists what was paid under each category.
 - Built on round 31.
 - **Checked:** headless Chromium, 390 px and 1200 px, light and dark, J and W profiles. **Not tested:** iPhone or Safari (so the real keyboard, number pad and native picker), live sync between two devices, the screenshot export with folded or hidden cards. No Worker file changed.
+
+### Round 34: alerts panel redesign (24 Dec 2026)
+
+- `alertPrefs.a1` / `a2` are the master timings. Kinds keep `{v}` and calendars a number: 0 is on, -1 is off. Old per-kind timings are no longer used.
+- Entry form: Alert starts on "Default"; Off or a time overrides it. No Worker change.
+- Superseding the above: up to three alerts per entry; `alertPrefs.a3` and `t3` hold the third layer. The panel saves on the tick, and × discards.
+- Bills and Income have separate switches. An income item never alerts through the Reminders switch.
+- Calendars are a third collapsible section, one switch each, on by default. A calendar that is on follows the Events switches.
+- An item with no time gets one default alert: at the all-day time on the day (alert 3 timing only if alerts 1 & 2 are off for it). Alerts chosen on the item itself are kept.
