@@ -5845,6 +5845,48 @@ function watchMatch(g, item) {
   return g.year === Number(localStamp(item.at).slice(0, 4)) && (!want.length || want.includes(item.type.toLowerCase()));
 }
 const busyTyping = () => !!document.querySelector('#modal[open]') || !!(document.activeElement && document.activeElement.matches('textarea, input'));
+let quickBusy = false;
+async function loadQuick() {
+  if (quickBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || busyTyping()) return;
+  quickBusy = true;
+  try {
+    const res = await syncApi('/drift/quick/inbox'), data = await parseJsonSafe(res);
+    const items = res.ok ? (data.items || []).filter(i => i.who === who) : [];
+    if (items.length && !busyTyping()) {
+      const has = id => (state.entries || []).concat(state.txns || [], state.grocery || []).some(x => String(x.id).startsWith('q-' + id));
+      const fresh = items.filter(i => !has(i.id));
+      if (fresh.length && !commit('Quick log', () => fresh.forEach(i => {
+        const id = 'q-' + i.id;
+        if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text, done:false})); }
+        else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.cat, date:i.date, note:i.text}); }
+        else {
+          const bill = i.kind === 'bill', type = bill ? 'bill' : 'task';
+          state.entries.push(Object.assign({id, title:i.text, type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal'}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
+        }
+      }))) return;
+      await syncNow({auto:true});
+      if (!syncMeta.dirty && !syncLocked && !syncBusy && !syncRuntime.error) await syncApi('/drift/quick/done', {method:'POST', body:{ids:items.map(i => i.id)}});
+      if (fresh.length) toast(fresh.length + ' added from your phone');
+    }
+  } catch (e) { /* the next run tries again */ }
+  finally { quickBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadQuick(); });
+setTimeout(loadQuick, 5000);
+setInterval(() => { if (document.visibilityState === 'visible') loadQuick(); }, 30000);
+async function newQuickLink() {
+  if (!(await ask('Make a new quick log link? Any old one stops working.', 'Make'))) return;
+  try {
+    const res = await syncApi('/drift/quick/token?who=' + who, {method:'POST'}), data = await parseJsonSafe(res);
+    if (!res.ok) throw new Error();
+    const link = `${SYNC_BASE}/drift/quick/${data.token}`, row = document.createElement('div');
+    row.className = 'copy-row';
+    row.innerHTML = '<input class="input" readonly aria-label="quick log link"><button class="btn btn-sm" type="button">Copy</button>';
+    row.firstChild.value = link;
+    row.lastChild.onclick = () => copySyncText(link, 'Quick log link copied.');
+    $('#quickSection').appendChild(row);
+  } catch (e) { toast('Could not make the link. Deploy the Worker first.', {error:true}); }
+}
 async function loadWorkouts(force) {
   if (watchBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || !watchGoals().length || busyTyping() || (!force && Date.now() - watchTried < 60000)) return;
   watchBusy = true; watchTried = Date.now();
@@ -8363,6 +8405,7 @@ function handleActionClick(ev) {
     case 'copy-restore': restoreDay(); break;
     case 'backup-new-link': newBackupLink(); break;
     case 'backup-copy-link': copyBackupLink(); break;
+    case 'quick-link': newQuickLink(); break;
     case 'sync-create': createSyncFromModal(); break;
     case 'sync-disconnect': disconnectSyncDevice(); break;
     case 'sync-delete-cloud': deleteCloudCopy(); break;
@@ -10128,6 +10171,7 @@ function syncModalBodyHtml() {
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
       <section class="backup-box">
         <div class="keyhead"><b>Sync &amp; Encryption</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
+          <div class="srow" id="quickSection"><h3>Quick log</h3><div class="button-row"><button class="btn btn-sm" type="button" data-action="quick-link">Make link</button></div></div>
         <details${syncLocked ? ' open' : ''}><summary>Passphrase and daily copies</summary>
           <div id="lockSection">${lockSectionHtml()}</div>
           <div id="copiesSection" hidden></div>
