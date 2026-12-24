@@ -1406,6 +1406,14 @@ html.mobile .ghead .scard b{font-size:var(--fsm)}
 .shotchip .subdot{margin:0 6px 0 0}.shotchip .subdot:only-child{margin:0}.shotchip svg{width:16px;height:16px}
 .shotbox{flex:none;overflow:hidden;border:1px solid var(--bd);border-radius:12px}
 .shotbox iframe{display:block;border:0;transform-origin:0 0;pointer-events:none}
+/* desktop week: 4 x 2 */
+.wkdays.split{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.wktasks .wh .plbl{border:0;background:none;padding:0;cursor:pointer}
+.wktasks .wb{max-height:440px;overflow-y:auto}
+.wktasks .wb .mchip{flex:none}
+.wtday{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:-4px}
+.wtday.today{color:var(--jade-tx);font-weight:700}
+
 /* period bar stays on screen with the header */
 .topwrap>.pbar{max-width:1152px;margin:0 auto;padding:4px max(.85rem,env(safe-area-inset-right)) 8px max(.85rem,env(safe-area-inset-left))}
 html{scroll-padding-top:var(--headh,0px)}
@@ -4879,6 +4887,16 @@ function routineBlock(ds, whens) {
     return `<div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rlist">${r.items.map(i => { const on = routineDone(r, i, ds); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('')}</div>`;
   }).join('');
 }
+// Desktop week: the tasks, reminders, bills and income of the week, under the day each falls on.
+function weekTasksHTML(dates, by) {
+  const today = todayStr(), seen = new Set();   // an item spanning several days is listed once
+  const groups = dates.map(d => {
+    const list = (by[d] || []).filter(o => completionApplicable(o.entry) && !seen.has(o) && seen.add(o));
+    return list.length ? `<div class="wtday${d === today ? ' today' : ''}">${DOW_3[weekdayOf(d)]} ${Number(d.slice(8))}</div>${list.map(o => chipHTML(o, d, true)).join('')}` : '';
+  }).join('');
+  const addOn = dates.indexOf(today) >= 0 ? today : dates[0];
+  return `<section class="wkd wktasks"><div class="wh"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; reminders</button><button type="button" class="wplus" data-action="add-entry" data-date="${addOn}" data-type="task" aria-label="Add a task" data-tt="add">${icon('plus')}</button></div>${groups ? `<div class="wb">${groups}</div>` : ''}</section>`;
+}
 function renderPlan() {
   const root = $('#view-calendar');
   const pl = planState();
@@ -4916,11 +4934,13 @@ function renderPlan() {
     </div>`;
   } else if (pl.style === 'days') {
     const by = occsByDate(dates[0], dates[6]);
-    html = `<div class="wkdays">${dates.map(d => {
+    const split = !isMob();   // desktop: 4 x 2, everything with a tick circle in the first card and events in the day cards
+    const dayCard = d => {
       // everything with a tick circle first, then events; each group keeps its time order
-      const list = (by[d] || []).slice().sort((a, b) => completionApplicable(b.entry) - completionApplicable(a.entry));
+      const list = (by[d] || []).filter(o => !split || !completionApplicable(o.entry)).sort((a, b) => completionApplicable(b.entry) - completionApplicable(a.entry));
       return `<section class="wkd${d === today ? ' today' : ''}" data-day="${d}"><div class="wh"><div class="wl"><b>${Number(d.slice(8))}</b><span>${DOW_3[weekdayOf(d)]}</span>${lunarFull(d) ? `<span class="wlun${lunarParts(d).day === 1 ? ' m1' : ''}">${esc(lunarFull(d))}</span>` : ''}</div><button type="button" class="wplus" data-action="add-entry" data-date="${d}" aria-label="Add a plan on ${esc(fmtLongDate(d))}" data-tt="add">${icon('plus')}</button></div>${list.length ? `<div class="wb">${list.map(o => completionApplicable(o.entry) ? chipHTML(o, d, true) : dayEventRow(o, true)).join('')}</div>` : ''}</section>`;
-    }).join('')}</div>`;
+    };
+    html = `<div class="wkdays${split ? ' split' : ''}">${split ? weekTasksHTML(dates, by) : ''}${dates.map(dayCard).join('')}</div>`;
   } else {
     html = `<section class="card tgcard">${timeGridHTML(dates)}</section>`;
   }
@@ -8039,7 +8059,8 @@ body::before,body::after{display:none!important}
 .wplus,.btn-icon,.vsel,.vlayout aside,#view-vision .ch>:not(.plbl){display:none!important}
 #shot{display:flex;flex-direction:column;gap:var(--sp3);padding:var(--sp3);background:var(--bg)}
 .shotw{visibility:visible!important;display:block!important;position:static!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;transform:none!important}
-*,*::before,*::after{animation:none!important;transition:none!important}`;
+*,*::before,*::after{animation:none!important;transition:none!important}
+.wktasks .wb{max-height:none!important;overflow:visible!important}`;
 let shotAll = false;   // true only while drawing for an export (ignores hidden calendars, blocks saving)
 let shot = null;
 const shotCalKey = e => e.source === 'ics-sub' ? e.subId : 'own';
