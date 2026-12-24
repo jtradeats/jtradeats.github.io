@@ -47,7 +47,7 @@ test('filed workouts leave the inbox; reset ends the old link; delete clears it'
   await call(env, 'GET', `/drift/workout/${token}?type=Running`, { auth: false });
   await call(env, 'GET', `/drift/workout/${token}?type=Rowing`, { auth: false });
   const items = await inbox(env);
-  await call(env, 'POST', '/drift/inbox/done', { body: { ids: [items[0].id] } });
+  await call(env, 'POST', '/drift/inbox/done', { body: { ids: [items.find(i => i.type === 'Running').id] } });
   assert.deepEqual((await inbox(env)).map(i => i.type), ['Rowing']);
   const next = (await call(env, 'POST', '/drift/hook/token')).data.token;
   assert.notEqual(next, token);
