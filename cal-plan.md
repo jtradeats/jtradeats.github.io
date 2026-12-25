@@ -464,7 +464,7 @@ The folder holds two Workers that do not touch each other's code. They share one
 | `worker/cal-build-standalone.mjs` | Planner | **New** | Rebuilds `cal-standalone.js`. |
 | `worker/cal-vapid-keys.mjs` | Planner | **New** | Makes the alert key pair. |
 | `worker/test/cal-alert.test.mjs` | Planner | **New** | Alert and push tests. |
-| `cal-sw.js`, `cal.webmanifest` | Planner | **New** (repo root) | Service worker (alerts only, scope `/cal.html`) and install manifest. |
+| `cal-sw.js`, `cal.webmanifest` | Planner | **New** (repo root) | Service worker (alerts and a saved copy of the page, scope `/cal.html`) and install manifest. |
 | `.github/workflows/cal-alerts.yml` | Planner | **New** (optional) | Timer that calls the tick route every 5 minutes. |
 | `worker/cal-standalone.js` | Planner | Changed | `cal.js`, `drift.js`, `cal-alert.js` and `cal-push.js` as one file, to paste into the Cloudflare dashboard editor. Generated, so edit `src/` first. |
 | `worker/wrangler.cal.toml` | Planner | Changed | Worker name is `cal`. Binds D1 as `DB`. |
@@ -890,3 +890,9 @@ Fixed:
 - Word buttons changed to icons; hint sentences removed; empty boxes removed. Disconnect this device now asks first.
 
 **Checked:** headless Chromium at 360, 390, 1000 and 1280px, light and dark; undo after each delete path; Worker tests and the one-file Worker against a stand-in database. **Not tested:** iPhone or Safari, live sync between devices, real push alerts. The Scriptable widget script was run in a stand-in against the page's data (every widget type and size, no errors); not run on a phone.
+
+## Load speed: calendars refresh in parallel (25 Dec 2026)
+
+- `refreshSubscriptions` fetches every subscribed calendar at once instead of one after another, so one slow link no longer holds back the rest.
+- `cal-sw.js` now keeps a copy of `cal.html` on the device and opens it at once, then checks for a newer one, on opening and on return to the screen. A newer page replaces the old by reloading itself, on the same tab, once nothing is being typed and no popup is open.
+- Quick log: the planner looks for new items as it opens (was 5 s later), when it returns to the screen, and every 10 s while showing (was 30 s).

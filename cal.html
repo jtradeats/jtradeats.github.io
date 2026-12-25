@@ -5928,9 +5928,12 @@ async function loadQuick() {
   } catch (e) { /* the next run tries again */ }
   finally { quickBusy = false; }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadQuick(); });
-setTimeout(loadQuick, 5000);
-setInterval(() => { if (document.visibilityState === 'visible') loadQuick(); }, 30000);
+// Checked on opening (initSync), on coming back to the screen, then every 10 seconds. The second look covers a
+// phone whose network is not ready yet, or a Shortcut that is still sending.
+function lookForQuick() { loadQuick(); setTimeout(loadQuick, 2500); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lookForQuick(); });
+window.addEventListener('focus', lookForQuick);
+setInterval(() => { if (document.visibilityState === 'visible') loadQuick(); }, 10000);
 async function newQuickLink() {
   if (!(await ask('Make a new quick log link? Any old one stops working.', 'Make'))) return;
   try {
@@ -9642,6 +9645,32 @@ function b64uToBytes(str) {
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
+// The page opens from the copy kept by cal-sw.js. When that copy turns out to be old, reload into the new one,
+// but never while something is being typed or a popup is open.
+function watchForUpdate() {
+  let waiting = 0;
+  const apply = () => {
+    const a = document.activeElement, pin = $('#gate').open ? $('#gatePin') : null;
+    // on the lock screen only a half-typed PIN holds it back
+    const busy = $('#gate').open ? !!(pin && pin.value) : !!document.querySelector('dialog[open]') || !!(a && a.matches('input,textarea,select,[contenteditable="true"]'));
+    if (ui.flipping || ui.settling || busy) { waiting = setTimeout(apply, 1000); return; }
+    try {
+      if (Date.now() - Number(sessionStorage.getItem('cal_updated') || 0) < 60000) return;   // never loop
+      sessionStorage.setItem('cal_updated', String(Date.now()));
+      sessionStorage.setItem('cal_view', ui.view);
+    } catch (e) { return; }
+    location.reload();
+  };
+  const check = again => {
+    const sw = navigator.serviceWorker.controller;
+    if (!sw) return;
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => { if (e.data) { clearTimeout(waiting); apply(); } };
+    sw.postMessage({type:'newer?', again}, [ch.port2]);
+  };
+  check(false);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(true); });
+}
 function pushRegister() { return navigator.serviceWorker.register('cal-sw.js', {scope:'./cal.html'}); }
 // Alert categories. The header reads "{kind} · {source}" by default, e.g. "Bill · Calendar" or "Goal · Planner".
 const ALERT_LEADS = [0, 5, 10, 15, 30, 60, 120, 1440, 2880];
@@ -10151,7 +10180,8 @@ async function refreshSubscriptions(opts) {
   subRefreshing = true;
   const targets = o.forceId ? subs.filter(s => s.id === o.forceId) : subs;
   let added = 0, updated = 0, removed = 0, failed = 0;
-  for (const sub of targets) {
+  // All calendars are fetched at once: the wait is the slowest one, not the sum of them.
+  await Promise.all(targets.map(async sub => {
     const st = subStatus[sub.id] || (subStatus[sub.id] = {});
     try {
       const r = await fetchOneSubscription(sub, !!(o.force || o.manual));
@@ -10164,7 +10194,7 @@ async function refreshSubscriptions(opts) {
     }
     saveSubStatus();
     updateSyncStatusUi();
-  }
+  }));
   subRefreshing = false;
   saveSubStatus();
   updateSyncStatusUi();
@@ -10616,6 +10646,7 @@ function initSync() {
     if (!navigator.onLine) { syncRuntime.status = 'offline'; }
     else {
       setTimeout(() => { if (navigator.onLine && syncMeta.key && !syncBusy) syncNow({auto:true}); }, 700);
+      loadQuick();   // anything logged from a Shortcut shows as soon as the planner opens
     }
   }
   clearInterval(syncPollTimer);
@@ -11395,6 +11426,7 @@ function boot(loaded) {
   ensureYear(state.year);
   ui.month = (state.year === real.getFullYear()) ? real.getMonth() : 0;
   ui.view = homeView();
+  try { const v = sessionStorage.getItem('cal_view'); if (v) { ui.view = v; sessionStorage.removeItem('cal_view'); } } catch (e) {}   // same tab after an update
   try { const ym = localStorage.getItem(YEARMODE_KEY); ui.yearMode = ym === 'grid' ? 'grid' : 'timeline'; } catch (e) { ui.yearMode = 'timeline'; }
   bindGlobalEvents();
   bindProfileEvents();
@@ -11415,6 +11447,7 @@ function boot(loaded) {
     if (typeof initSync === 'function') initSync();
     if (loaded.warning) setTimeout(() => toast(loaded.warning, {error:true, ms:9000}), 150);
     checkReminders();
+    if ('serviceWorker' in navigator) { pushRegister().catch(() => {}); watchForUpdate(); }   // fast opening from a kept copy
   };
   requestAnimationFrame(() => setTimeout(afterPaint, 0));
   setTimeout(afterPaint, 600);   // a page opened in the background gets no frame
