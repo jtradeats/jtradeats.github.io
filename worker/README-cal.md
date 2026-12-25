@@ -14,7 +14,7 @@ This Worker serves `cal.html` (titled **J. planner**) at `https://cal.jtradeats.
 - `cal-vapid-keys.mjs`: makes the key pair for alerts (`node cal-vapid-keys.mjs`).
 - `wrangler.cal.toml`: Worker name (`cal`) and D1 binding.
 - `test/drift.test.mjs`, `test/cal-alert.test.mjs`: tests against a local SQLite adapter that acts like D1.
-- Repo root: `cal-sw.js` (service worker, alerts only), `cal.webmanifest`, `.github/workflows/cal-alerts.yml` (optional timer).
+- Repo root: `cal-sw.js` (service worker: alerts and a saved copy of the page), `cal.webmanifest`, `.github/workflows/cal-alerts.yml` (optional timer).
 
 The route prefix stays `/drift/*` and the sync keys still start with `DRIFT-`, so existing keys, cloud copies and calendar feed links keep working.
 
