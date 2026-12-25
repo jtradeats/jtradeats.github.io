@@ -896,3 +896,5 @@ Fixed:
 - `refreshSubscriptions` fetches every subscribed calendar at once instead of one after another, so one slow link no longer holds back the rest.
 - `cal-sw.js` now keeps a copy of `cal.html` on the device and opens it at once, then checks for a newer one, on opening and on return to the screen. A newer page replaces the old by reloading itself, on the same tab, once nothing is being typed and no popup is open.
 - Quick log: the planner looks for new items as it opens (was 5 s later), when it returns to the screen, and every 10 s while showing (was 30 s).
+
+**25 Dec 2026: grocery capitals.** In new grocery items (typed in the page or quick-logged), each all-lowercase word gets a capital first letter; words with any capital stay as typed (`titleCase` in `cal.html`). Items already on the list are unchanged.

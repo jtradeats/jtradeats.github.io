@@ -4477,7 +4477,7 @@ function submitTodoForm(form) {
   }
   if (kind === 'grocery') {
     if (!title) { form.elements.title.focus(); return; }
-    commit('Add grocery item', () => { if (!Array.isArray(state.grocery)) state.grocery = []; state.grocery.push({id:uid('g'), text:title.slice(0, 120), done:false}); });
+    commit('Add grocery item', () => { if (!Array.isArray(state.grocery)) state.grocery = []; state.grocery.push({id:uid('g'), text:titleCase(title.slice(0, 120)), done:false}); });
     if (form.closest('dialog')) { form.reset(); form.elements.title.focus(); }
     return;
   }
@@ -4679,6 +4679,10 @@ function normalizeTxns(raw, baseCur) {
     out.push({id, date:t.date, kind:t.kind === 'in' ? 'in' : 'out', amount:round2(Math.abs(clamp(finiteOr(t.amount, 0), 0, 1e9))), cur:validCur(t.cur) || baseCur || detectCurrency(), cat:CAT_KEYS.indexOf(t.cat) >= 0 ? t.cat : 'other', note:strOr(t.note, '', 120).trim(), ...(t.by === 'w' ? {by:'w'} : {})});
   });
   return out;
+}
+// Grocery items: a word typed all in lowercase gets a capital first letter; a word with any capital stays as typed
+function titleCase(s) {
+  return String(s).replace(/[^\s(\/-]+/g, word => word === word.toLowerCase() ? word.replace(/^\p{L}/u, letter => letter.toUpperCase()) : word);
 }
 function normalizeGrocery(raw) {
   const out = [], used = new Set();
@@ -5914,7 +5918,7 @@ async function loadQuick() {
       const fresh = items.filter(i => !has(i.id));
       if (fresh.length && !commit('Quick log', () => fresh.forEach(i => {
         const id = 'q-' + i.id;
-        if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text, done:false})); }
+        if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text:titleCase(text), done:false})); }
         else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.said ? i.cat : pastCat(i.text) || i.cat, date:i.date, note:i.text}); }
         else {
           const bill = i.kind === 'bill', type = bill ? 'bill' : 'task';
