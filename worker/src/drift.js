@@ -52,7 +52,9 @@ export const SYNC_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS drift_snap_chunks (id TEXT NOT NULL, day TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (id, day, idx))',
   'CREATE TABLE IF NOT EXISTS drift_backup (id TEXT PRIMARY KEY, token TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS drift_hooks (id TEXT PRIMARY KEY, token TEXT NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS drift_inbox (id TEXT NOT NULL, item TEXT NOT NULL, who TEXT NOT NULL, type TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (id, item))'
+  'CREATE TABLE IF NOT EXISTS drift_inbox (id TEXT NOT NULL, item TEXT NOT NULL, who TEXT NOT NULL, type TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (id, item))',
+  'CREATE TABLE IF NOT EXISTS drift_quick (token TEXT PRIMARY KEY, id TEXT, who TEXT)',
+  'CREATE TABLE IF NOT EXISTS drift_quick_items (id TEXT, item TEXT, at TEXT, data TEXT, PRIMARY KEY (id, item))'
 ];
 
 export const CHUNK_CHARS = 350000;              // base64 chars per D1 row (well under the row limit)
@@ -403,7 +405,9 @@ export async function driftRoute(req, env, ctx, url) {
         d.prepare('DELETE FROM drift_snaps WHERE id = ?1').bind(id),
         d.prepare('DELETE FROM drift_backup WHERE id = ?1').bind(id),
         d.prepare('DELETE FROM drift_hooks WHERE id = ?1').bind(id),
-        d.prepare('DELETE FROM drift_inbox WHERE id = ?1').bind(id)
+        d.prepare('DELETE FROM drift_inbox WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_quick WHERE id = ?1').bind(id),
+        d.prepare('DELETE FROM drift_quick_items WHERE id = ?1').bind(id)
       ];
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
       return jsonReply({ ok: true });

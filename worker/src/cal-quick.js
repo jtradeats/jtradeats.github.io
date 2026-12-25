@@ -4,7 +4,7 @@ const reply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
 // Ending a line with one of these words sets the category.
-const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare', business:'business'};
+const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare'};
 const iso = d => d.toISOString().slice(0, 10);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
@@ -14,9 +14,11 @@ export function parseQuick(input, stamp) {
   const home = /^Australia\//.test(zone) ? 'AUD' : zone === 'Asia/Singapore' ? 'SGD' : /^America\//.test(zone) ? 'USD' : 'MYR';
   let t = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 200).replace(/[.!?\s]+$/, ''), kind = '', m, date = today, time = '', amount = 0, cur = home, paid = false;
   const take = re => { const x = t.match(re); if (x) t = t.replace(x[0], ' '); return x; };
+  const code = c => /^rm$/i.test(c) ? 'MYR' : c.toUpperCase();
   const money = () => {
     let x = take(/(?:\b(rm|myr|sgd|usd|aud)|(\$))\s*(\d+(?:\.\d{1,2})?)\b/i);
-    if (x) { if (x[1]) cur = /^rm$/i.test(x[1]) ? 'MYR' : x[1].toUpperCase(); return +x[3]; }
+    if (x) { if (x[1]) cur = code(x[1]); return +x[3]; }
+    if ((x = take(/\b(\d+(?:\.\d{1,2})?)\s*(rm|myr|sgd|usd|aud)\b/i))) { cur = code(x[2]); return +x[1]; }
     if ((x = take(/\b(\d+(?:\.\d{1,2})?)\s*(ringgit|dollars?|bucks)\b/i))) { if (/ringgit/i.test(x[2])) cur = 'MYR'; return +x[1]; }
     if ((x = take(/(?:^|\s)(\d+\.\d{2})(?=\s|$)/) || take(/(?:^|\s)([1-9]\d{0,4}(?:\.\d)?)\s*$/))) return +x[1];
     return paid && (x = take(/\b(\d+(?:\.\d{1,2})?)\b/)) ? +x[1] : 0;
@@ -44,7 +46,15 @@ export function parseQuick(input, stamp) {
   if ((m = take(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i))) time = String(+m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00');
   else if ((m = take(/\b(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)\b/i))) time = m[1].padStart(2, '0') + ':' + m[2];
   else if ((m = take(/\bat\s+(1[0-2]|[1-9])\s*$/i))) time = String(+m[1] < 8 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':00';
-  if (kind === '' || kind === 'bill' || kind === 'spend') amount = money();
+  // "lunch 12 dining": the category word at the end is set aside so the number before it is still the amount.
+  let tail = '';
+  if (kind === '' || kind === 'spend') {
+    t = tidy(t);
+    const x = /^(.*\d(?:\s*(?:rm|myr|sgd|usd|aud|ringgit|dollars?|bucks))?)\s+#?([a-z]+)$/i.exec(t);
+    if (x && Object.hasOwn(SAID, x[2].toLowerCase())) { t = x[1]; tail = x[2]; }
+  }
+  if (kind === '' || kind === 'bill' || kind === 'spend') { t = tidy(t); amount = money(); }   // tidy drops a left-over "due" or "on"
+  if (tail) t += ' ' + tail;
   if (!kind) kind = !amount ? 'todo' : /\b(bill|due)\b/i.test(t) ? 'bill' : 'spend';
   if (kind === 'todo' && time) kind = 'reminder';
   // Money already spent is never in the future; other dates are never in the past.
