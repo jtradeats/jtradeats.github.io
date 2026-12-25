@@ -7,6 +7,6 @@
   "background_color": "#112A27",
   "theme_color": "#112A27",
   "icons": [
-    { "src": "favicon/planner-favicon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icons/planner-favicon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
