@@ -21,6 +21,8 @@ const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
 const C = {bg: dyn('#FFFCF6', '#18332F'), text: dyn('#263D35', '#F1E9DC'), dim: dyn('#788078', '#A8B9AD'),
   line: dyn('#EAE5D9', '#25423A'), jade: dyn('#0D897B', '#69D4C4'), red: dyn('#B95C50', '#F08E83'),
   blue: dyn('#648BA7', '#91BEDB'), on: dyn('#FFFFFF', '#112A27')};
+// Today's date in the calendar: one bright red, the same in light and dark mode
+const TODAYRED = new Color('#FF3B30');
 
 const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -152,15 +154,19 @@ const colour = (hex, fill) => paint[hex + fill] || (paint[hex + fill] = fill ? C
 
 // h is the height of the lane, so every chip in a row has the same height and no gap opens under a one-line chip
 function chip(row, e, span, max, h) {
-  const filled = e.allDay || e.from !== e.to;
-  // Every chip takes the same width (whole columns). The 1pt gap beside a filled
-  // chip sits inside that width, so all bars line up with the date columns.
-  const full = CW * span;
+  const filled = e.allDay || e.from !== e.to, lines = titleLines(e.title, roomFor(span), max);
+  // Every chip takes the same width (whole columns, with the 1pt gap beside a filled
+  // chip inside it) and starts at the top of its line, so every bar has the same top
+  // edge. A filled chip and a bare timed one (Shift) are drawn the same way.
+  const full = CW * span, w = full - 1;
   const outer = box(row, full, h);
-  const w = full - (filled ? 1 : 0), lines = titleLines(e.title, roomFor(span), max);
-  const s = filled ? box(outer, w, h) : outer;
+  outer.topAlignContent();
+  const s = box(outer, w, h);
+  s.topAlignContent();
   if (filled) { s.backgroundColor = colour(e.hex, true); s.cornerRadius = 2; }
-  const bar = box(s, 2, h - 2);
+  // The bar is as tall as the title's lines, measured from the first line, so a
+  // two-line title no longer makes a bar that starts or ends off the others
+  const bar = box(s, 2, Math.min(h, LH * lines.length));
   bar.backgroundColor = colour(e.hex, false);
   bar.addSpacer();
   let to = s;
@@ -223,13 +229,14 @@ function week(to, events, first, height, max, pitch = 13, month = '') {
       beside(cell);
       return cell.addSpacer();
     }
-    // A circle of our own: the number symbols use narrower digits than the other dates
-    // The circle and the lunar date share one stack, so the fixed-width circle cannot squeeze it out
+    // A rounded pill of our own: the number symbols use narrower digits than the other dates
+    // The pill and the lunar date share one stack, so the fixed-width pill cannot squeeze it out.
+    // It is 11 of the 13pt date line tall, so 1pt of air stays above it and GAP below it.
     const grp = cell.addStack();
     grp.centerAlignContent();
-    const dot = box(grp, 13, 13);
-    dot.backgroundColor = C.red;
-    dot.cornerRadius = 6.5;
+    const dot = box(grp, 20, 11);
+    dot.backgroundColor = TODAYRED;
+    dot.cornerRadius = 4;
     text(dot, +k.slice(8), 9, new Color('#FFFFFF'), true);
     beside(grp);
     cell.addSpacer();
@@ -290,6 +297,8 @@ const WEEK_LINES = 2;
 const GAP = 3;
 // Large calendar: weeks in the month-ahead view (4 on large, 5 on extra large), and the height of one event line
 const WEEKS = 4, LINE = 10;
+// Height of one line of an event title, used to size the colour bar beside it
+const LH = 9;
 // Height of the tall extra-large widget (iOS 27). Measured on the biggest iPhones, estimated for the rest
 const HUGE = SCREEN >= 430 ? 584 : Math.round(TALL * 1.5);
 // Chinese lunar date beside each day number. false turns it off

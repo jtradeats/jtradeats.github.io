@@ -29,13 +29,14 @@ This file records what the planner is for, what was built, the design rules, and
 - An action whose icon reads at a glance (undo, delete, copy, refresh, download, upload, link, cancel, confirm) is icon only, never icon plus word. This includes the navigation and confirmation boxes. Words stay where an icon would be a guess (Create sync key, Join with key, Set passphrase) and on choices such as day / week / month (round 36). Every icon button keeps an `aria-label`.
 - Every popup keeps its title bar in view while its contents scroll.
 - A delete icon that needs a second tap widens from the icon to show the question (`growSure`).
+- A goal from an older planner copy (its id starts `old-`) opens the Page layout sheet; that sheet now carries the delete icon, so such a goal can be removed.
 - One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
 - Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
 - Wallet, money and planner: a double tap on a card header folds or opens the card, remembered on the device (round 32; planner added in round 38).
-- Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one slide (round 39, asked by the owner).
+- Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one group (round 39, asked by the owner). 26 Dec 2026: the fixed deposits card is one card, not a carousel — the ring sits beside the list on every width (its key shows from 760px), and each maturity date is one compact group (date, total, days left, then its deposits). A slide per date made the card as tall as its longest slide and left empty space on the short ones.
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
 - Currency pills show the currency only.
-- The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. It covers goal pages too: format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
+- The eye beside the big figure hides the figures of the tab it sits on, and only that tab: each money currency (AUD, MYR, USD) and each page has its own switch (`cal_hidefig` holds a list such as `["money:USD"]`). It hides amounts plus percentages and quantities on money. Format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
 - Every confirmation box: 20px around and between the question and two equal-width buttons.
 - One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
 - Every delete shows a message with the undo icon. That icon only ever reverses the change it was shown for: the message goes away as soon as anything else changes.
@@ -605,7 +606,7 @@ Checked by reading and searching the code at commit 2d45d04. The planner Worker 
 - **Back Tap:** Settings > Accessibility > Touch > Back Tap, then choose the Shortcut.
 - **Follow-up:** a spend reuses the category last used for that name, or takes a category word at the end of the line; spending rows show the owner mark; quick-logged entries set "Assign to" from the link.
 
-**Widgets (round 35).** Scriptable script `cal-widgets.js`, view only. 26 Dec 2026: the calendar widget is plain white in light mode; dark mode and the other widgets are unchanged (not run on a phone).
+**Widgets (round 35).** Scriptable script `cal-widgets.js`, view only. 26 Dec 2026: the calendar widget is plain white in light mode; dark mode and the other widgets are unchanged (not run on a phone). 26 Dec 2026 (later, not run on a phone): today's date is a rounded 20×11 pill in one bright red (`#FF3B30`) in both modes, with 1pt of air inside the 13pt date line and the 3pt gap to the events kept, so it touches neither the weekday row nor the events. Every event chip now uses one width and starts at the top of its line, and the colour bar is as tall as the title's lines, so a two-line Shift entry no longer has a bar that sits off the one-line entries.
 
 ### 9.2 Design notes for the subscribed calendar items
 

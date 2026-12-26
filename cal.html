@@ -1487,6 +1487,23 @@ html.mobile .nwarrow{display:none}
 .nwcard>.ch{flex-wrap:nowrap}
 .nwcard>.ch>.plbl{min-width:0}
 .nwcard>.ch>.stamp{white-space:nowrap}
+/* Fixed deposits: the ring and every maturity group in one card, two columns when wide */
+/* The ring sits beside the list, so it costs no height; its key waits for a wide screen */
+.nwfd{display:flex;flex-direction:row;align-items:flex-start;gap:10px;min-width:0}
+.nwfd-sum{flex:0 0 auto;min-width:0}
+.nwfd .dring{width:96px;height:96px}
+.nwfd .dkey{display:none}
+.nwfd-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.nwfd .nwgroup{flex:none}
+.nwfd .nwghead{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:7px 10px 1px}
+.nwfd .nwt-h{font-size:var(--fbase);gap:6px}
+.nwfd .nwt-f{display:flex;align-items:baseline;gap:6px}
+.nwfd .nwt-f b{font-size:16px}
+.nwfd .nwt-f small{font-size:var(--fxs)}
+.nwfd .nwdeps{padding:0 10px 1px}
+.nwfd .nwdep>button:first-child{min-height:28px}
+.nwfd .nwsum .dkey li{cursor:default}
+@media (min-width:760px){.nwfd{gap:12px}.nwfd .nwfd-sum{flex:0 0 40%}.nwfd .dring{width:112px;height:112px}.nwfd .dkey{display:flex}.nwfd .nwfd-list{flex:1}}
 .nwtop>.card.folded,.nwtiles>.card.folded,.mgrid2>.card.folded{align-self:start}
 .nwtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .nwtop.one{grid-template-columns:minmax(0,1fr)}
@@ -2228,7 +2245,7 @@ function nwDue(rs,joint,g,base){
   if(rs.length>1)chips.push(`<span>${rs.length} deposits</span>`);
   const rows=rs.map(r=>{const x=r.x,a=nwVal(r),sub=[x.rate?fig(x.rate)+'% a year':'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
     return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${a.v==null?'—':money(a.v,a.cur)}</b></button>${joint&&r.src!=='joint'&&r.src!==who?`<button type="button" class="btn btn-sm btn-icon" data-action="nw-unpull" data-v="${esc(x.id)}" data-src="${r.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:''}</div>`;}).join('');
-  return `<div class="nwslide"><div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps">${rows}</div></div></div>`;
+  return `<div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps">${rows}</div></div>`;
 }
 function nwSlide(r,cat,joint,g){
   const x=r.x,a=nwVal(r),col=cssVar(x.color||cat.c),name=nwName(r,cat),chip=(t,tone)=>`<span${tone?` class="${tone}"`:''}>${t}</span>`,chips=[];
@@ -2254,7 +2271,19 @@ function nwCard(c,list,joint,g,head){
   const total=nwSum(list,g),slides=[];
   const fd=c.k==='fd',dates=fd?[...new Set(list.map(r=>r.x.due||''))].map(d=>list.filter(r=>(r.x.due||'')===d)):[];
   const base=fd&&list.every(r=>r.x.color===list[0].x.color)&&list[0].x.color||c.c;
-  const groups=fd?dates:list.map(r=>[r]);
+  const shell=inner=>`<section class="card nwcard${folded('n-'+c.k)}" data-fold="n-${c.k}">${head(total.miss&&total.miss===list.length?'—':money(total.t,g))}<div class="cb">${inner}</div></section>`;
+  // Fixed deposits: the ring and every maturity group in one card, with no carousel.
+  // One slide per maturity date made the card as tall as its longest slide, so the
+  // short slides showed empty space and the page ran long.
+  if(fd){
+    const parts=dates.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),col=nwTint(base,i);
+      const one=rs.every(o=>nwVal(o).cur===a.cur),cur=one?a.cur:g,own=nwSum(rs,cur);
+      return {label:r.x.due?nwDate(r.x.due):'no maturity date',sub:[...new Set(rs.map(o=>nwName(o,c)))].join(', ')+(rs.length>1?' ×'+rs.length:''),
+        icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(sum.t),text:own.miss===rs.length?'—':compactMoney(own.t,cur)};});
+    const ring=dates.length>1?`<div class="nwfd-sum"><div class="nwsum">${donutHTML(parts,donutCentre(Math.abs(total.t),g))}</div></div>`:'';
+    return shell(`<div class="nwfd">${ring}<div class="nwfd-list">${dates.map(rs=>nwDue(rs,joint,g,base)).join('')}</div></div>`);
+  }
+  const groups=list.map(r=>[r]);
   if(groups.length>1){
     const parts=groups.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),col=fd?nwTint(base,i):nwShade(r.x,c,i,list);
       const one=rs.every(o=>nwVal(o).cur===a.cur),cur=one?a.cur:g,own=nwSum(rs,cur);
@@ -2263,11 +2292,10 @@ function nwCard(c,list,joint,g,head){
         icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(sum.t),text:own.miss===rs.length?'—':compactMoney(own.t,cur),attr:`data-action="nw-go" data-v="${esc(c.k)}" data-i="${i+1}"`};});
     slides.push(`<div class="nwslide nwsum">${donutHTML(parts,donutCentre(Math.abs(total.t),g))}</div>`);
   }
-  if(fd)dates.forEach(rs=>slides.push(nwDue(rs,joint,g,base)));
-  else list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
+  list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
   const n=slides.length,arrow=(d,name,label)=>`<button type="button" class="btn btn-sm btn-icon nwarrow" data-action="nw-step" data-v="${esc(c.k)}" data-d="${d}" aria-label="${label}">${icon(name)}</button>`;
   const nav=n>1?`<div class="nwnav">${arrow(-1,'chevronL','Previous')}${n>9?'<span class="nwcount"></span>':`<span class="nwdots">${slides.map((x,i)=>`<button type="button" data-action="nw-go" data-v="${esc(c.k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`}${arrow(1,'chevronR','Next')}</div>`:'';
-  return `<section class="card nwcard${folded('n-' + c.k)}" data-fold="n-${c.k}">${head(total.miss&&total.miss===list.length?'—':money(total.t,g))}<div class="cb"><div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}</div></section>`;
+  return shell(`<div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}`);
 }
 const nwStepOf=t=>t.children.length>1?t.children[1].offsetLeft-t.children[0].offsetLeft:0;
 function nwDots(t){
@@ -2288,7 +2316,7 @@ function folded(k) { return foldList().includes(k) ? ' folded' : ''; }
 let foldTap = ['', 0];
 document.addEventListener('click', ev => {
   const eye = ev.target.closest('[data-action="fig-hide"]');
-  if (eye) { writeLocal('cal_hidefig', figsHidden() ? '' : '1'); renderAll(); return; }
+  if (eye) { const k = figTab(), list = figTabs().filter(x => x !== k); if (!figsHidden()) list.push(k); writeLocal('cal_hidefig', JSON.stringify(list)); renderAll(); return; }
   const head = ev.target.closest('[data-fold]>.ch'); if (!head || ev.target.closest('button, a, input, select, label')) return;
   const card = head.parentNode, k = card.dataset.fold, now = Date.now();
   if (foldTap[0] !== k || now - foldTap[1] > 400) { foldTap = [k, now]; return; }
@@ -2481,7 +2509,11 @@ function placeForCur(code) {
    results and learning costs are always USD, since they are not budget money. */
 function usd(n) { return money(n, 'USD'); }
 // One switch hides every amount on screen (the eye beside the big figure). `show` is for text that leaves the screen.
-function figsHidden() { try { return localStorage.getItem('cal_hidefig') === '1'; } catch (e) { return false; } }
+// The eye hides figures on the tab it sits on, and only that tab: each money currency
+// (AUD, MYR, USD) and each page keeps its own switch.
+function figTabs() { try { const a = JSON.parse(localStorage.getItem('cal_hidefig') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+const figTab = () => ui.view === 'money' ? 'money:' + curCode() : String(ui.view || 'page');
+function figsHidden() { return figTabs().includes(figTab()); }
 const fig = v => figsHidden() ? '••' : v;
 function figEye() { const on = figsHidden(); return `<button type="button" class="figeye" data-action="fig-hide" aria-pressed="${on}" aria-label="${on ? 'Show figures' : 'Hide figures'}">${icon(on ? 'eyeoff' : 'eye')}</button>`; }
 function money(n, cur, show) {
@@ -7066,7 +7098,7 @@ function goalYears(sel) {
   return Array.from(new Set(Array.from({length:2101 - n}, (_, i) => n - 1 + i).concat(Number(sel)))).sort((a, b) => a - b);
 }
 function openGoalSheet(g, preset) {
-  if (g && g.id.startsWith('old-')) { gSheet('Page layout', gTone(g.tone) + gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, false); return; }
+  if (g && g.id.startsWith('old-')) { gSheet('Page layout', gTone(g.tone) + gBlocks(blocksOf({blocks:g.blocks, kind:'money'})), {kind:'layout', gid:g.id}, true); return; }
   const v = Object.assign({name:'', year:new Date().getFullYear(), area:'Wealth', tone:'gold', measure:'sum', unit:'', start:'', target:'', period:'year', deadline:'', ramp:[], limit:false, perWeek:'', action:'', review:'', feed:'', live:[], watch:false, watchTypes:'', timed:false, parts:[], fill:'', blocks:['journal']}, preset || {}, g || {});
   const areas = Array.from(new Set(Object.keys(AREAS).concat(normalizeGoals(state.goals).map(x => x.area))));
   const accounts = Array.from(new Set(feedAccounts().concat(v.live)));
@@ -7201,7 +7233,7 @@ document.addEventListener('click', ev => {
   else if (a === 'del' && f) {
     if (!b.dataset.sure) { growSure(b, 'Delete?'); return; }
     const c = f.gctx;
-    const ok = commit('Delete goal item', () => { const x = state.goals.find(y => y.id === c.gid); if (c.kind === 'goal') x.gone = true; else { const k = c.kind + 's'; x[k] = x[k].filter(y => y.id !== c.id); } });
+    const ok = commit('Delete goal item', () => { const x = state.goals.find(y => y.id === c.gid); if (c.kind === 'goal' || c.kind === 'layout') x.gone = true; else { const k = c.kind + 's'; x[k] = x[k].filter(y => y.id !== c.id); } });
     closeModal(); renderPlanner();
     if (ok) toast('Deleted. Undo is available.');
   }
