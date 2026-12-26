@@ -1327,6 +1327,14 @@ html.mobile .who.none{display:none}
 .ds-bar .field{width:100%}
 form:has(#entryGoal:not(:checked)) .ds-bar .field{display:none}
 .subrow .swp-b{font-size:0}
+/* the first button stretches with the pull, so the colour follows the finger */
+.swp-lay .swp-b:first-child,.swp-lay:not(.full) [data-swipe-act="done"]+[data-swipe-act="assign"]{flex:1 0 66px}
+.swp-L .swp-b:last-child{margin-right:11px}
+.swp-R .swp-b:last-child{margin-left:11px}
+.swp-lay.full .swp-b:first-child{margin:0 3px}
+.swp-lay.full .swp-b:not(:first-child){display:none}
+.swp-L.full .swp-b:first-child{align-items:flex-end;padding-right:22px}
+.swp-R.full .swp-b:first-child{align-items:flex-start;padding-left:22px}
 .sdrag{cursor:grab;touch-action:none;color:var(--t3);padding:6px 4px;user-select:none}
 .topbar{row-gap:2px}
 .topbar>.wordmark{grid-column:1/-1}
@@ -6272,18 +6280,30 @@ function quickPool(when) {
   });
   return pool.sort((a, b) => a.done - b.done);
 }
+// Habits also answer to the past tense: "pooped" is "poop", "jogged" is "jog".
+const quickSame = (said, w) => said === w || said === w + 'd' || said === w + 'ed' || said === w + w.slice(-1) + 'ed';
+function quickFind(i, kind, text) {
+  const want = quickWords(i.verb === 'bought' ? text.replace(/^\d+\s*(x\s+)?/i, '') : text);
+  const fits = (p, a, b) => a.length > 0 && a.every(x => b.some(y => p.kind === 'habit' ? quickSame(x, y) || quickSame(y, x) : x === y));
+  const rows = quickPool(i.date).filter(p => !kind || p.kind === kind).map(p => Object.assign(p, {w:quickWords(p.name)}));
+  const exact = rows.find(p => fits(p, want, p.w) && fits(p, p.w, want));
+  // a habit may be shorter than what was said: "done morning run" ticks "Run"
+  return exact ? [exact] : rows.filter(p => fits(p, want, p.w) || (p.kind === 'habit' && fits(p, p.w, want)));
+}
+// A line that is just a habit's name ticks it. A bare "… done" that fits nothing stays a to-do.
+function quickSort(i) {
+  if (i.kind === 'todo' && i.date <= todayStr()) {
+    const hit = quickFind(i, 'habit', i.text)[0];
+    if (hit && quickWords(hit.name).length === quickWords(i.text).length) return {...i, kind:'done', verb:'done', what:'habit'};
+  }
+  if (i.kind === 'done' && i.soft && !quickFind(i, i.what, i.text).length) return {...i, kind:'todo', text:i.raw, time:''};
+  return i;
+}
 function quickTick(i, id, notes) {
   const only = i.verb === 'bought' ? 'grocery' : i.verb === 'paid' ? 'bill' : i.what;
   i.text.split(',').map(x => x.trim()).filter(Boolean).forEach((said, n) => {
-    const find = (kind, text) => {
-      const want = quickWords(i.verb === 'bought' ? text.replace(/^\d+\s*(x\s+)?/i, '') : text), inside = (a, b) => a.length > 0 && a.every(w => b.includes(w));
-      const rows = quickPool(i.date).filter(p => !kind || p.kind === kind).map(p => Object.assign(p, {w:quickWords(p.name)}));
-      const exact = want.length ? rows.find(p => inside(want, p.w) && inside(p.w, want)) : null;
-      // a habit may be shorter than what was said: "done morning run" ticks "Run"
-      return exact ? [exact] : rows.filter(p => inside(want, p.w) || (p.kind === 'habit' && inside(p.w, want)));
-    };
-    let hits = find(only, said);
-    if (!hits.length && i.what) hits = find('', i.what + ' ' + said);   // "done grocery shopping" is a title, not a list
+    let hits = quickFind(i, only, said);
+    if (!hits.length && i.what && i.what !== 'habit') hits = quickFind(i, '', i.what + ' ' + said);   // "done grocery shopping" is a title, not a list
     const open = hits.filter(p => !p.done);
     if (open.length === 1) { open[0].tick(); notes.push('Ticked ' + open[0].name); }
     else if (open.length) notes.push(`Not ticked, “${said}” fits: ` + open.slice(0, 3).map(p => p.name).join(', '));
@@ -6304,7 +6324,8 @@ async function loadQuick() {
       const has = id => tickedIds().includes(id) || (state.entries || []).concat(state.txns || [], state.grocery || []).some(x => String(x.id).startsWith('q-' + id));
       const fresh = items.filter(i => !has(i.id));
       const notes = [];
-      if (fresh.length && !commit('Quick log', () => fresh.forEach(i => {
+      const rows = fresh.map(quickSort);
+      if (rows.length && !commit('Quick log', () => rows.forEach(i => {
         const id = 'q-' + i.id;
         if (i.kind === 'done') quickTick(i, id, notes);
         else if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text:titleCase(text), done:false})); }
@@ -6314,10 +6335,10 @@ async function loadQuick() {
           state.entries.push(Object.assign({id, title:bill ? i.text : titleCase(i.text), type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal', to:i.who}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
         }
       }))) return;
-      writeLocal('cal_quick_ticked', tickedIds().concat(fresh.filter(i => i.kind === 'done').map(i => i.id)).slice(-200).join(' '));
+      writeLocal('cal_quick_ticked', tickedIds().concat(rows.filter(i => i.kind === 'done').map(i => i.id)).slice(-200).join(' '));
       await syncNow({auto:true});
       if (!syncMeta.dirty && !syncLocked && !syncBusy && !syncRuntime.error) await syncApi('/drift/quick/done', {method:'POST', body:{ids:items.map(i => i.id)}});
-      const added = fresh.filter(i => i.kind !== 'done').length;
+      const added = rows.filter(i => i.kind !== 'done').length;
       if (added) notes.unshift(added + ' added from your phone');
       if (notes.length) toast(notes.join(' · '), {ms:8000});
     }
@@ -11602,6 +11623,16 @@ function swBuildLayer(row, side) {
   row.appendChild(el);
   return {el, keys};
 }
+const swOpenW = lay => (lay.keys.length - (lay.keys[1] === 'assign' ? 1 : 0)) * SW_W + SW_GAP;
+const swFullAt = (lay, rowW) => Math.max(rowW * 0.55, swOpenW(lay) + 56);
+// Past the finishing point the first button takes the whole space and its icon runs over to the row's edge.
+function swSetFull(lay, on) {
+  if (lay.el.classList.contains('full') === on) return;
+  const parts = [...lay.el.querySelector('.swp-b').children], at = () => parts.map(c => c.getBoundingClientRect().left), from = at();
+  lay.el.classList.toggle('full', on);
+  if (prefersReducedMotion()) return;
+  at().forEach((x, n) => { if (from[n] && parts[n].animate) parts[n].animate([{transform:`translateX(${from[n] - x}px)`}, {transform:'none'}], {duration:180, easing:'ease-out'}); });
+}
 function swFinish(row, lays) {
   Object.keys(lays || {}).forEach(k => { if (lays[k] && lays[k].el.isConnected) lays[k].el.remove(); });
   row.classList.remove('swp-active', 'swp-drag');
@@ -11680,14 +11711,14 @@ function swEnd(ev, cancel) {
   st.row.classList.remove('swp-drag');
   st.inner.classList.remove('dragging');
   const off = st.off, side = off > 0 ? 'right' : 'left', lay = st.lays[side];
-  const rowW = st.row.offsetWidth, n = lay ? lay.keys.length - (lay.keys[1] === 'assign' ? 1 : 0) : 0, openW = n * SW_W + (n ? SW_GAP : 0);
-  const full = !cancel && lay && Math.abs(off) > Math.max(rowW * 0.55, openW + 56);
+  const rowW = st.row.offsetWidth, openW = lay ? swOpenW(lay) : 0;
+  const full = !cancel && lay && Math.abs(off) > swFullAt(lay, rowW);
   if (full) {
     const dir = off > 0 ? 1 : -1;
     st.inner.style.transform = `translateX(${dir * rowW}px)`;
     lay.el.style.width = rowW + 'px';
     setTimeout(() => swRun(lay.keys[0], st.row), 180);
-  } else if (!cancel && lay && Math.abs(off) > 36) {
+  } else if (!cancel && lay && Math.abs(off) > 36 && Math.abs(off) <= openW + 40) {
     const dir = off > 0 ? 1 : -1;
     st.inner.style.transform = `translateX(${dir * openW}px)`;
     lay.el.style.width = openW + 'px';
@@ -11827,7 +11858,7 @@ function initSwipe() {
       const lay = st.lays[side]; if (!lay) return;
       const mine = side === 'right' ? off > 0 : off < 0;
       lay.el.style.width = mine ? Math.abs(off) + 'px' : '0px';
-      lay.el.classList.toggle('full', mine && Math.abs(off) > Math.max(rowW * 0.55, lay.keys.length * SW_W + 56));
+      swSetFull(lay, mine && Math.abs(off) > swFullAt(lay, rowW));
     });
   });
   document.addEventListener('pointerup', ev => swEnd(ev, false));

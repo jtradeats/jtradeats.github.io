@@ -611,6 +611,8 @@ Checked by reading and searching the code at commit 2d45d04. The planner Worker 
 
 **Capitals (27 Dec 2026; not run on a phone).** To-dos and reminders now follow the grocery rule, typed or quick-logged: each all-lowercase word gets a capital first letter, words with any capital stay as typed. Other fields are unchanged.
 
+**Habit phrases and swipe (27 Dec 2026; not run on a phone).** `habit X`, `X done` and a bare habit name (also past tense) tick the habit; `X done` that fits nothing stays a to-do. Swipe: the first button stretches with the pull and its icon moves to the row edge past the finishing point; a short pull holds the buttons open, a long unfinished one snaps back.
+
 **Widgets (round 35).** Scriptable script `cal-widgets.js`, view only. 26 Dec 2026: the calendar widget is plain white in light mode; dark mode and the other widgets are unchanged (not run on a phone). 26 Dec 2026 (later, not run on a phone): today's date is a rounded 20×11 pill in one bright red (`#FF3B30`) in both modes, with 1pt of air inside the 13pt date line and the 3pt gap to the events kept, so it touches neither the weekday row nor the events. Every event chip now uses one width and starts at the top of its line, and the colour bar is as tall as the title's lines, so a two-line Shift entry no longer has a bar that sits off the one-line entries. 26 Dec 2026 (later, not run on a phone): the weekend date numbers (Sunday and Saturday columns) are the same bright red `#FF3B30` in both modes; before, Sunday was the muted page red and Saturday was the text colour.
 
 ### 9.2 Design notes for the subscribed calendar items
