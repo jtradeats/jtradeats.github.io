@@ -115,6 +115,7 @@ function header(to, until, P = C) {
   const note = !FEED ? ` sample data, no link in “${Script.name()}”` : saved ? ' saved copy' : '';
   if (note) text(h, `  ${note}`, 7, P.dim);
   h.addSpacer();
+  to.addSpacer(4);  // a little air between the month title and the weekday letters
   const d = to.addStack();
   for (const l of 'SMTWTFS') centred(d, l, CW, 11, 8, P.dim);
   line(to, P);
@@ -275,8 +276,8 @@ const soft = (light, dark = light) => Color.dynamic(new Color(light, 0.11), new 
 const SCREEN = Math.min(Device.screenSize().width, Device.screenSize().height);
 // The biggest phones draw small and medium widgets a little taller, which fits an extra row
 const [SMALL, WIDE, TALL] = SCREEN >= 430 ? [180, 383, 382] : SCREEN >= 400 ? [170, 364, 382] : SCREEN >= 390 ? [158, 338, 354] : [148, 321, 324];
-// Same space on all four sides: PAD for lists and money, CPAD for calendars
-const PAD = 10, CPAD = 10;
+// PAD for lists and money. Calendars follow the sample: 8 top and bottom, 4 each side
+const PAD = 10, CPAD = 8, CPX = 4;
 // Week view: lines an event title may take when there's room (1 turns this off)
 const WEEK_LINES = 2;
 // Space between the date numbers (and today's circle) and the first event
@@ -312,7 +313,7 @@ function lunar(date) {
   return '';
 }
 // Calendar column width. 383 above was measured with large Home Screen icons; with app names showing, use 364.
-const CW = Math.floor((WIDE - 2 * CPAD) / 7);
+const CW = Math.floor((WIDE - 2 * CPX) / 7);
 
 function column(to, width) {
   const s = to.addStack();
@@ -782,8 +783,8 @@ function build(data, view, family, currency, outflow, whole) {
   shade.locations = [0, 1];
   w.backgroundGradient = shade;
   w.url = PAGE;
-  const p = cal && !small ? CPAD : PAD;
-  w.setPadding(p, p, p, p);
+  if (cal && !small) w.setPadding(CPAD, CPX, CPAD, CPX);
+  else w.setPadding(PAD, PAD, PAD, PAD);
   pinned = false;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
   if (!data) {
@@ -794,7 +795,7 @@ function build(data, view, family, currency, outflow, whole) {
     // No flexible spacers here: each takes about 8pt, which pushed the title off the top
     if (!big) {
       header(w, null);
-      week(w, data.events, 0, Math.floor((SMALL - 2 * CPAD - 26 - 13 - GAP) / 12) * 12, WEEK_LINES, 12);
+      week(w, data.events, 0, Math.floor((SMALL - 2 * CPAD - 30 - 13 - GAP) / 12) * 12, WEEK_LINES, 12);
       return w;
     }
     let weeks = huge ? 5 : WEEKS, start = 0, month = '';
@@ -805,8 +806,8 @@ function build(data, view, family, currency, outflow, whole) {
       month = today.slice(0, 7);
     }
     header(w, whole ? null : at(weeks * 7 - 1));
-    // 26 = month title, weekday letters and line
-    const gh = (huge ? HUGE : TALL) - 2 * CPAD - 26;
+    // 30 = month title, gap, weekday letters and line
+    const gh = (huge ? HUGE : TALL) - 2 * CPAD - 30;
     const tall = Math.floor((gh - (weeks - 1)) / weeks);
     for (let i = 0; i < weeks; i++) {
       if (i) line(w);
