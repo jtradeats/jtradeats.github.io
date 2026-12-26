@@ -1469,6 +1469,13 @@ html.mobile .mday .mdots{margin-top:4px}
 .nwt-m span.bad{color:var(--coral-tx);font-weight:600}
 .nwtile .nwbar{margin:0;flex:none}
 .nwunpull{position:absolute;right:var(--sp2);bottom:var(--sp2)}
+.nwgroup{flex-direction:column}
+.nwghead{display:flex;flex-direction:column;gap:var(--sp2);padding:var(--sp3) var(--sp3) var(--sp2)}
+.nwdeps{display:flex;flex-direction:column;padding:0 var(--sp3) var(--sp1)}
+.nwdep{display:flex;align-items:center;gap:var(--sp2);border-top:.5px solid color-mix(in srgb,var(--nc) 30%,transparent)}
+.nwdep>button:first-child{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);min-height:36px;padding:var(--sp1) 0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fsm);text-align:left;cursor:pointer}
+.nwdep small{margin-left:var(--sp2);font-size:var(--fxs);color:var(--t2);white-space:nowrap}
+.nwdep b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .nwnav{display:flex;align-items:center;justify-content:center;gap:var(--sp2);margin-top:var(--sp2)}
 .nwdots{display:flex}
 .nwdots button{width:16px;height:20px;min-height:0;min-width:0;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
@@ -1557,9 +1564,9 @@ button.gtile.on{background:var(--ebg);border-color:var(--ec)}
 .gtitle{display:flex;align-items:center;gap:var(--sp2);margin:var(--sp1) 0 0;font-family:var(--serif);font-size:var(--flg);font-weight:600;line-height:1.25;min-width:0}
 .ghero .display small{font-family:var(--sans);font-size:var(--fsm);font-weight:400;letter-spacing:0;margin-left:var(--sp2);opacity:.78;white-space:nowrap}
 .ghero .hfig .display{white-space:normal}
-.gmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp1);margin-top:var(--sp3)}
+.gmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp1);margin-top:var(--sp2)}
 .gmonths>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
-.gmonths span{position:relative;width:100%;height:56px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--hln)}
+.gmonths span{position:relative;width:100%;height:36px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--hln)}
 .gmonths i{display:block;width:70%;max-width:18px;height:calc(var(--v) * 1%);min-height:3px;border-radius:4px 4px 0 0;background:var(--hac)}
 .gmonths i.bad{background:#FF9C8A}
 .gmonths i.paper{background:color-mix(in srgb,var(--hac) 30%,transparent);box-shadow:inset 0 0 0 1px var(--hac)}
@@ -1586,7 +1593,7 @@ button.gtile.on{background:var(--ebg);border-color:var(--ec)}
 .glane i{display:block;width:100%;height:calc(var(--v) * 1%);background:var(--hac)}
 .glane .ok i{background:#8FD9B6}.glane .slow i{background:#FF9C8A}
 .glane em{font-style:normal;font-size:var(--fbase);line-height:1.2}
-.gmonths.weeks span{height:48px}
+.gmonths.weeks span{height:36px}
 .gsteps{display:flex;flex-wrap:wrap;gap:var(--sp2);margin-top:var(--sp3)}
 .gsteps button{width:28px;height:28px;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid var(--hln);background:none;color:var(--h1);cursor:pointer}
 .gsteps button.on{background:var(--hac);border-color:var(--hac)}
@@ -1622,12 +1629,13 @@ button.gtile.on{background:var(--ebg);border-color:var(--ec)}
 .grow small{font-size:var(--fxs)}
 .grow b{font-weight:600;white-space:nowrap}
 .gpage .up{color:var(--jade-tx)}.gpage .dn{color:var(--coral-tx)}
-.gmrow{display:grid;grid-template-columns:28px minmax(0,1fr) 68px 56px;gap:var(--sp2);align-items:center;min-height:26px;font-size:var(--fsm);font-variant-numeric:tabular-nums}
+.gmrows.free .gmrow{grid-template-columns:28px minmax(0,1fr) var(--vw)}
+.gmrow{display:grid;grid-template-columns:28px minmax(0,1fr) var(--vw) var(--tw);gap:var(--sp2);align-items:center;min-height:20px;font-size:var(--fsm);font-variant-numeric:tabular-nums}
 .gmrow>span:first-child{color:var(--t3)}
 .gmrow.cur>span:first-child{color:var(--t);font-weight:700}
 .gmrow b{font-weight:600;text-align:right;white-space:nowrap}
 .gmrow small{color:var(--t3);text-align:right;font-size:var(--fxs);white-space:nowrap}
-.gmbar{position:relative;display:block;height:10px;border-radius:999px;background:var(--s2)}
+.gmbar{position:relative;display:block;height:6px;border-radius:999px;background:var(--s2)}
 .gmbar i{display:block;height:100%;min-width:6px;max-width:100%;border-radius:999px;background:var(--ec)}
 .gmbar i.bad{background:var(--coral)}.gmbar i.ok{background:var(--jade)}
 .gmbar i.paper{background:color-mix(in srgb,var(--ec) 30%,transparent);box-shadow:inset 0 0 0 1px var(--ec)}
@@ -2206,9 +2214,21 @@ function nwSort(list,cat){
 }
 const nwDate=d=>Number(d.slice(8))+' '+MONTH_SHORT[Number(d.slice(5,7))-1]+' '+d.slice(0,4);
 // Each account keeps its own colour; ones left on the section colour get a shade of it so the ring can be read.
-function nwShade(x,cat,i){
-  if(x.color&&x.color!==cat.c)return cssVar(x.color);
-  return `color-mix(in srgb,${cssVar(cat.c)} ${[100,70,48,30][i%4]}%,var(--surface))`;
+const nwTint=(base,i)=>`color-mix(in srgb,${cssVar(base)} ${[100,70,48,30][i%4]}%,var(--surface))`;
+function nwShade(x,cat,i,list){
+  if(x.color&&x.color!==cat.c&&list.filter(r=>r.x.color===x.color).length<2)return cssVar(x.color);
+  return nwTint(x.color||cat.c,i);
+}
+// One slide holding every fixed deposit that matures on the same day; each line opens its own deposit.
+function nwDue(rs,joint,g,base){
+  const due=rs[0].x.due,one=rs.every(r=>nwVal(r).cur===nwVal(rs[0]).cur),cur=one?nwVal(rs[0]).cur:g,sum=nwSum(rs,cur);
+  const conv=cur===g||sum.miss?null:nwConv(sum.t,cur,g),chips=[];
+  if(due){const d=Math.round((Date.parse(due)-Date.parse(todayStr()))/864e5);
+    chips.push(`<span${d<=30?' class="bad"':''}>${d<0?'matured':d===0?'today':d===1?'1 day left':d+' days left'}</span>`);}
+  if(rs.length>1)chips.push(`<span>${rs.length} deposits</span>`);
+  const rows=rs.map(r=>{const x=r.x,a=nwVal(r),sub=[x.rate?fig(x.rate)+'% a year':'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
+    return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${a.v==null?'—':money(a.v,a.cur)}</b></button>${joint&&r.src!=='joint'&&r.src!==who?`<button type="button" class="btn btn-sm btn-icon" data-action="nw-unpull" data-v="${esc(x.id)}" data-src="${r.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:''}</div>`;}).join('');
+  return `<div class="nwslide"><div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps">${rows}</div></div></div>`;
 }
 function nwSlide(r,cat,joint,g){
   const x=r.x,a=nwVal(r),col=cssVar(x.color||cat.c),name=nwName(r,cat),chip=(t,tone)=>`<span${tone?` class="${tone}"`:''}>${t}</span>`,chips=[];
@@ -2232,12 +2252,19 @@ function nwSlide(r,cat,joint,g){
 function nwCard(c,list,joint,g,head){
   list=nwSort(list,c);
   const total=nwSum(list,g),slides=[];
-  if(list.length>1){
-    const parts=list.map((r,i)=>{const a=nwVal(r),v=a.v==null?0:nwConv(a.v,a.cur,g)||0,col=nwShade(r.x,c,i);
-      return {label:nwName(r,c),sub:c.k==='fd'&&r.x.due?nwDate(r.x.due):'',icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(v),text:a.v==null?'—':compactMoney(a.v,a.cur),attr:`data-action="nw-go" data-v="${esc(c.k)}" data-i="${i+1}"`};});
+  const fd=c.k==='fd',dates=fd?[...new Set(list.map(r=>r.x.due||''))].map(d=>list.filter(r=>(r.x.due||'')===d)):[];
+  const base=fd&&list.every(r=>r.x.color===list[0].x.color)&&list[0].x.color||c.c;
+  const groups=fd?dates:list.map(r=>[r]);
+  if(groups.length>1){
+    const parts=groups.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),col=fd?nwTint(base,i):nwShade(r.x,c,i,list);
+      const one=rs.every(o=>nwVal(o).cur===a.cur),cur=one?a.cur:g,own=nwSum(rs,cur);
+      return {label:fd?(r.x.due?nwDate(r.x.due):'no maturity date'):nwName(r,c),
+        sub:fd?[...new Set(rs.map(o=>nwName(o,c)))].join(', ')+(rs.length>1?' ×'+rs.length:''):'',
+        icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(sum.t),text:own.miss===rs.length?'—':compactMoney(own.t,cur),attr:`data-action="nw-go" data-v="${esc(c.k)}" data-i="${i+1}"`};});
     slides.push(`<div class="nwslide nwsum">${donutHTML(parts,donutCentre(Math.abs(total.t),g))}</div>`);
   }
-  list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
+  if(fd)dates.forEach(rs=>slides.push(nwDue(rs,joint,g,base)));
+  else list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
   const n=slides.length,arrow=(d,name,label)=>`<button type="button" class="btn btn-sm btn-icon nwarrow" data-action="nw-step" data-v="${esc(c.k)}" data-d="${d}" aria-label="${label}">${icon(name)}</button>`;
   const nav=n>1?`<div class="nwnav">${arrow(-1,'chevronL','Previous')}${n>9?'<span class="nwcount"></span>':`<span class="nwdots">${slides.map((x,i)=>`<button type="button" data-action="nw-go" data-v="${esc(c.k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`}${arrow(1,'chevronR','Next')}</div>`:'';
   return `<section class="card nwcard${folded('n-' + c.k)}" data-fold="n-${c.k}">${head(total.miss&&total.miss===list.length?'—':money(total.t,g))}<div class="cb"><div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}</div></section>`;
@@ -6644,12 +6671,14 @@ function goalClock(g) {
 }
 const timeChip = c => c.state === 'soon' ? {t:`starts in ${plural(c.days, 'day')}`, tone:'dim'} : c.state === 'over' ? {t:'ended', tone:'dim'} : {t:c.days ? `${plural(c.days, 'day')} left` : 'last day', tone:'dim'};
 const paceChip = (s, c) => c.state !== 'on' ? null : s.pct >= s.pace - .5 ? {t:'▲ on pace', tone:'good'} : {t:'▼ behind pace', tone:'bad'};
+const noAim = g => !(g.target > 0) && !g.ramp.some(t => t > 0);
 // Where a goal stands, in one word and one number, for its tile.
 function goalGlance(g) {
   if (g.id.startsWith('old-')) { const h = headline(currentPlan(), g.year); return {pct:h.pct, text:fig(Math.round(h.raw)) + '%', tone:''}; }
   const s = goalStats(g), c = goalClock(g), shape = goalShape(g);
   let pct = s.pct, text = gFig(g, Math.round(pct)) + '%', tone = c.state !== 'on' ? '' : s.pct >= s.pace - .5 ? 'good' : 'bad';
   if (shape === 'limit') { tone = s.over ? 'bad' : 'good'; }
+  if (shape === 'income' && noAim(g)) { pct = 0; text = '—'; tone = ''; }
   if (shape === 'race') {
     const ps = partStats(g), have = ps.filter(x => x.has).length;
     if (!ps.length || have < ps.length) { pct = ps.length ? have / ps.length * 100 : 0; text = `${have}/${ps.length}`; tone = ''; }
@@ -6736,14 +6765,16 @@ function monthsCardHTML(g) {
   const m = monthValues(g), limit = goalShape(g) === 'limit', ref = goalClock(g).state === 'soon' ? -1 : refMonth(g.year);
   const targets = g.ramp.length === 12 ? g.ramp : Array(12).fill(g.period === 'month' ? g.target : g.target / 12);
   const max = Math.max(1, ...targets, ...m.map(x => Math.abs(x.net)));
+  const aimed = targets.some(t => t > 0);
+  const vw = Math.max(...m.map(x => x.n ? gShort(g, Math.abs(x.net)).length + (x.net < 0 ? 1 : 0) : 0)) + 1, tw = aimed ? Math.max(...targets.map(t => t ? gShort(g, t).length : 0)) : 0;
   const rows = MONTH_SHORT.map((name, i) => {
     const x = m[i], has = x.n > 0 || i <= ref, t = targets[i] || 0;
     if (!x.n && !t) return '';
     const bad = x.net < 0 || (limit && x.net > t), hit = !limit && x.n && t && x.net >= t;
-    return `<div class="gmrow${i === ref ? ' cur' : ''}"><span>${name}</span><span class="gmbar">${has && x.net ? `<i class="${bad ? 'bad' : ''}${x.paper && !x.live ? ' paper' : ''}" style="width:${(Math.abs(x.net) / max * 100).toFixed(1)}%"></i>` : ''}${t > 0 ? `<em style="left:${(t / max * 100).toFixed(1)}%"></em>` : ''}</span><b class="${bad ? 'dn' : hit ? 'up' : ''}">${has && x.n ? (x.net < 0 ? '−' : '') + esc(gShort(g, Math.abs(x.net))) : ''}</b><small>${t ? esc(gShort(g, t)) : ''}</small></div>`;
+    return `<div class="gmrow${i === ref ? ' cur' : ''}"><span>${name}</span><span class="gmbar">${has && x.net ? `<i class="${bad ? 'bad' : ''}${x.paper && !x.live ? ' paper' : ''}" style="width:${(Math.abs(x.net) / max * 100).toFixed(1)}%"></i>` : ''}${t > 0 ? `<em style="left:${(t / max * 100).toFixed(1)}%"></em>` : ''}</span><b class="${bad ? 'dn' : hit ? 'up' : ''}">${has && x.n ? (x.net < 0 ? '−' : '') + esc(gShort(g, Math.abs(x.net))) : ''}</b>${aimed ? `<small>${t ? esc(gShort(g, t)) : ''}</small>` : ''}</div>`;
   }).join('');
   if (!rows) return '';
-  return gHead('months', 'g-main', 'month by month', limit ? 'limit' : 'target', g.ramp.length || !limit ? gIcon('edit', 'pencil', 'edit targets') : '') + `<div class="cb">${rows}</div></section>`;
+  return gHead('months', 'g-main', 'month by month', !aimed ? '' : limit ? 'limit' : 'target', g.ramp.length || !limit ? gIcon('edit', 'pencil', 'edit targets') : '') + `<div class="cb gmrows${aimed ? '' : ' free'}" style="--vw:${vw}ch;--tw:${tw}ch">${rows}</div></section>`;
 }
 function stationsCardHTML(g) {
   const ps = partStats(g);
@@ -6791,6 +6822,10 @@ function goalView(g) {
     }
     v.visual = monthBarsHTML(g, m.map(x => x.n ? x.net : null), targets, {limit, paper:m.map(x => x.paper && !x.live)});
     v.stats = [[c.state === 'soon' ? N(targets[0]) : N(targets[i]), `${MONTH_SHORT[c.state === 'soon' ? 0 : i]} ${limit ? 'limit' : 'target'}`], [(total < 0 ? '−' : '') + N(Math.abs(total)), 'this year'], limit ? third(String(m.filter((x, k) => x.n && x.net <= targets[k]).length), 'months under') : third(String(Object.keys(fillDays(g)).length), journalTrades(g) ? 'trade days' : 'days logged')];
+    if (!limit && noAim(g)) {
+      v.of = `in ${MONTH_SHORT[i]}`; v.ring = false; v.pct = 0;
+      v.chips = v.chips.filter(x => x && !/pace/.test(x.t)); v.stats = v.stats.slice(1);
+    }
     v.main = monthsCardHTML(g);
   } else if (shape === 'climb') {
     const has = g.logs.some(l => !l.part), now = series.latest == null ? g.start : series.latest, gap = Math.max(0, g.target - now);

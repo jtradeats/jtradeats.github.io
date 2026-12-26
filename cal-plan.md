@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 26 Dec 2026 (round 38; open items are in section 9). **Read section 0 before changing anything.**
+Last updated: 26 Dec 2026 (round 39; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -32,7 +32,7 @@ This file records what the planner is for, what was built, the design rules, and
 - One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
 - Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
 - Wallet, money and planner: a double tap on a card header folds or opens the card, remembered on the device (round 32; planner added in round 38).
-- Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner).
+- Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one slide (round 39, asked by the owner).
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
 - Currency pills show the currency only.
 - The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. It covers goal pages too: format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
@@ -459,6 +459,17 @@ Built:
 - Fixed from round 37: a stray "\n" in the CSS had switched off the small currency line inside the donuts.
 
 **Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark: no sideways scroll, no page errors; every goal shape, the empty and not-yet-started states, the 2026 goal page; popups from tiles, stations and accounts; slide position kept after a redraw and a fold; delete; joint view; amounts hidden by the eye. **Not tested:** iPhone or Safari, a real finger swipe, live journal feed, Apple Watch, sync, real exchange rates and prices.
+
+### Round 39: compact bars and fixed deposits by date (26 Dec 2026)
+
+Asked: why the gap right of the month amounts; more compact progress bars; one card for all deposits maturing on the same date.
+
+Built:
+- Month by month: the target column is left out when no month has a target (it was kept empty, which made the gap). Thinner bars, tighter rows, amounts sized to fit; the month bars in the summary card are shorter.
+- A monthly money goal with no target set shows the month's amount only: no ring, pace or target figure.
+- Fixed deposits: the ring and the slides are by maturity date. A date's slide has the total, days left and one line per deposit, each opening its own popup. A ring colour shared by several accounts is shaded so they can be told apart.
+
+**Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark. **Not tested:** iPhone or Safari.
 
 ## 7. Known limits and open items
 
