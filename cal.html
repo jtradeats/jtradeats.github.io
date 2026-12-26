@@ -4751,7 +4751,7 @@ function submitTodoForm(form) {
   if (time && !validTime(time)) { toast('Pick a valid time.', {error:true}); return; }
   const remind = kind === 'reminders';
   const ok = commit(remind ? 'Add reminder' : 'Add to-do', () => {
-    state.entries.push({id:uid('e'), title:title.slice(0, 200), type:'task', start:date, end:date, startTime:time, endTime:'', ...(time && deviceZone() ? {tz:deviceZone()} : {}), location:'', notes:'', color:TYPES.task.color, goalAction:false, remind, done:false, doneOn:[], recurrence:{freq, interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal'});
+    state.entries.push({id:uid('e'), title:titleCase(title.slice(0, 200)), type:'task', start:date, end:date, startTime:time, endTime:'', ...(time && deviceZone() ? {tz:deviceZone()} : {}), location:'', notes:'', color:TYPES.task.color, goalAction:false, remind, done:false, doneOn:[], recurrence:{freq, interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal'});
   });
   if (!ok) return;
   if (remind) offerPush();
@@ -6311,7 +6311,7 @@ async function loadQuick() {
         else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.said ? i.cat : pastCat(i.text) || i.cat, date:i.date, note:i.text}); }
         else {
           const bill = i.kind === 'bill', type = bill ? 'bill' : 'task';
-          state.entries.push(Object.assign({id, title:i.text, type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal', to:i.who}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
+          state.entries.push(Object.assign({id, title:bill ? i.text : titleCase(i.text), type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal', to:i.who}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
         }
       }))) return;
       writeLocal('cal_quick_ticked', tickedIds().concat(fresh.filter(i => i.kind === 'done').map(i => i.id)).slice(-200).join(' '));
@@ -7704,7 +7704,7 @@ function submitEntryForm(form) {
   const moneyType = type === 'bill' || type === 'income';
   const moneyCur = moneyType ? (validCur(form.elements.cur && form.elements.cur.value) || curCode()) : '';
   const recurrence = count ? {freq, interval, until:'', count} : {freq, interval, until};
-  const fields = {title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, ...readAlerts(form), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence, ...(to ? {to} : {}), ...(type === 'bill' && form.elements.billCat ? {billCat: billCat(form.elements.billCat.value).k} : {})};
+  const fields = {title: type === 'task' || remind ? titleCase(title) : title, type, start, end:endRaw, startTime, endTime, allDay, location, notes, color, goalAction, goalId, remind, ...readAlerts(form), ...(tz ? {tz} : {}), ...(editing ? {} : {scope: ui.view === 'planner' ? 'planner' : 'cal'}), ...(moneyType ? {cur: moneyCur} : {}), amount:moneyType ? round2(Math.abs(clamp(finiteOr(form.elements.amount.value, 0), 0, 1e9))) : 0, recurrence, ...(to ? {to} : {}), ...(type === 'bill' && form.elements.billCat ? {billCat: billCat(form.elements.billCat.value).k} : {})};
   const ok = editing
     ? commit('Edit entry', () => { delete editing.tz; delete editing.to; delete editing.billCat; Object.assign(editing, fields); if (!moneyType) delete editing.cur; if (freq === 'none') delete editing.doneOn; })
     : commit('Add entry', () => {
