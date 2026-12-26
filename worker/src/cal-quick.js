@@ -23,13 +23,32 @@ export function parseQuick(input, stamp) {
     if ((x = take(/(?:^|\s)(\d+\.\d{2})(?=\s|$)/) || take(/(?:^|\s)([1-9]\d{0,4}(?:\.\d)?)\s*$/))) return +x[1];
     return paid && (x = take(/\b(\d+(?:\.\d{1,2})?)\b/)) ? +x[1] : 0;
   };
+  // Ticking off: "bought …", "done …", "paid <name>". The page does the matching (it holds the unlocked planner).
+  const tick = /^\s*(bought|done|did|completed|finished|ticked off|ticked|tick off|checked off|check off|paid)\b[:,]?\s*/i.exec(t);
+  if (tick) {
+    const verb = tick[1].toLowerCase();
+    let rest = t.slice(tick[0].length), priced = 0;
+    if (verb === 'bought') {   // with a price it is money spent, as before
+      const keep = [t, cur];
+      t = rest.replace(/\s+#?([a-z]+)$/i, (s, w) => Object.hasOwn(SAID, w.toLowerCase()) ? '' : s);
+      priced = money(); [t, cur] = keep;
+    }
+    if (verb === 'paid' ? !/\d/.test(rest) : !priced) {
+      const day = /\s*\b(today|yesterday)$/i.exec(rest);
+      if (day) { rest = rest.slice(0, day.index); if (/yesterday/i.test(day[1])) date = iso(new Date(Date.parse(today) - 864e5)); }
+      let what = '';
+      const k = verb !== 'bought' && verb !== 'paid' && /^(?:(?:my|the)\s+)?(habit|to[- ]?do|task|reminder|bill|grocery)\b[:,]?\s+/i.exec(rest);
+      if (k) { const w = k[1].toLowerCase(); what = /^(to|task)/.test(w) ? 'todo' : w; rest = rest.slice(k[0].length); }
+      return {kind:'done', verb, what, text:tidy(rest), date, tz:zone};
+    }
+  }
   if (take(/^\s*(grocery|groceries|buy)\b[:,]?/i)) {
     // "groceries RM50" or "groceries 50" is money spent, not an item to buy.
     if (/(\b(rm|myr|sgd|usd|aud)|\$)\s*\d/i.test(t) || /^\s*\d+(\.\d{1,2})?\s*$/.test(t)) { const v = money(); return {kind:'spend', text:tidy(t) || 'groceries', date, time:'', amount:v, cur, cat:'groceries', tz:zone}; }
     return {kind:'grocery', items:t.split(/[,\n]/).map(tidy).filter(Boolean)};
   }
   if (take(/^\s*(remind me( to)?|reminder)\b[:,]?/i)) kind = 'reminder';
-  else if (take(/^\s*(to-?do|task)\b[:,]?/i)) kind = 'todo';
+  else if (take(/^\s*(to[- ]?do|task)\b[:,]?/i)) kind = 'todo';
   else if (take(/^\s*bill\b[:,]?/i)) kind = 'bill';
   else if (take(/^\s*(spent|paid)\b[:,]?/i)) { kind = 'spend'; paid = true; }
   const base = new Date(today + 'T00:00:00Z'), plus = n => iso(new Date(+base + n * 864e5));
@@ -69,6 +88,7 @@ export function parseQuick(input, stamp) {
 }
 
 const say = p => p.kind === 'grocery' ? 'Grocery: ' + p.items.join(', ')
+  : p.kind === 'done' ? 'Sent to tick: ' + p.text + '. The planner shows the result.'
   : p.kind + ': ' + p.text + (p.amount ? ' · ' + p.cur + ' ' + p.amount.toFixed(2) : '') + ' · ' + p.date + (p.time ? ' ' + p.time : '');
 
 export async function quickRoute(req, env, url, idOf, keyOf) {
