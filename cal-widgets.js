@@ -224,7 +224,7 @@ function week(to, events, first, height, max, pitch = 13, month = '') {
     const dot = box(cell, 13, 13);
     dot.backgroundColor = C.red;
     dot.cornerRadius = 6.5;
-    text(dot, +k.slice(8), 9, Color.white, true);
+    text(dot, +k.slice(8), 9, new Color('#FFFFFF'), true);
     beside();
     cell.addSpacer();
   });
