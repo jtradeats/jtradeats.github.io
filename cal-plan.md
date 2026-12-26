@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 24 Dec 2026 (round 32). **Read section 0 before changing anything.**
+Last updated: 26 Dec 2026 (round 37; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -321,8 +321,8 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
-| money | Wallet strip (one chip per currency), then per active currency (round 12 layout): left column money in, bills to pay and spending; right column month at a glance, spent per month and budget; hero above. |
-| money | Net worth (new, separate from wallet): me or joint, grand total in AUD, MYR or USD, retirement (FIRE) setup, currency strip, one card per asset type and debts. |
+| money (wallet) | Wallet strip, then per active currency (round 37): summary card (left to spend, or spent when there is no income; per day, today, change on last month; ring of % used; in, spent, bills due). Desktop left: bills, spending by day, money in; right: budget rings, where it goes, in and out (six months), month calendar. Phone order: bills, budget, where it goes, spending, money in, in and out, calendar. |
+| money (net worth) | Me or joint; summary card (total in AUD, MYR or USD, change on last month, history line, assets and debts); where it sits donut; retirement and debt-free tiles; currency strip; one card per asset type with items in that currency; empty types as small chips. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -352,7 +352,7 @@ The original page had four tabs (year, month, goal, vision). Plan, to do (as its
   - A refresh that only changes the cache no longer triggers a cloud sync, because the saved copy did not change.
   - If the cache is empty but a remembered ETag exists, the refresh ignores the ETag and fetches the full file instead of accepting a 304.
   - A calendar added on another device arrives through sync as a link only. This device then fetches its events itself.
-  - The footer reads `local copy N KB · N calendar events cached`.
+  - The footer no longer shows the local copy size or cached event count.
 - Internal names kept on purpose so old keys, cloud copies and calendar feed links keep working: storage key `drift_planner_v1`, routes `/drift/*`, sync keys starting `DRIFT-`, tables `drift_*`.
 
 ## 5. Colour palette
@@ -407,7 +407,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Radii 8px and 12px.
 
 ### Art
-- White/ocean line art on the surface colour, colour follows the theme. Scenes: year/goal hero (contour mountains, sun on an orbit, hiker with %), 12 month scenes, day arc, sprout (habits), tide (money).
+- White/ocean line art on the surface colour, colour follows the theme. Scenes: year/goal hero (contour mountains, sun on an orbit, hiker with %), 12 month scenes, day arc, sprout (habits). Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37).
 - Motion respects "reduce motion".
 
 ### Favicon
@@ -431,18 +431,32 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 
 **Not tested:** the cache patch in a real browser (Chrome, Safari, Firefox, phone), IndexedDB quota or eviction on a real device, two tabs open at once, the live worker (the build sandbox could not reach it), real touch devices, Safari, and calendar apps subscribing to the `.ics` feed.
 
+### Round 37: wallet and money redesign (26 Dec 2026)
+
+Asked: an uplift of both tabs, easy to read at a glance and nice to look at, using the reference screenshots only where they make sense.
+
+Built:
+- Shared pieces: `moneyHero` (summary card), `ringHTML`, `donutHTML`, `shortMoney`, `bareMoney`.
+- Wallet: summary card with a + for spending; bills with a paid / overdue / due bar, unpaid first; budget rings for budgeted categories and all bills; where it goes donut with the J / W split; spending grouped by day, 8 rows then expand (every row in exported pictures); six-month in and out bars; shorter calendar figures.
+- Money: history line moved into the summary card (the "over time" card is gone); where it sits donut; retirement and debt-free tiles; section emoji in headers; empty sections as chips.
+- A card with nothing to show is hidden. Unbudgeted spending appears in the donut, not in the budget rings.
+
+**Checked:** headless Chromium with sample data at 360, 390, 820, 950, 1280 and 1440px, light and dark: no sideways scroll, no page errors; figures hidden by the eye; net worth popups; expand, fold, swipe and picture export. **Not tested:** iPhone or Safari, live sync, real exchange rates and prices, the share sheet, W with her own data.
+
+Not built (new features): moving money between budgets, type-to-add box, savings goals on the wallet.
+
 ## 7. Known limits and open items
 
 - Reminders fire in the page while it is open. With alerts turned on (round 7) they also arrive when it is closed, if the timer and Worker variables are set up. Alerts cover the next 30 days and are refreshed whenever the planner is opened or changed.
-- **Subscribed calendar parsing:** repeating events with several weekdays (`BYDAY=MO,WE`) still show only on the start weekday. A repeating event keeps the clock time of its first date converted to the device zone, so across a daylight-saving change in the source zone the converted time can be an hour off. A time zone name the page does not know (not IANA, not in its Windows-name table, no `(UTC+hh:mm)` in it) is shown as written. `RANGE=THISANDFUTURE` edits are not handled.
+- **Subscribed calendar parsing:** a series on several weekdays (`BYDAY=MO,WE`) is split into one weekly series per weekday. A repeating event keeps the clock time of its first date converted to the device zone, so across a daylight-saving change in the source zone the converted time can be an hour off. A time zone name the page does not know (not IANA, not in its Windows-name table, no `(UTC+hh:mm)` in it) is shown as written. `RANGE=THISANDFUTURE` edits are not handled.
 - Round 5 changes were tested in jsdom only, not on a phone, not against a live calendar feed, and not through the live worker.
 - Grid drag is mouse only. On touch the grid scrolls.
 - Bills and income are hidden in the year timeline until chosen in the legend.
 - The file is still called `cal.html`, and internal names still start with `drift` (kept for old data and links).
 - **Cache patch limits:** subscribed events still sit in the undo snapshots and in `deepCopy(state)` on every edit, so very large calendars cost memory and time per edit (not a storage problem). Two tabs open together each keep their own copy of the cache and the last write wins. If IndexedDB writes fail, a toast says so and the calendars refetch next time. Backup export still includes subscribed events, so a large subscription makes a large backup file. Browsers can evict IndexedDB under disk pressure; the page then refetches.
-- Phone money card: stat labels sit slightly over the wave lines. Readable, not changed.
 - The reels do not show how the originals were built, so the layout of plan, habits and money is an interpretation of the screens, not a copy.
-- Not built: the "Reset" screen from the Life Planner reel (no separate reset flow yet). Other ideas: push notifications, touch drag.
+- A subscribed event can be edited in the form, but a full refresh puts the feed's title, dates, times and location back (section 9).
+- Not built: the "Reset" screen from the Life Planner reel (no separate reset flow yet). Push notifications are built (round 7 onward).
 
 ## 8. Files
 
@@ -464,6 +478,13 @@ The folder holds two Workers that do not touch each other's code. They share one
 | `worker/cal-build-standalone.mjs` | Planner | **New** | Rebuilds `cal-standalone.js`. |
 | `worker/cal-vapid-keys.mjs` | Planner | **New** | Makes the alert key pair. |
 | `worker/test/cal-alert.test.mjs` | Planner | **New** | Alert and push tests. |
+| `worker/src/cal-clock.js` | Planner | **New** | Durable Object alarm that sends due alerts without a cron slot. |
+| `worker/src/cal-quick.js` | Planner | **New** | Quick log link and inbox. |
+| `worker/src/cal-quote.js` | Planner | **New** | Stock and coin prices for the Money tab. |
+| `worker/src/cal-widget.js` | Planner | **New** | Widget summary and read-only link. |
+| `cal-widgets.js` (repo root) | Planner | **New** | Scriptable script for the Home Screen widgets. |
+| `worker/test/cal-clock.test.mjs`, `cal-lock.test.mjs`, `cal-watch.test.mjs` | Planner | **New** | Timer, encryption and backup, and workout tests. |
+| `.github/workflows/worker-tests.yml` | Both | **New** | Runs the Worker tests when a file in `worker/` changes. |
 | `cal-sw.js`, `cal.webmanifest` | Planner | **New** (repo root) | Service worker (alerts and a saved copy of the page, scope `/cal.html`) and install manifest. |
 | `.github/workflows/cal-alerts.yml` | Planner | **New** (optional) | Timer that calls the tick route every 5 minutes. |
 | `worker/cal-standalone.js` | Planner | Changed | `cal.js`, `drift.js`, `cal-alert.js` and `cal-push.js` as one file, to paste into the Cloudflare dashboard editor. Generated, so edit `src/` first. |
@@ -491,15 +512,16 @@ The folder holds two Workers that do not touch each other's code. They share one
 - `POST /drift/feed/rotate` new calendar feed token
 - `GET /drift/calendar/<token>.ics` private read-only feed (calendar name "J. planner")
 - `GET /drift/ics?url=<https link>` guarded read-only proxy for subscribing to other calendars
+- `POST /drift/quick/token?who=j|w` make a quick log link (bearer key) · `POST /drift/quick/<token>` log one line (no key) · `GET /drift/quick/inbox` · `POST /drift/quick/done` (bearer key)
+- `/drift/widget/*` widgets · `/drift/quote` prices · `/drift/hook/token`, `/drift/workout/<token>`, `/drift/inbox` workouts · `/drift/backup*` backup link
 
 ### 8.5 Favicon and previews
 | File | Notes |
 |---|---|
 | `icons/planner-favicon-32.png` | 32×32, transparent, green. Tab icon (already embedded in `cal.html`). |
 | `icons/planner-favicon-512.png` | 512×512 master. Re-export other sizes from this. |
-| `planner-preview-month.png`, `planner-preview-plan.png`, `planner-preview-habits.png` | Dark desktop screenshots. |
+| `icons/planner-preview-month.png`, `planner-preview-plan.png`, `planner-preview-habits.png` | Dark desktop screenshots. |
 | `cal-plan.md` | This file. |
-| `cal-idb.patch` | The IndexedDB cache change as a diff against the previous `cal.html` (about 170 changed lines). Already applied in the current `cal.html`; kept for review. |
 
 ### 8.6 Source and test files used to build (not part of the repo)
 These lived in the build workspace only and were **not delivered**. `cal.html` is the built result of them. If you want to keep editing by pieces instead of editing the single file, ask for them to be packaged.
@@ -507,84 +529,59 @@ These lived in the build workspace only and were **not delivered**. `cal.html` i
 - Tests and previews: `seed.py` (sample data), `shot3.py` (screenshots), `func3.py` (browser checks), `sync.py` (mock worker), `cal_hook.html` (merge tests).
 - Inputs: the earlier `cal.html` ("Drift" version) and the files and zips listed in section 2.
 
-## 9. Parked (planned, not built)
+## 9. Not built (checked against the repo, 26 Dec 2026)
 
-**Quick log follow-up (24 Dec 2026):** a spend reuses the category last used for that name, or takes a category word at the end of the line; spending rows show the owner mark for both people; quick-logged entries set "Assign to" from the link.
+Checked by reading and searching the code at commit 2d45d04. The planner Worker tests (36) passed. Nothing here was tried on a phone. Round 37 (wallet and money redesign) is recorded from its own notes: its code is not in that commit.
 
-**Round 33 (24 Dec 2026): quick log built.** `worker/src/cal-quick.js` reads one line of text (grocery, spend, bill, reminder, to-do) and holds it in an inbox; `cal.html` files it (`loadQuick`). The link is made in Sync and calendar (Sync & Encryption box, Quick log, Make link), one per person (J or W), shown with its own Copy button; it can only add. The Shortcut sends `text` and `date` as `yyyy-MM-dd VV` (zone sets the currency). Items are filed by a device on the same profile. This replaces the Back Tap design below. Widgets are not built.
+**Money tab**
+- Holdings grouped under a broker account, and average cost.
+- Property linked to its loan, and debt linked to its bill.
+- Deposit maturity dates on the calendar (the Money tab shows them).
+- The net worth goal reading the Money tab total (readings are still typed in).
+- Moving money between budgets.
+- A type-to-add box.
+- Savings goals on the wallet.
 
-**Back Tap quick log from the iPhone (raised 20 Dec 2026, designed 22 Dec 2026, NOT built)**
+**Goals**
+- Shared goals (the "shared by both" switch).
+- Saving your own template.
 
-*What it is.* Triple-tap the back of the iPhone. An iOS Shortcut asks what to log (to-do, reminder or spending), takes the text (and the amount for spending), adds the phone's date, time and country, and posts it to the Worker. The planner picks it up on its next sync and files it. Nothing here exists yet in the page or the Worker. This section is the build plan.
+**Subscribed calendars**
+- The local override layer (rename, move, location, "reset to original", "changed upstream" badge). Today an edit is overwritten by the next full refresh. Deleting does work and stays deleted.
+- "Copy to my planner".
+- Local-only extras that survive on every device: notes, done tick, colour, reminders.
+- Two-way sync (CalDAV or Google API): decide later.
 
-*Why not write straight into the planner.* The page is the only thing that merges and encrypts state. The Worker only stores it. A Shortcut that wrote into the synced copy would overwrite edits from other devices. So the Shortcut drops items into an **inbox**, and the page empties the inbox into the planner.
+**Storage and sync**
+- Shared lists stored item by item (sync still saves the whole planner; near-live sync is built).
+- Subscribed events kept out of undo snapshots and `deepCopy(state)`.
+- Cross-tab handling for the calendar cache.
+- `navigator.storage.persist()`, and cache size shown separately.
+- Vision board photos moved out of localStorage.
 
-**Crucial things that must be true (checklist)**
-1. Cloud sync is on and working (a sync key exists). The inbox is tied to the sync key.
-2. The Worker has the new routes below, and `DB` is bound. The tables are created on first use, the same way the alert tables are.
-3. A **quick token** is made in the planner (Sync and calendar > Quick log) and pasted into the Shortcut. It is not the sync key: it can only add to the inbox and cannot read or change anything else. It can be revoked.
-4. The Shortcut is built exactly as in "The Shortcut" below, and the URL ends in `/drift/quick`.
-5. Back Tap is assigned to the Shortcut (Settings step below).
-6. The phone has internet when you tap (a Shortcut cannot queue offline).
+**Smaller items**
+- The "Reset" screen.
+- Removing a currency from the wallet list.
+- Page swipe on vision.
+- Planner empty state and the "this year" label (never settled).
+- `README-cal.md` setup steps for quick log, widgets and prices.
+- Tests for the quick log, widget and price routes.
+- Strava: waiting on the owner (paid API).
 
-**Worker side (new file `worker/src/cal-quick.js`, name must contain `cal-`)**
-- Routes (all under `/drift/`, joined in `cal.js` ahead of `driftRoute`):
-  - `POST /drift/quick/token` (sync key): makes a random token (`QUICK-` plus 32 random characters), stores only its SHA-256 hash in `drift_quick_tokens (hash PRIMARY KEY, id, created_at, last_used)`, returns the token once. At most 3 live tokens per sync id.
-  - `DELETE /drift/quick/token` (sync key): removes all quick tokens for that sync id (revoke).
-  - `POST /drift/quick` (`Authorization: Bearer QUICK-...`): adds one item to `drift_inbox`. Replies `{ok:true}`. 401 for a bad token, 429 past 60 items per hour, 413 over 2 KB, 400 for a bad field.
-  - `GET /drift/quick/inbox` (sync key): returns the pending items, oldest first, at most 100.
-  - `POST /drift/quick/ack` (sync key, body `{ids:[...]}`): deletes those items. The page calls it only after the items are saved locally, so a crash loses nothing.
-- Table `drift_inbox (id TEXT, qid TEXT, at TEXT, payload TEXT, PRIMARY KEY (id, qid))`. `qid` is made by the Shortcut, so a retry cannot add the same item twice (`INSERT OR IGNORE`). Keep at most 500 pending items per sync id; older than 60 days are dropped.
-- Body of `POST /drift/quick` (JSON): `qid` (text, from the Shortcut), `kind` (`todo`, `reminder` or `spend`), `text` (up to 200 characters), `amount` (number, spend only), `date` (`yyyy-MM-dd`), `time` (`HH:mm`), `country` (ISO code or name, optional), `lat`, `lon` (optional, kept for later, never shown). The Worker checks every field, clips lengths, and stores the cleaned JSON. It also adds `cf.country` (the country of the phone's connection) as `ipCountry`, as a fallback.
-- Currency is not worked out on the Worker. The page already has `CUR_REGION` (currency to country codes). The page flips it to find the currency for the country.
-- Tests (extend `test/` with a `cal-quick.test.mjs` on the same SQLite stand-in): token made, hash stored not the token; wrong token 401; duplicate `qid` ignored; oversize 413; inbox needs the sync key; ack removes only the named items; revoke kills the token; the 61st item in an hour gets 429. The standalone build must include the new file (add it to `order` in `cal-build-standalone.mjs`, before `src/cal.js`).
+**Built, but no live test is recorded here:** alerts without cron (`cal-clock.js`), Apple Watch workouts, the backup link Shortcut.
 
-**Page side (in `cal.html`)**
-- Sync and calendar dialog gets a **Quick log** row (icon buttons only): make token (shows it once with a copy button), revoke. State of the token is not stored in the page, only shown at creation.
-- `pullInbox()` runs after each successful sync, when the page becomes visible, and from a manual refresh. It calls `GET /drift/quick/inbox`, saves each item into the planner with one `commit('Quick log')`, then `POST /drift/quick/ack` with the saved ids. Items carry `src:'quick'` and `qid` so a repeat is skipped.
-- Mapping:
-  - `todo` becomes a task, date and time from the phone, `scope:'cal'`, bell off.
-  - `reminder` becomes a task with the bell on (shows as Reminder), date and time from the phone (or the time the Shortcut asked for).
-  - `spend` becomes a spending entry in the money list: amount, label, date, currency. Currency order: the country sent by the Shortcut, else `ipCountry`, else the active wallet. Matching a country to a currency uses `CUR_REGION`; a country with no match uses the active wallet.
-  - A toast says how many were added ("2 added from your phone"). If the inbox call fails, nothing happens and the next sync tries again.
-- The planner scope rule still applies: quick items are calendar items (`scope:'cal'`) and never appear in the planner timeline.
-- Time zone: the phone sends its own local date and time, so no conversion is needed when the planner is opened on the same phone. On another time zone the existing entry time-zone handling applies.
+### 9.1 Built from this list
 
-**The Shortcut (build in the Shortcuts app on the iPhone)**
-1. New Shortcut, name it `Log` (no spaces trouble).
-2. **Choose from Menu**, prompt `Log what?`, items `To-do`, `Reminder`, `Spending`.
-3. In each menu branch set a **Text** action to `todo`, `reminder` or `spend`, then **Set Variable** `kind`.
-4. **Ask for Input** (Text), prompt `What?` (dictation works via the keyboard microphone). Set Variable `text`.
-5. In the Spending branch only: **Ask for Input** (Number), prompt `Amount?`, set Variable `amount`. In the other branches set `amount` to 0.
-6. **Current Date**, then **Format Date** with Custom format `yyyy-MM-dd` into `date`, and again with `HH:mm` into `time`.
-7. **Get Current Location**, then **Get Details of Locations** for `Latitude`, `Longitude` and the country detail. On some iOS versions the country detail is the country name and on others the code. Send whichever you get as `country`: the page accepts both. (Check this once on the actual phone.)
-8. **Format Date** with Custom format `yyyyMMddHHmmssSSS` into `qid`.
-9. **Get Contents of URL**: URL `https://cal.jtradeats.workers.dev/drift/quick`, Method `POST`, Headers `Authorization` = `Bearer ` followed by the quick token and `Content-Type` = `application/json`, Request Body `JSON` with fields `qid`, `kind`, `text`, `amount` (Number), `date`, `time`, `country`, `lat`, `lon`.
-10. **Show Notification** `Logged`.
-- Shortcuts has no try and catch. If the phone is offline or the token is revoked, Get Contents of URL shows an error and nothing is saved. Say so in the notification text of step 10 only if you add an **If** on the result; the simple version just fails loudly.
-- The first run asks for permission to use location and to contact the Worker: choose Allow Always for the Worker address.
+**Quick log, including Back Tap (round 33, 24 Dec 2026; owner confirmed Back Tap done, 26 Dec 2026).** `worker/src/cal-quick.js` reads one line of text (grocery, spend, bill, reminder, to-do) and holds it in an inbox; `cal.html` files it (`loadQuick`). This replaced the 22 Dec design (menu, amount prompt, location, quick token).
 
-**Assign Back Tap**
-- Settings > Accessibility > Touch > Back Tap > Triple Tap > scroll to the Shortcuts section and choose `Log`. (Double Tap can run a second Shortcut, for example one that logs spending only.)
-- Needs an iPhone 8 or newer on iOS 14 or later. A thick case can stop the taps registering. The screen can be locked or unlocked, but the Shortcut may ask you to unlock the phone before it can use location or run.
+- **Link:** Sync and calendar > Sync & Encryption > Quick log > Make link. One per person (J or W). It can only add. Making a new link replaces the old one.
+- **Shortcut sends:** `POST` to the link, JSON body with `text` and `date` (`yyyy-MM-dd VV`). The time zone sets the currency unless the line names one. The reply's `msg` says what was logged.
+- **Back Tap:** Settings > Accessibility > Touch > Back Tap, then choose the Shortcut.
+- **Follow-up:** a spend reuses the category last used for that name, or takes a category word at the end of the line; spending rows show the owner mark; quick-logged entries set "Assign to" from the link.
 
-**Widgets (the other half of the original ask)**
-- A web page cannot make a Home Screen widget. The practical widget is the **Shortcuts widget**: add the Shortcuts widget to the Home Screen or Lock Screen and pick `Log`. One tap runs the same Shortcut.
-- A widget that shows today's tasks would need either the Scriptable app plus a new read-only route (`GET /drift/quick/today`, quick token) or a native app. Not planned until the quick log works.
+**Widgets (round 35).** Scriptable script `cal-widgets.js`, view only. 26 Dec 2026: the calendar widget is plain white in light mode; dark mode and the other widgets are unchanged (not run on a phone).
 
-**Build order and how to know each step works**
-1. Worker: `cal-quick.js`, routes, tests (all pass), rebuild `cal-standalone.js`, deploy. Check: `POST /drift/quick/token` with the sync key returns a token; a `POST /drift/quick` with it returns `{"ok":true}`; the same call with the same `qid` adds nothing new.
-2. Page: Quick log row, `pullInbox`, mapping. Check: the item from step 1 shows up in the calendar after the next sync, once, and is gone from the inbox.
-3. Shortcut: build it, run it by hand from the Shortcuts app with each of the three choices. Check: a to-do, a reminder and a spending entry arrive with the right date, time and currency.
-4. Back Tap: assign, then triple-tap with the phone unlocked, then locked. Check: both log an item.
-5. Revoke the token in the planner and run the Shortcut again. Check: it fails (401) and nothing is added.
-
-**Risks and limits**
-- The Shortcut holds the quick token as plain text. Anyone who can read the Shortcut can add items to the inbox (not read the planner). Revoke it if the phone is lost.
-- Country detection depends on the phone's location permission and the iOS version (see step 7). The fallback is the connection's country, which a VPN can change. The entry can always be fixed by hand.
-- Back Tap is not reliable with some cases or when the phone is in a pocket. The Shortcuts widget is the backup.
-- Nothing here is tested on a real phone yet. Every step above is a design.
-
+### 9.2 Design notes for the subscribed calendar items
 
 Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest builds on it. Order below is the suggested build order.
 
@@ -618,9 +615,9 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 - If it ever matters: move all persistence to IndexedDB (a bigger refactor, because `persist()` is synchronous with rollback).
 
 **Currency follow-ups**
-- Per-entry currencies without conversion are built (round 11). Conversion (needs exchange rates, so a worker route or manual rates) is not planned: the user wants currencies kept apart.
+- Per-entry currencies without conversion are built (round 11). Wallet amounts are never converted: the user wants currencies kept apart. The Money tab (round 27) does convert for its net worth total.
 - Round 12: `state.currencies` keeps every added or used currency (built-in five included) so a wallet does not vanish on switch. Removing a currency from the wallet list is still not built (it only hides when it is not active, not added and has no data). The trading goal side stays USD.
-- Maximum-scale viewport tag so phone inputs could match the 13px text (stops the iPhone focus zoom; not tested on a device).
+- Maximum-scale viewport tag on the phone layout: built (not tested on a device).
 
 ## 10. Naming rule
 
@@ -664,6 +661,9 @@ This repo is public, so personal targets are not written here.
 - Back Tap (double or triple) logs expenses and more into the money tab.
 
 ### 12.2 Design (proposed)
+
+Built in 12.7 and later rounds, except shared goals.
+
 - **Code the shapes, never the goals.** A goal is saved data: name, year, area, shape, unit, start, target, weekly action.
 - **Five shapes:** total built up, number that moves, how often, milestones, made of parts.
 - **Switches:** monthly targets, stay under a limit, shared by both, carry into next year.
@@ -689,26 +689,28 @@ This repo is public, so personal targets are not written here.
 - The journal's Drive mirror is readable by anyone with the link and holds reflections. Never put net worth in it.
 
 ### 12.4 Back Tap changes to section 9
+Superseded by the one-line quick log (section 9.1).
+
 - Double tap: expense (amount, item, category, **currency**, since location guesses wrong for USD subscriptions). Triple tap: menu for to-do, reminder, grocery.
 - One token and Shortcut per person, so entries carry who added them. A "Trading" category also counts as a trading cost.
 
 ### 12.5 Build order
-1. Goals page (shapes, areas, templates, overview, weekly action, journal feed, year end).
-2. Back Tap quick log and workout automation.
-3. Shared lists stored item by item; live sync.
-4. Widgets.
-5. Encryption (done 23 Dec 2026, moved up), then net worth tab.
+1. Goals page (shapes, areas, templates, overview, weekly action, journal feed, year end). Done.
+2. Back Tap quick log and workout automation. Done.
+3. Shared lists stored item by item; live sync. Live sync done; item-by-item not built.
+4. Widgets. Done (view only).
+5. Encryption (done 23 Dec 2026, moved up), then net worth tab. Done.
 
 ### 12.6 Open
-- Net worth: personal, joint or both?
+- Net worth: personal, joint or both? Answered: both (round 27).
 - Do both people wear an Apple Watch?
-- Is a tap that opens a prompt enough for widgets? (Free means yes unless decided otherwise.)
+- Is a tap that opens a prompt enough for widgets? Widgets were built view only (round 35).
 
 ### 12.7 Built (23 Dec 2026): step 1, the goals page
 
 - Built in `cal.html`: the five measures (total built up, number that moves, how often, milestones, parts), monthly targets, stay-under limit, templates plus Blank, areas and colours, overview with pace mark, weekly action linked to calendar entries (`goalId`), year end (Carry on / New target / Retire), review date for a new hobby, trade-journal profit with live and paper split.
 - Trading headline is the current month against the December target, so it restarts at zero on the 1st.
-- Not built yet: shared goals, saving your own template, net worth tab.
+- Not built yet: shared goals, saving your own template. (Net worth tab built in round 27.)
 - Tested in desktop Chrome at phone and desktop widths with a stand-in journal feed. Not tested on an iPhone or against the live feed.
 
 ### 12.8 Built (23 Dec 2026): encryption and backups
@@ -744,7 +746,7 @@ Rule: one planner, so the same gesture does the same thing on every tab.
 - Delete in a popup asks first; swipe or × deletes at once with an undo button.
 - The other profile's to-do or reminder prompts before delete, snooze, bell or goal too.
 - One close button per popup. "No end date" is now "One day only". The app opens on the current year.
-- Still open: tap behaviour for wallet entries, page swipe on habits and vision, goal "Times a week", to-do inline add, planner empty state and "this year" label.
+- Still open: page swipe on vision, planner empty state and "this year" label. Since settled (checked 26 Dec): a wallet entry tap opens its details, habits swipe turns the page, the weekly count is a "How often" dropdown, and to-do adds through + like the other cards.
 
 ### Removed calendars coming back (23 Dec 2026)
 
@@ -802,7 +804,7 @@ A dot marks a day with an entry that does not fill it, such as a weigh-in.
 - `.github/workflows/cal-alerts.yml` is now only a backup and can be deleted once alerts are confirmed.
 - Tested against a stand-in alarm and database. Not yet tested on the live Worker or a phone.
 
-Net worth tab (decided direction, not built): personal first; a joint view later, where items are added directly or linked from personal (linked, not copied).
+Net worth tab (built in round 27; open items in section 9): personal first; a joint view later, where items are added directly or linked from personal (linked, not copied).
 
 ### Round 26: screenshot export (24 Dec 2026)
 
@@ -844,7 +846,7 @@ Net worth tab (decided direction, not built): personal first; a joint view later
 - **Asked by the owner:** the page takes a moment before it opens.
 - **Fixed:** every redraw and save serialised the whole planner, photos included, just to check how full storage is. It now uses the size of the last save. Saving, sync start and reminder checks now run after the first frame.
 - **Measured** (Chromium, 390 px, CPU slowed 4x, 2,300 feed events and about 3 MB of photos): 1.16 s to 0.86 s. Not measured on an iPhone or over a network.
-- **Not done:** keep a copy of the page on the phone (`cal-sw.js`, which was not supplied) so it does not wait for the download; move vision photos out of localStorage into IndexedDB.
+- **Not done:** keep a copy of the page on the phone (`cal-sw.js`, which was not supplied) so it does not wait for the download; move vision photos out of localStorage into IndexedDB. (`cal-sw.js` page copy built 25 Dec 2026.)
 
 ### Round 32: popups, categories, money privacy (24 Dec 2026)
 

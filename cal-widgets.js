@@ -785,7 +785,8 @@ function build(data, view, family, currency, outflow, whole) {
   // Each widget gets a soft wash of its own colour
   const wash = {todo: ['#EDE4FA', '#332A4A'], reminders: ['#FCE2EC', '#452B39'], grocery: ['#E5EFFA', '#243E50'], AUD: ['#FDEBDA', '#47321F'], MYR: ['#E5EFFA', '#243E50'], USD: ['#E3F4EE', '#21453D']}
     [view === 'spend' ? currency || (data && data.spend && data.spend.currency) : view === 'money' ? recall('currency', 'AUD') : view === 'lists' ? recall('list', 'todo') : view] || ['#E3F4EE', '#21453D'];
-  shade.colors = [dyn(...wash), dyn('#FBF8F0', '#132A27')];
+  // The calendar is plain white in light mode; dark mode keeps its wash
+  shade.colors = cal ? [dyn('#FFFFFF', wash[1]), dyn('#FFFFFF', '#132A27')] : [dyn(...wash), dyn('#FBF8F0', '#132A27')];
   shade.locations = [0, 1];
   w.backgroundGradient = shade;
   w.url = PAGE;
