@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 26 Dec 2026 (round 37; open items are in section 9). **Read section 0 before changing anything.**
+Last updated: 26 Dec 2026 (round 38; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -31,7 +31,9 @@ This file records what the planner is for, what was built, the design rules, and
 - A delete icon that needs a second tap widens from the icon to show the question (`growSure`).
 - One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
 - Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
-- Wallet and money: a double tap on a card header folds or opens the card, remembered on the device (round 32, these two tabs only).
+- Wallet, money and planner: a double tap on a card header folds or opens the card, remembered on the device (round 32; planner added in round 38).
+- Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner).
+- Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
 - Currency pills show the currency only.
 - The eye beside the big figure (wallet, money) hides every amount on every tab, plus percentages and quantities on money. It covers goal pages too: format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
 - Every confirmation box: 20px around and between the question and two equal-width buttons.
@@ -45,7 +47,7 @@ This file records what the planner is for, what was built, the design rules, and
 
 ### 0.4 Calendar, dates and sync
 - Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
-- **No** busy-day background tint, in the month grid or the planner year view. The year grid on a goal page is different (round 25, asked by the owner): a day fills only when something was done towards that goal, never for how busy the day is.
+- **No** busy-day background tint, in the month grid or the planner year view. The month calendar on a goal page is different (round 25, asked by the owner; a full year grid until round 38): a day fills only when something was done towards that goal, never for how busy the day is.
 - Calendar tab: no year stepper (removed round 29, asked by the owner). The header year pill is hidden there. Tapping the date label jumps to today. Planner has no lone "today" row. No tab has a separate "today" button: tapping the month or date (calendar, habits, wallet, vision) jumps to today.
 - The period bar (arrows, date, day / week / month) is part of the sticky header, on every tab that has one, so it is reachable at any scroll position. Changing view or date from the calendar bar starts at the top (week by days on phones still opens on today).
 - Week by days on desktop is a 4 x 2 grid: a tasks & reminders card (tasks, reminders, bills, income, goal actions, grouped by day), then Sun to Tue; Wed to Sat below. Day cards hold events only. Phone week view keeps one card per day with its tick items first. Hours view is unchanged.
@@ -84,7 +86,7 @@ This file records what the planner is for, what was built, the design rules, and
 - It replaces the first `cal.html` ("Drift"), which felt cluttered, off-palette and not minimalist.
 - It should plan a whole life, not only a calendar: dates, to-dos, habits, routines, money, goals and a vision board, all in one place and all reading from the same data.
 - Anything with a date must appear on the calendar and be tickable as done, wherever it is added from.
-- It should look finished and a bit playful (line-art landscapes, a sun, a hiker), not like a plain grid.
+- It should look finished and a bit playful (line-art landscapes, a sun, a hiker), not like a plain grid. From round 38 the planner has no sun, summit or hiker.
 - Data stays in the browser first. Cloud sync through the worker is optional.
 
 ## 2. Context
@@ -317,12 +319,12 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 ### Tabs (the pill nav, in order)
 | Tab | What it is |
 |---|---|
-| planner | One page per goal (round 25): goal card with target and actual graph, year grid that fills as work is done, splits or milestones, weekly action, journal, costs. The original 2026 goal page keeps its monthly table. |
+| planner | Ring tiles for every goal, then the picked goal (round 38): summary card, this week, month bars with one month calendar, journal, costs, and a layout to suit the goal: monthly income (month by month), saving or net worth (milestones and progress), body weight (ruler), race time (where to find time by station), race finish (stations), habit (week bars), steps, count or limit. The original 2026 goal page keeps its timeline and monthly table. |
 | calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
 | to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
 | habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
 | money (wallet) | Wallet strip, then per active currency (round 37): summary card (left to spend, or spent when there is no income; per day, today, change on last month; ring of % used; in, spent, bills due). Desktop left: bills, spending by day, money in; right: budget rings, where it goes, in and out (six months), month calendar. Phone order: bills, budget, where it goes, spending, money in, in and out, calendar. |
-| money (net worth) | Me or joint; summary card (total in AUD, MYR or USD, change on last month, history line, assets and debts); where it sits donut; retirement and debt-free tiles; currency strip; one card per asset type with items in that currency; empty types as small chips. |
+| money (net worth) | Me or joint; summary card (total in AUD, MYR or USD, change on last month, history line, assets and debts); where it sits donut; retirement and debt-free tiles; one swipe card per asset type holding every account (round 38); empty types as small chips. |
 | vision | Vision board. |
 
 The original page had four tabs (year, month, goal, vision). Plan, to do (as its own tab), habits and money are new.
@@ -407,7 +409,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Radii 8px and 12px.
 
 ### Art
-- White/ocean line art on the surface colour, colour follows the theme. Scenes: year/goal hero (contour mountains, sun on an orbit, hiker with %), 12 month scenes, day arc, sprout (habits). Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37).
+- White/ocean line art on the surface colour, colour follows the theme. Scenes: 12 month scenes, day arc, sprout (habits). Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37). The year and goal hero scene was removed from the planner (round 38).
 - Motion respects "reduce motion".
 
 ### Favicon
@@ -444,6 +446,19 @@ Built:
 **Checked:** headless Chromium with sample data at 360, 390, 820, 950, 1280 and 1440px, light and dark: no sideways scroll, no page errors; figures hidden by the eye; net worth popups; expand, fold, swipe and picture export. **Not tested:** iPhone or Safari, live sync, real exchange rates and prices, the share sheet, W with her own data.
 
 Not built (new features): moving money between budgets, type-to-add box, savings goals on the wallet.
+
+### Round 38: planner redesign and net worth swipe cards (26 Dec 2026)
+
+Asked: the planner tab in the same design as wallet and money, without the sun and moon, with a layout to suit each goal; then, bank accounts seemed to have disappeared, the account lists could look better and be swiped like photos, sorted A to Z or by maturity.
+
+Built:
+- Planner: goal ring tiles; a summary card per goal; layouts chosen by the goal's shape (`goalShape`); this week; month bars and a one-month calendar in place of the year grid; cards fold. Sky and summit art and their page options removed.
+- Accounts "missing": the list only showed the currency tab selected, and round 37 turned the other groups into small chips. No data was touched. The currency strip is gone from net worth and every account shows.
+- One swipe card per group (`nwCard`): ring and share of each account, then one slide per account; dots, and arrows on desktop. Tap a slide to edit; delete is in that popup. The old row swipe is gone. Another person's linked item in the joint view has its own remove button.
+- A retirement tile with nothing set up says so instead of standing blank; a folded tile no longer stretches to its neighbour.
+- Fixed from round 37: a stray "\n" in the CSS had switched off the small currency line inside the donuts.
+
+**Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark: no sideways scroll, no page errors; every goal shape, the empty and not-yet-started states, the 2026 goal page; popups from tiles, stations and accounts; slide position kept after a redraw and a fold; delete; joint view; amounts hidden by the eye. **Not tested:** iPhone or Safari, a real finger swipe, live journal feed, Apple Watch, sync, real exchange rates and prices.
 
 ## 7. Known limits and open items
 
@@ -634,7 +649,7 @@ Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.m
 No owner initials on calendar/schedule. Add-<type> titles. Custom dropdown. Blank goal per profile. Colour wheel in top layer. Confirm on other profile's to-do/reminder. Location in week-by-days. J only: delete cloud copy, W's sections. Up to 2 alerts per entry. Push always shown; failed sends retried.
 Add sheet matches edit (fixed header/footer). To-dos and bills only in Tasks & bills (day, month). Week view text sizes match day view. New year starts with no goal. Alerts live in the more menu. Goals page redesign: proposed, not built.
 Goals page: named goals per year as pills; layouts add-up, start-to-target, milestones; J's trading goal carried over; empty skeleton. All add sheets use a fixed header. Fixed alert crash for entries without custom alerts.
-Goals page: restored summit climb, sun/moon, year timeline, journal, costs. Each goal chooses which blocks show. J's trading goal uses the original page.
+Goals page (summit and sun/moon removed in round 38): restored summit climb, sun/moon, year timeline, journal, costs. Each goal chooses which blocks show. J's trading goal uses the original page.
 
 ---
 
@@ -769,7 +784,7 @@ Rule: one planner, so the same gesture does the same thing on every tab.
 
 ### Round 25: goal graph, fill-in year grid, costs (24 Dec 2026)
 
-**Goal page, top to bottom:** goal pills, optional sky and summit art, goal card, year grid, splits or milestones, weekly action, journal, costs.
+**Goal page, top to bottom (round 38):** goal tiles, summary card, then the layout for the goal's shape with its costs, this week, month bars and calendar, journal.
 
 **Goal card.** Three stats and a graph of the monthly target (dashed) against actual, with paper months as squares. It replaces the stepped month bars and week rows. The same layout serves every goal type.
 
