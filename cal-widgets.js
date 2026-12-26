@@ -21,7 +21,7 @@ const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
 const C = {bg: dyn('#FFFCF6', '#18332F'), text: dyn('#263D35', '#F1E9DC'), dim: dyn('#788078', '#A8B9AD'),
   line: dyn('#EAE5D9', '#25423A'), jade: dyn('#0D897B', '#69D4C4'), red: dyn('#B95C50', '#F08E83'),
   blue: dyn('#648BA7', '#91BEDB'), on: dyn('#FFFFFF', '#112A27')};
-// Today's date in the calendar: one bright red, the same in light and dark mode
+// Weekend dates and today's pill in the calendar: one bright red, the same in light and dark mode
 const TODAYRED = new Color('#FF3B30');
 
 const pad = n => String(n).padStart(2, '0');
@@ -225,7 +225,7 @@ function week(to, events, first, height, max, pitch = 13, month = '') {
       text(to, '\u2009\u2009' + moonDay, 7.5, moonDay.endsWith('月') ? C.jade : C.dim).minimumScaleFactor = 0.7;
     };
     if (k !== today) {
-      text(cell, +k.slice(8), 9, i % 6 ? C.text : C.red);
+      text(cell, +k.slice(8), 9, i === 0 || i === 6 ? TODAYRED : C.text);
       beside(cell);
       return cell.addSpacer();
     }
