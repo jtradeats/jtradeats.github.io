@@ -6250,6 +6250,49 @@ function pastCat(text) {
   const hit = past.find(t => norm(t.note) === now) || past.find(t => norm(t.note).trim().includes(' ') && now.includes(norm(t.note)));
   return hit ? hit.cat : '';
 }
+/* Ticking from the phone. Every word said must be in the title ("milk" finds "Oat milk", "apples" finds "Apple").
+   An exact title wins; if two or more still fit, nothing is ticked. */
+const quickWords = s => String(s || '').toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter(w => w && !/^(a|an|the|my|some|to)$/.test(w))
+  .map(w => w.length > 3 ? w.replace(/([^s])s$/, '$1').replace(/(o|ch|sh|x)e$/, '$1').replace(/(ie|y)$/, 'i') : w);
+function quickPool(when) {
+  const pool = [];
+  (state.grocery || []).filter(g => !g.done).forEach(g => pool.push({kind:'grocery', name:g.text, done:false, tick:() => { g.done = true; }}));
+  habitList(false).forEach(h => pool.push({kind:'habit', name:h.name, done:habitDone(h, when), tick:() => { if (!state.habitLog) state.habitLog = {}; (state.habitLog[h.id] || (state.habitLog[h.id] = {}))[when] = 1; }}));
+  state.entries.forEach(e => {
+    if (!completionApplicable(e) || isSubEntry(e) || e.source === 'ics' || othersTodo(e)) return;
+    let date = e.start;
+    if (isRepeating(e)) {   // the latest one due by that day, else the next one coming
+      const all = occurrenceListForEntry(e, addDays(when, -31), addDays(when, 31)), o = all.filter(x => x.date <= when).pop() || all[0];
+      if (!o) return;
+      date = o.date;
+    }
+    const done = isOccDone({entry:e, date});
+    if (done && !isRepeating(e) && date < addDays(when, -7)) return;
+    pool.push({kind:e.type === 'bill' ? 'bill' : e.remind ? 'reminder' : 'todo', name:e.title, done, tick:() => setOccDone(e, date, true)});
+  });
+  return pool.sort((a, b) => a.done - b.done);
+}
+function quickTick(i, id, notes) {
+  const only = i.verb === 'bought' ? 'grocery' : i.verb === 'paid' ? 'bill' : i.what;
+  i.text.split(',').map(x => x.trim()).filter(Boolean).forEach((said, n) => {
+    const find = (kind, text) => {
+      const want = quickWords(i.verb === 'bought' ? text.replace(/^\d+\s*(x\s+)?/i, '') : text), inside = (a, b) => a.length > 0 && a.every(w => b.includes(w));
+      const rows = quickPool(i.date).filter(p => !kind || p.kind === kind).map(p => Object.assign(p, {w:quickWords(p.name)}));
+      const exact = want.length ? rows.find(p => inside(want, p.w) && inside(p.w, want)) : null;
+      // a habit may be shorter than what was said: "done morning run" ticks "Run"
+      return exact ? [exact] : rows.filter(p => inside(want, p.w) || (p.kind === 'habit' && inside(p.w, want)));
+    };
+    let hits = find(only, said);
+    if (!hits.length && i.what) hits = find('', i.what + ' ' + said);   // "done grocery shopping" is a title, not a list
+    const open = hits.filter(p => !p.done);
+    if (open.length === 1) { open[0].tick(); notes.push('Ticked ' + open[0].name); }
+    else if (open.length) notes.push(`Not ticked, “${said}” fits: ` + open.slice(0, 3).map(p => p.name).join(', '));
+    else if (hits.length) notes.push('Already done: ' + hits[0].name);
+    else if (i.verb === 'bought') { if (!Array.isArray(state.grocery)) state.grocery = []; state.grocery.push({id:id + '-' + n, text:titleCase(said), done:true}); notes.push('Added as bought: ' + titleCase(said)); }
+    else notes.push('No match for “' + said + '”');
+  });
+}
+const tickedIds = () => readLocal('cal_quick_ticked').split(' ').filter(Boolean);
 let quickBusy = false;
 async function loadQuick() {
   if (quickBusy || syncLocked || !syncMeta || !syncMeta.key || !navigator.onLine || busyTyping()) return;
@@ -6258,20 +6301,25 @@ async function loadQuick() {
     const res = await syncApi('/drift/quick/inbox'), data = await parseJsonSafe(res);
     const items = res.ok ? (data.items || []).filter(i => i.who === who) : [];
     if (items.length && !busyTyping()) {
-      const has = id => (state.entries || []).concat(state.txns || [], state.grocery || []).some(x => String(x.id).startsWith('q-' + id));
+      const has = id => tickedIds().includes(id) || (state.entries || []).concat(state.txns || [], state.grocery || []).some(x => String(x.id).startsWith('q-' + id));
       const fresh = items.filter(i => !has(i.id));
+      const notes = [];
       if (fresh.length && !commit('Quick log', () => fresh.forEach(i => {
         const id = 'q-' + i.id;
-        if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text:titleCase(text), done:false})); }
+        if (i.kind === 'done') quickTick(i, id, notes);
+        else if (i.kind === 'grocery') { if (!Array.isArray(state.grocery)) state.grocery = []; i.items.forEach((text, n) => state.grocery.push({id:id + '-' + n, text:titleCase(text), done:false})); }
         else if (i.kind === 'spend') { if (!state.txns) state.txns = []; state.txns.push({id, kind:'out', amount:i.amount, cur:i.cur, cat:i.said ? i.cat : pastCat(i.text) || i.cat, date:i.date, note:i.text}); }
         else {
           const bill = i.kind === 'bill', type = bill ? 'bill' : 'task';
           state.entries.push(Object.assign({id, title:i.text, type, start:i.date, end:i.date, startTime:i.time, endTime:'', location:'', notes:'', color:TYPES[type].color, goalAction:false, remind:i.kind === 'reminder', done:false, doneOn:[], recurrence:{freq:'none', interval:1, until:''}, source:'', subId:'', uid:'', scope:'cal', to:i.who}, bill ? {amount:i.amount, cur:i.cur} : {}, i.time && (i.tz || deviceZone()) ? {tz:i.tz || deviceZone()} : {}));
         }
       }))) return;
+      writeLocal('cal_quick_ticked', tickedIds().concat(fresh.filter(i => i.kind === 'done').map(i => i.id)).slice(-200).join(' '));
       await syncNow({auto:true});
       if (!syncMeta.dirty && !syncLocked && !syncBusy && !syncRuntime.error) await syncApi('/drift/quick/done', {method:'POST', body:{ids:items.map(i => i.id)}});
-      if (fresh.length) toast(fresh.length + ' added from your phone');
+      const added = fresh.filter(i => i.kind !== 'done').length;
+      if (added) notes.unshift(added + ' added from your phone');
+      if (notes.length) toast(notes.join(' · '), {ms:8000});
     }
   } catch (e) { /* the next run tries again */ }
   finally { quickBusy = false; }
