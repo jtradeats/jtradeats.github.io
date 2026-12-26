@@ -211,21 +211,24 @@ function week(to, events, first, height, max, pitch = 13, month = '') {
     const moonDay = lunar(at(first + i));
     const cell = box(dates, CW, 13);
     cell.addSpacer();
-    const beside = () => {
+    const beside = to => {
       if (!moonDay) return;
-      text(cell, '\u2009' + moonDay, 7.5, moonDay.endsWith('月') ? C.jade : C.dim).minimumScaleFactor = 0.7;
+      text(to, '\u2009' + moonDay, 7.5, moonDay.endsWith('月') ? C.jade : C.dim).minimumScaleFactor = 0.7;
     };
     if (k !== today) {
       text(cell, +k.slice(8), 9, i % 6 ? C.text : C.red);
-      beside();
+      beside(cell);
       return cell.addSpacer();
     }
     // A circle of our own: the number symbols use narrower digits than the other dates
-    const dot = box(cell, 13, 13);
+    // The circle and the lunar date share one stack, so the fixed-width circle cannot squeeze it out
+    const grp = cell.addStack();
+    grp.centerAlignContent();
+    const dot = box(grp, 13, 13);
     dot.backgroundColor = C.red;
     dot.cornerRadius = 6.5;
     text(dot, +k.slice(8), 9, new Color('#FFFFFF'), true);
-    beside();
+    beside(grp);
     cell.addSpacer();
   });
   to.addSpacer(GAP);
