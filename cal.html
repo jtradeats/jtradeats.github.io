@@ -315,7 +315,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .md{position:relative;border:none;background:none;border-radius:6px;height:24px;padding:0;font-size:var(--fxs);color:var(--t2);font-variant-numeric:tabular-nums}
 .md:hover{background:var(--s3);color:var(--t)}
 .md.out{visibility:hidden;pointer-events:none}
-.md.we{color:var(--t3)}
+.md.we{color:#FF3B30}
 .md.has{color:var(--t);font-weight:600}
 .md.has::after{content:"";position:absolute;left:50%;bottom:2px;width:3px;height:3px;border-radius:50%;background:var(--ec,var(--t3));transform:translateX(-50%)}
 .md.goalday::after{background:var(--jade);width:4px;height:4px}
@@ -337,6 +337,8 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px}
 .mday{min-height:98px;border:.5px solid var(--bd);border-radius:var(--rad);padding:5px 5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;cursor:pointer;overflow:hidden}
 .mday.we{background:var(--s2)}
+/* weekend date numbers share one bright red in both modes, like the widget's today pill */
+.mday.we .mnum{color:#FF3B30}
 .mday.out{cursor:default}
 .mday.out .mnum{color:var(--t3);opacity:.5}
 .mday.sel{box-shadow:inset 0 0 0 1.5px var(--jade);background:var(--jade-hl)}
@@ -1476,6 +1478,14 @@ html.mobile .mday .mdots{margin-top:4px}
 .nwdep>button:first-child{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);min-height:36px;padding:var(--sp1) 0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fsm);text-align:left;cursor:pointer}
 .nwdep small{margin-left:var(--sp2);font-size:var(--fxs);color:var(--t2);white-space:nowrap}
 .nwdep b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.nwdep.grp{flex-direction:column;align-items:stretch}
+.nwdep.grp>.nwtog{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);min-height:36px;padding:var(--sp1) 0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fsm);text-align:left;cursor:pointer}
+.nwtog::after{content:'\25BE';flex:none;color:var(--t3);font-size:var(--fxs)}
+.nwdep.grp.open .nwtog::after{transform:rotate(180deg)}
+.nwsplit{display:none;flex-direction:column}
+.nwdep.grp.open .nwsplit{display:flex}
+.nwsplit .nwdep{border-top:0}
+.nwsplit .nwdep>button:first-child{min-height:32px;padding-left:12px}
 .nwnav{display:flex;align-items:center;justify-content:center;gap:var(--sp2);margin-top:var(--sp2)}
 .nwdots{display:flex}
 .nwdots button{width:16px;height:20px;min-height:0;min-width:0;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
@@ -1487,23 +1497,11 @@ html.mobile .nwarrow{display:none}
 .nwcard>.ch{flex-wrap:nowrap}
 .nwcard>.ch>.plbl{min-width:0}
 .nwcard>.ch>.stamp{white-space:nowrap}
-/* Fixed deposits: the ring and every maturity group in one card, two columns when wide */
-/* The ring sits beside the list, so it costs no height; its key waits for a wide screen */
-.nwfd{display:flex;flex-direction:row;align-items:flex-start;gap:10px;min-width:0}
-.nwfd-sum{flex:0 0 auto;min-width:0}
-.nwfd .dring{width:96px;height:96px}
-.nwfd .dkey{display:none}
-.nwfd-list{display:flex;flex-direction:column;gap:8px;min-width:0}
-.nwfd .nwgroup{flex:none}
-.nwfd .nwghead{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:7px 10px 1px}
-.nwfd .nwt-h{font-size:var(--fbase);gap:6px}
-.nwfd .nwt-f{display:flex;align-items:baseline;gap:6px}
-.nwfd .nwt-f b{font-size:16px}
-.nwfd .nwt-f small{font-size:var(--fxs)}
-.nwfd .nwdeps{padding:0 10px 1px}
-.nwfd .nwdep>button:first-child{min-height:28px}
-.nwfd .nwsum .dkey li{cursor:default}
-@media (min-width:760px){.nwfd{gap:12px}.nwfd .nwfd-sum{flex:0 0 40%}.nwfd .dring{width:112px;height:112px}.nwfd .dkey{display:flex}.nwfd .nwfd-list{flex:1}}
+/* Fixed deposits: a card of deposits shares two columns, so a card of many is about half as tall */
+.nwgroup .nwdeps.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.nwgroup .nwdeps.cols>.nwdep{min-width:0}
+.nwgroup .nwdeps.cols>.nwdep>button:first-child{gap:6px}
+.nwgroup .nwdeps.cols>.nwdep.grp.open{grid-column:1/-1}
 .nwtop>.card.folded,.nwtiles>.card.folded,.mgrid2>.card.folded{align-self:start}
 .nwtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .nwtop.one{grid-template-columns:minmax(0,1fr)}
@@ -2243,9 +2241,18 @@ function nwDue(rs,joint,g,base){
   if(due){const d=Math.round((Date.parse(due)-Date.parse(todayStr()))/864e5);
     chips.push(`<span${d<=30?' class="bad"':''}>${d<0?'matured':d===0?'today':d===1?'1 day left':d+' days left'}</span>`);}
   if(rs.length>1)chips.push(`<span>${rs.length} deposits</span>`);
-  const rows=rs.map(r=>{const x=r.x,a=nwVal(r),sub=[x.rate?fig(x.rate)+'% a year':'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
-    return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${a.v==null?'—':money(a.v,a.cur)}</b></button>${joint&&r.src!=='joint'&&r.src!==who?`<button type="button" class="btn btn-sm btn-icon" data-action="nw-unpull" data-v="${esc(x.id)}" data-src="${r.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:''}</div>`;}).join('');
-  return `<div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps">${rows}</div></div>`;
+  // Deposits that share a rate share one row, and a shared rate is named once in the header.
+  const key=r=>r.x.rate?String(r.x.rate):'#x'+r.x.id,keys=[...new Set(rs.map(key))],rateOne=keys.length===1&&rs[0].x.rate;
+  if(rateOne)chips.push(`<span>${fig(rs[0].x.rate)}% a year</span>`);
+  const rows=keys.map(k=>{const gs=rs.filter(r=>key(r)===k),r=gs[0],x=r.x,sz=gs.length,s=nwVal(r);
+    const gv=sz>1?nwSum(gs,x.cur):null,sub=[!rateOne&&x.rate?fig(x.rate)+'% a year':'',sz>1?sz+' deposits':'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
+    const val=gv?(gs.every(o=>nwVal(o).cur===x.cur)&&!gv.miss?money(gv.t,x.cur):'—'):(s.v==null?'—':money(s.v,s.cur));
+    const unpull=o=>joint&&o.src!=='joint'&&o.src!==who?`<button type="button" class="btn btn-sm btn-icon" data-action="nw-unpull" data-v="${esc(o.x.id)}" data-src="${o.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:'';
+    if(sz>1){// Many deposits at one rate: the row opens, so every deposit can be reached.
+      const inner=gs.map(o=>{const a=nwVal(o);return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(o.x.id)}" data-src="${o.src}"><span class="nwname">${esc(o.x.name||'fixed deposit')}</span><b>${a.v==null?'—':money(a.v,a.cur)}</b></button>${unpull(o)}</div>`;}).join('');
+      return `<div class="nwdep grp"><button type="button" class="nwtog" data-action="nw-exp"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${val}</b></button><div class="nwsplit">${inner}</div></div>`;}
+    return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${val}</b></button>${unpull(r)}</div>`;}).join('');
+  return `<div class="nwslide"><div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps${keys.length>1?' cols':''}">${rows}</div></div></div>`;
 }
 function nwSlide(r,cat,joint,g){
   const x=r.x,a=nwVal(r),col=cssVar(x.color||cat.c),name=nwName(r,cat),chip=(t,tone)=>`<span${tone?` class="${tone}"`:''}>${t}</span>`,chips=[];
@@ -2272,18 +2279,7 @@ function nwCard(c,list,joint,g,head){
   const fd=c.k==='fd',dates=fd?[...new Set(list.map(r=>r.x.due||''))].map(d=>list.filter(r=>(r.x.due||'')===d)):[];
   const base=fd&&list.every(r=>r.x.color===list[0].x.color)&&list[0].x.color||c.c;
   const shell=inner=>`<section class="card nwcard${folded('n-'+c.k)}" data-fold="n-${c.k}">${head(total.miss&&total.miss===list.length?'—':money(total.t,g))}<div class="cb">${inner}</div></section>`;
-  // Fixed deposits: the ring and every maturity group in one card, with no carousel.
-  // One slide per maturity date made the card as tall as its longest slide, so the
-  // short slides showed empty space and the page ran long.
-  if(fd){
-    const parts=dates.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),col=nwTint(base,i);
-      const one=rs.every(o=>nwVal(o).cur===a.cur),cur=one?a.cur:g,own=nwSum(rs,cur);
-      return {label:r.x.due?nwDate(r.x.due):'no maturity date',sub:[...new Set(rs.map(o=>nwName(o,c)))].join(', ')+(rs.length>1?' ×'+rs.length:''),
-        icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(sum.t),text:own.miss===rs.length?'—':compactMoney(own.t,cur)};});
-    const ring=dates.length>1?`<div class="nwfd-sum"><div class="nwsum">${donutHTML(parts,donutCentre(Math.abs(total.t),g))}</div></div>`:'';
-    return shell(`<div class="nwfd">${ring}<div class="nwfd-list">${dates.map(rs=>nwDue(rs,joint,g,base)).join('')}</div></div>`);
-  }
-  const groups=list.map(r=>[r]);
+  const groups=fd?dates:list.map(r=>[r]);
   if(groups.length>1){
     const parts=groups.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),col=fd?nwTint(base,i):nwShade(r.x,c,i,list);
       const one=rs.every(o=>nwVal(o).cur===a.cur),cur=one?a.cur:g,own=nwSum(rs,cur);
@@ -2292,7 +2288,8 @@ function nwCard(c,list,joint,g,head){
         icon:`<i class="nwdot" style="background:${col}"></i>`,color:col,value:Math.abs(sum.t),text:own.miss===rs.length?'—':compactMoney(own.t,cur),attr:`data-action="nw-go" data-v="${esc(c.k)}" data-i="${i+1}"`};});
     slides.push(`<div class="nwslide nwsum">${donutHTML(parts,donutCentre(Math.abs(total.t),g))}</div>`);
   }
-  list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
+  if(fd)dates.forEach(rs=>slides.push(nwDue(rs,joint,g,base)));
+  else list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
   const n=slides.length,arrow=(d,name,label)=>`<button type="button" class="btn btn-sm btn-icon nwarrow" data-action="nw-step" data-v="${esc(c.k)}" data-d="${d}" aria-label="${label}">${icon(name)}</button>`;
   const nav=n>1?`<div class="nwnav">${arrow(-1,'chevronL','Previous')}${n>9?'<span class="nwcount"></span>':`<span class="nwdots">${slides.map((x,i)=>`<button type="button" data-action="nw-go" data-v="${esc(c.k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`}${arrow(1,'chevronR','Next')}</div>`:'';
   return shell(`<div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}`);
@@ -2413,6 +2410,7 @@ function nwClick(el){
   else if(a==='nw-grand'){writeLocal('cal_nwcur',v);renderNetworth();}
   else if(a==='nw-refresh')nwRefresh(true);
   else if(a==='nw-add')nwItemModal(v);
+  else if(a==='nw-exp'){const d=el.closest('.nwdep');if(d)d.classList.toggle('open');}
   else if(a==='nw-edit')nwItemModal(null,v,el.dataset.src);
   else if(a==='nw-del'){const f=el.closest('form');if(!el.dataset.sure)growSure(el,'Delete?');else nwDelete(f.dataset.id,f.dataset.src);}
   else if(a==='nw-cat'){const c=nwCats(nwJoint()).find(c=>c.k===v);
@@ -5488,7 +5486,7 @@ function extraAction(action, el, ev) {
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
     case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) { savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); toast('Priority deleted. Undo is available.'); } else renderPlan(); return true; }
     case 'prio-add': ui.prioAdd = el.dataset.date; renderPlan(); { const inp = $('[data-prio-new]'); if (inp) inp.focus(); } return true;
-    case 'nw-who': case 'nw-go': case 'nw-step': case 'nw-unpull': case 'nw-grand': case 'nw-refresh': case 'nw-add': case 'nw-edit': case 'nw-del': case 'nw-pull': case 'nw-fire': case 'nw-cat': case 'nw-cats': return nwClick(el);
+    case 'nw-who': case 'nw-go': case 'nw-step': case 'nw-unpull': case 'nw-grand': case 'nw-refresh': case 'nw-add': case 'nw-exp': case 'nw-edit': case 'nw-del': case 'nw-pull': case 'nw-fire': case 'nw-cat': case 'nw-cats': return nwClick(el);
     case 'currency-pick': openCurrencyModal(); return true;
     case 'currency-use': {
       const c = validCur(el.dataset.cur);
