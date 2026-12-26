@@ -153,8 +153,12 @@ const colour = (hex, fill) => paint[hex + fill] || (paint[hex + fill] = fill ? C
 // h is the height of the lane, so every chip in a row has the same height and no gap opens under a one-line chip
 function chip(row, e, span, max, h) {
   const filled = e.allDay || e.from !== e.to;
-  const w = CW * span - (filled ? 1 : 0), lines = titleLines(e.title, roomFor(span), max);
-  const s = box(row, w, h);
+  // Every chip takes the same width (whole columns). The 1pt gap beside a filled
+  // chip sits inside that width, so all bars line up with the date columns.
+  const full = CW * span;
+  const outer = box(row, full, h);
+  const w = full - (filled ? 1 : 0), lines = titleLines(e.title, roomFor(span), max);
+  const s = filled ? box(outer, w, h) : outer;
   if (filled) { s.backgroundColor = colour(e.hex, true); s.cornerRadius = 2; }
   const bar = box(s, 2, h - 2);
   bar.backgroundColor = colour(e.hex, false);
@@ -166,7 +170,6 @@ function chip(row, e, span, max, h) {
   const spare = w - 3.5 - Math.max(...lines.map(measure));
   if (spare >= 10) s.addSpacer();
   else if (spare > 1) s.addSpacer(spare - 1);
-  if (filled) row.addSpacer(1);
 }
 
 // The same all-day entry on back-to-back days is drawn as one bar
