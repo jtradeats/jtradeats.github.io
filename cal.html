@@ -2363,7 +2363,7 @@ function keepLiveSubs(restored, live) {
   const liveIds = new Set(liveSubs.map(e => e.subId));
   restored.entries = restored.entries.filter(e => !(isSubEntry(e) && liveIds.has(e.subId))).concat(liveSubs);
 }
-const ICS_PARSER_V = 3;   // raise when the feed parser changes, so saved subscriptions are re-read once
+const ICS_PARSER_V = 4;   // raise when the feed parser changes, so saved subscriptions are re-read once
 function subsNeedingFetch() {
   const have = new Set(state.entries.filter(isSubEntry).map(e => e.subId));
   return (state.subscriptions || []).some(s => !have.has(s.id));
@@ -3750,11 +3750,47 @@ function hashText(str) {
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36);
 }
+// End of an event that gives a length (DURATION) instead of an end date
+function icsEndFromDuration(st, value) {
+  const m = /^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?)?$/i.exec(String(value || '').trim());
+  if (!m) return null;
+  const days = (+m[1] || 0) * 7 + (+m[2] || 0), mins = (+m[3] || 0) * 60 + (+m[4] || 0);
+  if (st.allDay) return {date: addDays(st.date, days + (mins ? 1 : 0)), time: '', allDay: true};
+  const total = +st.time.slice(0, 2) * 60 + +st.time.slice(3) + days * 1440 + mins;
+  return {date: addDays(st.date, Math.floor(total / 1440)), time: `${pad2(Math.floor(total % 1440 / 60))}:${pad2(total % 60)}`, allDay: false};
+}
+// A series on several weekdays (BYDAY=MO,TU,WE) becomes one weekly series per weekday
+const ICS_DAYS = ['SU','MO','TU','WE','TH','FR','SA'];
+function icsSplitWeekdays(row, parts, rawStart, params) {
+  const days = String(parts.BYDAY || '').toUpperCase().split(',').map(d => ICS_DAYS.indexOf(d));
+  const interval = clamp(Math.round(finiteOr(parts.INTERVAL, 1)), 1, 52);
+  const several = parts.FREQ === 'WEEKLY' ? days.length > 1 : parts.FREQ === 'DAILY' && interval === 1 && !!parts.BYDAY;
+  if (!several || days.indexOf(-1) >= 0) return [row];
+  const wkst = Math.max(0, ICS_DAYS.indexOf(parts.WKST || 'MO'));
+  const weekStart = addDays(rawStart, -((parseDate(rawStart).getUTCDay() - wkst + 7) % 7));
+  const firsts = days.map(d => {
+    const date = addDays(weekStart, (d - wkst + 7) % 7);
+    return date < rawStart ? addDays(date, 7 * interval) : date;
+  }).sort();
+  const shift = daysBetween(rawStart, row.st.date), dur = daysBetween(row.st.date, row.end);   // shift: time zones can move the day
+  const ud = parts.UNTIL ? parseICSDate(parts.UNTIL, params) : null;
+  const count = Math.round(finiteOr(parts.COUNT, 0));
+  let until = ud ? ud.date : '';
+  if (!until && count >= 1) until = addDays(firsts[(count - 1) % firsts.length], Math.floor((count - 1) / firsts.length) * 7 * interval + shift);
+  return firsts.map(f => addDays(f, shift)).filter(date => !until || date <= until).map((date, i) => Object.assign({}, row, {
+    st: Object.assign({}, row.st, {date}), end: addDays(date, dur), rrule: {freq:'weekly', interval, until},
+    uidRaw: i ? row.baseUid.slice(0, 190) + '@' + parseDate(date).getUTCDay() : row.baseUid
+  }));
+}
 function parseICS(text) {
   const unfolded = String(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const events = [];
-  let cur = null;
+  let cur = null, alarm = false;
   unfolded.forEach(line => {
+    // a reminder inside an event has its own DURATION, which is not the event's length
+    if (line === 'BEGIN:VALARM') { alarm = true; return; }
+    if (line === 'END:VALARM') { alarm = false; return; }
+    if (alarm) return;
     if (line === 'BEGIN:VEVENT') { cur = {}; return; }
     if (line === 'END:VEVENT') { if (cur && cur.DTSTART) events.push(cur); cur = null; return; }
     if (!cur) return;
@@ -3765,6 +3801,7 @@ function parseICS(text) {
     const key = rawKey.split(';')[0].toUpperCase();
     const val = line.slice(idx + 1);
     if (key === 'EXDATE') { (cur._ex || (cur._ex = [])).push({value:val, params:rawKey}); return; }
+    if (key === 'RDATE') { (cur._rd || (cur._rd = [])).push({value:val, params:rawKey}); return; }
     if (!(key in cur)) cur[key] = {value:val, params:rawKey};
   });
   return events;
@@ -3785,7 +3822,7 @@ function parseICSRows(text, allowEmpty) {
   rawEvents.forEach(ev => {
     const st = parseICSDate(ev.DTSTART && ev.DTSTART.value, ev.DTSTART && ev.DTSTART.params);
     if (!st) return;
-    const en = parseICSDate(ev.DTEND && ev.DTEND.value, ev.DTEND && ev.DTEND.params);
+    const en = ev.DTEND ? parseICSDate(ev.DTEND.value, ev.DTEND.params) : icsEndFromDuration(st, ev.DURATION && ev.DURATION.value);
     let end = st.date, endTime = '';
     if (en) {
       end = en.date;
@@ -3804,8 +3841,8 @@ function parseICSRows(text, allowEmpty) {
     (ev._ex || []).forEach(x0 => String(x0.value).split(',').forEach(x => { const d = parseICSDate(x, x0.params); if (d && exdates.indexOf(d.date) < 0) exdates.push(d.date); }));
     const uidRaw = ev.UID ? String(ev.UID.value).trim() : `${summary}|${st.date}|${st.time}|${end}`;
     let rrule = {freq:'none', interval:1, until:''};
+    const parts = {};
     if (ev.RRULE && ev.RRULE.value) {
-      const parts = {};
       ev.RRULE.value.split(';').forEach(p => { const kv = p.split('='); if (kv.length === 2) parts[kv[0].toUpperCase()] = kv[1]; });
       const freqMap = {DAILY:'daily', WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly'};
       if (freqMap[parts.FREQ] && parts.FREQ === 'DAILY') {
@@ -3827,7 +3864,22 @@ function parseICSRows(text, allowEmpty) {
         rrule = {freq:freqMap[parts.FREQ], interval, until:until >= st.date ? until : ''};
       }
     }
-    parsed.push({mod:String(ev['LAST-MODIFIED'] && ev['LAST-MODIFIED'].value || ''), summary, location, st, end, endTime, rrule, uidRaw, baseUid:uidRaw, rid:ridRaw ? ridRaw.date : '', cancelled, exdates, zoned:!!st.zoned && !!st.time});
+    const row = {mod:String(ev['LAST-MODIFIED'] && ev['LAST-MODIFIED'].value || ''), summary, location, st, end, endTime, rrule, uidRaw, baseUid:uidRaw, rid:ridRaw ? ridRaw.date : '', cancelled, exdates, zoned:!!st.zoned && !!st.time};
+    if (ridRaw) { parsed.push(row); return; }
+    icsSplitWeekdays(row, parts, parseICSDate(ev.DTSTART.value.slice(0, 8)).date, ev.DTSTART.params).forEach(r => parsed.push(r));
+    // extra dates listed one by one (RDATE) become their own entries
+    (ev._rd || []).forEach(x0 => String(x0.value).split(',').forEach(x => {
+      const d = parseICSDate(x, x0.params);
+      if (!d || d.date === st.date || exdates.indexOf(d.date) >= 0) return;
+      parsed.push(Object.assign({}, row, {st:d, end:addDays(d.date, daysBetween(st.date, end)), rrule:{freq:'none', interval:1, until:''}, exdates:[], uidRaw:uidRaw.slice(0, 190) + '@' + d.date}));
+    }));
+  });
+  // Some calendars send one block per day under the same ID. Keep them all, not just the last one read.
+  const firstAt = new Map();
+  parsed.filter(p => !p.rid).sort((a, b) => (a.st.date + a.st.time).localeCompare(b.st.date + b.st.time)).forEach(p => {
+    const at = p.st.date + p.st.time;
+    if (!firstAt.has(p.uidRaw)) firstAt.set(p.uidRaw, at);
+    else if (firstAt.get(p.uidRaw) !== at) p.uidRaw = p.uidRaw.slice(0, 190) + '@' + at;
   });
   // A moved or renamed single date of a repeating event comes as its own VEVENT (same UID plus RECURRENCE-ID).
   // It becomes a one-off entry, and the original date is skipped on the series. A deleted date is an EXDATE or a cancelled VEVENT.
@@ -5955,11 +6007,12 @@ async function newQuickLink() {
 /* ---------- Home Screen widgets: publish a small readable summary for the Scriptable script ---------- */
 let widgetOn = {}, widgetSent = '', widgetBusy = false;
 function widgetData(money) {
-  const today = todayStr(), from = addDays(today, -parseDate(today).getUTCDay()), month = today.slice(0, 7), cur = curCode();
+  const today = todayStr(), sunday = addDays(today, -parseDate(today).getUTCDay()), month = today.slice(0, 7), cur = curCode();
+  const from = month + '-01' < sunday ? month + '-01' : sunday;   // the widget's whole-month view needs the 1st onwards
   const probe = document.body.appendChild(document.createElement('i'));
   const hex = e => { probe.className = entryColourClass(e); return getComputedStyle(probe).getPropertyValue('--ec').trim() || '#648BA7'; };
   const data = {
-    events: shownOccurrences(from, addDays(from, 41)).filter(o => !completionApplicable(o.entry)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
+    events: shownOccurrences(from, addDays(sunday, 41)).filter(o => !completionApplicable(o.entry)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
     todos: todoOpenOccs().filter(o => alertsMe(o.entry) && o.date <= addDays(today, 14)).sort((a, b) => a.date.localeCompare(b.date))
       .map(o => ({text:o.entry.title, date:o.date, time:o.entry.startTime || '', reminder:!!o.entry.remind})),
     grocery: (state.grocery || []).filter(g => !g.done).map(g => g.text)
