@@ -221,9 +221,9 @@ function week(to, events, first, height, max, pitch = 13, month = '') {
     }
     // A circle of our own: the number symbols use narrower digits than the other dates
     const dot = box(cell, 13, 13);
-    dot.backgroundColor = C.text;
+    dot.backgroundColor = C.red;
     dot.cornerRadius = 6.5;
-    text(dot, +k.slice(8), 9, C.on, true);
+    text(dot, +k.slice(8), 9, Color.white, true);
     beside();
     cell.addSpacer();
   });
