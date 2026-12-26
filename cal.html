@@ -172,7 +172,7 @@ html.mobile .legend .iconsep{display:none}
 .plbl{font-size:var(--fxs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
 .ch .plbl{margin-right:auto}
 [data-fold]>.ch{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.card.folded>:not(.ch){display:none}
+.card.folded>:not(.ch):not(.rh){display:none}
 .card.folded>.ch{border-bottom:0}
 .stamp{font-size:var(--fxs);color:var(--t3);white-space:nowrap}
 .view{display:none}
@@ -454,7 +454,6 @@ table.gt{width:100%;border-collapse:collapse;font-size:var(--fsm)}
 .qa .qadd-btn svg{width:14px;height:14px}
 .tcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
 .tcol{min-width:0;padding-bottom:6px;margin:0!important}
-.tcseg{display:none;justify-content:center;margin-bottom:10px}
 .ai.gi .chk{margin-top:2px}
 .ai .acts{opacity:0;transition:opacity .15s}
 .ai:hover .acts,.ai:focus-within .acts{opacity:1}
@@ -780,12 +779,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .ai .tl1 .amt{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--t2);padding-left:8px}
 
 /* ---------- plan: day, week (days / hours) ---------- */
-.dayhero{position:relative;overflow:hidden;margin-bottom:10px}
-.dayhero .dayart{width:100%;height:auto}
-.dayhero .daytext{position:absolute;left:16px;top:12px;pointer-events:none}
-.dayhero .daytext .display{font-size:var(--flg)}
-.dayhero .daystat{position:absolute;right:14px;top:14px;display:flex;gap:12px;font-size:var(--fsm);color:var(--t2)}
-.dayhero .daystat b{color:var(--t);font-variant-numeric:tabular-nums}
 .daygrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
 .daygrid>.col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .daygrid .card+.card{margin-top:0}
@@ -848,13 +841,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .prio .ai.done{opacity:.6}
 
 /* ---------- habits ---------- */
-.hhero{position:relative;display:flex;flex-direction:column;overflow:hidden;margin-bottom:10px}
-.hhero .sprout{width:100%;height:auto}
-.hhero .hrow{position:absolute;left:18px;right:16px;top:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
-.hhero .htext{min-width:0}
-.hhero .htext .display{font-size:var(--flg);line-height:1.1}
-.hhero .hstat{display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex:none}
-.hhero .hstat b{font-size:var(--flg);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .hov .hstk{display:grid;grid-template-columns:repeat(var(--dim),minmax(0,1fr));gap:2px;height:104px;padding:10px 12px 0}
 .hcol{display:flex;flex-direction:column-reverse;border-radius:3px;overflow:hidden;background:var(--s2);min-width:0}
 .hcol i{display:block;flex:none;background:var(--ec);box-shadow:inset 0 1px 0 var(--surface)}
@@ -874,7 +860,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .hmg .hd.on{background:var(--ec);border-color:var(--ec);color:var(--on-jade);font-weight:700}
 .hmg .hd.today{box-shadow:0 0 0 1.5px var(--t)}
 .hmg .hd.future{opacity:.3;pointer-events:none}
-.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
 .hcard{padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .hcard .hhead{display:flex;align-items:center;gap:8px}
 .hcad{font-size:var(--f2xs);color:var(--t3);white-space:nowrap}
@@ -1041,7 +1026,6 @@ form[data-type="bill"] .billfield{display:flex}
   .routines{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-html.mobile .tcseg{display:flex}
 html.mobile .tcols{grid-template-columns:1fr}
 html.mobile .tcol:not(.on){display:none}
 /* swipe actions */
@@ -1096,9 +1080,6 @@ html.mobile .mgrid2 .w-in{order:4}
 html.mobile .mgrid2 .w-six{order:5}
 html.mobile .mgrid2 .w-month{order:6}
 html.mobile .mgrid2 .w-bills{order:0}
-html.mobile .dayhero .daystat{position:static;padding:0 14px 10px}
-html.mobile .dayhero .dayart{height:auto}
-html.mobile .hhero .hrow{position:static;order:-1;padding:14px 14px 2px;flex-wrap:wrap}
 html.mobile .stat3{gap:6px;padding:10px}
 html.mobile .mcalg .d{min-height:56px;padding:3px}
 html.mobile .mcalg .d .mchip{padding:1px 3px;font-size:var(--f2xs)}
@@ -1225,10 +1206,6 @@ html.locked .topwrap,html.locked #app,html.locked .toasts{visibility:hidden}
 .wkd .wb .mchip .ck svg{width:9px;height:9px}
 
 /* day hero: art only, the date is already in the bar above it */
-.dayhero .dayart{height:auto;display:block}
-.dayhero .daystat{position:static;padding:10px 14px 12px;display:flex;gap:16px}
-html.mobile .dayhero .dayart{height:auto}
-html.mobile .dayhero .daystat{padding:10px 14px 12px}
 
 /* swipe actions: roomy buttons, same rhythm as the rows */
 .txrow[data-swipe] .swp-in,.hhead[data-swipe] .swp-in,.rh[data-swipe] .swp-in{align-items:center}
@@ -1377,8 +1354,6 @@ html.mobile .mday{min-height:70px;padding:6px 2px 10px;justify-content:center}
 .wallets.gl>.glider.pb{background:var(--jade-hl);border-color:var(--jade);border-radius:var(--rad)}
 /* round 18 */
 .moremenu{min-width:0;flex-direction:row;gap:2px}
-.hcards{align-items:stretch}
-.hcards>.hcard{margin:0;height:100%;box-sizing:border-box}
 .yearheat{overflow:visible}
 .yh{grid-template-columns:30px repeat(31,minmax(0,1fr));min-width:0;width:100%}
 html.mobile .yh{gap:1px}
@@ -1716,6 +1691,57 @@ html.mobile .gcols .g-costs{order:6}
 /* period bar stays on screen with the header */
 .topwrap>.pbar{max-width:1152px;margin:0 auto;padding:4px max(.85rem,env(safe-area-inset-right)) 8px max(.85rem,env(safe-area-inset-left))}
 html{scroll-padding-top:var(--headh,0px)}
+
+/* ---------- day, habits and to-do summaries and cards ---------- */
+html .mhero2.ghero.thero{margin-bottom:10px}
+.thero .herochip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.thero .hchips .herochip{display:block}
+.mhero2 .mr button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:var(--sp2) var(--sp3);border:0;border-radius:var(--radl);background:var(--hln);color:inherit;font:inherit;text-align:left;cursor:pointer}
+html.mobile .mhero2 .mr button{padding:var(--sp2)}
+html.mobile .tdhero .mr button.on{background:var(--htx);color:var(--h1)}
+.thero .gweek{margin-top:var(--sp3)}
+.thero .gweek button{width:100%;max-width:none;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:var(--radl);border:0;background:color-mix(in srgb,var(--htx) 86%,transparent);color:var(--h1);font-size:var(--fbase);font-weight:600}
+.thero .gweek button small{font-size:var(--f2xs);font-weight:500;opacity:.75}
+.thero .gweek button.we{color:#FF3B30}
+.thero .gweek button.gsoft{background:color-mix(in srgb,var(--hac) 55%,var(--htx))}
+.thero .gweek button.gon{background:var(--hac);color:#1B2430}
+.thero .gweek button.gsoft.we,.thero .gweek button.gon.we{color:#C4160C}
+.thero .gweek button.today{box-shadow:none}
+.thero .gweek button.today::after{content:'';width:4px;height:4px;margin-top:2px;border-radius:50%;background:currentColor}
+.thero .gweek button.sel{box-shadow:0 0 0 2px var(--h1),0 0 0 4px var(--htx)}
+.gmonths.hweek{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:var(--sp3)}
+.ch>.stamp+.btn-icon{margin-left:0}
+.prio{counter-reset:pr}
+.prow .pgrip{counter-increment:pr;flex:none;width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--blue-hl);color:var(--blue-tx);font:inherit;font-size:var(--fsm);font-weight:700}
+.prow .pgrip::before{content:counter(pr)}
+.htiles{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:var(--sp2) var(--sp1);padding:var(--sp2)}
+.htile .ring>span{width:38px;height:38px;justify-content:center;border-radius:50%;background:var(--ebg);color:var(--etx)}
+.htile .ring>span b{font-size:var(--fmd);font-weight:600}
+.htile .ring>span svg{position:static;width:20px;height:20px;transform:none}
+.htile.done .ring>span{background:var(--ec);color:var(--surface)}
+.htile>span:not(.ring){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;color:var(--t)}
+.htile small{min-height:1.3em}
+.htile:disabled{opacity:.4;cursor:default}
+.hpair,.hcal{margin-bottom:10px}
+.hpair{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hpair>.card{margin:0;min-width:0}
+html:not(.mobile) .hpair{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+html:not(.mobile) .tdhero .mr button{pointer-events:none}
+.hcal{padding:0}
+.hcal .nwtrack{gap:0}
+.hcal .nwslide{justify-content:flex-start}
+.hcal .nwnav{margin:0;padding-bottom:var(--sp2)}
+html:not(.mobile) .hbtrack{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;overflow:visible;padding:var(--sp3)}
+html:not(.mobile) .hbtrack .hcard{border:.5px solid var(--bd);border-radius:var(--radl)}
+html:not(.mobile) .hcal .nwnav{display:none}
+.routines>.card.folded{align-self:start}
+.tsec.overdue{background:color-mix(in srgb,var(--coral) 9%,transparent)}
+.tsec.tdone{padding-top:var(--sp2);padding-bottom:var(--sp2)}
+.donebar{display:flex;align-items:center;gap:var(--sp2)}
+.donebar .morebtn{flex:1;margin:0}
+.tcol.folded{padding-bottom:0}
+.tcol>.ch>.stamp{margin-left:auto}
+.tcol>.ch>.stamp+*{margin-left:0!important}
 </style>
 </head>
 <body>
@@ -2298,9 +2324,14 @@ function nwCard(c,list,joint,g,head){
   }
   if(fd)dates.forEach(rs=>slides.push(nwDue(rs,joint,g,base)));
   else list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
-  const n=slides.length,arrow=(d,name,label)=>`<button type="button" class="btn btn-sm btn-icon nwarrow" data-action="nw-step" data-v="${esc(c.k)}" data-d="${d}" aria-label="${label}">${icon(name)}</button>`;
-  const nav=n>1?`<div class="nwnav">${arrow(-1,'chevronL','Previous')}${n>9?'<span class="nwcount"></span>':`<span class="nwdots">${slides.map((x,i)=>`<button type="button" data-action="nw-go" data-v="${esc(c.k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`}${arrow(1,'chevronR','Next')}</div>`:'';
+  const nav=nwNav(c.k,slides.length);
   return shell(`<div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}`);
+}
+// Arrows and dots under a swipe card (net worth groups, habit calendars).
+function nwNav(k,n){
+  if(n<2)return'';
+  const arrow=(d,name,label)=>`<button type="button" class="btn btn-sm btn-icon nwarrow" data-action="nw-step" data-v="${esc(k)}" data-d="${d}" aria-label="${label}">${icon(name)}</button>`;
+  return `<div class="nwnav">${arrow(-1,'chevronL','Previous')}${n>9?'<span class="nwcount"></span>':`<span class="nwdots">${Array.from({length:n},(_,i)=>`<button type="button" data-action="nw-go" data-v="${esc(k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`}${arrow(1,'chevronR','Next')}</div>`;
 }
 const nwStepOf=t=>t.children.length>1?t.children[1].offsetLeft-t.children[0].offsetLeft:0;
 function nwDots(t){
@@ -2322,7 +2353,7 @@ let foldTap = ['', 0];
 document.addEventListener('click', ev => {
   const eye = ev.target.closest('[data-action="fig-hide"]');
   if (eye) { const k = figTab(), list = figTabs().filter(x => x !== k); if (!figsHidden()) list.push(k); writeLocal('cal_hidefig', JSON.stringify(list)); renderAll(); return; }
-  const head = ev.target.closest('[data-fold]>.ch'); if (!head || ev.target.closest('button, a, input, select, label')) return;
+  const head = ev.target.closest('[data-fold]>.ch, [data-fold]>.rh'); if (!head || ev.target.closest('button, a, input, select, label')) return;
   const card = head.parentNode, k = card.dataset.fold, now = Date.now();
   if (foldTap[0] !== k || now - foldTap[1] > 400) { foldTap = [k, now]; return; }
   foldTap = ['', 0];
@@ -3171,44 +3202,6 @@ function monthScene(m) {
   });
 }
 
-/* ----- plan: the sun crosses the sky as the day goes by ----- */
-function dayArc(frac, label, dark) {
-  const t = clamp(frac, 0, 1);
-  return artMemo('day|' + t.toFixed(2) + label, () => {
-    const id = 'd' + (++_artUid), W = 1000, H = 130, g = id + 'g';
-    const day = t >= .25 && t <= .75, k = day ? (t - .25) / .5 : t < .25 ? 0 : 1;
-    const th = Math.PI * (1 - k), cx = 500, Rx = 420, Ry = 80, cy = 118, sx = cx + Rx * Math.cos(th), sy = cy - Ry * Math.sin(th);
-    const body = day ? sunDisc(sx, sy, 11, g, {rays:true}) : moonDisc(t > .75 ? 150 + (t - .75) * 400 : 850 - t * 400, 40, 12);
-    let ticks = '';
-    for (let h = 6; h <= 18; h += 2) { const kk = (h - 6) / 12, a = Math.PI * (1 - kk), x = cx + Rx * Math.cos(a), y = cy - Ry * Math.sin(a); ticks += `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.8" fill="var(--art-ln)" opacity=".6"/>`; }
-    const inner = `<defs>${glowDefs(g)}${edgeMask(id + 'm', W, H, .06)}</defs><g mask="url(#${id}m)">${day ? '' : starField(31, 50, 0, W, 4, 90)}<path d="M${cx - Rx} ${cy}A${Rx} ${Ry} 0 0 1 ${cx + Rx} ${cy}" fill="none" stroke="var(--art-ln)" stroke-opacity=".45" stroke-dasharray="1.5 5" stroke-linecap="round"/>${ticks}<path d="M0 ${cy}H1000" stroke="var(--art-ln)" stroke-opacity=".4"/>${waterLines(cy + 6, 3, 0, 1000, 1.6, 4, .4)}${body}</g>`;
-    return artSvg(W, H, inner, {cls:'dayart', par:'xMidYMid slice', label});
-  });
-}
-
-/* ----- habits: one sprout per habit, taller the better the week has gone ----- */
-function sproutScene(list) {
-  const n = Math.max(1, list.length), W = 1000, H = 130;
-  const key = 'sp|' + list.map(h => `${h.p.toFixed(2)}${h.c}`).join(',');
-  return artMemo(key, () => {
-    const id = 's' + (++_artUid);
-    let s = '';
-    const gap = Math.min(150, 760 / n), x0 = 500 - gap * (n - 1) / 2;
-    list.forEach((h, i) => {
-      const x = x0 + i * gap, ht = 14 + h.p * 70, c = h.c;
-      s += `<path d="M${f1(x)} 118q${f1(i % 2 ? 6 : -6)} ${f1(-ht / 2)} 0 ${f1(-ht)}" fill="none" stroke="var(--art-ln)" stroke-width="1.4" stroke-linecap="round"/>`;
-      const leaves = Math.max(1, Math.round(h.p * 5));
-      for (let k = 0; k < leaves; k++) { const y = 118 - (k + 1) * ht / (leaves + 1), d = k % 2 ? 1 : -1, z = 9 + k * 1.2; s += `<path d="M${f1(x)} ${f1(y)}q${f1(d * z)} ${f1(-z * .9)} ${f1(d * z * 1.8)} ${f1(-z * .2)}q${f1(-d * z * .4)} ${f1(z)} ${f1(-d * z * 1.8)} ${f1(z * .2)}Z" fill="var(--${c})" fill-opacity=".28" stroke="var(--${c})" stroke-width="1"/>`; }
-      if (h.p >= .999) s += `<circle cx="${f1(x)}" cy="${f1(118 - ht - 5)}" r="5" fill="var(--gold)" fill-opacity=".5" stroke="var(--gold)"/>`;
-    });
-    s += `<path d="M-20 118Q250 104 500 118T1020 114" fill="none" stroke="var(--art-ln)" stroke-opacity=".6"/>` + waterLines(124, 2, 0, 1000, 1.2, 6, .3);
-    return artSvg(W, H, `<defs>${edgeMask(id + 'm', W, H, .06)}</defs><g mask="url(#${id}m)">${starField(41, 30, 0, W, 2, 70)}${s}</g>`, {cls:'sprout', par:'xMidYMid slice', label:'Sprouts, one for each habit'});
-  });
-}
-
-
-
-/* ---------- Entries, repeats and occurrence expansion ---------- */
 function getEntry(id) { return state.entries.find(e => e.id === id) || null; }
 function recOf(e) { return (e && e.recurrence) || {freq:'none', interval:1, until:''}; }
 function isRepeating(e) { return recOf(e).freq !== 'none'; }
@@ -4592,7 +4585,7 @@ function calMonthHTML(pl) {
         <div class="cb tight"><div class="alist">${list.filter(o => !isTB(o)).map(o => agendaItemHTML(o)).join('')}</div></div>
       </section>
       <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}" data-type="task"`)}</div><div class="cb tight"><div class="alist">${list.filter(isTB).map(o => agendaItemHTML(o)).join('')}</div></div></section>
-      ${hs.length ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button></div><div class="cb tight">${habitTickList(sel)}</div></section>` : ''}
+      ${hs.length ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button></div>${habitTilesHTML(sel)}</section>` : ''}
     </aside>
   </div>`;
 }
@@ -4698,18 +4691,34 @@ function todoBuckets(kind) {
 function todoQuickForm(kind) {
   return `<div style="margin-left:auto"><button type="button" class="btn btn-sm btn-icon" data-action="add-entry" data-type="task"${kind === 'reminders' ? ' data-remind="1"' : ''} data-date="${todayStr()}" aria-label="${kind === 'reminders' ? 'Add reminder' : 'Add to-do'}">${icon('plus')}</button></div>`;
 }
-function todoColumnHTML(kind, label) {
+// Ticked rows wait behind one button, so what is still open stays on top.
+function doneFoldHTML(key, n, rows, extra) {
+  if (!n) return '';
+  const all = shotAll || !!(ui.doneOpen || {})[key];
+  return `<div class="tsec tdone"><div class="donebar"><button type="button" class="morebtn" data-action="done-toggle" data-col="${key}" aria-expanded="${all}" aria-label="${all ? 'Hide' : 'Show'} ${n} done">${n} done${icon('down')}</button>${extra || ''}</div>${all ? `<div class="alist">${rows}</div>` : ''}</div>`;
+}
+const openCount = b => b.overdue.length + b.today.length + b.week.length + b.next.length + b.later.length;
+function todoColumnHTML(kind, label, b) {
   const today = todayStr();
-  const b = todoBuckets(kind);
-  const sec = (key, title, list) => {
-    if (!list.length) return '';
-    const items = list.map(o => agendaItemHTML(o, {compact:true, showDate:key !== 'today' && key !== 'doneToday', overdue:key === 'overdue', dateLabel:o.date === addDays(today, 1) ? 'tomorrow' : `${DOW_3[weekdayOf(o.date)].toLowerCase()} ${fmtShortDate(o.date).toLowerCase()}`})).join('');
-    return `<div class="tsec ${key}"><h4><span>${title}</span></h4><div class="alist">${items}</div></div>`;
-  };
-  return `<section class="card tcol${ui.todoCol === kind ? ' on' : ''}" data-col="${kind}">
-    <div class="ch"><span class="plbl">${label}</span>${todoQuickForm(kind)}</div>
-    ${sec('overdue', 'overdue', b.overdue)}${sec('today', 'today', b.today)}${sec('week', 'this week', b.week)}${sec('next', 'next week', b.next)}${sec('later', 'later', b.later)}${sec('doneToday', 'done', b.doneToday)}
+  const rows = (key, list) => list.map(o => agendaItemHTML(o, {compact:true, showDate:key !== 'today' && key !== 'doneToday', overdue:key === 'overdue', dateLabel:o.date === addDays(today, 1) ? 'tomorrow' : `${DOW_3[weekdayOf(o.date)].toLowerCase()} ${fmtShortDate(o.date).toLowerCase()}`})).join('');
+  const sec = (key, title, list) => list.length ? `<div class="tsec ${key}"><h4><span>${title}</span><span>${list.length}</span></h4><div class="alist">${rows(key, list)}</div></div>` : '';
+  const n = openCount(b);
+  return `<section class="card tcol${ui.todoCol === kind ? ' on' : ''}${folded('t-' + kind)}" data-col="${kind}" data-fold="t-${kind}">
+    <div class="ch"><span class="plbl">${label}</span>${n ? `<span class="stamp">${n}</span>` : ''}${todoQuickForm(kind)}</div>
+    ${sec('overdue', 'overdue', b.overdue)}${sec('today', 'today', b.today)}${sec('week', 'this week', b.week)}${sec('next', 'next week', b.next)}${sec('later', 'later', b.later)}${doneFoldHTML(kind, b.doneToday.length, rows('doneToday', b.doneToday))}
   </section>`;
+}
+// The three counts double as the list switcher on phones.
+function todoHero(rem, tod) {
+  const groc = (state.grocery || []).filter(x => !x.done).length;
+  const over = rem.overdue.length + tod.overdue.length, due = rem.today.length + tod.today.length, done = rem.doneToday.length + tod.doneToday.length;
+  const all = done + due + over, pct = all ? done / all : 0;
+  const sw = (col, n, label) => `<button type="button" class="${ui.todoCol === col ? 'on' : ''}" data-action="todo-col" data-col="${col}" aria-pressed="${ui.todoCol === col}"><b>${n}</b><span>${label}</span></button>`;
+  return tabHero({tone:'lavender', cls:'tdhero', level:pct, eyebrow:'to-do',
+    big:String(openCount(rem) + openCount(tod)), of:'open',
+    chips:[over && {t:`${over} overdue`, tone:'bad'}, due && {t:`${due} due today`}, !over && !due && {t:'nothing due today', tone:'good'}],
+    ring:all ? ringHTML(pct * 100, 'var(--hac)', `<b>${Math.round(pct * 100)}%</b><small>today</small>`, 'big') : '',
+    stats:sw('reminders', openCount(rem), 'reminders') + sw('todo', openCount(tod), 'to-do') + sw('grocery', groc, 'grocery')});
 }
 // Grocery is shared and never assigned; every row shows who added it.
 function addedMark(item) { const o = ownerOf(item); return `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="added by ${o.toUpperCase()}" aria-label="added by ${o.toUpperCase()}">${markHTML(o)}</i>`; }
@@ -4721,20 +4730,19 @@ function groceryColHTML() {
     <span class="main"><span class="tl1"><span>${esc(x.text)}</span>${addedMark(x)}</span></span>
     <span class="acts"><button type="button" class="miniact" data-action="grocery-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.text)}">${icon('close')}</button></span>
   </div></div>`;
-  return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}" data-col="grocery">
-    <div class="ch"><span class="plbl">grocery list</span><button type="button" class="btn btn-sm btn-icon" style="margin-left:auto" data-popadd="grocery" aria-label="Add grocery item">${icon('plus')}</button></div>
+  return `<section class="card tcol${ui.todoCol === 'grocery' ? ' on' : ''}${folded('t-grocery')}" data-col="grocery" data-fold="t-grocery">
+    <div class="ch"><span class="plbl">grocery list</span>${open.length ? `<span class="stamp">${open.length}</span>` : ''}<button type="button" class="btn btn-sm btn-icon" style="margin-left:auto" data-popadd="grocery" aria-label="Add grocery item">${icon('plus')}</button></div>
     ${open.length ? `<div class="tsec"><div class="alist">${open.map(row).join('')}</div></div>` : ''}
-    ${done.length ? `<div class="tsec"><h4><span>done</span>${iconBtn('grocery-clear', 'trash', 'clear ticked items', '', 'btn-ghost')}</h4><div class="alist">${done.map(row).join('')}</div></div>` : ''}
+    ${doneFoldHTML('grocery', done.length, done.map(row).join(''), iconBtn('grocery-clear', 'trash', 'clear ticked items', '', 'btn-ghost'))}
   </section>`;
 }
 function renderTodo() {
   const root = $('#view-todo');
   if (['reminders', 'todo', 'grocery'].indexOf(ui.todoCol) < 0) ui.todoCol = 'todo';
-  const seg = [['reminders', 'reminders'], ['todo', 'to-do'], ['grocery', 'grocery']];
   const keepFocus = document.activeElement && document.activeElement.closest ? document.activeElement.closest('form.qa') : null;
-  root.innerHTML = `
-  <div class="seg tcseg" role="group" aria-label="lists">${seg.map(i => `<button type="button" class="pbtn${ui.todoCol === i[0] ? ' on' : ''}" data-action="todo-col" data-col="${i[0]}">${i[1]}</button>`).join('')}</div>
-  <div class="tcols">${todoColumnHTML('reminders', 'reminders')}${todoColumnHTML('todo', 'to-do')}${groceryColHTML()}</div>`;
+  const rem = todoBuckets('reminders'), tod = todoBuckets('todo');
+  root.innerHTML = `${todoHero(rem, tod)}
+  <div class="tcols">${todoColumnHTML('reminders', 'reminders', rem)}${todoColumnHTML('todo', 'to-do', tod)}${groceryColHTML()}</div>`;
   if (keepFocus && keepFocus.dataset.kind) { const f = $(`#view-todo form.qa[data-kind="${keepFocus.dataset.kind}"] [name="title"]`); if (f) f.focus(); }
 }
 function submitTodoForm(form) {
@@ -5266,22 +5274,70 @@ function gridFocusScroll(dates, gs) {
 
 /* ---------- Plan view ---------- */
 function planItemsForDay(ds) { return (occsByDate(ds, ds)[ds] || []); }
-function habitTickList(ds) {
+// The summary at the top of the day, habits and to-do tabs: the goal card's look, one colour per tab.
+function tabHero(o) {
+  const chips = (o.chips || []).filter(Boolean).map(c => `<span class="herochip${c.tone ? ' ' + c.tone : ''}">${c.t}</span>`).join('');
+  const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
+  return `<section class="card mhero2 ghero thero ${o.cls} c-${o.tone}" style="--lvl:${Math.round(clamp(o.level || 0, 0, 1) * 100)}"><div class="hwater" aria-hidden="true">${wave}</div>
+    <div class="htop"><span class="eyebrow">${o.eyebrow}</span>${o.add || ''}</div>
+    <div class="hmain"><div class="hfig"><div class="display">${o.big}${o.of ? `<small>${o.of}</small>` : ''}</div>${chips ? `<div class="hchips">${chips}</div>` : ''}</div>${o.ring || ''}</div>
+    ${o.visual || ''}${o.stats ? `<div class="mr">${o.stats}</div>` : ''}</section>`;
+}
+const heroStat = (n, label) => `<div><b>${n}</b><span>${label}</span></div>`;
+const heroAdd = (action, label, attrs) => `<button type="button" class="btn btn-sm btn-icon hadd" data-action="${action}" ${attrs || ''} aria-label="${label}" data-tt="add">${icon('plus')}</button>`;
+// A card that folds on a double tap of its header.
+const foldCard = (key, cls, head, body) => `<section class="card ${cls}${folded(key)}" data-fold="${key}"><div class="ch">${head}</div>${body}</section>`;
+// A habit's leading emoji is its picture in the ring; without one, its first letter.
+function habitFace(name) {
+  const m = /^\s*(\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u.exec(name);
+  return m ? {g:m[1], label:name.slice(m[0].length) || name} : {g:(Array.from(name.trim())[0] || '?').toUpperCase(), label:name};
+}
+// Habits as ring tiles: the ring is how far along the week (or month) is; a filled middle means done that day.
+function habitTilesHTML(ds) {
   const hs = habitList(false);
   if (!hs.length) return '';
   const future = ds > todayStr();
-  return hs.map(h => {
-    const on = habitDone(h, ds), s = habitStreak(h);
-    return `<div class="ritem ${colourClass(h.color, 'jade')}${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} on ${esc(fmtShortDate(ds))}" ${future ? 'disabled' : ''}>${icon('check')}</button><span style="flex:1;min-width:0">${esc(h.name)}</span><small class="faint">${s.n ? s.n + ' ' + (s.unit === 'days' || s.unit === 'day' ? 'd' : 'w') + ' ↻' : ''}</small></div>`;
-  }).join('');
+  return `<div class="rgrid htiles">${hs.map(h => {
+    const on = habitDone(h, ds), s = habitStreak(h), f = habitFace(h.name);
+    const sub = h.freq === 'monthly' ? `${habitMonthCount(h, +ds.slice(0, 4), +ds.slice(5, 7) - 1)}/${h.target} month`
+      : h.freq === 'weekly' && h.target < 7 ? `${habitWeekCount(h, ds)}/${h.target} week` : s.n ? `${s.n} ${s.unit}` : '';
+    return `<button type="button" class="rtile htile ${colourClass(h.color, 'jade')}${on ? ' done' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)} on ${esc(fmtShortDate(ds))}"${future ? ' disabled' : ''}>${ringHTML(habitProgress(h, ds) * 100, 'var(--ec)', on ? icon('check') : `<b>${esc(f.g)}</b>`)}<span>${esc(f.label)}</span><small>${sub}</small></button>`;
+  }).join('')}</div>`;
 }
-function routineBlock(ds, whens) {
-  const rs = (state.routines || []).filter(r => whens.indexOf(r.when) >= 0 && r.items.length);
-  if (!rs.length) return '';
+function routinesOn(whens) { return (state.routines || []).filter(r => whens.indexOf(r.when) >= 0 && r.items.length); }
+function routineBlock(ds, rs) {
   return rs.map(r => {
     const done = r.items.filter(i => routineDone(r, i, ds)).length;
-    return `<div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rlist">${r.items.map(i => { const on = routineDone(r, i, ds); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('')}</div>`;
+    return `<div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rtrack"><i style="--pct:${Math.round(done / r.items.length * 100)}%"></i></div><div class="rlist">${r.items.map(i => { const on = routineDone(r, i, ds); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('')}</div>`;
   }).join('');
+}
+// What can be ticked on one day: tasks and bills, habits, morning and evening routine steps.
+function dayCounts(ds, items, hs, rs) {
+  const t = items.filter(o => completionApplicable(o.entry));
+  const c = {events:items.length - t.length, t:t.length, td:t.filter(o => isOccDone(o)).length, h:hs.length, hd:hs.filter(h => habitDone(h, ds)).length,
+    r:rs.reduce((a, r) => a + r.items.length, 0), rd:rs.reduce((a, r) => a + r.items.filter(i => routineDone(r, i, ds)).length, 0)};
+  c.all = c.t + c.h + c.r; c.done = c.td + c.hd + c.rd;
+  return c;
+}
+function dayHero(ds, list, hs, rs, habitsOn) {
+  const today = todayStr(), isToday = ds === today, ws = weekStartOf(ds), by = occsByDate(ws, addDays(ws, 6));
+  const c = dayCounts(ds, list, hs, rs), pct = c.all ? c.done / c.all : 0;
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const next = isToday ? list.filter(o => o.date === ds && o.entry.startTime && o.entry.startTime >= hm && !isOccDone(o)).sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime))[0] : null;
+  const over = isToday ? todoOpenOccs().filter(o => o.end < today).length : 0;
+  const strip = `<div class="gweek" role="group" aria-label="Week">${Array.from({length:7}, (_, i) => {
+    const d = addDays(ws, i), x = dayCounts(d, by[d] || [], hs, rs);
+    const cls = [x.all && x.done === x.all ? 'gon' : x.done ? 'gsoft' : '', i === 0 || i === 6 ? 'we' : '', d === ds ? 'sel' : '', d === today ? 'today' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-action="day-pick" data-n="${i - weekdayOf(ds)}" data-date="${d}" aria-label="${esc(fmtLongDate(d))}${x.done ? `, ${x.done} of ${x.all} done` : ''}"${d === ds ? ' aria-current="date"' : ''}><small>${DOW_SHORT[i]}</small>${Number(d.slice(8))}</button>`;
+  }).join('')}</div>`;
+  return tabHero({tone:'blue', cls:'dhero', level:pct,
+    eyebrow:isToday ? 'today' : ds === addDays(today, 1) ? 'tomorrow' : ds === addDays(today, -1) ? 'yesterday' : DOW_LONG[weekdayOf(ds)].toLowerCase(),
+    add:heroAdd('add-entry', 'Add', `data-date="${ds}"`),
+    big:String(c.all ? c.done : c.events), of:c.all ? `of ${c.all} done` : c.events === 1 ? 'event' : 'events',
+    chips:[next && {t:`next ${esc(next.entry.startTime)} · ${esc(next.entry.title)}`}, over && {t:`${over} overdue`, tone:'bad'}, c.all && c.done === c.all && {t:'all done', tone:'good'}],
+    ring:c.all ? ringHTML(pct * 100, 'var(--hac)', `<b>${Math.round(pct * 100)}%</b>`, 'big') : '',
+    visual:strip,
+    stats:heroStat(c.events, c.events === 1 ? 'event' : 'events') + heroStat(`${c.td}/${c.t}`, 'tasks') + (habitsOn ? heroStat(`${c.hd}/${c.h}`, 'habits') : '') + (rs.length ? heroStat(`${c.rd}/${c.r}`, 'routines') : '')});
 }
 // Desktop week: the tasks, reminders, bills and income of the week, under the day each falls on.
 function weekTasksHTML(dates, by) {
@@ -5301,31 +5357,27 @@ function renderPlan() {
   const prev = $('#tgscroll'), keep = prev && root.contains(prev) ? prev.scrollTop : null;
   let html = '';
   if (pl.mode === 'day') {
-    const ds = pl.date, isToday = ds === today;
-    const n = new Date(), frac = isToday ? (n.getHours() * 60 + n.getMinutes()) / 1440 : .5;
+    const ds = pl.date;
     const list = planItemsForDay(ds);
-    const tb = list.filter(isTB);
-    const tasks = list.filter(o => completionApplicable(o.entry));
-    const doneT = tasks.filter(o => isOccDone(o)).length;
-    const hs = habitList(false), doneH = hs.filter(h => habitDone(h, ds)).length;
+    const tb = list.filter(isTB), events = list.filter(o => !isTB(o));
+    const habitsOn = sectionOn('habits'), hs = habitsOn ? habitList(false) : [], rs = habitsOn ? routinesOn(['morning', 'evening']) : [];
+    const c = dayCounts(ds, list, hs, rs);
     const pr = (state.prio && state.prio[ds]) || [];
+    const stamp = t => `<span class="stamp">${t}</span>`;
     // Day view opens on the schedule list (Apple Calendar style); the hours grid is one tap away.
     const scheduleCard = pl.dayStyle === 'hours'
       ? `<section class="card tgcard">${timeGridHTML(dates)}</section>`
-      : `<section class="card daylist"><div class="ch"><span class="plbl">schedule</span>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}"`)}</div><div class="cb tight"><div class="alist">${list.filter(o => !isTB(o)).map(o => dayEventRow(o)).join('')}</div></div></section>`;
-    html = `<section class="card dayhero">
-      ${dayArc(frac, `${fmtLongDate(ds)}: the sun shows how far through the day it is`)}
-      <div class="daystat"><span><b>${doneT}/${tasks.length}</b> tasks</span><span><b>${doneH}/${hs.length}</b> habits</span></div>
-    </section>
+      : foldCard('d-sched', 'daylist', `<span class="plbl">schedule</span>${events.length ? stamp(events.length) : ''}${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}"`)}`, events.length ? `<div class="cb tight"><div class="alist">${events.map(o => dayEventRow(o)).join('')}</div></div>` : '');
+    html = `${dayHero(ds, list, hs, rs, habitsOn)}
     <div class="daygrid">
       ${scheduleCard}
       <div class="col">
         ${prioCardHTML(ds, pr)}
-        <section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}" data-type="task"`)}</div><div class="cb tight"><div class="alist">${tb.map(o => agendaItemHTML(o)).join('')}</div></div></section>
+        ${foldCard('d-tasks', 'dtasks', `<button type="button" class="plbl" data-action="set-view" data-view="todo">tasks &amp; bills</button>${tb.length ? stamp(`${tb.filter(o => isOccDone(o)).length}/${tb.length}`) : ''}${iconBtn('add-entry', 'plus', 'add', `data-date="${ds}" data-type="task"`)}`, tb.length ? `<div class="cb tight"><div class="alist">${tb.map(o => agendaItemHTML(o)).join('')}</div></div>` : '')}
       </div>
       <div class="col">
-        ${sectionOn('habits') ? `<section class="card"><div class="ch"><button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button>${iconBtn('habit-add', 'plus', 'add habit')}</div>${hs.length ? `<div class="cb tight">${habitTickList(ds)}</div>` : ''}</section>` : ''}
-        ${(() => { const r = sectionOn('habits') ? routineBlock(ds, ['morning', 'evening']) : ''; return r ? `<section class="card rcard"><div class="rh"><button type="button" class="plbl" data-action="set-view" data-view="habits">routines</button></div>${r}</section>` : ''; })()}
+        ${habitsOn ? foldCard('d-habits', 'dhabits', `<button type="button" class="plbl" data-action="set-view" data-view="habits">habits</button>${hs.length ? stamp(`${c.hd}/${c.h}`) : ''}${iconBtn('habit-add', 'plus', 'add habit')}`, habitTilesHTML(ds)) : ''}
+        ${rs.length ? foldCard('d-routines', 'rcard', `<button type="button" class="plbl" data-action="set-view" data-view="habits">routines</button>${stamp(`${c.rd}/${c.r}`)}`, routineBlock(ds, rs)) : ''}
       </div>
     </div>`;
   } else if (pl.style === 'days') {
@@ -5490,6 +5542,7 @@ function extraAction(action, el, ev) {
     case 'plan-day-style': scrollToTop(false); planState().dayStyle = el.dataset.style === 'hours' ? 'hours' : 'list'; savePlanState(); renderAll(); return true;
     case 'plan-open-day': { const pl = planState(); pl.mode = 'day'; pl.date = el.dataset.date; savePlanState(); renderAll(); return true; }
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderAll(); return true; }
+    case 'day-pick': planShift(Number(el.dataset.n) || 0); return true;
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
     case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) { savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); toast('Priority deleted. Undo is available.'); } else renderPlan(); return true; }
@@ -5706,10 +5759,21 @@ function renderHabits() {
   const year = state.year, m = clamp(ui.month || 0, 0, 11), dim = daysInMonth(year, m), today = todayStr();
   const hs = habitList(false);
   const wp = habitWeekProgress();
-  const sprouts = hs.map(h => ({p:habitProgress(h, today), c:cssVar(h.color)}));
-  const hero = `<section class="card hhero">${sproutScene(sprouts)}<div class="hrow"><div class="htext"><span class="eyebrow">habits</span><div class="display">${MONTH_NAMES[m]}</div></div><div class="hstat"><b>${Math.round(wp * 100)}%</b><span class="small muted">of this week</span></div></div></section>`;
+  const perDay = d => hs.filter(h => habitDone(h, d)).length;
+  const todayDone = perDay(today);
+  const monthDays = Array.from({length:dim}, (_, i) => dateOf(year, m, i + 1));
+  const full = hs.length ? monthDays.filter(d => perDay(d) === hs.length).length : 0;
+  const best = hs.map(h => ({h, s:habitStreak(h)})).filter(x => x.s.n).sort((a, b) => b.s.n - a.s.n)[0];
+  const ws = weekStartOf(today);
+  const weekBars = `<div class="gmonths hweek" role="img" aria-label="Habits done each day this week">${Array.from({length:7}, (_, i) => { const d = addDays(ws, i), v = hs.length ? Math.round(perDay(d) / hs.length * 100) : 0; return `<div class="${d === today ? 'cur' : ''}"><span>${v ? `<i style="--v:${v}"></i>` : ''}</span><small>${DOW_SHORT[i]}</small></div>`; }).join('')}</div>`;
+  const hero = tabHero({tone:'sage', cls:'hbhero', level:wp, eyebrow:'habits', add:heroAdd('habit-add', 'add habit'),
+    big:String(hs.length ? todayDone : 0), of:hs.length ? `of ${hs.length} today` : 'habits',
+    chips:hs.length ? [todayDone === hs.length ? {t:'all done today', tone:'good'} : {t:`${hs.length - todayDone} left today`}, best && {t:`longest run · ${esc(best.h.name)}`}] : [],
+    ring:hs.length ? ringHTML(wp * 100, 'var(--hac)', `<b>${Math.round(wp * 100)}%</b><small>week</small>`, 'big') : '',
+    visual:hs.length ? weekBars : '',
+    stats:hs.length ? heroStat(monthDays.reduce((a, d) => a + perDay(d), 0), `ticks in ${MONTH_SHORT[m]}`) + heroStat(full, 'full days') + heroStat(best ? `${best.s.n} ${best.s.unit}` : '0', 'best run') : ''});
   if (!hs.length) {
-    root.innerHTML = hero + `<section class="card"><div class="ch"><span class="plbl">habits</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div></section>` + routinesHTML(today);
+    root.innerHTML = hero + routinesHTML(today);
     return;
   }
   const firstDow = weekdayOf(dateOf(year, m, 1)), nH = hs.length;
@@ -5722,7 +5786,7 @@ function renderHabits() {
     return `<div class="hcol${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" title="${esc(tip)}">${done.map(h => `<i class="${colourClass(h.color, 'jade')}" style="height:${(100 / nH).toFixed(3)}%"></i>`).join('')}</div>`;
   }).join('');
   const axis = Array.from({length:dim}, (_, i) => { const d = i + 1; return `<span class="${dateOf(year, m, d) === today ? 'today' : ''}">${d === 1 || d === dim || (d % 5 === 0 && d <= dim - 2) ? d : ''}</span>`; }).join('');
-  const overview = `<section class="card hov"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} · all habits</span>${iconBtn('habit-add', 'plus', 'add habit', '', 'btn-primary')}</div>
+  const overview = `<section class="card hov${folded('h-month')}" data-fold="h-month"><div class="ch"><span class="plbl">${MONTH_NAMES[m].toLowerCase()} · all habits</span></div>
     <div class="hstk" style="--dim:${dim}" role="img" aria-label="Habits ticked on each day of ${MONTH_NAMES[m]}">${cols}</div>
     <div class="hax" style="--dim:${dim}" aria-hidden="true">${axis}</div>
     <div class="hleg">${hs.map(h => `<span class="hlgi ${colourClass(h.color, 'jade')}"><i></i><span>${esc(h.name)}</span></span>`).join('')}</div></section>`;
@@ -5739,10 +5803,10 @@ function renderHabits() {
       cells += `<button type="button" class="hd${on ? ' on' : ''}${ds === today ? ' today' : ''}${ds > today ? ' future' : ''}" data-action="habit-tick" data-id="${esc(h.id)}" data-date="${ds}" aria-pressed="${on}" aria-label="${esc(h.name)}, ${esc(fmtLongDate(ds))}"${ds > today ? ' tabindex="-1"' : ''}>${d}</button>`;
     }
     const cad = h.freq === 'weekly' ? `${h.target}×/wk` : (h.freq === 'monthly' ? `${h.target}×/mo` : 'daily');
-    return `<section class="card hcard ${colourClass(h.color, 'jade')}"><div class="hhead" data-swipe="habit" data-id="${esc(h.id)}"><div class="swp-in"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div></div>
+    return `<div class="nwslide hcard ${colourClass(h.color, 'jade')}"><div class="hhead"><span class="dot"></span><h3>${esc(h.name)}</h3><small class="hcad">${cad}</small><button type="button" class="miniact" data-action="habit-edit" data-id="${esc(h.id)}" aria-label="Edit ${esc(h.name)}" data-tt="edit">${icon('pencil')}</button></div>
       <div class="hmg">${dowRow}${cells}</div>
       <div class="hnote"><b>${cnt}</b>/${dim} this month · <b>${s.n}</b> ${s.unit} in a row</div>
-      <div class="hnote2">${prog}${yc} ${yc === 1 ? 'day' : 'days'} in ${year}${best ? ` · best on ${best}s` : ''}</div></section>`;
+      <div class="hnote2">${prog}${yc} ${yc === 1 ? 'day' : 'days'} in ${year}${best ? ` · best on ${best}s` : ''}</div></div>`;
   }).join('');
   const heatN = habitHeat(year, hs);
   let heat = '';
@@ -5750,11 +5814,13 @@ function renderHabits() {
     const d = daysInMonth(year, i);
     heat += `<div class="yh"><span class="ym">${MONTH_SHORT[i]}</span>${Array.from({length:31}, (_, k) => { if (k >= d) return '<i class="x"></i>'; const ds = dateOf(year, i, k + 1); return `<i style="--v:${ds > today ? 0 : Math.round(Math.min(1, (heatN[ds] || 0) / hs.length) * 100)}" title="${esc(fmtShortDate(ds))}: ${heatN[ds] || 0}/${hs.length}"></i>`; }).join('')}</div>`;
   }
-  root.innerHTML = hero + overview + `
-  <div class="hcards">${cards}</div>
+  const todayCard = foldCard('h-today', 'htoday', `<span class="plbl">today</span><span class="stamp">${todayDone}/${hs.length}</span>`, habitTilesHTML(today));
+  const calCard = foldCard('h-cal', 'hcal', `<span class="plbl">each habit</span><span class="stamp">${hs.length}</span>`, `<div class="nwtrack hbtrack" data-car="habits">${cards}</div>${nwNav('habits', hs.length)}`);
+  root.innerHTML = hero + `<div class="hpair">${todayCard}${overview}</div>` + calCard + `
   ${routinesHTML(today)}
-  <section class="card gap"><div class="ch"><span class="plbl">your year · ${year}</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
+  <section class="card gap${folded('h-year')}" data-fold="h-year"><div class="ch"><span class="plbl">your year · ${year}</span></div><div class="yearheat" aria-label="Habit heat map for ${year}">${heat}</div></section>`;
   pageWrap(root, 'habit');
+  nwRestore(root);
 }
 function yearlyHTML() {
   const all = (state.yearly || []).filter(x => x.year === state.year);
@@ -5775,7 +5841,7 @@ function routinesHTML(today) {
   const cards = rs.map(r => {
     const done = r.items.filter(i => routineDone(r, i, today)).length, pct = r.items.length ? Math.round(done / r.items.length * 100) : 0;
     const w = ROUTINE_WHEN.find(x => x.k === r.when);
-    return `<section class="card rcard"><div class="rh" data-swipe="routine" data-id="${esc(r.id)}"><div class="swp-in"><span class="plbl">${esc(w ? w.label : r.when)}</span><button type="button" class="miniact" data-action="routine-edit" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" data-tt="edit">${icon('pencil')}</button></div></div>
+    return `<section class="card rcard${folded('h-r-' + r.id)}" data-fold="h-r-${esc(r.id)}"><div class="rh" data-swipe="routine" data-id="${esc(r.id)}"><div class="swp-in"><span class="plbl">${esc(w ? w.label : r.when)}</span><button type="button" class="miniact" data-action="routine-edit" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" data-tt="edit">${icon('pencil')}</button></div></div>
       <div class="rn"><span>${esc(r.name)}</span><small>${done}/${r.items.length}</small></div><div class="rtrack"><i style="--pct:${pct}%"></i></div>
       <div class="rlist">${r.items.map(i => { const on = routineDone(r, i, today); return `<div class="ritem${on ? ' done' : ''}"><button type="button" class="ck${on ? ' on' : ''}" data-action="routine-tick" data-rid="${esc(r.id)}" data-iid="${esc(i.id)}" data-date="${today}" aria-pressed="${on}" aria-label="${esc(i.text)}">${icon('check')}</button><span>${esc(i.text)}</span></div>`; }).join('') || ''}</div></section>`;
   }).join('');
@@ -8483,6 +8549,10 @@ function makeCurl(delta, grabY, change) {
   const keep = {year:state.year, month:ui.month, sel:ui.selectedDate, date:planState().date};
   const top = plain ? 0 : page.getBoundingClientRect().top, h0 = plain ? 0 : page.offsetHeight;
   const old = plain ? null : page.cloneNode(true);
+  if (old) {
+    const at = [...page.querySelectorAll('.nwtrack')].map(t => t.scrollLeft);
+    old.querySelectorAll('.nwtrack').forEach((t, i) => { if (at[i] && t.firstElementChild) t.firstElementChild.style.marginLeft = -at[i] + 'px'; });
+  }
   change();
   if (plain || pageSig() === sig0) return null;
   const nb = $(pick[0]), np = $(pick[1]);
@@ -8565,7 +8635,7 @@ function initPageTurn() {
   const pageChange = d => () => { if (ui.view === 'calendar') planShift(d); else changeMonth(d, false); };
   const onPage = t => {
     if (!t || !t.closest || !t.closest('#monthpanel,#bookpage,#calpage,#moneypage,#habitpage')) return false;
-    if (t.closest('[data-swipe],.tlscroll,.tge,.vb-stage,input,textarea,select')) return false;
+    if (t.closest('[data-swipe],.tlscroll,.tge,.vb-stage,input,textarea,select,html.mobile .hbtrack')) return false;
     const sc = t.closest('.tgscroll');
     return !sc || sc.scrollWidth <= sc.clientWidth + 2;   // a grid that scrolls sideways keeps its swipe
   };
@@ -8991,14 +9061,15 @@ function onVisionDragEnd(ev) {
 
 /* ---------- Screenshot export: the real cards, cloned into their own frame ---------- */
 const SHOT_CARDS = 'section.card, .rmain, .ryear';
-const SHOT_NAMES = {ghero:'goal summary', hhero:'habits summary', mhero2:'money summary', dayhero:'day summary'};
+const SHOT_NAMES = {dhero:'day summary', hbhero:'habits summary', tdhero:'to-do summary', ghero:'goal summary', mhero2:'money summary'};
 const SHOT_CSS = `html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
 body::before,body::after{display:none!important}
 .wplus,.btn-icon,.morebtn,.vsel,.vlayout aside,#view-vision .ch>:not(.plbl){display:none!important}
 #shot{display:flex;flex-direction:column;gap:var(--sp3);padding:var(--sp3);background:var(--bg)}
 .shotw{visibility:visible!important;display:block!important;position:static!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;transform:none!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
-.wktasks .wb{max-height:none!important;overflow:visible!important}`;
+.wktasks .wb{max-height:none!important;overflow:visible!important}
+.nwtrack{display:block!important;overflow:visible!important}.nwnav{display:none!important}`;
 let shotAll = false;   // true only while drawing for an export (ignores hidden calendars, blocks saving)
 let shot = null;
 const shotCalKey = e => e.source === 'ics-sub' ? e.subId : 'own';
@@ -9327,6 +9398,7 @@ function handleActionClick(ev) {
     case 'toggle-remind': toggleRemind(el.dataset.id); break;
     case 'swipe-settings': openSwipeSettings(); break;
     case 'todo-col': ui.todoCol = el.dataset.col; renderAll(); break;
+    case 'done-toggle': { const k = el.dataset.col; ui.doneOpen = ui.doneOpen || {}; ui.doneOpen[k] = !ui.doneOpen[k]; renderAll(); break; }
     case 'grocery-tick': { const id = el.dataset.id; commit('Tick grocery item', () => { const g = (state.grocery || []).find(x => x.id === id); if (g) g.done = !g.done; }); break; }
     case 'grocery-del': { const id = el.dataset.id; if (commit('Delete grocery item', () => { state.grocery = (state.grocery || []).filter(x => x.id !== id); })) toast('Item deleted. Undo is available.'); break; }
     case 'grocery-clear': if (commit('Clear ticked grocery items', () => { state.grocery = (state.grocery || []).filter(x => !x.done); })) toast('Ticked items cleared. Undo is available.'); break;
@@ -11427,11 +11499,11 @@ function prioCardHTML(ds, pr) {
   const adding = ui.prioAdd === ds && have.length < 3;
   const slots = have.slice();
   if (adding) slots.push([0, 1, 2].find(i => !pr[i]));
-  const rows = slots.map(i => `<div class="prow"><button type="button" class="pgrip" aria-label="Move priority, drag or use arrow keys">⠿</button><input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}><button type="button" class="miniact" data-action="prio-del" data-date="${ds}" data-i="${i}" aria-label="Delete priority" data-tt="delete">${icon('close')}</button></div>`).join('');
+  const rows = slots.map(i => `<div class="prow"><button type="button" class="pgrip" aria-label="Move priority, drag or use arrow keys"></button><input class="input" data-prio="${ds}|${i}" maxlength="120" value="${esc(pr[i] || '')}" aria-label="Priority for ${esc(fmtShortDate(ds))}"${pr[i] ? '' : ' data-prio-new'}><button type="button" class="miniact" data-action="prio-del" data-date="${ds}" data-i="${i}" aria-label="Delete priority" data-tt="delete">${icon('close')}</button></div>`).join('');
   const plus = have.length < 3 && !adding ? `<button type="button" class="btn btn-sm btn-icon" data-action="prio-add" data-date="${ds}" aria-label="Add a priority" data-tt="add priority">${icon('plus')}</button>` : '';
   const o = otherId(), theirs = (((state.w || {}).prio || {})[ds] || []).filter(Boolean)
     .map(t => `<div class="prow other"><i class="who ${o}">${o.toUpperCase()}</i><span>${esc(t)}</span></div>`).join('');
-  return `<section class="card"><div class="ch"><span class="plbl">top priorities</span>${plus}</div>${rows || theirs ? `<div class="prio">${rows}${theirs}</div>` : ''}</section>`;
+  return foldCard('d-prio', 'prcard', `<span class="plbl">top priorities</span>${plus}`, rows || theirs ? `<div class="prio">${rows}${theirs}</div>` : '');
 }
 function openCurrencyModal() {
   const cur = curCode(), here = detectCurrency(), list = CUR_BASE.concat((state.currencies || []).filter(c => CUR_BASE.indexOf(c) < 0));

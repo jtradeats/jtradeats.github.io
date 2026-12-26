@@ -32,7 +32,8 @@ This file records what the planner is for, what was built, the design rules, and
 - A goal from an older planner copy (its id starts `old-`) opens the Page layout sheet; that sheet now carries the delete icon, so such a goal can be removed.
 - One dropdown list everywhere. On touch screens the phone's own picker is shut off, so it never opens on top.
 - Number fields open the number pad. Fields that can go below zero (`data-signed`) keep the keyboard with a minus key.
-- Wallet, money and planner: a double tap on a card header folds or opens the card, remembered on the device (round 32; planner added in round 38).
+- Wallet, money, planner, calendar day view, habits and to-do: a double tap on a card header folds or opens the card, remembered on the device (round 32; planner added in round 38, the last three in round 40).
+- Calendar day view, habits and to-do open with the same summary card as a planner goal, one colour per tab (day blue, habits sage, to-do lavender). They have no eye, as they show no money figure. Habits are ticked on ring tiles (day view, the month view's picked day, the habits tab's today card) and on each habit's month grid (round 40, asked by the owner).
 - Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one group (round 39, asked by the owner). 26 Dec 2026: the fixed deposits card keeps the swipe cards (the ring first, then one card per maturity date). Inside a card, deposits that share a rate share one row, and a shared rate is named once in the header; cards with more than one rate row lay the rows in two columns. This halves a card of many deposits. A merged row opens with a tap and lists each deposit as its own line, so every deposit in the row can be opened and edited (26 Dec 2026, asked by the owner).
 - Weekend dates are one bright red (`#FF3B30`) in both modes, in the month grid, the mini calendar and the Scriptable calendar widget (26 Dec 2026, asked by the owner). Today keeps its jade pill.
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
@@ -322,9 +323,9 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | Tab | What it is |
 |---|---|
 | planner | Ring tiles for every goal, then the picked goal (round 38): summary card, this week, month bars with one month calendar, journal, costs, and a layout to suit the goal: monthly income (month by month), saving or net worth (milestones and progress), body weight (ruler), race time (where to find time by station), race finish (stations), habit (week bars), steps, count or limit. The original 2026 goal page keeps its timeline and monthly table. |
-| calendar | Day, week (hours or days) or month. Day has the schedule, top 3 priorities, tasks, habits, routines. Month is a grid plus the picked day's list. |
-| to-do | Three columns: reminders, to-do, grocery list. Swipe rows for shortcuts. |
-| habits | Habit cards, month tick grid, streaks, routines (morning / evening style checklists), year heat map. |
+| calendar | Day, week (hours or days) or month. Day (round 40): summary card (done out of everything tickable, next timed item, overdue, a week strip that picks the day, counts), then schedule, numbered top priorities, tasks & bills, habit ring tiles, routines. Month is a grid plus the picked day's list. |
+| to-do | Summary card (open, overdue, due today; its three counts switch the list on phones), then reminders, to-do, grocery list. Ticked rows wait behind an "n done" button. Swipe rows for shortcuts. |
+| habits | Summary card (today, this week's bars, month ticks, full days, best run), today's ring tiles, the all-habits month chart, one swipe card holding every habit's month grid (side by side on desktop), routines, yearly list, year heat map. |
 | money (wallet) | Wallet strip, then per active currency (round 37): summary card (left to spend, or spent when there is no income; per day, today, change on last month; ring of % used; in, spent, bills due). Desktop left: bills, spending by day, money in; right: budget rings, where it goes, in and out (six months), month calendar. Phone order: bills, budget, where it goes, spending, money in, in and out, calendar. |
 | money (net worth) | Me or joint; summary card (total in AUD, MYR or USD, change on last month, history line, assets and debts); where it sits donut; retirement and debt-free tiles; one swipe card per asset type holding every account (round 38); empty types as small chips. |
 | vision | Vision board. |
@@ -411,7 +412,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Radii 8px and 12px.
 
 ### Art
-- White/ocean line art on the surface colour, colour follows the theme. Scenes: 12 month scenes, day arc, sprout (habits). Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37). The year and goal hero scene was removed from the planner (round 38).
+- White/ocean line art on the surface colour, colour follows the theme. Scenes: 12 month scenes. The day arc and the habit sprouts were removed in round 40. Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37). The year and goal hero scene was removed from the planner (round 38).
 - Motion respects "reduce motion".
 
 ### Favicon
@@ -472,6 +473,20 @@ Built:
 - Fixed deposits: the ring and the slides are by maturity date. A date's slide has the total, days left and one line per deposit, each opening its own popup. A ring colour shared by several accounts is shaded so they can be told apart.
 
 **Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark. **Not tested:** iPhone or Safari.
+
+### Round 40: day view, habits and to-do in the new design (27 Dec 2026)
+
+Asked: overhaul the day view, habits and the to-do, grocery and reminders tab to match planner, money and wallet.
+
+Built:
+- One summary card for the three, shared with the goal card's style (`tabHero`).
+- Day view: the sun arc is gone. The week strip marks days with something ticked (tinted) or everything ticked (filled). Priorities are numbered; the number is the drag handle.
+- Habits show as ring tiles (`habitTilesHTML`): the ring is the week or month so far, a filled middle means done that day. A leading emoji in the name is used as the picture.
+- Habits tab: the sprouts are gone. Every habit's month grid is in one swipe card (`nwNav`, shared with net worth). Swiping a habit's header to delete is gone; the pencil does it.
+- To-do: lists show counts, overdue is tinted, ticked rows are folded away.
+- Saved pictures of a swipe card now show every slide (net worth too).
+
+**Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark: ticking, priorities, fold, week strip, list switching, grocery swipe and clear, popups, page turn. **Not tested:** iPhone or Safari, a real finger swipe on the habit card, saving a picture to file, sync.
 
 ## 7. Known limits and open items
 
@@ -776,7 +791,7 @@ Decided by the owner: one household passphrase; the calendar feed carries titles
 Rule: one planner, so the same gesture does the same thing on every tab.
 
 - Swipe follows the side chosen in Swipe actions (right side of rows now set by section 0.5). Delete and edit on every swipeable row; done and snooze only where they apply; archive or restore sits beside delete on calendars.
-- Now swipeable: bills and income, wallet entries, habit and routine headers. Priorities keep × (the row is a text box).
+- Now swipeable: bills and income, wallet entries, routine headers (habit calendars sit in a swipe card since round 40, so they are edited and deleted from the pencil). Priorities keep × (the row is a text box).
 - Delete in a popup asks first; swipe or × deletes at once with an undo button.
 - The other profile's to-do or reminder prompts before delete, snooze, bell or goal too.
 - One close button per popup. "No end date" is now "One day only". The app opens on the current year.
