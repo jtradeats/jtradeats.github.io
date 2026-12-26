@@ -23,6 +23,17 @@ export function parseQuick(input, stamp) {
     if ((x = take(/(?:^|\s)(\d+\.\d{2})(?=\s|$)/) || take(/(?:^|\s)([1-9]\d{0,4}(?:\.\d)?)\s*$/))) return +x[1];
     return paid && (x = take(/\b(\d+(?:\.\d{1,2})?)\b/)) ? +x[1] : 0;
   };
+  // "habit poop", "habits poop done", "poop done". A bare "… done" that fits nothing is kept as a to-do by the page.
+  const habit = /^\s*habits?\b[:,]?\s*/i.exec(t), ending = /\s+(done|completed|finished)(\s+(today|yesterday))?\s*$/i.exec(t);
+  if (habit || (ending && !/^\s*(grocery|groceries|buy|remind me|bought|done|did|completed|finished|ticked|tick off|checked off|check off|paid|spent)\b/i.test(t))) {
+    let rest = habit ? t.slice(habit[0].length) : t, what = habit ? 'habit' : '';
+    rest = rest.replace(/\s+(done|completed|finished)(?=\s+(today|yesterday)\s*$|\s*$)/i, '');
+    const day = /(^|\s+)(today|yesterday)\s*$/i.exec(rest);
+    if (day) { rest = rest.slice(0, day.index); if (/yesterday/i.test(day[2])) date = iso(new Date(Date.parse(today) - 864e5)); }
+    const k = !habit && /^(reminders?|to[- ]?dos?|task|bill)\b[:,]?\s+/i.exec(rest);
+    if (k) { what = /^rem/i.test(k[1]) ? 'reminder' : /^bill/i.test(k[1]) ? 'bill' : 'todo'; rest = rest.slice(k[0].length); }
+    return {kind:'done', verb:'done', what, text:tidy(rest), date, tz:zone, ...(habit || k ? {} : {soft:true, raw:tidy(t)})};
+  }
   // Ticking off: "bought …", "done …", "paid <name>". The page does the matching (it holds the unlocked planner).
   const tick = /^\s*(bought|done|did|completed|finished|ticked off|ticked|tick off|checked off|check off|paid)\b[:,]?\s*/i.exec(t);
   if (tick) {
@@ -37,8 +48,8 @@ export function parseQuick(input, stamp) {
       const day = /\s*\b(today|yesterday)$/i.exec(rest);
       if (day) { rest = rest.slice(0, day.index); if (/yesterday/i.test(day[1])) date = iso(new Date(Date.parse(today) - 864e5)); }
       let what = '';
-      const k = verb !== 'bought' && verb !== 'paid' && /^(?:(?:my|the)\s+)?(habit|to[- ]?do|task|reminder|bill|grocery)\b[:,]?\s+/i.exec(rest);
-      if (k) { const w = k[1].toLowerCase(); what = /^(to|task)/.test(w) ? 'todo' : w; rest = rest.slice(k[0].length); }
+      const k = verb !== 'bought' && verb !== 'paid' && /^(?:(?:my|the)\s+)?(habits?|to[- ]?dos?|task|reminders?|bill|grocery)\b[:,]?\s+/i.exec(rest);
+      if (k) { const w = k[1].toLowerCase(); what = /^(to|task)/.test(w) ? 'todo' : w.replace(/s$/, ''); rest = rest.slice(k[0].length); }
       return {kind:'done', verb, what, text:tidy(rest), date, tz:zone};
     }
   }
