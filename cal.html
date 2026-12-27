@@ -2204,7 +2204,7 @@ function normalizeNw(raw){
   const pulls=(Array.isArray(r.pulls)?r.pulls:[]).filter(p=>p&&p.id).map(p=>({id:String(p.id),pct:clamp(finiteOr(p.pct,100),1,100)}));
   const fire={}; ['spend','age','save','ret','inf','wr'].forEach(k=>{if(Number.isFinite(f[k]))fire[k]=f[k];}); if(validCur(f.cur))fire.cur=f.cur;
   const cats={},hist={};
-  Object.entries(r.cats||{}).forEach(([k,c])=>{if(c&&(NW_DEF[k]||/^x\w+$/.test(k)))cats[k]={n:strOr(c.n,'',40),c:validColour(c.c),o:finiteOr(c.o,99),off:!!c.off};});
+  Object.entries(r.cats||{}).forEach(([k,c])=>{if(c&&(NW_DEF[k]||/^x\w+$/.test(k)))cats[k]={n:strOr(c.n,'',40),c:validColour(c.c),o:finiteOr(c.o,99),off:!!c.off,ex:!!c.ex};});
   Object.entries(r.hist||{}).forEach(([k,v])=>{if(/^\d{4}-\d\d$/.test(k)&&Number.isFinite(v))hist[k]=v;});
   return {items,pulls,fire,cats,hist};
 }
@@ -2247,7 +2247,7 @@ function nwCats(joint){
   const own=((joint?state.nwj:state.nw)||{}).cats||{}, all={};
   NW_CATS.forEach(([k,n],i)=>all[k]={k,n,c:NW_DEF[k],o:i});
   (joint?[(state.w||{}).nw,state.nw,state.nwj]:[state.nw]).forEach(v=>Object.entries((v||{}).cats||{}).forEach(([k,c])=>{if(k[0]==='x')all[k]={k,...c};}));
-  Object.entries(own).forEach(([k,c])=>{if(all[k])all[k]={k,n:c.n||all[k].n,c:c.c||all[k].c,o:c.o,off:c.off};});
+  Object.entries(own).forEach(([k,c])=>{if(all[k])all[k]={k,n:c.n||all[k].n,c:c.c||all[k].c,o:c.o,off:c.off,ex:c.ex};});
   return Object.values(all).sort((a,b)=>a.o-b.o);
 }
 function nwPayoff(x,extra){
@@ -2290,6 +2290,7 @@ function nwDue(rs,joint,g,base){
     return `<div class="nwdep"><button type="button" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwname">${esc(x.name||'fixed deposit')}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${val}</b></button>${unpull(r)}</div>`;}).join('');
   return `<div class="nwslide"><div class="nwtile nwgroup" style="--nc:${cssVar(base)}"><div class="nwghead"><span class="nwt-h"><span class="nwname">${due?nwDate(due):'no maturity date'}</span><em>${esc(cur)}</em></span><span class="nwt-f"><b>${sum.miss===rs.length?'—':money(sum.t,cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}</div><div class="nwdeps${keys.length>1?' cols':''}">${rows}</div></div></div>`;
 }
+const nwCounted=(rows,cats)=>{const ex=new Set(cats.filter(c=>c.ex).map(c=>c.k));return rows.filter(r=>!ex.has(r.x.cat));};
 function nwSlide(r,cat,joint,g){
   const x=r.x,a=nwVal(r),col=cssVar(x.color||cat.c),name=nwName(r,cat),chip=(t,tone)=>`<span${tone?` class="${tone}"`:''}>${t}</span>`,chips=[];
   if(a.px)chips.push(chip(`${fig(x.qty)} × ${money(a.px.p,a.cur)}`));
@@ -2365,8 +2366,8 @@ document.addEventListener('click', ev => {
   if (!on) nwRestore(card);
 });
 function renderNetworth(){
-  const joint=nwJoint(),rows=nwRows(joint),g=nwGrand(),tot=nwSum(rows,g),cats=nwCats(joint).filter(c=>!c.off);
-  const assets=nwSum(rows.filter(r=>r.x.cat!=='debt'),g).t,debts=Math.abs(nwSum(rows.filter(r=>r.x.cat==='debt'),g).t);
+  const joint=nwJoint(),rows=nwRows(joint),g=nwGrand(),inTot=nwCounted(rows,nwCats(joint)),tot=nwSum(inTot,g),cats=nwCats(joint).filter(c=>!c.off);
+  const assets=nwSum(inTot.filter(r=>r.x.cat!=='debt'),g).t,debts=Math.abs(nwSum(inTot.filter(r=>r.x.cat==='debt'),g).t);
   const pill=(a,v,on,label,sub)=>`<button type="button" class="wallet${on?' on':''}" data-action="${a}" data-v="${v}" aria-pressed="${on}"><b>${label}</b>${sub?`<span>${esc(sub)}</span>`:''}</button>`;
   const grp=(inner,key)=>`<div class="wallets" role="group" aria-label="${key}">${inner}</div>`;
   const hist=((joint?state.nwj:state.nw)||{}).hist||{},ym=todayStr().slice(0,7),prev=Object.keys(hist).filter(k=>k<ym).sort().pop();
@@ -2378,11 +2379,11 @@ function renderNetworth(){
     const v=pts.map(p=>p[1]),lo=Math.min(...v),sp=Math.max(...v)-lo||1,xy=v.map((n,i)=>`${(4+i/(v.length-1)*292).toFixed(1)},${(48-(n-lo)/sp*40).toFixed(1)}`).join(' ');
     spark=`<div class="hspark"><svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-label="Net worth over time"><polygon points="4,56 ${xy} 296,56"/><polyline points="${xy}"/></svg><div><small>${monthOf(pts[0][0])}</small><small>${monthOf(pts[pts.length-1][0])}</small></div></div>`;
   }
-  const hero=moneyHero({tab:'networth',eyebrow:`${joint?'joint ':''}net worth · ${g}`,big:money(tot.t,g),level:assets?tot.t/assets:.5,extra:spark,
+  const hero=moneyHero({tab:'networth',cur:g,eyebrow:`${joint?'joint ':''}net worth · ${g}`,big:money(tot.t,g),level:assets?tot.t/assets:.5,extra:spark,
     chips:[diff==null?null:{t:`${diff<0?'▼':'▲'} ${compactMoney(Math.abs(diff),g)}${was?' · '+fig(Math.round(Math.abs(diff/was)*100))+'%':''} vs ${MONTH_SHORT[Number(prev.slice(5,7))-1]}`,tone:diff<0?'bad':'good'},
       tot.miss?{t:`${tot.miss} not priced yet`,tone:'bad'}:nwFx.date?{t:`rates ${nwFx.date}`,tone:'dim'}:null],
     stats:[[compactMoney(assets,g),'assets'],[compactMoney(debts,g),'debts']]});
-  const mix=cats.filter(c=>c.k!=='debt').map(c=>({c,v:nwSum(rows.filter(r=>r.x.cat===c.k),g).t})).filter(m=>m.v>0).sort((a,b)=>b.v-a.v);
+  const mix=cats.filter(c=>c.k!=='debt'&&!c.ex).map(c=>({c,v:nwSum(rows.filter(r=>r.x.cat===c.k),g).t})).filter(m=>m.v>0).sort((a,b)=>b.v-a.v);
   const alloc=mix.length?`<section class="card nwalloc${folded('n-mix')}" data-fold="n-mix"><div class="ch"><span class="plbl">where it sits</span></div><div class="cb">${donutHTML(mix.map(m=>({label:m.c.n,icon:NW_ICON[m.c.k]||'',color:cssVar(m.c.c),value:m.v,text:compactMoney(m.v,g)})),donutCentre(assets,g))}</div></section>`:'';
   const F=joint?null:nwFire();
   const fire=joint?'':`<section class="card ntile${folded('n-fire')}" data-fold="n-fire"><div class="ch"><span class="plbl">retirement</span>${iconBtn('nw-fire','pencil','retirement setup')}</div>${F?`<div class="cb">${ringHTML(F.pct,'var(--jade)',`<b>${fig(Math.round(F.pct))}%</b>`,'big')}<div><b class="tfig">${F.years==null?'not reached':F.age?'free at '+fig(Math.ceil(F.age+F.years)):fig(F.years.toFixed(1))+' years'}</b><small>of ${compactMoney(F.goal,F.cur)}</small></div></div>`:`<div class="cb">${ringHTML(0,'var(--jade)','🌴','big')}<div><b class="tfig">—</b><small>not set up</small></div></div>`}</section>`;
@@ -2391,17 +2392,17 @@ function renderNetworth(){
   let free='';
   if(owed.length&&!nwSum(owed,g).miss){
     const known=owed.some(r=>r.x.orig>r.x.amount);
-    const left=debts,orig=owed.reduce((t,r)=>{const v=nwVal(r),o=nwConv(Math.max(r.x.orig||0,r.x.amount||0),v.cur,g);return t+(o||0);},0);
+    const left=Math.abs(nwSum(owed,g).t),orig=owed.reduce((t,r)=>{const v=nwVal(r),o=nwConv(Math.max(r.x.orig||0,r.x.amount||0),v.cur,g);return t+(o||0);},0);
     const pct=orig>left?(1-left/orig)*100:0,plans=owed.filter(r=>r.x.amount>0).map(r=>nwPayoff(r.x,r.x.extra));
     const last=plans.length&&plans.every(p=>p&&!p.never)?plans.reduce((a,p)=>p.n>a.n?p:a):null;
     free=`<section class="card ntile${folded('n-free')}" data-fold="n-free"><div class="ch"><span class="plbl">debt free</span></div><div class="cb">${ringHTML(known?pct:0,'var(--burg)',known?`<b>${fig(Math.round(pct))}%</b>`:'💳','big')}<div><b class="tfig">${last?last.when:'—'}</b><small>${compactMoney(left,g)} to go</small></div></div></section>`;
   }
   const inCat=c=>rows.filter(r=>r.x.cat===c.k);
   const catTile=c=>`<span class="catic" style="--ebg:color-mix(in srgb,${cssVar(c.c)} 18%,transparent)" aria-hidden="true">${NW_ICON[c.k]||`<i class="nwdot" style="background:${cssVar(c.c)}"></i>`}</span>`;
-  const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,sum=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><span class="stamp">${sum}</span>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
+  const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,sum=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><span class="stamp">${sum}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
   // Sections with nothing in them take one small chip each instead of a whole empty card.
   const empty=cats.filter(c=>!inCat(c).length).map(c=>`<span class="nwchip"><button type="button" data-action="nw-cat" data-v="${c.k}" aria-label="Edit ${esc(c.n)}">${catTile(c)}<span>${esc(c.n)}</span></button><button type="button" data-action="nw-add" data-v="${c.k}" aria-label="Add to ${esc(c.n)}">${icon('plus')}</button></span>`).join('');
-  $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in')}</div>`
+  $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,curDot(c)+c)).join(''),'Total in')}</div>`
   +hero+(alloc||fire||free?`<div class="nwtop${alloc&&(fire||free)?'':' one'}">${alloc}${fire||free?`<div class="nwtiles">${fire}${free}</div>`:''}</div>`:'')
   +(cards?`<div class="nwgrid">${cards}</div>`:'')+(empty?`<div class="nwadd">${empty}</div>`:'')
   +`<div class="nwfoot">${joint?iconBtn('nw-pull','copy','pull from mine'):''}${iconBtn('nw-cats','sparkle','sections')}${iconBtn('nw-refresh','undo','refresh prices')}</div>`;
@@ -2431,7 +2432,7 @@ function nwItemModal(cat,id,src){
 function nwSave(label,fn){
   if(commit(label,()=>{
     state.nw=normalizeNw(state.nw);state.nwj=normalizeNw(state.nwj);fn();
-    [false,true].forEach(j=>{const t=nwSum(nwRows(j),'USD');if(!t.miss)(j?state.nwj:state.nw).hist[todayStr().slice(0,7)]=round2(t.t);});
+    [false,true].forEach(j=>{const t=nwSum(nwCounted(nwRows(j),nwCats(j)),'USD');if(!t.miss)(j?state.nwj:state.nw).hist[todayStr().slice(0,7)]=round2(t.t);});
   })){closeModal();nwRefresh(true);return true;}
 }
 function nwDelete(id,src){
@@ -2456,6 +2457,8 @@ function nwClick(el){
   else if(a==='nw-del'){const f=el.closest('form');if(!el.dataset.sure)growSure(el,'Delete?');else nwDelete(f.dataset.id,f.dataset.src);}
   else if(a==='nw-cat'){const c=nwCats(nwJoint()).find(c=>c.k===v);
     nwModal('Section','nwCatForm',`data-id="${esc(v)}"`,nwField('name','Name',c.n,'text')+nwField('pos','Position',Math.min(c.o+1,99))+`<div class="field full">${colourPickerHTML(c.c)}</div><label class="field full"><span><input type="checkbox" name="off"> Hide this section</span></label>`);}
+  else if(a==='nw-ex'){const c=nwCats(nwJoint()).find(c=>c.k===v);
+    if(c)nwSave('Count in net worth',()=>{const o=nwJoint()?state.nwj:state.nw;(o.cats[c.k]||(o.cats[c.k]={n:c.n,c:c.c,o:c.o,off:!!c.off})).ex=!c.ex;});}
   else if(a==='nw-cats'){nwModal('Sections','nwCatsForm','',nwCats(nwJoint()).map(c=>`<label class="field full"><span><input type="checkbox" name="show" value="${esc(c.k)}"${c.off?'':' checked'}> ${esc(c.n)}</span></label>`).join('')+nwField('add','New section','','text'));}
   else if(a==='nw-pull'){const have=new Map(((state.nwj||{}).pulls||[]).map(p=>[p.id,p.pct]));
     const h=nwRows(false).map(({x})=>{const key=who+'|'+x.id;return `<div class="field full"><span><input type="checkbox" name="on" value="${esc(key)}"${have.has(key)?' checked':''}> ${esc(x.name||x.sym||x.cat)}</span><input class="input" type="number" min="1" max="100" name="pct_${esc(key)}" value="${have.get(key)||100}" aria-label="percent"></div>`;}).join('');
@@ -2472,7 +2475,7 @@ function nwSubmit(form){
   else if(form.id==='nwPullForm'){const on=[...form.querySelectorAll('[name=on]:checked')].map(c=>({id:c.value,pct:clamp(Number(e['pct_'+c.value].value)||100,1,100)}));
     nwSave('Pull into joint',()=>{state.nwj.pulls=state.nwj.pulls.filter(p=>!p.id.startsWith(who+'|')).concat(on);});}
   else if(form.id==='nwCatForm'||form.id==='nwCatsForm'){const all=nwCats(nwJoint());
-    nwSave('Edit sections',()=>{const o=nwJoint()?state.nwj:state.nw,keep=c=>o.cats[c.k]||(o.cats[c.k]={n:c.n,c:c.c,o:c.o,off:!!c.off});
+    nwSave('Edit sections',()=>{const o=nwJoint()?state.nwj:state.nw,keep=c=>o.cats[c.k]||(o.cats[c.k]={n:c.n,c:c.c,o:c.o,off:!!c.off,ex:!!c.ex});
       if(form.id==='nwCatForm'){const id=form.dataset.id,pos=num('pos')-1;const c=all.find(c=>c.k===id);
         const order=all.filter(c=>c.k!==id);order.splice(clamp(pos,0,order.length),0,c);order.forEach((c,i)=>keep(c).o=i);
         Object.assign(o.cats[id],{n:val('name'),c:nwColour(form),off:e.off.checked});}
@@ -5282,9 +5285,12 @@ function planItemsForDay(ds) { return (occsByDate(ds, ds)[ds] || []); }
 const HEAD_TABS = {calendar:'blue', todo:'lavender', habits:'sage', money:'', networth:''};   // tab -> default palette colour ('' = the teal money card)
 const HEAD_VAR = {lavender:'lav', burgundy:'burg'};
 const HEAD_BASE = {gold:'#2B1810', coral:'#2B1810', rose:'#2B1810', burgundy:'#2B1810', jade:'#0F2A27', sage:'#0F2A27', blue:'#161C33', lavender:'#161C33'};
+const HEAD_CUR = {USD:'jade', AUD:'gold', MYR:'blue'};
+const headDefault = k => k.startsWith('cur-') ? HEAD_CUR[k.slice(4)] || '' : HEAD_TABS[k];
+const curDot = c => { const col = validColour((state.heads || {})['cur-' + c]) || HEAD_CUR[c]; return col ? `<i class="nwdot" style="background:${cssVar(col)}"></i>` : ''; };
 function normalizeHeads(raw) {
   const out = {};
-  Object.keys(HEAD_TABS).forEach(k => { if (raw && typeof raw[k] === 'string') out[k] = validColour(raw[k]); });
+  Object.keys(HEAD_TABS).concat(Object.keys(raw || {}).filter(k => /^cur-[A-Z]{3}$/.test(k))).forEach(k => { if (raw && typeof raw[k] === 'string') out[k] = validColour(raw[k]); });
   return out;
 }
 // A very light custom colour is darkened so the cream text stays readable.
@@ -5293,8 +5299,8 @@ function headSafeHex(hex) {
   const lum = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) / 255, f = lum > .55 ? .55 / lum : 1;
   return '#' + rgb.map(v => Math.round(v * f).toString(16).padStart(2, '0')).join('');
 }
-function headTint(tab) {
-  const c = validColour((state.heads || {})[tab]);
+function headTint(tab, base) {
+  const c = validColour((state.heads || {})[tab]) || (tab.startsWith('cur-') && (headDefault(tab) || validColour((state.heads || {})[base])));
   if (!c) return {cls:'', style:''};
   if (!isHexColour(c)) return {cls:' tinted', style:`;--hc:var(--${HEAD_VAR[c] || c});--hb:${HEAD_BASE[c]}`};
   const h = headSafeHex(c);
@@ -5303,16 +5309,16 @@ function headTint(tab) {
 const headBtn = tab => `<button type="button" class="figeye hpaint" data-action="head-colour" data-tab="${tab}" aria-label="Header colour" data-tt="header colour">${icon('palette')}</button>`;
 function openHeadModal(tab) {
   const g = tab === 'planner' ? yearGoals().find(x => x.id === ui.goalId) : null;
-  if (tab === 'planner' ? !g : !(tab in HEAD_TABS)) return;
-  const cur = g ? g.tone : (state.heads || {})[tab] || HEAD_TABS[tab];
+  if (tab === 'planner' ? !g : !(tab in HEAD_TABS) && !/^cur-[A-Z]{3}$/.test(tab)) return;
+  const cur = g ? g.tone : (state.heads || {})[tab] || headDefault(tab) || 'jade';
   const reset = g ? '' : `<div class="field full">${iconBtn('head-reset', 'refresh', 'Back to the default colour', `data-tab="${tab}"`)}</div>`;
-  openModal(modalShell({title:'Header colour', body:`<form id="headForm" data-tab="${tab}" novalidate><div class="modal-body"><div class="form-grid"><div class="field full">${colourPickerHTML(cur, 'head')}</div>${reset}</div></div></form>`,
+  openModal(modalShell({title:tab.startsWith('cur-') ? tab.slice(4) + ' colour' : 'Header colour', body:`<form id="headForm" data-tab="${tab}" novalidate><div class="modal-body"><div class="form-grid"><div class="field full">${colourPickerHTML(cur, 'head')}</div>${reset}</div></div></form>`,
     actions:`<div class="ds-acts"><button type="button" class="btn btn-sm btn-icon btn-primary" data-action="head-save" aria-label="Save">${icon('check')}</button><button type="button" class="modal-close" data-close aria-label="Close without saving" title="Close">×</button></div>`}));
 }
 function saveHead(tab, colour) {
   const ok = commit('Header colour', () => {
     if (tab === 'planner') { const g = state.goals.find(x => x.id === ui.goalId); if (g && colour) g.tone = colour; }
-    else state.heads = Object.assign({}, state.heads, {[tab]: colour === HEAD_TABS[tab] ? '' : colour});
+    else state.heads = Object.assign({}, state.heads, {[tab]: colour === headDefault(tab) ? '' : colour});
   });
   if (ok) closeModal();
 }
@@ -5596,7 +5602,7 @@ function extraAction(action, el, ev) {
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
     case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) { savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); toast('Priority deleted. Undo is available.'); } else renderPlan(); return true; }
     case 'prio-add': ui.prioAdd = el.dataset.date; renderPlan(); { const inp = $('[data-prio-new]'); if (inp) inp.focus(); } return true;
-    case 'nw-who': case 'nw-go': case 'nw-step': case 'nw-unpull': case 'nw-grand': case 'nw-refresh': case 'nw-add': case 'nw-exp': case 'nw-edit': case 'nw-del': case 'nw-pull': case 'nw-fire': case 'nw-cat': case 'nw-cats': return nwClick(el);
+    case 'nw-who': case 'nw-go': case 'nw-step': case 'nw-unpull': case 'nw-grand': case 'nw-refresh': case 'nw-add': case 'nw-exp': case 'nw-edit': case 'nw-del': case 'nw-pull': case 'nw-fire': case 'nw-cat': case 'nw-cats': case 'nw-ex': return nwClick(el);
     case 'currency-pick': openCurrencyModal(); return true;
     case 'currency-use': {
       const c = validCur(el.dataset.cur);
@@ -5995,9 +6001,9 @@ function donutHTML(parts, centre) {
 function moneyHero(o) {
   const chips = o.chips.filter(Boolean).map(c => `<span class="herochip${c.tone ? ' ' + c.tone : ''}">${c.t}</span>`).join('');
   const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
-  const tint = headTint(o.tab);
+  const key = o.cur ? 'cur-' + o.cur : o.tab, tint = headTint(key, o.tab);
   return `<section class="card mhero2${tint.cls}" style="--lvl:${Math.round(clamp(o.level, 0, 1) * 100)}${tint.style}"><div class="hwater" aria-hidden="true">${wave}</div>
-    <div class="htop"><span class="eyebrow">${o.eyebrow}</span>${figEye()}${headBtn(o.tab)}${o.add || ''}</div>
+    <div class="htop"><span class="eyebrow">${o.eyebrow}</span>${figEye()}${headBtn(key)}${o.add || ''}</div>
     <div class="hmain"><div class="hfig"><div class="display">${o.big}</div>${chips ? `<div class="hchips">${chips}</div>` : ''}</div>${o.side || ''}</div>
     ${o.extra || ''}<div class="mr">${o.stats.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>`;
 }
@@ -6043,7 +6049,7 @@ function renderMoney() {
     dateOf(year, m, 1) <= today && before > 0 && diff ? {t:`${diff > 0 ? '▲' : '▼'} ${shortMoney(Math.abs(diff), cur)} vs ${MONTH_SHORT[pm]}`, tone:diff > 0 ? 'bad' : 'good'} : null
   ];
   const hero = moneyHero({
-    tab:'money',
+    tab:'money',cur,
     eyebrow:`${MONTH_NAMES[m].toLowerCase()} · ${mm.left != null ? 'left to spend' : 'spent'} · ${cur}`,
     big:money(mm.left != null ? mm.left : mm.spent, cur), chips, level:used == null ? .5 : 1 - used,
     add:iconBtn('txn-add', 'plus', 'add spending', 'data-kind="out"', 'hadd'),
@@ -6120,7 +6126,7 @@ function renderMoney() {
   if (tail) for (let i = tail; i < 7; i++) cal += `<div class="d out"></div>`;
   const monthCard = head('w-month', `${MONTH_NAMES[m].toLowerCase()} at a glance`, '', '') + `<div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>`;
 
-  const walletHTML = walletCurrencies().map(c => `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b></button>`).join('');
+  const walletHTML = walletCurrencies().map(c => `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${curDot(c)}${c}</b></button>`).join('');
   // Two columns on desktop; phones flatten them and order the cards in CSS.
   root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div><div class="turnbook" id="moneybook"><div class="turnpage" id="moneypage">${hero}<div class="mgrid2">
     <div class="col">${billsCard}${spendCard}${inCard}</div>
@@ -7260,7 +7266,8 @@ function templateGoal(t) {
     review:t.review ? [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') : '', feed:who === 'j' ? t.feed || '' : ''});
 }
 function openTemplates() {
-  openModal(modalShell({title:'Add goal', body:`<div class="modal-body"><div class="gtpl"><button type="button" class="btn" data-gx="tpl" data-id="-1">Blank</button>${TEMPLATES.map((t, i) => `<button type="button" class="btn c-${AREAS[t.area]}" data-gx="tpl" data-id="${i}">${goalIcon(templateGoal(t))} ${t.name}</button>`).join('')}</div></div>`}));
+  const tile = (i, cls, mark, name) => `<button type="button" class="rtile gtile${cls}" data-gx="tpl" data-id="${i}">${ringHTML(0, 'var(--ec)', `<b>${mark}</b>`)}<span>${name}</span></button>`;
+  openModal(modalShell({title:'Add goal', body:`<div class="modal-body"><div class="rgrid gtiles">${TEMPLATES.map((t, i) => tile(i, ' c-' + AREAS[t.area], goalIcon(templateGoal(t)), t.name)).join('')}${tile(-1, '', icon('plus'), 'Blank')}</div></div>`}));
 }
 
 /* ---------- sheets ---------- */

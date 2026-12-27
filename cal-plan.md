@@ -965,3 +965,12 @@ Fixed:
 - Habits: optional `emoji` fills the ring (else first letter); `hideName` hides the name on the day view; an emoji alone is enough. Old names starting with an emoji are split on load.
 - Quick log: comma, semicolon or new line adds several items; 2,000 characters a log, 200 waiting in the inbox.
 - `all grocery|to do|reminders|bills|habits done` ticks the lot; with `today`, only that day's; without, overdue plus 14 days.
+
+
+## Round: net worth exclusions, currency colours, goal tiles (27 Dec 2026; not run on a phone)
+
+- Money sections have `ex` (left out of the total, assets, debts, donut and history); still shown and recorded.
+- Header colour is per currency (`heads['cur-XXX']`; defaults USD jade, AUD gold, MYR blue), with a dot on each currency pill.
+- Add goal shows the same ring tiles as the empty goals page.
+- The `cal` Worker auto-deploys from GitHub (check run `Workers Builds: cal`).
+- Each money section card has an on/off switch for counting it in net worth.
