@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 27 Dec 2026 (round 43; open items are in section 9). **Read section 0 before changing anything.**
+Last updated: 27 Dec 2026 (round 44; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -36,9 +36,9 @@ This file records what the planner is for, what was built, the design rules, and
 - Calendar day view, habits and to-do open with the same summary card as a planner goal, one colour per tab (day blue, habits sage, to-do lavender). They have no eye, as they show no money figure. Habits are ticked on ring tiles (day view, the month view's picked day, the habits tab's today card) and on each habit's month grid (round 40, asked by the owner).
 - Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one group (round 39, asked by the owner). 26 Dec 2026: the fixed deposits card keeps the swipe cards (the ring first, then one card per maturity date). Inside a card, deposits that share a rate share one row, and a shared rate is named once in the header; cards with more than one rate row lay the rows in two columns. This halves a card of many deposits. A merged row opens with a tap and lists each deposit as its own line, so every deposit in the row can be opened and edited (26 Dec 2026, asked by the owner).
 - Weekend dates are one bright red (`#FF3B30`) in both modes, in the month grid, the mini calendar and the Scriptable calendar widget (26 Dec 2026, asked by the owner). Today keeps its jade pill.
-- The month view has one painted, moving picture per month above the grid, with its own colours in light and dark. The calendar day card has a morning-to-night sky (round 41, asked by the owner). The planner tab rule below is unchanged.
+- The month view has one painted, moving picture per month above the grid, with its own colours in light and dark. The calendar day card is a seascape that follows the sun: sunrise, day, sunset and night, with no clock, hour labels, event dots or time-of-day wording (round 44, asked by the owner). The planner tab rule below is unchanged.
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
-- Currency pills show the currency only, with no dot. The selected pill is filled with that currency's colour, the same one as the card below, on wallet and money. It is changed with the palette icon on that card and is never fixed (round 43, asked by the owner). The Home Screen widgets still use their own fixed currency colours.
+- Currency pills show the currency only, with no dot. The selected pill looks like every other pill (soft fill, thin edge, coloured label) in that currency's colour, the same one as the card below, on wallet and money. A yellow, gold or pale header colour is shown as picked, with dark text, never darkened into brown or olive (round 44, asked by the owner). It is changed with the palette icon on that card and is never fixed (round 43, asked by the owner). The Home Screen widgets still use their own fixed currency colours.
 - Goal tiles at the top of the planner are the ring and icon only, with no name or percentage (round 42, asked by the owner). Both are in the tile's screen-reader label and on the goal card below.
 - Day view week strip: yellow means today and nothing else; the inner ring is the day being viewed. No ticked-day tint and no red dot (round 42, asked by the owner). A selection ring stays inside its own tile.
 - Money has a **forex** section (section id `xfx`, so a device on an older page keeps its items). Any currency the rate feed prices can be added; it converts to the currency chosen under "total in" (round 42).
@@ -511,6 +511,18 @@ Asked: no colour dot on AUD / MYR / USD; the selected pill takes the currency's 
 Built: dots removed; selected pill filled with the colour chosen by the palette on the summary card, with a dark or white label to suit it. Wallet and money share one colour per currency.
 
 **Checked:** headless Chromium at 390 and 1280px, light and dark: changing a preset and a custom colour, reset to default, both tabs, theme switch. **Not tested:** iPhone or Safari, sync.
+
+### Round 44: pills, colour picker, yellow, day sky (27 Dec 2026)
+
+Asked: currency pills with the same opacity and layout as the other pills; AUD colour hard to change; yellow turning brown or green; a day card that shows sunrise, morning, sunset and night, without the current time; then no time-of-day wording on it.
+
+Built:
+- Pills: same recipe as me / joint.
+- Picker fault: tapping a preset did not switch off the custom wheel when the picker's field had another name (the header colour one), so the old custom colour was saved again.
+- `headLight()`: yellow, gold and pale colours paint the card as picked, with dark text (header cards and goal cards).
+- Day card: `daySky()`. Sunrise and sunset are worked out from the city of the device's time zone (`SKY_PLACES`; other zones are estimated from the UTC offset). The moon's phase follows the date; its path is illustrative. Today sweeps up to now once per opening; a tap plays one day and a second tap stops it. With reduced motion, taps step through the moments.
+
+**Checked:** headless Chromium with made-up data at 390 and 1280px: ten times of day, tap and swipe on the sky, preset and wheel saving, yellow cards, pills light and dark, reduced motion, saved picture. **Not tested:** iPhone or Safari, sync, battery on a real phone.
 
 ## 7. Known limits and open items
 

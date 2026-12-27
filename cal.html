@@ -1415,10 +1415,10 @@ html.mobile .mday .mdots{margin-top:4px}
 .walletbar .wallet.on{background:var(--jade-hl)}
 .walletbar .wallets.gl .wallet.on{background:transparent}
 .walletbar .wallets.gl>.glider.pb{border-radius:999px}
-.walletbar .wallets.cur .wallet.on{background:var(--pc)}
+.walletbar .wallets.cur .wallet.on{background:var(--pb)}
 .walletbar .wallets.cur .wallet.on b{color:var(--pt)}
 .walletbar .wallets.cur.gl .wallet.on{background:transparent}
-.walletbar .wallets.cur.gl>.glider.pb{background:var(--pc);border-color:var(--pc)}
+.walletbar .wallets.cur.gl>.glider.pb{background:var(--pb);border-color:var(--pc)}
 .walletbar>.btn{flex:none}
 .nwname{flex:1;min-width:0}
 .nwbar{display:flex;height:4px;margin-top:6px;border-radius:999px;overflow:hidden;background:var(--s2)}
@@ -1685,6 +1685,19 @@ html{scroll-padding-top:var(--headh,0px)}
 /* ---------- day, habits and to-do summaries and cards ---------- */
 html .mhero2.ghero.thero{margin-bottom:10px}
 .mhero2.tinted,html[data-theme="dark"] .mhero2.tinted{--h1:color-mix(in srgb,var(--hc) 24%,var(--hb));--h2:color-mix(in srgb,var(--hc) 62%,var(--hb));--htx:#FBF6EA;--hac:#F6DC95}
+/* a yellow or pale header colour: the card is that colour, and everything on it is dark (see headLight) */
+html:root .mhero2.mhero2.mhero2.tinted.lite{--h1:var(--hc);--h2:color-mix(in srgb,var(--hc) 72%,#FFF);--htx:#24261F;--hac:#24261F;--hln:rgba(36,38,31,.11)}
+.mhero2.lite .hwater{background:rgba(255,255,255,.22)}
+.mhero2.lite .hwater svg{fill:rgba(255,255,255,.22)}
+.mhero2.lite .herochip.good{color:#14603F}
+.mhero2.lite .herochip.bad{color:#97281A}
+.mhero2.lite .gmonths i.bad,.mhero2.lite .glane .slow i{background:#B93826}
+.mhero2.lite .glane .ok i{background:#1F7A55}
+.mhero2.lite .gblk b{text-shadow:0 0 3px rgba(255,255,255,.7)}
+.thero.lite .gweek button{background:rgba(255,255,255,.72);color:#24261F}
+.thero.lite .gweek button.we{color:#C4160C}
+.thero.lite .gweek button.today{background:#24261F;color:var(--h1)}
+.thero.lite .gweek button.today.we{color:#FF8A80}
 .thero .herochip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .thero .hchips .herochip{display:block}
 .mhero2 .mr button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:var(--sp2) var(--sp3);border:0;border-radius:var(--radl);background:var(--hln);color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -1804,47 +1817,68 @@ html:not(.mobile) .mart{height:200px}
 .a-blink{animation:mblink steps(1,end) infinite}
 @keyframes mblink{50%{opacity:.2}}
 
-/* ---------- day card: morning to night ---------- */
+/* ---------- day card: a seascape that follows the sun (see daySky) ---------- */
 .mhero2.ghero.thero.dhero,html[data-theme="dark"] .mhero2.ghero.thero.dhero{--htx:#FBF6EA}
-html .mhero2.ghero.thero.dhero.ph-dawn:not(.tinted){--h1:#4A3766;--h2:#8E4F68}
-html .mhero2.ghero.thero.dhero.ph-morning:not(.tinted){--h1:#1D4F78;--h2:#1F6A80}
-html .mhero2.ghero.thero.dhero.ph-noon:not(.tinted){--h1:#1E4579;--h2:#2F5F93}
-html .mhero2.ghero.thero.dhero.ph-dusk:not(.tinted){--h1:#4B2A5E;--h2:#96465A}
-html .mhero2.ghero.thero.dhero.ph-night:not(.tinted){--h1:#10143A;--h2:#2C2A62}
-.mhero2.dhero>.dsky{position:absolute;left:0;right:0;top:0;height:132px;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
-.dsky::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,24,66,.66),rgba(18,24,66,.2) 48%,rgba(255,232,196,.04) 70%,rgba(255,224,176,.22))}
-.dsky>*{position:absolute}
-.dhero .htop{height:104px;align-items:flex-start;pointer-events:none}
+.mhero2.dhero>.dsky{position:absolute;left:0;right:0;top:0;width:100%;height:176px;z-index:0;overflow:hidden;display:block;margin:0;padding:0;border:0;border-radius:0;font:inherit;color:#FBF6EA;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,var(--c1) 0,var(--c2) 58px,var(--c3) 124px,var(--sea1) 124px,var(--sea2) 176px);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);-webkit-tap-highlight-color:transparent}
+.dsky span,.dsky i,.dsky b{position:absolute;display:block}
+.dsky svg{display:block;overflow:visible}
+.dsky .skyup{left:0;top:0;width:100%;height:124px;overflow:hidden}
+.dsky .dstars{inset:0;opacity:var(--st)}
+.dsky .dstars i{width:var(--z);height:var(--z);border-radius:50%;background:#FFF8E7}
+.dsky .dstars i.tw{box-shadow:0 0 4px 1px rgba(255,248,231,.6);animation:mtwinkle ease-in-out infinite}
+.dsky .dshoot{left:62%;top:14px;width:46px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#FFF);opacity:0;animation:dshoot 9s ease-in 2s infinite}
+@keyframes dshoot{0%,88%{transform:translate(0,0) rotate(20deg);opacity:0}91%{opacity:1}100%{transform:translate(90px,33px) rotate(20deg);opacity:0}}
+.dsky .dsun{left:var(--sx);top:var(--sy);width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;transform:scale(var(--ssz));background:radial-gradient(circle at 42% 38%,#FFFEF4,var(--sun) 72%);box-shadow:0 0 16px 4px var(--sun)}
+.dsun::before{content:"";position:absolute;inset:-52px;border-radius:50%;background:radial-gradient(closest-side,var(--sun),transparent);opacity:.55;animation:dglow 5s ease-in-out infinite}
+.dsun::after{content:"";position:absolute;inset:-30px;border-radius:50%;opacity:var(--ray);background:repeating-conic-gradient(rgba(255,252,222,.6) 0 7deg,transparent 7deg 30deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 34%,#000 46%,transparent);mask-image:radial-gradient(closest-side,transparent 34%,#000 46%,transparent);animation:dspin 60s linear infinite}
+@keyframes dglow{50%{transform:scale(1.18);opacity:.38}}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.dsky .dhg{left:var(--sx);top:124px;width:280px;height:104px;margin:-52px 0 0 -140px;border-radius:50%;background:radial-gradient(closest-side,var(--sun),transparent);opacity:var(--hg)}
+.dsky .dmoon{left:var(--mx);top:var(--my);width:30px;height:30px;margin:-15px 0 0 -15px;filter:drop-shadow(0 0 7px rgba(214,226,255,.85))}
+.dmoon svg{width:100%;height:100%}
+.dsky .dcl{left:0;width:100%;color:var(--cloud);opacity:.82;animation:dfloat linear infinite}
+.dsky .dcl.b{opacity:.6}.dsky .dcl.c{opacity:.45}
+/* resting places for a still sky (a saved picture, or motion turned down); the drift animation overrides them */
+.dsky .dcl.a{transform:translateX(8%)}.dsky .dcl.b{transform:translateX(66%)}.dsky .dcl.c{transform:translateX(42%)}.dsky .dbirds{transform:translateX(34%)}
+@keyframes dfloat{from{transform:translateX(-30%)}to{transform:translateX(110%)}}
+.dsky .dbirds{left:0;top:58px;width:100%;opacity:var(--bird);animation:dfloat 44s linear -17s infinite}
+.dbirds svg{fill:none;stroke:var(--land);stroke-width:1.4;stroke-linecap:round;transform-origin:50% 50%;animation:dflap 1.1s ease-in-out infinite}
+@keyframes dflap{50%{transform:scaleY(.45) translateY(3px)}}
+.dsky .dsea{left:0;top:124px;width:100%;height:52px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.dsky .dwaves{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.2);stroke-width:1;stroke-linecap:round}
+.dwaves path{animation:dwave 7s linear infinite}
+.dwaves .w1{animation-duration:10s;animation-direction:reverse;opacity:.75}.dwaves .w2{animation-duration:13s;opacity:.55}
+@keyframes dwave{to{transform:translateX(40px)}}
+.dsky .drefl{left:var(--rx);top:0;width:0;opacity:var(--ro)}
+.drefl i{height:2px;border-radius:2px;background:var(--rc);animation:dshim 2.6s ease-in-out infinite}
+.drefl i:nth-child(1){top:2px;width:34px;left:-17px}
+.drefl i:nth-child(2){top:7px;width:22px;left:-9px;animation-delay:-.5s}
+.drefl i:nth-child(3){top:12px;width:40px;left:-22px;animation-delay:-1.1s}
+.drefl i:nth-child(4){top:18px;width:18px;left:-7px;animation-delay:-1.7s}
+.drefl i:nth-child(5){top:24px;width:46px;left:-24px;animation-delay:-.8s}
+.drefl i:nth-child(6){top:31px;width:28px;left:-12px;animation-delay:-2.1s}
+.drefl i:nth-child(7){top:39px;width:54px;left:-28px;animation-delay:-1.4s}
+@keyframes dshim{50%{transform:scaleX(.55);opacity:.55}}
+.dsky .dland{position:absolute;bottom:40px;fill:var(--land)}
+.dsky .dland.l{left:0;bottom:36px}.dsky .dland.r{right:0}
+.dland .lamp{fill:#FFD877;opacity:var(--lamp)}
+.dsky .dbeam{right:21px;bottom:81px;width:120px;height:34px;margin-bottom:-17px;transform-origin:100% 50%;opacity:var(--lamp);clip-path:polygon(100% 44%,0 0,0 100%,100% 56%);background:linear-gradient(270deg,rgba(255,232,160,.75),transparent);animation:dbeam 7s ease-in-out infinite}
+@keyframes dbeam{0%,100%{transform:rotate(9deg) scaleX(1)}50%{transform:rotate(-5deg) scaleX(.35)}}
+.dhero .htop{height:136px;align-items:flex-start;pointer-events:none}
+/* blue water fading into yellow would turn green, so on a light card the sea ends cleanly, above the figures */
+.mhero2.dhero.lite>.dsky{-webkit-mask-image:none;mask-image:none}
+.dhero.lite .htop{height:160px}
 .dhero .htop button{pointer-events:auto}
-.dhero .htop .eyebrow{opacity:1;line-height:32px;text-shadow:0 1px 4px rgba(8,10,30,.6)}
+.dhero .htop,.dhero .htop .figeye{color:#FBF6EA}
+.dhero .htop .hadd{background:#FBF6EA;color:#1B2430}
+.dhero .htop .eyebrow{opacity:1;color:#FBF6EA;line-height:32px;text-shadow:0 1px 5px rgba(8,10,35,.75)}
+.dhero .htop .figeye svg{filter:drop-shadow(0 1px 3px rgba(8,10,35,.7))}
 .dhero .hmain{margin-top:var(--sp2)}
-.darc{left:0;top:0;width:100%;height:132px;fill:none}
-.darc path{vector-effect:non-scaling-stroke;stroke:rgba(255,246,224,.55);stroke-width:1.2px;stroke-dasharray:2 5;stroke-linecap:round}
-.darc path.gone{stroke:#FFE9A8;stroke-width:2px;stroke-dasharray:none}
-.dhill{left:0;bottom:0;width:100%;height:44px}
-.dhill .far{fill:rgba(18,24,60,.34)}
-.dhill .near{fill:rgba(12,16,44,.55)}
-.dorb{width:20px;height:20px;margin:-10px 0 0 -10px}
-.dorb b{position:absolute;inset:0;border-radius:50%}
-.dorb::before{content:"";position:absolute;inset:-16px;border-radius:50%;animation:dglow 4s ease-in-out infinite}
-.dorb.sun b{background:radial-gradient(circle at 40% 35%,#FFFBE6,#FFD75E 62%,#FFB02E);box-shadow:0 0 10px 2px rgba(255,214,102,.75)}
-.dorb.sun::before{background:radial-gradient(circle,rgba(255,226,130,.65),rgba(255,200,90,.22) 45%,transparent 70%)}
-.dorb.moon b{box-shadow:inset -7px -3px 0 1px #FFF1C4;filter:drop-shadow(0 0 4px rgba(255,238,190,.8));transform:rotate(12deg)}
-.dorb.moon::before{background:radial-gradient(circle,rgba(220,226,255,.3),transparent 68%)}
-@keyframes dglow{50%{transform:scale(1.22);opacity:.65}}
-.dstar{width:var(--z);height:var(--z);border-radius:50%;background:#FFF8E7;opacity:.85}
-.dstar.tw{animation:mtwinkle ease-in-out infinite}
-.dcloud{width:46px;height:12px;border-radius:12px;background:rgba(255,255,255,.55);animation:mcloud ease-in-out infinite}
-.dcloud::before{content:"";position:absolute;left:10px;bottom:4px;width:19px;height:16px;border-radius:50%;background:inherit}
-.dcloud.s{scale:.65;opacity:.75}
-.dsky>.skev{bottom:37px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#FFF6DC;box-shadow:0 0 0 2px rgba(12,16,44,.55)}
-.dsky>.skev.done{background:#8FA0B8}
-.dnow.side{transform:translateX(calc(-100% - 14px))!important}
-.dnow{transform:translateX(-50%);padding:1px 7px;border-radius:9px;background:rgba(12,16,44,.62);color:#FFF6DC;font-size:var(--f2xs);font-weight:600;font-variant-numeric:tabular-nums;line-height:15px;white-space:nowrap}
-.dtick{bottom:22px;text-shadow:0 1px 3px rgba(8,10,30,.7);transform:translateX(-50%);color:rgba(255,246,224,.88);font-size:9px;letter-spacing:.04em;line-height:12px;white-space:nowrap}
 /* pictures stand still while you touch, scroll or type, and when motion is turned down */
-html.calm .mart *,html.calm .dsky *,html.calm .dorb::before{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){.mart *,.dsky *,.dorb::before{animation:none!important}}
+html.calm .mart *,html.calm .dsky *,html.calm .dsky *::before,html.calm .dsky *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.mart *,.dsky *,.dsky *::before,.dsky *::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3479,61 +3513,154 @@ function monthArt(m) {
   return `<div class="mart m${m + 1}" role="img" aria-label="${esc(`${MONTH_NAMES[m]}: ${d.name}`)}" style="background:${p.sky}">${layer(p.back, p.live)}${layer(p.front, p.over)}${p.fall || ''}</div>`;
 }
 
-/* ---------- The day card's sky: morning to night, left to right ----------
-   The sun (or moon) sits where the day has got to. A past day is shown at night, a coming day at first light. */
-const SKY = {from:5, to:24, rise:6.5, set:19.25};
-const skyX = h => 5 + clamp((h - SKY.from) / (SKY.to - SKY.from), 0, 1) * 90;   // per cent across
-function skyOrbY(h) {   // pixels from the top of the sky
-  if (h >= SKY.rise && h <= SKY.set) return 100 - Math.sin(Math.PI * (h - SKY.rise) / (SKY.set - SKY.rise)) * 62;
-  if (h > SKY.set) return 100 - Math.sin(Math.min(1, (h - SKY.set) / (SKY.to - SKY.set)) * Math.PI * .68) * 27;
-  return 100 - Math.sin(Math.PI * clamp((SKY.rise - h) / (SKY.rise - SKY.from), .12, .8)) * 27;
+/* ---------- The day card's sky: a small seascape that follows the sun ----------
+   The sun rises out of the water on the left, climbs, and sets on the right; the moon takes the same road at night.
+   Light, water, land and stars change with the hour. A past day is shown at night, a coming day at sunrise.
+   Everything that changes with the hour is a CSS variable, so the scene is repainted in place and its motion never restarts.
+   Tapping it plays one whole day and comes back to now. */
+// Sunrise and sunset are worked out from the city in the device's time zone, so no location permission is needed.
+const SKY_PLACES = {'Australia/Melbourne':[-37.81,144.96],'Australia/Sydney':[-33.87,151.21],'Australia/Canberra':[-35.28,149.13],'Australia/Brisbane':[-27.47,153.03],
+  'Australia/Adelaide':[-34.93,138.6],'Australia/Perth':[-31.95,115.86],'Australia/Hobart':[-42.88,147.33],'Australia/Darwin':[-12.46,130.84],'Pacific/Auckland':[-36.85,174.76],
+  'Asia/Kuala_Lumpur':[3.14,101.69],'Asia/Kuching':[1.55,110.34],'Asia/Singapore':[1.35,103.82],'Asia/Jakarta':[-6.2,106.85],'Asia/Bangkok':[13.76,100.5],
+  'Asia/Hong_Kong':[22.32,114.17],'Asia/Shanghai':[31.23,121.47],'Asia/Taipei':[25.03,121.57],'Asia/Tokyo':[35.68,139.69],'Europe/London':[51.51,-.13],
+  'America/New_York':[40.71,-74.01],'America/Los_Angeles':[34.05,-118.24]};
+function skyPlace(ds) {
+  const [y, m, d] = ds.split('-').map(Number), off = -new Date(y, m - 1, d, 12).getTimezoneOffset();
+  let zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  return {y, m, d, off, at:SKY_PLACES[zone] || [off < 0 ? 35 : 25, off / 4]};
 }
+// Local clock hours of sunrise and sunset (the usual NOAA approximation, good to a few minutes in the listed cities).
+function sunTimes(ds) {
+  const {y, m, d, off, at:[lat, lon]} = skyPlace(ds), rad = Math.PI / 180;
+  const g = 2 * Math.PI / 365 * Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5);
+  const eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+  const dec = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+  const ha = Math.acos(clamp(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec), -1, 1)) / rad;
+  const local = utc => (((utc + off) % 1440) + 1440) % 1440 / 60;
+  return {rise:local(720 - 4 * (lon + ha) - eq), set:local(720 - 4 * (lon - ha) - eq), south:lat < 0};
+}
+// The light at key moments: sky top, middle and horizon, water near and deep, cloud, land, sun; stars, lamps, birds.
+const SKY_LIGHT = {
+  night:  ['#040820','#0C1642','#222F68','#1A295A','#0A1032','#34417A','#040716','#FF9B54', 1, 1, 0],
+  dawn:   ['#141848','#47397A','#C86C86','#6A4A7C','#1C1A4A','#8A62A0','#0D0A25','#FF8A5C', .45, .8, 0],
+  rise:   ['#3A4F98','#D68398','#FFC176','#C07E7C','#2E3766','#FFC6AE','#261B39','#FF9E46', 0, .25, .6],
+  early:  ['#4A84CA','#9CC6EA','#FFDFAE','#7FA9C4','#2B5682','#FFF1DC','#24404F','#FFC54E', 0, 0, 1],
+  morning:['#2B7BD2','#6AB2EC','#CBEAFB','#4C9BCA','#1F5583','#FFFFFF','#1D4A52','#FFD65C', 0, 0, 1],
+  noon:   ['#0F6CD0','#3FA3F4','#BCE8FF','#2597D4','#14588C','#FFFFFF','#1C5452','#FFE886', 0, 0, .35],
+  after:  ['#2674C8','#67ADE9','#E2ECEE','#448DBC','#1D4E7E','#FFF8EA','#1F464C','#FFD45A', 0, 0, .75],
+  gold:   ['#3D64AC','#C69A9E','#FFC263','#BC8A66','#2C3C66','#FFD79C','#2C2436','#FFAE38', 0, .1, .6],
+  set:    ['#322F6C','#C24C7A','#FF8636','#A84E68','#262250','#FF9678','#1B1031','#FF6526', .05, .45, 0],
+  dusk:   ['#151848','#4A3276','#B2546E','#4E366A','#151540','#8E5889','#0B0920','#FF6B3A', .45, .9, 0]
+};
+function skyFrames(rise, set) {
+  const mid = (rise + set) / 2;
+  return [[0,'night'],[rise - 1.6,'night'],[rise - .8,'dawn'],[rise + .1,'rise'],[rise + 1.2,'early'],[rise + 2.8,'morning'],[mid,'noon'],
+    [set - 3,'after'],[set - 1.1,'gold'],[set - .1,'set'],[set + .6,'dusk'],[set + 1.6,'night'],[30,'night']];
+}
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function skyWord(h, rise, set) {
+  const mid = (rise + set) / 2;
+  return h < rise - 1.4 ? 'night' : h < rise - .35 ? 'dawn' : h < rise + .75 ? 'sunrise' : h < mid - 1.5 ? 'morning' : h < mid + 1.5 ? 'midday'
+    : h < set - 1.6 ? 'afternoon' : h < set - .45 ? 'golden hour' : h < set + .35 ? 'sunset' : h < set + 1.2 ? 'dusk' : 'night';
+}
+const SKY_H = 124;   // pixels from the top of the scene to the waterline
+function skyState(ds, hour) {
+  const {rise, set} = sunTimes(ds), h = ((hour % 24) + 24) % 24, f = skyFrames(rise, set);
+  let i = 0; while (i < f.length - 2 && h >= f[i + 1][0]) i++;
+  const t = clamp((h - f[i][0]) / Math.max(.01, f[i + 1][0] - f[i][0]), 0, 1), a = SKY_LIGHT[f[i][1]], b = SKY_LIGHT[f[i + 1][1]];
+  const c = a.map((v, k) => typeof v === 'string' ? mixHex(v, b[k], t) : v + (b[k] - v) * t);
+  const [c1, c2, c3, sea1, sea2, cloud, land, sun, stars, lamp, bird] = c;
+  // the sun: 0 at sunrise, 1 at sunset; outside that it is under the water, where it is clipped away
+  const day = (h - rise) / (set - rise), elev = day > 0 && day < 1 ? Math.sin(Math.PI * day) : 0;
+  const sx = 20 + clamp(day, -.03, 1.03) * 60, sy = SKY_H - Math.sin(Math.PI * clamp(day, -.15, 1.15)) * 80;
+  const night = ((h - set + 24) % 24) / (24 - set + rise), up = night > 0 && night < 1;
+  const mx = 20 + (up ? night : 0) * 60, my = up ? SKY_H - Math.sin(Math.PI * night) * 76 : SKY_H + 30;
+  const sunUp = day > -.02 && day < 1.02, moonUp = up && my < SKY_H - 4;
+  return {word:skyWord(h, rise, set), vars:{
+    '--c1':c1, '--c2':c2, '--c3':c3, '--sea1':sea1, '--sea2':sea2, '--cloud':cloud, '--land':land, '--sun':sun,
+    '--st':stars.toFixed(2), '--lamp':lamp.toFixed(2), '--bird':bird.toFixed(2),
+    '--sx':sx.toFixed(2) + '%', '--sy':sy.toFixed(1) + 'px', '--ssz':(1.4 - .4 * elev).toFixed(2), '--ray':(elev * elev).toFixed(2),
+    '--hg':sunUp ? (1 - elev * .8).toFixed(2) : '0',
+    '--mx':mx.toFixed(2) + '%', '--my':my.toFixed(1) + 'px',
+    '--rx':(sunUp ? sx : mx).toFixed(2) + '%', '--rc':sunUp ? sun : '#DCE6FF', '--ro':(sunUp ? .95 - .4 * elev : moonUp ? .55 : 0).toFixed(2)
+  }, card:{'--h1':sea2, '--h2':mixHex(sea2, sea1, .45)}};
+}
+const skyVars = o => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';');
 function skyHour(ds) {
   const today = todayStr();
-  if (ds < today) return 22.8;
-  if (ds > today) return SKY.rise + .35;
-  const n = new Date(), h = n.getHours() + n.getMinutes() / 60;
-  return h < SKY.from - 1 ? SKY.to : Math.max(SKY.from, h);   // the small hours still belong to last night
+  if (ds < today) return sunTimes(ds).set + 3;
+  if (ds > today) return sunTimes(ds).rise + .3;
+  const n = new Date();
+  return n.getHours() + n.getMinutes() / 60;
 }
-function skyPhase(h) { return h < 8.5 ? 'dawn' : h < 12 ? 'morning' : h < 16.75 ? 'noon' : h < 20 ? 'dusk' : 'night'; }
-function skyArc(a, b) {
-  let d = '';
-  for (let i = 0; i <= 40; i++) { const h = a + (b - a) * i / 40; d += `${i ? 'L' : 'M'}${skyX(h).toFixed(2)} ${skyOrbY(h).toFixed(1)}`; }
-  return d;
+// The moon's shape for the date, from the age of the lunation. South of the equator it is lit from the other side.
+function moonSVG(ds, south) {
+  const {y, m, d} = skyPlace(ds), f = ((((Date.UTC(y, m - 1, d, 12) - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588) + 29.530588) % 29.530588 / 29.530588;
+  const wane = f > .5, q = wane ? 1 - f : f, rx = (Math.abs(Math.cos(2 * Math.PI * q)) * 10).toFixed(2), flip = wane !== south;
+  return `<svg viewBox="-12 -12 24 24"><circle r="10" fill="#C9D4FF" opacity=".16"/><g${flip ? ' transform="scale(-1,1)"' : ''}><path d="M0 -10A10 10 0 0 1 0 10A${rx} 10 0 0 ${q < .25 ? 0 : 1} 0 -10Z" fill="#FFF4D2"/></g><g fill="#C9B98C" opacity=".35"><circle cx="-2" cy="-3" r="1.6"/><circle cx="3" cy="3" r="2.2"/><circle cx="-3" cy="5" r="1"/></g></svg>`;
 }
-function daySky(ds, list) {
-  const today = todayStr(), isToday = ds === today, h = skyHour(ds), x = skyX(h), y = skyOrbY(h);
-  const night = h > SKY.set + .2 || h < SKY.rise - .2;
-  const at = (hh, c) => `${c} ${skyX(hh).toFixed(1)}%`;
-  const bg = `linear-gradient(90deg,${[at(5, '#2E2C68'), at(6.4, '#B56B8E'), at(7.6, '#E7A285'), at(8.8, '#B9BCC4'), at(10.2, '#6FAEDC'), at(12.8, '#4294D9'), at(15.2, '#5E9DD2'), at(16.8, '#B5A8A0'), at(18, '#E29A62'), at(19.4, '#B9608A'), at(20.8, '#4F3A7C'), at(22.3, '#1D2154'), at(24, '#0B0F2E')].join(',')})`;
-  const r = rng(83); let dots = '';
-  for (let i = 0; i < 26; i++) {
-    const late = i % 9, sx = late ? 77 + r() * 22 : 1 + r() * 9;
-    dots += `<i class="dstar${i < 3 ? ' tw' : ''}" style="left:${sx.toFixed(1)}%;top:${f1(late ? 8 + r() * 66 : 52 + r() * 26)}px;--z:${f1(1 + r() * 1.4)}px;${i < 3 ? beat(3 + i, i) : ''}"></i>`;
+function daySky(ds) {
+  const today = todayStr(), {south} = sunTimes(ds), s = skyState(ds, skyHour(ds)), r = rng(83);
+  let stars = '';
+  for (let i = 0; i < 46; i++) stars += `<i class="${i % 6 ? '' : 'tw'}" style="left:${(r() * 100).toFixed(1)}%;top:${f1(3 + r() * r() * 104)}px;--z:${f1(.8 + r() * 1.6)}px;${i % 6 ? '' : beat(2.4 + r() * 3, r() * 4)}"></i>`;
+  const cloud = (cls, top, wide, dur, at) => `<span class="dcl ${cls}" style="top:${top}px;animation-duration:${dur}s;animation-delay:-${at}s"><svg viewBox="0 0 120 40" width="${wide}" height="${wide / 3}"><path d="M14 36C2 36 0 24 12 22C10 12 26 8 32 16C36 2 62 0 68 14C76 6 94 10 92 22C106 18 122 28 110 36Z" fill="currentColor"/></svg></span>`;
+  const waves = [8, 19, 33].map((y, i) => `<path class="w${i}" d="M-80 ${y}${'q10 -2.400 20 0t20 0'.repeat(14)}"/>`).join('');
+  return `<button type="button" class="dsky" data-sky="${ds}" data-action="sky-play" aria-label="${ds === today ? 'Now: ' : ''}${s.word}. Play the whole day" style="${skyVars(s.vars)}">
+    <span class="skyup"><span class="dstars">${stars}<b class="dshoot"></b></span>
+      <i class="dhg"></i><i class="dsun"></i><i class="dmoon">${moonSVG(ds, south)}</i>
+      ${cloud('a', 34, 92, 110, 62)}${cloud('b', 70, 62, 150, 30)}${cloud('c', 16, 46, 190, 150)}
+      <span class="dbirds"><svg width="46" height="22" viewBox="0 0 46 22"><path d="M2 8q4 -5 8 0q4 -5 8 0"/><path d="M22 16q3 -4 6 0q3 -4 6 0"/><path d="M30 5q2.500 -3 5 0q2.500 -3 5 0"/></svg></span></span>
+    <span class="dsea"><svg class="dwaves" viewBox="0 0 400 52" preserveAspectRatio="none">${waves}</svg><span class="drefl">${'<i></i>'.repeat(7)}</span></span>
+    <svg class="dland l" width="60" height="42" viewBox="0 4 62 42" aria-hidden="true"><path class="earth" d="M0 14C10 12 18 22 30 25S48 33 62 38H0Z"/><path class="earth" d="M6 17l5 -14l5 14ZM15 22l4 -11l4 11Z"/><path class="earth" d="M27 25v-7l6 -5l6 5v9Z"/><rect class="lamp" x="30.500" y="19" width="4" height="4" rx=".8"/></svg>
+    <svg class="dland r" width="64" height="58" viewBox="28 0 64 58" aria-hidden="true"><path class="earth" d="M28 50C38 46 44 40 56 39S76 32 92 34V50Z"/><path class="earth" d="M66 37L68.500 16H73.500L76 36Z"/><path class="earth" d="M67 16h8v-2h-8ZM68 10l3 -4l3 4Z"/><rect class="lamp" x="68.800" y="10" width="4.400" height="4" rx=".6"/></svg>
+    <i class="dbeam"></i>
+  </button>`;
+}
+function paintSky(el, hour) {
+  const s = skyState(el.dataset.sky, hour), card = el.closest('.dhero');
+  Object.entries(s.vars).forEach(([k, v]) => el.style.setProperty(k, v));
+  if (card && !card.classList.contains('tinted')) Object.entries(s.card).forEach(([k, v]) => card.style.setProperty(k, v));
+  const label = `${el.dataset.sky === todayStr() ? 'Now: ' : ''}${s.word}. Play the whole day`;   // read aloud only, not shown
+  if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
+}
+// One run of the hours across the scene. It finds the card afresh each frame, so a redraw does not break it.
+let skyRun = null, skyIntroDone = false;
+const liveSky = () => document.querySelector('#view-calendar .dsky');
+function skyAnimate(ds, from, to, ms) {
+  const run = skyRun = {ds, from, to, ms, t0:performance.now()};
+  const step = () => {
+    const el = liveSky();
+    if (skyRun !== run) return;
+    if (!el || el.dataset.sky !== run.ds || ui.view !== 'calendar') { skyRun = null; return; }
+    const p = clamp((performance.now() - run.t0) / run.ms, 0, 1), e = p < .5 ? 2 * p * p : 1 - Math.pow(2 - 2 * p, 2) / 2;
+    if (p < 1) { paintSky(el, run.from + (run.to - run.from) * e); requestAnimationFrame(step); }
+    else { skyRun = null; paintSky(el, skyHour(run.ds)); }
+  };
+  step();
+}
+// Once per opening, today's sky arrives at the present: from sunrise by day, from sunset after dark.
+function skyIntro(ds) {
+  const el = liveSky();
+  if (skyIntroDone || !el || ui.view !== 'calendar' || ds !== todayStr() || prefersReducedMotion()) return;
+  skyIntroDone = true;
+  const h = skyHour(ds), {rise, set} = sunTimes(ds), from = h > rise && h < set + .5 ? rise - .5 : set - .8;
+  skyAnimate(ds, from, h < from ? h + 24 : h, 2800);
+}
+function skyPlay(el) {
+  const ds = el.dataset.sky, h = skyHour(ds);
+  if (skyRun) { skyRun = null; paintSky(el, h); return; }   // a second tap stops it
+  if (prefersReducedMotion()) {   // no motion: each tap steps to the next moment
+    const {rise, set} = sunTimes(ds), stops = [rise, (rise + set) / 2, set - .1, set + 3, h];
+    const i = Number(el.dataset.step || 0);
+    el.dataset.step = (i + 1) % stops.length; paintSky(el, stops[i]); return;
   }
-  const events = (list || []).filter(o => o.date === ds && /^\d\d:\d\d/.test(o.entry.startTime || '')).slice(0, 14).map(o => {
-    const t = Number(o.entry.startTime.slice(0, 2)) + Number(o.entry.startTime.slice(3, 5)) / 60;
-    return `<i class="skev${isOccDone(o) ? ' done' : ''}" style="left:${skyX(t).toFixed(1)}%" data-tt="${esc(o.entry.startTime + ' ' + o.entry.title)}"></i>`;
-  }).join('');
-  const n = new Date(), clock = `${pad2(n.getHours())}:${pad2(n.getMinutes())}`;
-  return `<div class="dsky" data-sky="${ds}" role="img" aria-label="${isToday ? `The sky at ${clock}` : ds < today ? 'Night' : 'Dawn'}" style="background:${bg}">
-    ${dots}<i class="dcloud" style="left:30%;top:42px;${beat(26, 0)}"></i><i class="dcloud s" style="left:52%;top:22px;${beat(34, 11)}"></i>
-    <svg class="darc" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="${skyArc(SKY.rise, SKY.set)}"/>${isToday && h > SKY.rise ? `<path class="gone" d="${skyArc(SKY.rise, Math.min(h, SKY.set))}"/>` : ''}</svg>
-    <i class="dorb ${night ? 'moon' : 'sun'}" style="left:${x.toFixed(2)}%;top:${y.toFixed(1)}px"><b></b></i>
-    <svg class="dhill" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 24C30 10 62 12 96 22S160 8 204 18S280 30 318 14S376 12 400 20V44H0Z"/><path class="near" d="M0 34C44 24 82 36 130 30S214 24 262 33S350 24 400 32V44H0Z"/></svg>
-    ${events}
-    ${isToday ? `<span class="dnow${night ? ' side' : ''}" style="left:${(night ? x : clamp(x, 11, 89)).toFixed(2)}%;top:${(night ? y - 8 : y > 62 ? y - 31 : y + 16).toFixed(1)}px">${clock}</span>` : ''}
-    <span class="dtick" style="left:${skyX(7).toFixed(1)}%">7am</span><span class="dtick" style="left:${skyX(12).toFixed(1)}%">noon</span><span class="dtick" style="left:${skyX(18).toFixed(1)}%">6pm</span><span class="dtick" style="left:${skyX(23).toFixed(1)}%">11pm</span>
-  </div>`;
+  skyAnimate(ds, h, h + 24, 11000);
 }
 // The sky keeps time while the day view is open.
 function refreshDaySky() {
-  const sky = document.querySelector('#view-calendar .dsky');
-  if (!sky || sky.dataset.sky !== todayStr() || document.visibilityState !== 'visible' || ui.view !== 'calendar') return;
-  const card = sky.closest('.dhero'), list = occsByDate(sky.dataset.sky, sky.dataset.sky)[sky.dataset.sky] || [];
-  sky.outerHTML = daySky(sky.dataset.sky, list);
-  card.classList.remove('ph-dawn', 'ph-morning', 'ph-noon', 'ph-dusk', 'ph-night');
-  card.classList.add('ph-' + skyPhase(skyHour(todayStr())));
+  const el = liveSky();
+  if (!el || skyRun || el.dataset.sky !== todayStr() || document.visibilityState !== 'visible' || ui.view !== 'calendar') return;
+  paintSky(el, skyHour(el.dataset.sky));
 }
 
 function getEntry(id) { return state.entries.find(e => e.id === id) || null; }
@@ -5616,31 +5743,33 @@ const HEAD_VAR = {lavender:'lav', burgundy:'burg'};
 const HEAD_BASE = {gold:'#2B1810', coral:'#2B1810', rose:'#2B1810', burgundy:'#2B1810', jade:'#0F2A27', sage:'#0F2A27', blue:'#161C33', lavender:'#161C33'};
 const HEAD_CUR = {USD:'jade', AUD:'gold', MYR:'blue'};
 const headDefault = k => k.startsWith('cur-') ? HEAD_CUR[k.slice(4)] || '' : HEAD_TABS[k];
-// The selected currency pill is filled with that currency's colour: the one chosen with the palette on the card below,
-// else its starting colour. The label turns dark or white, whichever reads on it.
+// The selected currency pill looks like every other pill (soft fill, thin edge, coloured label), in that currency's colour:
+// the one chosen with the palette on the card below, else its starting colour.
 function curPill(c, tab) {
   const h = state.heads || {}, col = validColour(h['cur-' + c]) || HEAD_CUR[c] || validColour(h[tab]) || 'jade';
-  const hex = isHexColour(col) ? col : getComputedStyle(document.documentElement).getPropertyValue(CSSVAR[col]).trim();
-  const n = parseInt(hex.slice(1), 16), lum = ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255;
-  return `--pc:${cssVar(col)};--pt:${lum > .55 ? '#1B2430' : '#fff'}`;
+  if (!isHexColour(col)) { const v = CSSVAR[col]; return `--pc:var(${v});--pb:var(${v}-hl);--pt:var(${v}-tx)`; }
+  return `--pc:${col};--pb:color-mix(in srgb,${col} 22%,var(--surface));--pt:${headLight(col) ? 'var(--t)' : `color-mix(in srgb,${col} 62%,var(--t))`}`;
+}
+// Yellows, golds and pale colours turn brown or olive when darkened for cream text, so these are painted as chosen, with dark text.
+function headLight(c) {
+  c = validColour(c);
+  if (!c) return false;
+  const hex = isHexColour(c) ? c : getComputedStyle(document.documentElement).getPropertyValue(CSSVAR[c]).trim();
+  if (!isHexColour(hex)) return false;
+  const n = parseInt(hex.slice(1), 16), lum = ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255, hue = hexToHsl(hex).h;
+  return lum > .55 && (isHexColour(c) || (hue >= 35 && hue <= 70));
 }
 function normalizeHeads(raw) {
   const out = {};
   Object.keys(HEAD_TABS).concat(Object.keys(raw || {}).filter(k => /^cur-[A-Z]{3}$/.test(k))).forEach(k => { if (raw && typeof raw[k] === 'string') out[k] = validColour(raw[k]); });
   return out;
 }
-// A very light custom colour is darkened so the cream text stays readable.
-function headSafeHex(hex) {
-  const n = parseInt(hex.slice(1), 16), rgb = [n >> 16, n >> 8 & 255, n & 255];
-  const lum = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) / 255, f = lum > .55 ? .55 / lum : 1;
-  return '#' + rgb.map(v => Math.round(v * f).toString(16).padStart(2, '0')).join('');
-}
 function headTint(tab, base) {
   const c = validColour((state.heads || {})[tab]) || (tab.startsWith('cur-') && (headDefault(tab) || validColour((state.heads || {})[base])));
   if (!c) return {cls:'', style:''};
+  if (headLight(c)) return {cls:' tinted lite', style:`;--hc:${cssVar(c)}`};
   if (!isHexColour(c)) return {cls:' tinted', style:`;--hc:var(--${HEAD_VAR[c] || c});--hb:${HEAD_BASE[c]}`};
-  const h = headSafeHex(c);
-  return {cls:' tinted', style:`;--hc:${h};--hb:color-mix(in srgb,${h} 20%,#141414)`};
+  return {cls:' tinted', style:`;--hc:${c};--hb:color-mix(in srgb,${c} 20%,#141414)`};
 }
 const headBtn = tab => `<button type="button" class="figeye hpaint" data-action="head-colour" data-tab="${tab}" aria-label="Header colour" data-tt="header colour">${icon('palette')}</button>`;
 function openHeadModal(tab) {
@@ -5664,7 +5793,7 @@ function tabHero(o) {
   const chips = (o.chips || []).filter(Boolean).map(c => `<span class="herochip${c.tone ? ' ' + c.tone : ''}">${c.t}</span>`).join('');
   const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
   const tint = headTint(o.tab);
-  return `<section class="card mhero2 ghero thero ${o.cls} c-${o.tone}${tint.cls}" style="--lvl:${Math.round(clamp(o.level || 0, 0, 1) * 100)}${tint.style}"><div class="hwater" aria-hidden="true">${wave}</div>
+  return `<section class="card mhero2 ghero thero ${o.cls} c-${o.tone}${tint.cls}" style="--lvl:${Math.round(clamp(o.level || 0, 0, 1) * 100)}${tint.style}${o.vars && !tint.cls ? ';' + o.vars : ''}"><div class="hwater" aria-hidden="true">${wave}</div>
     ${o.sky || ''}<div class="htop"><span class="eyebrow">${o.eyebrow}</span>${headBtn(o.tab)}${o.add || ''}</div>
     <div class="hmain"><div class="hfig"><div class="display">${o.big}${o.of ? `<small>${o.of}</small>` : ''}</div>${chips ? `<div class="hchips">${chips}</div>` : ''}</div>${o.ring || ''}</div>
     ${o.visual || ''}${o.stats ? `<div class="mr">${o.stats}</div>` : ''}</section>`;
@@ -5721,7 +5850,8 @@ function dayHero(ds, list, hs, rs, habitsOn) {
     const cls = [i === 0 || i === 6 ? 'we' : '', d === ds ? 'sel' : '', d === today ? 'today' : ''].filter(Boolean).join(' ');
     return `<button type="button" class="${cls}" data-action="day-pick" data-n="${i - weekdayOf(ds)}" data-date="${d}" aria-label="${esc(fmtLongDate(d))}${x.done ? `, ${x.done} of ${x.all} done` : ''}"${d === ds ? ' aria-current="date"' : ''}><small>${DOW_SHORT[i]}</small>${Number(d.slice(8))}</button>`;
   }).join('')}</div>`;
-  return tabHero({tab:'calendar', tone:'blue', cls:'dhero ph-' + skyPhase(skyHour(ds)), sky:daySky(ds, list), level:pct,
+  if (isToday && !skyIntroDone) queueMicrotask(() => skyIntro(ds));
+  return tabHero({tab:'calendar', tone:'blue', cls:'dhero', sky:daySky(ds), vars:skyVars(skyState(ds, skyHour(ds)).card), level:pct,
     eyebrow:isToday ? 'today' : ds === addDays(today, 1) ? 'tomorrow' : ds === addDays(today, -1) ? 'yesterday' : DOW_LONG[weekdayOf(ds)].toLowerCase(),
     add:heroAdd('add-entry', 'Add', `data-date="${ds}"`),
     big:String(c.all ? c.done : c.events), of:c.all ? `of ${c.all} done` : c.events === 1 ? 'event' : 'events',
@@ -5934,6 +6064,7 @@ function extraAction(action, el, ev) {
     case 'plan-open-day': { const pl = planState(); pl.mode = 'day'; pl.date = el.dataset.date; savePlanState(); renderAll(); return true; }
     case 'tl-expand': { const m = Number(el.dataset.month); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[m] = !ui.tlOpen[m]; renderAll(); return true; }
     case 'day-pick': planShift(Number(el.dataset.n) || 0); return true;
+    case 'sky-play': skyPlay(el); return true;
     case 'habit-tick': toggleHabit(el.dataset.id, el.dataset.date); return true;
     case 'routine-tick': toggleRoutineItem(el.dataset.rid, el.dataset.iid, el.dataset.date); return true;
     case 'prio-del': { const ds = el.dataset.date, i = Number(el.dataset.i); ui.prioAdd = null; if (((state.prio || {})[ds] || [])[i]) { savePrio(ds, state.prio[ds].filter((x, k) => k !== i && x), 'Delete priority'); toast('Priority deleted. Undo is available.'); } else renderPlan(); return true; }
@@ -7299,7 +7430,8 @@ function stepperHTML(steps) {
 function goalHeroHTML(g, v) {
   const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
   const chips = (v.chips || []).filter(Boolean).map(c => `<span class="herochip${c.tone ? ' ' + c.tone : ''}">${c.t}</span>`).join('');
-  return `<section class="card mhero2 ghero" style="--lvl:${Math.round(clamp(v.pct / 100, 0, 1) * 100)}"><div class="hwater" aria-hidden="true">${wave}</div>
+  const lite = headLight(g.tone);
+  return `<section class="card mhero2 ghero${lite ? ' tinted lite' : ''}" style="--lvl:${Math.round(clamp(v.pct / 100, 0, 1) * 100)}${lite ? `;--hc:${cssVar(g.tone)}` : ''}"><div class="hwater" aria-hidden="true">${wave}</div>
     <div class="htop"><span class="eyebrow">${esc(g.area.toLowerCase())} · ${g.year}</span>${goalMoney(g) ? figEye() : ''}${headBtn('planner')}${v.tools || ''}${v.add ? `<button type="button" class="btn btn-sm btn-icon hadd" data-gx="${v.add}" aria-label="Add" data-tt="add">${icon('plus')}</button>` : ''}</div>
     <h2 class="gtitle"><span aria-hidden="true">${goalIcon(g)}</span>${esc(g.name)}</h2>
     <div class="hmain"><div class="hfig"><div class="display">${v.big}${v.of ? `<small>${v.of}</small>` : ''}</div>${chips ? `<div class="hchips">${chips}</div>` : ''}</div>${v.ring === false ? '' : ringHTML(v.pct, 'var(--hac)', `<b>${gFig(g, Math.round(v.ringPct == null ? v.pct : v.ringPct))}%</b>`, 'big')}</div>
@@ -9099,7 +9231,7 @@ function toggleTheme() {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   applyTheme(next);
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-  if (ui.view === 'money' || ui.view === 'networth') renderAll();
+  renderAll();
   requestAnimationFrame(glideAll);
 }
 function toggleRemind(id) {
@@ -9883,7 +10015,7 @@ function handleChange(ev) {
   if (t.matches('[data-filter="type"]')) { ui.filterType = t.value; renderAll(); const n = $('#filterType'); if (n) n.focus(); return; }
   if (t.matches('[data-filter="color"]')) { ui.filterColor = t.value; renderAll(); const n = $('#filterColour'); if (n) n.focus(); return; }
   if (t.matches('input[data-toggle-done]')) { toggleDone(t.dataset.id, t.dataset.occDate, t.checked); return; }
-  if (t.matches('input[name="color"],input[name="noteColor"],input[name="tone"]')) {
+  if (t.matches('.colour-picker input[type="radio"],input[name="color"],input[name="noteColor"],input[name="tone"]')) {
     const p = t.closest('.colour-picker'), w = p && p.querySelector('.colour-wheel');
     if (w) w.classList.remove('on');
     return;
@@ -12066,7 +12198,7 @@ function bindGlobalEvents() {
   window.addEventListener('resize', () => requestAnimationFrame(() => { glideAll(); growJournal(); }));
   window.addEventListener('storage', (ev) => {
     // the other pages share the theme key: follow a change made in another tab
-    if (ev.key === THEME_KEY && (ev.newValue === 'light' || ev.newValue === 'dark')) { applyTheme(ev.newValue); if (ui.view === 'money' || ui.view === 'networth') renderAll(); }
+    if (ev.key === THEME_KEY && (ev.newValue === 'light' || ev.newValue === 'dark')) { applyTheme(ev.newValue); renderAll(); }
   });
 }
 
