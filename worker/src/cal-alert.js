@@ -23,7 +23,9 @@ export const ALERT_SCHEMA = [
 export const MAX_ALERTS = 500;
 export const MAX_SUBS = 5;
 export const STALE_MS = 6 * 3600 * 1000;   // an alert missed by more than this is dropped, not sent late
-export const BATCH = 20;                    // pushes per cron run (free-plan CPU budget)
+export const BATCH = 10;                    // alerts per run: stays under the free plan's 50 D1 queries and 50 fetches
+// Alerts of a profile with no subscribed device wait (and go stale) without holding up anyone else's.
+const HAS_DEVICE = 'EXISTS (SELECT 1 FROM drift_push_subs s WHERE s.id = drift_alerts.id)';
 
 /** Ask the planner's clock (cal-clock.js) to re-read the next due time. Never fails the request. */
 export async function armClock(env) {
@@ -36,7 +38,7 @@ export async function armClock(env) {
 export async function nextAlertAt(env) {
   if (!dbOf(env) || !pushConfigured(env)) return null;
   await ensureAlertSchema(env);
-  const r = await env.DB.prepare('SELECT MIN(at) AS at FROM drift_alerts WHERE sent = 0').first();
+  const r = await env.DB.prepare(`SELECT MIN(at) AS at FROM drift_alerts WHERE sent = 0 AND ${HAS_DEVICE}`).first();
   return r && r.at ? Date.parse(r.at) : null;
 }
 
@@ -121,7 +123,8 @@ export async function alertRoute(req, env, ctx, url) {
       }
       // Replace the unsent ones; rows already sent stay so a re-upload cannot fire the same alert twice.
       const stmts = [d.prepare('DELETE FROM drift_alerts WHERE id = ?1 AND sent = 0').bind(id)];
-      for (const a of clean) stmts.push(d.prepare('INSERT OR IGNORE INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0)').bind(id, a.k, a.at, a.title, a.body));
+      // A sent row whose time has since moved later is armed again; the same or an earlier time stays sent.
+      for (const a of clean) stmts.push(d.prepare('INSERT INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0) ON CONFLICT(id, k) DO UPDATE SET at = excluded.at, title = excluded.title, body = excluded.body, sent = 0 WHERE excluded.at > drift_alerts.at').bind(id, a.k, a.at, a.title, a.body));
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
       await armClock(env);
       return jsonReply({ ok: true, count: clean.length });
@@ -155,14 +158,15 @@ export async function runDueAlerts(env, now = Date.now(), opts = {}) {
   const d = env.DB, nowIso = new Date(now).toISOString(), staleIso = new Date(now - STALE_MS).toISOString();
   const dropped = await d.prepare('UPDATE drift_alerts SET sent = 2 WHERE sent = 0 AND at < ?1').bind(staleIso).run();
   out.dropped = (dropped.meta && dropped.meta.changes) || 0;
-  const due = await d.prepare('SELECT id, k, at, title, body FROM drift_alerts WHERE sent = 0 AND at <= ?1 ORDER BY at ASC LIMIT ?2').bind(nowIso, BATCH).all();
+  const due = await d.prepare(`SELECT id, k, at, title, body FROM drift_alerts WHERE sent = 0 AND at <= ?1 AND ${HAS_DEVICE} ORDER BY at ASC LIMIT ?2`).bind(nowIso, BATCH).all();
+  const devices = new Map();   // one lookup per profile, not one per alert
   for (const a of (due.results || [])) {
     // Claim first: a second run (or a retry) can never send the same alert twice.
     const claim = await d.prepare('UPDATE drift_alerts SET sent = 1 WHERE id = ?1 AND k = ?2 AND sent = 0').bind(a.id, a.k).run();
     if (!claim.meta || !claim.meta.changes) continue;
-    const subs = await d.prepare('SELECT endpoint, p256dh, auth FROM drift_push_subs WHERE id = ?1').bind(a.id).all();
+    if (!devices.has(a.id)) devices.set(a.id, (await d.prepare('SELECT endpoint, p256dh, auth FROM drift_push_subs WHERE id = ?1').bind(a.id).all()).results || []);
     let any = false;
-    for (const s of (subs.results || [])) {
+    for (const s of devices.get(a.id)) {
       const r = await sendPush(env, s, { title: a.title, body: a.body, tag: a.k }, opts).catch(() => ({ ok: false }));
       if (r.ok) any = true;
       if (r.gone) await d.prepare('DELETE FROM drift_push_subs WHERE id = ?1 AND endpoint = ?2').bind(a.id, s.endpoint).run();

@@ -87,7 +87,7 @@ export async function sendPush(env, sub, message, opts = {}) {
     headers: {
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
-      TTL: String(opts.ttl || 3600),
+      TTL: String(opts.ttl || 6 * 3600),   // a phone that is offline for a while still gets it
       Urgency: 'high',
       Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`
     },
