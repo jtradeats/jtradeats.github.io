@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 26 Dec 2026 (round 39; open items are in section 9). **Read section 0 before changing anything.**
+Last updated: 27 Dec 2026 (round 43; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -38,7 +38,10 @@ This file records what the planner is for, what was built, the design rules, and
 - Weekend dates are one bright red (`#FF3B30`) in both modes, in the month grid, the mini calendar and the Scriptable calendar widget (26 Dec 2026, asked by the owner). Today keeps its jade pill.
 - The month view has one painted, moving picture per month above the grid, with its own colours in light and dark. The calendar day card has a morning-to-night sky (round 41, asked by the owner). The planner tab rule below is unchanged.
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
-- Currency pills show the currency only.
+- Currency pills show the currency only, with no dot. The selected pill is filled with that currency's colour, the same one as the card below, on wallet and money. It is changed with the palette icon on that card and is never fixed (round 43, asked by the owner). The Home Screen widgets still use their own fixed currency colours.
+- Goal tiles at the top of the planner are the ring and icon only, with no name or percentage (round 42, asked by the owner). Both are in the tile's screen-reader label and on the goal card below.
+- Day view week strip: yellow means today and nothing else; the inner ring is the day being viewed. No ticked-day tint and no red dot (round 42, asked by the owner). A selection ring stays inside its own tile.
+- Money has a **forex** section (section id `xfx`, so a device on an older page keeps its items). Any currency the rate feed prices can be added; it converts to the currency chosen under "total in" (round 42).
 - The eye beside the big figure hides the figures of the tab it sits on, and only that tab: each money currency (AUD, MYR, USD) and each page has its own switch (`cal_hidefig` holds a list such as `["money:USD"]`). It hides amounts plus percentages and quantities on money. Format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
 - Every confirmation box: 20px around and between the question and two equal-width buttons.
 - One close button per popup. Confirmations are in the page, never system alerts. Delete in a popup asks first; swipe or × deletes at once with undo.
@@ -47,7 +50,7 @@ This file records what the planner is for, what was built, the design rules, and
 - Every colour picker includes the colour wheel (`colourPickerHTML`), for both add and edit.
 - Lists the person orders themselves (calendars) can be dragged.
 
-- Alerts: three master timings (at time, 15 min, day before). 1 and 2 share one on/off switch per kind and calendar; 3 has its own. Two collapsible sections, saved as the default with the header tick. An entry follows these ("Default") unless it sets its own.
+- Alerts: three master timings (at time, 15 min, day before). 1 and 2 share one on/off switch per kind and calendar; 3 has its own. Each of the three can be Off (round 42). Two collapsible sections, saved as the default with the header tick. An entry follows these ("Default") unless it sets its own.
 
 ### 0.4 Calendar, dates and sync
 - Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
@@ -488,6 +491,26 @@ Built:
 - Saved pictures of a swipe card now show every slide (net worth too).
 
 **Checked:** headless Chromium with made-up data at 360, 390 and 1280px, light and dark: ticking, priorities, fold, week strip, list switching, grocery swipe and clear, popups, page turn. **Not tested:** iPhone or Safari, a real finger swipe on the habit card, saving a picture to file, sync.
+
+### Round 42: forex, alerts off, goal tiles, week strip (27 Dec 2026)
+
+Asked: a foreign currency wallet on the Money tab; every alert able to be Off; goal tiles without name and percentage; the selected-day ring not to cover the next day; yellow in the week strip to mean today, with no red dot.
+
+Built:
+- Money: forex section. Rates now come from Frankfurter v2 (about 200 currencies; v1 had about 30).
+- Alerts sheet: First and Third alert have Off (Second already did). With 1 and 2 both Off, all-day items no longer alert from them. Tapping a bell with 1 and 2 Off sets an at-time alert.
+- Goal tiles: ring and icon only.
+- Week strip: ring drawn inside the tile; yellow is today; ticked-day tints and the dot are gone.
+
+**Checked:** headless Chromium with made-up data and made-up rates at 390 and 1280px, light and dark: no sideways scroll, no page errors. **Not tested:** iPhone or Safari, the live rate feed, sync, real notifications.
+
+### Round 43: currency pills in the currency's colour (27 Dec 2026)
+
+Asked: no colour dot on AUD / MYR / USD; the selected pill takes the currency's chosen colour, on wallet and money; the colour must be changeable.
+
+Built: dots removed; selected pill filled with the colour chosen by the palette on the summary card, with a dark or white label to suit it. Wallet and money share one colour per currency.
+
+**Checked:** headless Chromium at 390 and 1280px, light and dark: changing a preset and a custom colour, reset to default, both tabs, theme switch. **Not tested:** iPhone or Safari, sync.
 
 ## 7. Known limits and open items
 

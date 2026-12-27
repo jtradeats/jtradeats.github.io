@@ -1415,6 +1415,10 @@ html.mobile .mday .mdots{margin-top:4px}
 .walletbar .wallet.on{background:var(--jade-hl)}
 .walletbar .wallets.gl .wallet.on{background:transparent}
 .walletbar .wallets.gl>.glider.pb{border-radius:999px}
+.walletbar .wallets.cur .wallet.on{background:var(--pc)}
+.walletbar .wallets.cur .wallet.on b{color:var(--pt)}
+.walletbar .wallets.cur.gl .wallet.on{background:transparent}
+.walletbar .wallets.cur.gl>.glider.pb{background:var(--pc);border-color:var(--pc)}
 .walletbar>.btn{flex:none}
 .nwname{flex:1;min-width:0}
 .nwbar{display:flex;height:4px;margin-top:6px;border-radius:999px;overflow:hidden;background:var(--s2)}
@@ -1690,12 +1694,9 @@ html.mobile .tdhero .mr button.on{background:var(--htx);color:var(--h1)}
 .thero .gweek button{width:100%;max-width:none;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:var(--radl);border:0;background:color-mix(in srgb,var(--htx) 86%,transparent);color:var(--h1);font-size:var(--fbase);font-weight:600}
 .thero .gweek button small{font-size:var(--f2xs);font-weight:500;opacity:.75}
 .thero .gweek button.we{color:#FF3B30}
-.thero .gweek button.gsoft{background:color-mix(in srgb,var(--hac) 55%,var(--htx))}
-.thero .gweek button.gon{background:var(--hac);color:#1B2430}
-.thero .gweek button.gsoft.we,.thero .gweek button.gon.we{color:#C4160C}
-.thero .gweek button.today{box-shadow:none}
-.thero .gweek button.today::after{content:'';width:4px;height:4px;margin-top:2px;border-radius:50%;background:currentColor}
-.thero .gweek button.sel{box-shadow:0 0 0 2px var(--h1),0 0 0 4px var(--htx)}
+.thero .gweek button.today{background:var(--hac);color:#1B2430;box-shadow:none}
+.thero .gweek button.today.we{color:#C4160C}
+.thero .gweek button.sel{box-shadow:inset 0 0 0 2px var(--htx),inset 0 0 0 4px var(--h1)}
 .gmonths.hweek{grid-template-columns:repeat(7,minmax(0,1fr));margin-top:var(--sp3)}
 .ch>.stamp+.btn-icon{margin-left:0}
 .prio{counter-reset:pr}
@@ -2296,8 +2297,8 @@ function lunarShort(ds) { const l = lunarParts(ds); return l ? (l.day === 1 ? l.
 function lunarFull(ds) { const l = lunarParts(ds); return l ? l.month + l.dayName : ''; }
 
 /* ---------- Money (net worth) ---------- */
-const NW_CATS=[['bank','bank'],['fd','fixed deposits'],['coin','crypto'],['trading','trading accounts'],['stock','stocks and REITs'],['invest','other investments'],['property','property'],['debt','debts']];
-const NW_DEF={bank:'jade',fd:'gold',coin:'lavender',trading:'blue',stock:'sage',invest:'coral',property:'rose',debt:'burgundy'};
+const NW_CATS=[['bank','bank'],['xfx','forex'],['fd','fixed deposits'],['coin','crypto'],['trading','trading accounts'],['stock','stocks and REITs'],['invest','other investments'],['property','property'],['debt','debts']];
+const NW_DEF={bank:'jade',xfx:'blue',fd:'gold',coin:'lavender',trading:'blue',stock:'sage',invest:'coral',property:'rose',debt:'burgundy'};
 const NW_COINS=['BTC','ETH','XRP','SOL'];
 function normalizeNw(raw){
   const r=raw||{}, f=r.fire||{};
@@ -2332,7 +2333,10 @@ async function nwRefresh(force){
   const syms=[...new Set(nwRows(false).concat(nwRows(true)).map(r=>r.x.price?'':nwSym(r.x)).filter(Boolean))];
   if(nwBusy||(!force&&Date.now()-nwBusy0<9e5&&syms.every(s=>nwPx[s])))return;
   nwBusy=1;nwBusy0=Date.now();
-  try{const d=await (await fetch('https://api.frankfurter.dev/v1/latest?base=USD')).json();if(d.rates){nwFx=d;writeLocal('cal_fx',JSON.stringify(d));}}catch(e){}
+  // v2 prices about 200 currencies (v1 had only about 30), one row each.
+  try{const rows=await (await fetch('https://api.frankfurter.dev/v2/rates?base=USD')).json(),rates={};let date='';
+    rows.forEach(r=>{if(r.rate>0){rates[r.quote]=r.rate;if(r.date>date)date=r.date;}});
+    if(rates.MYR){nwFx={date,rates};writeLocal('cal_fx',JSON.stringify(nwFx));}}catch(e){}
   try{for(let i=0;i<syms.length;i+=20){const d=await (await fetch(SYNC_BASE+'/drift/quote?s='+encodeURIComponent(syms.slice(i,i+20).join(',')))).json();Object.assign(nwPx,d.quotes||{});}writeLocal('cal_px',JSON.stringify(nwPx));}catch(e){}
   nwBusy=0;if(ui.view==='networth')renderNetworth();
 }
@@ -2347,7 +2351,7 @@ function nwFire(){
 function nwCats(joint){
   const own=((joint?state.nwj:state.nw)||{}).cats||{}, all={};
   NW_CATS.forEach(([k,n],i)=>all[k]={k,n,c:NW_DEF[k],o:i});
-  (joint?[(state.w||{}).nw,state.nw,state.nwj]:[state.nw]).forEach(v=>Object.entries((v||{}).cats||{}).forEach(([k,c])=>{if(k[0]==='x')all[k]={k,...c};}));
+  (joint?[(state.w||{}).nw,state.nw,state.nwj]:[state.nw]).forEach(v=>Object.entries((v||{}).cats||{}).forEach(([k,c])=>{if(k[0]==='x'&&!NW_DEF[k])all[k]={k,...c};}));
   Object.entries(own).forEach(([k,c])=>{if(all[k])all[k]={k,n:c.n||all[k].n,c:c.c||all[k].c,o:c.o,off:c.off,ex:c.ex};});
   return Object.values(all).sort((a,b)=>a.o-b.o);
 }
@@ -2358,7 +2362,7 @@ function nwPayoff(x,extra){
   return{n,interest:Math.max(0,p*(r?-Math.log(1-A*r/p)/Math.log(1+r):A/p)-A),when:MONTH_SHORT[d.getMonth()]+' '+d.getFullYear()};
 }
 const nwSpan=n=>(n>=12?Math.floor(n/12)+'y ':'')+(n%12?n%12+'m':'');
-const nwName=(r,cat)=>{const a=nwVal(r);return r.x.name||(a.px&&a.px.n)||r.x.sym||cat.n;};
+const nwName=(r,cat)=>{const a=nwVal(r);return r.x.name||(r.x.cat==='xfx'&&curName(a.cur))||(a.px&&a.px.n)||r.x.sym||cat.n;};
 // Accounts run A to Z. Fixed deposits run by maturity date, undated ones last.
 function nwSort(list,cat){
   const az=(a,b)=>nwName(a,cat).localeCompare(nwName(b,cat),undefined,{sensitivity:'base',numeric:true});
@@ -2449,7 +2453,7 @@ function nwDots(t){
 function nwRestore(root){root.querySelectorAll('.nwtrack').forEach(t=>{t.scrollLeft=((ui.nwAt||{})[t.dataset.car]||0)*nwStepOf(t);nwDots(t);});}
 function nwGo(k,i){const t=document.querySelector(`.nwtrack[data-car="${CSS.escape(k)}"]`);if(t)t.scrollTo({left:clamp(i,0,t.children.length-1)*nwStepOf(t),behavior:'smooth'});}
 document.addEventListener('scroll',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('nwtrack'))nwDots(t);},true);
-const NW_ICON={bank:'🏦',fd:'🔒',coin:'🪙',trading:'📊',stock:'📈',invest:'💼',property:'🏠',debt:'💳'};
+const NW_ICON={bank:'🏦',xfx:'💱',fd:'🔒',coin:'🪙',trading:'📊',stock:'📈',invest:'💼',property:'🏠',debt:'💳'};
 // Folded cards are remembered on this device. Double tap or double click a card header to fold or open it.
 function foldList() { try { const a = JSON.parse(localStorage.getItem('cal_folded') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function folded(k) { return foldList().includes(k) ? ' folded' : ''; }
@@ -2470,7 +2474,7 @@ function renderNetworth(){
   const joint=nwJoint(),rows=nwRows(joint),g=nwGrand(),inTot=nwCounted(rows,nwCats(joint)),tot=nwSum(inTot,g),cats=nwCats(joint).filter(c=>!c.off);
   const assets=nwSum(inTot.filter(r=>r.x.cat!=='debt'),g).t,debts=Math.abs(nwSum(inTot.filter(r=>r.x.cat==='debt'),g).t);
   const pill=(a,v,on,label,sub)=>`<button type="button" class="wallet${on?' on':''}" data-action="${a}" data-v="${v}" aria-pressed="${on}"><b>${label}</b>${sub?`<span>${esc(sub)}</span>`:''}</button>`;
-  const grp=(inner,key)=>`<div class="wallets" role="group" aria-label="${key}">${inner}</div>`;
+  const grp=(inner,key,cur)=>`<div class="wallets${cur?' cur':''}"${cur?` style="${curPill(cur,'networth')}"`:''} role="group" aria-label="${key}">${inner}</div>`;
   const hist=((joint?state.nwj:state.nw)||{}).hist||{},ym=todayStr().slice(0,7),prev=Object.keys(hist).filter(k=>k<ym).sort().pop();
   const was=prev?nwConv(hist[prev],'USD',g):null,diff=was==null?null:tot.t-was;
   const monthOf=k=>MONTH_SHORT[Number(k.slice(5,7))-1]+' '+k.slice(0,4);
@@ -2503,7 +2507,7 @@ function renderNetworth(){
   const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,sum=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><span class="stamp">${sum}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
   // Sections with nothing in them take one small chip each instead of a whole empty card.
   const empty=cats.filter(c=>!inCat(c).length).map(c=>`<span class="nwchip"><button type="button" data-action="nw-cat" data-v="${c.k}" aria-label="Edit ${esc(c.n)}">${catTile(c)}<span>${esc(c.n)}</span></button><button type="button" data-action="nw-add" data-v="${c.k}" aria-label="Add to ${esc(c.n)}">${icon('plus')}</button></span>`).join('');
-  $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,curDot(c)+c)).join(''),'Total in')}</div>`
+  $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
   +hero+(alloc||fire||free?`<div class="nwtop${alloc&&(fire||free)?'':' one'}">${alloc}${fire||free?`<div class="nwtiles">${fire}${free}</div>`:''}</div>`:'')
   +(cards?`<div class="nwgrid">${cards}</div>`:'')+(empty?`<div class="nwadd">${empty}</div>`:'')
   +`<div class="nwfoot">${joint?iconBtn('nw-pull','copy','pull from mine'):''}${iconBtn('nw-cats','sparkle','sections')}${iconBtn('nw-refresh','undo','refresh prices')}</div>`;
@@ -2515,16 +2519,18 @@ const nwField=(n,l,v,t,extra)=>`<div class="field"><label for="nw_${n}">${l}</la
 function nwModal(title,id,data,fields,del){
   openModal(modalShell({title,body:`<form id="${id}" ${data} novalidate><div class="modal-body"><div class="form-error" role="alert"></div><div class="form-grid">${fields}</div></div><div class="modal-foot"><div>${del?`<button type="button" class="btn btn-sm btn-danger btn-icon" data-action="nw-del" aria-label="Delete">${icon('trash')}</button>`:''}</div><div class="right"><button type="submit" class="btn btn-primary">Save</button></div></div></form>`}));
 }
+// Foreign currency can be anything the rate feed prices, not only the wallet's currencies.
+const nwCurOptions=sel=>[...new Set(Object.keys(nwFx.rates||{}).concat('USD',walletCurrencies(),sel))].sort().map(c=>`<option value="${c}"${c===sel?' selected':''}>${c} ${esc(curName(c))}</option>`).join('');
 function nwItemModal(cat,id,src){
   const own=src==='joint'?(state.nwj||{}):src===who?state.nw:src==='me'?state.nw:(state.w||{}).nw;
   const same={};((own||{}).items||[]).forEach(i=>{if(i.cat===cat)same[i.cur]=(same[i.cur]||0)+1;});
-  const x=((own||{}).items||[]).find(i=>i.id===id)||{cat,cur:Object.keys(same).sort((a,b)=>same[b]-same[a])[0]||curCode(),fire:cat!=='property'};
+  const x=((own||{}).items||[]).find(i=>i.id===id)||{cat,cur:Object.keys(same).sort((a,b)=>same[b]-same[a])[0]||(cat==='xfx'?['USD','AUD'].find(c=>c!==nwGrand()):curCode()),fire:cat!=='property'};
   if(src&&src!=='me'&&src!=='joint'&&src!==who)return toast('Only '+src.toUpperCase()+' can edit this.');
-  const k=x.cat, curSel=`<div class="field"><label for="nw_cur">Currency</label><select class="input" id="nw_cur" name="cur">${curOptionsHTML(x.cur)}</select></div>`;
+  const k=x.cat, curSel=`<div class="field"><label for="nw_cur">Currency</label><select class="input" id="nw_cur" name="cur">${(k==='xfx'?nwCurOptions:curOptionsHTML)(x.cur)}</select></div>`;
   let h=nwField('name','Name',x.name,'text');
   if(k==='stock')h+=nwField('sym','Code (KLSE: 5280 or AAPL)',x.sym,'text')+nwField('qty','Quantity',x.qty)+nwField('price','Own price (optional)',x.price)+curSel;
   else if(k==='coin')h+=`<div class="field"><label for="nw_sym">Coin</label><select class="input" id="nw_sym" name="sym">${NW_COINS.map(c=>`<option${c===x.sym?' selected':''}>${c}</option>`).join('')}</select></div>`+nwField('qty','Quantity',x.qty);
-  else h+=nwField('amount',k==='trading'?'Cash and unlisted positions':k==='debt'?'Owed':'Value',x.amount)+curSel+(k==='fd'||k==='debt'?nwField('rate','Rate % a year',x.rate):'')+(k==='fd'?nwField('due','Matures',x.due,'date'):'');
+  else h+=nwField('amount',k==='trading'?'Cash and unlisted positions':k==='debt'?'Owed':k==='xfx'?'Amount held':'Value',x.amount)+curSel+(k==='fd'||k==='debt'?nwField('rate','Rate % a year',x.rate):'')+(k==='fd'?nwField('due','Matures',x.due,'date'):'');
   if(k==='debt')h+=nwField('pay','Monthly repayment',x.pay)+nwField('extra','Extra each month',x.extra)+nwField('orig','Original loan',x.orig);
   h+=`<div class="field full">${colourPickerHTML(x.color||(nwCats(nwJoint()).find(c=>c.k===k)||{}).c)}</div>`;
   h+=`<label class="field full"><span><input type="checkbox" name="fire"${x.fire?' checked':''}> Counts towards retirement</span></label>`;
@@ -5610,7 +5616,14 @@ const HEAD_VAR = {lavender:'lav', burgundy:'burg'};
 const HEAD_BASE = {gold:'#2B1810', coral:'#2B1810', rose:'#2B1810', burgundy:'#2B1810', jade:'#0F2A27', sage:'#0F2A27', blue:'#161C33', lavender:'#161C33'};
 const HEAD_CUR = {USD:'jade', AUD:'gold', MYR:'blue'};
 const headDefault = k => k.startsWith('cur-') ? HEAD_CUR[k.slice(4)] || '' : HEAD_TABS[k];
-const curDot = c => { const col = validColour((state.heads || {})['cur-' + c]) || HEAD_CUR[c]; return col ? `<i class="nwdot" style="background:${cssVar(col)}"></i>` : ''; };
+// The selected currency pill is filled with that currency's colour: the one chosen with the palette on the card below,
+// else its starting colour. The label turns dark or white, whichever reads on it.
+function curPill(c, tab) {
+  const h = state.heads || {}, col = validColour(h['cur-' + c]) || HEAD_CUR[c] || validColour(h[tab]) || 'jade';
+  const hex = isHexColour(col) ? col : getComputedStyle(document.documentElement).getPropertyValue(CSSVAR[col]).trim();
+  const n = parseInt(hex.slice(1), 16), lum = ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255;
+  return `--pc:${cssVar(col)};--pt:${lum > .55 ? '#1B2430' : '#fff'}`;
+}
 function normalizeHeads(raw) {
   const out = {};
   Object.keys(HEAD_TABS).concat(Object.keys(raw || {}).filter(k => /^cur-[A-Z]{3}$/.test(k))).forEach(k => { if (raw && typeof raw[k] === 'string') out[k] = validColour(raw[k]); });
@@ -5705,7 +5718,7 @@ function dayHero(ds, list, hs, rs, habitsOn) {
   const over = isToday ? todoOpenOccs().filter(o => o.end < today).length : 0;
   const strip = `<div class="gweek" role="group" aria-label="Week">${Array.from({length:7}, (_, i) => {
     const d = addDays(ws, i), x = dayCounts(d, by[d] || [], hs, rs);
-    const cls = [x.all && x.done === x.all ? 'gon' : x.done ? 'gsoft' : '', i === 0 || i === 6 ? 'we' : '', d === ds ? 'sel' : '', d === today ? 'today' : ''].filter(Boolean).join(' ');
+    const cls = [i === 0 || i === 6 ? 'we' : '', d === ds ? 'sel' : '', d === today ? 'today' : ''].filter(Boolean).join(' ');
     return `<button type="button" class="${cls}" data-action="day-pick" data-n="${i - weekdayOf(ds)}" data-date="${d}" aria-label="${esc(fmtLongDate(d))}${x.done ? `, ${x.done} of ${x.all} done` : ''}"${d === ds ? ' aria-current="date"' : ''}><small>${DOW_SHORT[i]}</small>${Number(d.slice(8))}</button>`;
   }).join('')}</div>`;
   return tabHero({tab:'calendar', tone:'blue', cls:'dhero ph-' + skyPhase(skyHour(ds)), sky:daySky(ds, list), level:pct,
@@ -6449,9 +6462,9 @@ function renderMoney() {
   if (tail) for (let i = tail; i < 7; i++) cal += `<div class="d out"></div>`;
   const monthCard = head('w-month', `${MONTH_NAMES[m].toLowerCase()} at a glance`, '', '') + `<div class="mcalg" aria-label="Spending, bills and income by day">${cal}</div></section>`;
 
-  const walletHTML = walletCurrencies().map(c => `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${curDot(c)}${c}</b></button>`).join('');
+  const walletHTML = walletCurrencies().map(c => `<button type="button" class="wallet${c === cur ? ' on' : ''}" data-action="currency-use" data-cur="${c}" aria-pressed="${c === cur}"><b>${c}</b></button>`).join('');
   // Two columns on desktop; phones flatten them and order the cards in CSS.
-  root.innerHTML = `<div class="walletbar"><div class="wallets" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div><div class="turnbook" id="moneybook"><div class="turnpage" id="moneypage">${hero}<div class="mgrid2">
+  root.innerHTML = `<div class="walletbar"><div class="wallets cur" style="${curPill(cur, 'money')}" role="group" aria-label="Currencies">${walletHTML}</div>${iconBtn('currency-pick', 'plus', 'add or manage currencies')}</div><div class="turnbook" id="moneybook"><div class="turnpage" id="moneypage">${hero}<div class="mgrid2">
     <div class="col">${billsCard}${spendCard}${inCard}</div>
     <div class="col">${budgetCard}${whereCard}${sixCard}${monthCard}</div>
   </div></div></div>`;
@@ -7542,7 +7555,7 @@ function legacyHTML(g) {   // J's original goal keeps its original data, year ti
 /* ----- the goals at a glance: one ring each, tap to open ----- */
 function goalTilesHTML(list, sel) {
   const glance = list.map(g => ({g, x:goalGlance(g)})), judged = glance.filter(a => a.x.tone);
-  const tiles = glance.map(({g, x}) => `<button type="button" class="rtile gtile ${colourClass(g.tone, 'gold')}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}" aria-pressed="${g.id === sel.id}">${ringHTML(x.pct, 'var(--ec)', `<b>${goalIcon(g)}</b>`)}<span>${esc(g.name)}</span><b class="${x.tone === 'bad' ? 'over' : x.tone === 'good' ? 'good' : ''}">${x.text}</b></button>`).join('');
+  const tiles = glance.map(({g, x}) => `<button type="button" class="rtile gtile ${colourClass(g.tone, 'gold')}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}" aria-pressed="${g.id === sel.id}" aria-label="${esc(g.name)}, ${esc(x.text)}">${ringHTML(x.pct, 'var(--ec)', `<b>${goalIcon(g)}</b>`)}</button>`).join('');
   return gHead('all', 'g-all', `goals · ${state.year}`, judged.length ? `${judged.filter(a => a.x.tone === 'good').length} / ${judged.length} on pace` : '', gAdd('new', 'add goal')) + `<div class="rgrid gtiles">${tiles}</div></section>`;
 }
 const openBefore = () => normalizeGoals(state.goals).filter(g => g.year === state.year - 1 && !g.gone && !g.closed && !g.id.startsWith('old-'));
@@ -9086,13 +9099,14 @@ function toggleTheme() {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   applyTheme(next);
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  if (ui.view === 'money' || ui.view === 'networth') renderAll();
   requestAnimationFrame(glideAll);
 }
 function toggleRemind(id) {
   const e = getEntry(id);
   if (!e) return;
   const on = !alLeads(e).length;
-  if (!commit(on ? 'Turn on alert' : 'Turn off alert', () => { e.alertOff = !on; e.alerts = on && !alDefaults(e).length ? (e.startTime ? alMaster() : [0]) : []; })) return;
+  if (!commit(on ? 'Turn on alert' : 'Turn off alert', () => { e.alertOff = !on; e.alerts = on && !alDefaults(e).length ? (e.startTime && alMaster().length ? alMaster() : [0]) : []; })) return;
   toast(on ? 'Alert on.' : 'Alert off.');
   if (on) offerPush();
 }
@@ -10826,7 +10840,7 @@ function alCat(id) { const p = (state.alertPrefs || {})[id]; return p && p.v != 
 // Three master timings. 1 and 2 share one switch per kind or calendar; 3 has its own (t3). On is 0, off is -1.
 function alTimes() {
   const p = state.alertPrefs || {}, r = p.reminder;
-  return [p.a1 != null && p.a1 >= 0 ? p.a1 : (r && r.v >= 0 ? r.v : 0), p.a2 != null ? p.a2 : 15, p.a3 != null ? p.a3 : 1440];
+  return [p.a1 != null ? p.a1 : (r && r.v >= 0 ? r.v : 0), p.a2 != null ? p.a2 : 15, p.a3 != null ? p.a3 : 1440];
 }
 function alUnique(list) { return [...new Set(list.filter(v => v >= 0))]; }
 function alMaster() { return alUnique(alTimes().slice(0, 2)); }
@@ -10835,7 +10849,7 @@ function alCalOn(id) { return ((state.alertPrefs || {}).calOff || {})[id] !== 1;
 function alThirdOn(key) { return ((state.alertPrefs || {}).t3 || {})[key] === 0; }
 function alDefaults(e) {
   const c = alertCatOf(e), [a1, a2, a3] = alTimes(), remind = !!e.remind && c !== 'income';   // Income off stays off
-  const two = alCat(c === 'sub' ? 'event' : c) >= 0 || (remind && alCat('reminder') >= 0);
+  const two = (a1 >= 0 || a2 >= 0) && (alCat(c === 'sub' ? 'event' : c) >= 0 || (remind && alCat('reminder') >= 0));
   const three = alThirdOn(c === 'sub' ? 'event' : c) || (remind && alThirdOn('reminder'));
   if (c === 'sub' && !alCalOn(e.subId)) return [];
   // no time: alerts 1 & 2 are one alert at the all-day time; alert 3 is added when it is a day or more ahead
@@ -10894,8 +10908,8 @@ function alertsModalBodyHtml() {
   const pick = (key, label, v, off) => `<label>${label}<select class="input" data-ap="${key}">${off ? '<option value="-1">Off</option>' : ''}${times(v)}</select></label>`;
   const section = (title, open, picks, body) => `<details class="apsec"${open ? ' open' : ''}><summary>${title}<small></small></summary><div class="apin">${picks ? `<div class="aptimes">${picks}</div>` : ''}${body}</div></details>`;
   return `<div class="modal-body alerts-modal"><section class="backup-box" id="alertSection">${alertSectionHtml()}</section>
-    ${section('Alerts 1 &amp; 2', true, pick('a1', 'First alert', a1) + pick('a2', 'Second alert', a2, true), grids('', k => alCat(k) >= 0))}
-    ${section('Alert 3', false, pick('a3', 'Third alert', a3), grids('t3:', alThirdOn))}
+    ${section('Alerts 1 &amp; 2', true, pick('a1', 'First alert', a1, true) + pick('a2', 'Second alert', a2, true), grids('', k => alCat(k) >= 0))}
+    ${section('Alert 3', false, pick('a3', 'Third alert', a3, true), grids('t3:', alThirdOn))}
     ${subs.length ? section('Calendars', false, '', cals) : ''}
     <div class="aptimes"><label>All-day items at<input class="input" type="time" data-ap="time" value="${esc(p.time || ALERT_TIME)}"></label></div>
     <div class="apgrid">${tile('others', 'Their tasks and reminders', !!p.others, ' full')}</div></div>`;
@@ -10903,7 +10917,7 @@ function alertsModalBodyHtml() {
 function apSummary() {
   $$('#modal .apsec').forEach(d => {
     const picks = [...d.querySelectorAll('select')], sw = [...d.querySelectorAll('.sw')];
-    d.querySelector('summary small').textContent = picks.length ? picks.filter(x => Number(x.value) >= 0).map(x => alName(Number(x.value))).join(' · ') : `${sw.filter(x => x.checked).length} of ${sw.length} on`;
+    d.querySelector('summary small').textContent = picks.length ? picks.filter(x => Number(x.value) >= 0).map(x => alName(Number(x.value))).join(' · ') || 'Off' : `${sw.filter(x => x.checked).length} of ${sw.length} on`;
   });
 }
 function openAlertsModal() {
@@ -12052,7 +12066,7 @@ function bindGlobalEvents() {
   window.addEventListener('resize', () => requestAnimationFrame(() => { glideAll(); growJournal(); }));
   window.addEventListener('storage', (ev) => {
     // the other pages share the theme key: follow a change made in another tab
-    if (ev.key === THEME_KEY && (ev.newValue === 'light' || ev.newValue === 'dark')) applyTheme(ev.newValue);
+    if (ev.key === THEME_KEY && (ev.newValue === 'light' || ev.newValue === 'dark')) { applyTheme(ev.newValue); if (ui.view === 'money' || ui.view === 'networth') renderAll(); }
   });
 }
 
