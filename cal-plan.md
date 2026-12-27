@@ -36,6 +36,7 @@ This file records what the planner is for, what was built, the design rules, and
 - Calendar day view, habits and to-do open with the same summary card as a planner goal, one colour per tab (day blue, habits sage, to-do lavender). They have no eye, as they show no money figure. Habits are ticked on ring tiles (day view, the month view's picked day, the habits tab's today card) and on each habit's month grid (round 40, asked by the owner).
 - Money (net worth) shows every account in every currency, never filtered by currency. One swipeable card per group: the ring of accounts first, then one slide per account. Accounts run A to Z; fixed deposits by maturity date, undated last (round 38, asked by the owner). Fixed deposits maturing on the same date share one group (round 39, asked by the owner). 26 Dec 2026: the fixed deposits card keeps the swipe cards (the ring first, then one card per maturity date). Inside a card, deposits that share a rate share one row, and a shared rate is named once in the header; cards with more than one rate row lay the rows in two columns. This halves a card of many deposits. A merged row opens with a tap and lists each deposit as its own line, so every deposit in the row can be opened and edited (26 Dec 2026, asked by the owner).
 - Weekend dates are one bright red (`#FF3B30`) in both modes, in the month grid, the mini calendar and the Scriptable calendar widget (26 Dec 2026, asked by the owner). Today keeps its jade pill.
+- The month view has one painted, moving picture per month above the grid, with its own colours in light and dark. The calendar day card has a morning-to-night sky (round 41, asked by the owner). The planner tab rule below is unchanged.
 - Planner has no sun or moon art (round 38, asked by the owner). Each kind of goal has its own layout, chosen from the goal's shape, never from its name.
 - Currency pills show the currency only.
 - The eye beside the big figure hides the figures of the tab it sits on, and only that tab: each money currency (AUD, MYR, USD) and each page has its own switch (`cal_hidefig` holds a list such as `["money:USD"]`). It hides amounts plus percentages and quantities on money. Format money through `money()`, `compactMoney()` or `fmtNum()`. Calendar files and alerts keep real amounts.
@@ -323,7 +324,7 @@ Applied `cal_2.patch` to the round 7 page. Six of its 39 parts did not fit the n
 | Tab | What it is |
 |---|---|
 | planner | Ring tiles for every goal, then the picked goal (round 38): summary card, this week, month bars with one month calendar, journal, costs, and a layout to suit the goal: monthly income (month by month), saving or net worth (milestones and progress), body weight (ruler), race time (where to find time by station), race finish (stations), habit (week bars), steps, count or limit. The original 2026 goal page keeps its timeline and monthly table. |
-| calendar | Day, week (hours or days) or month. Day (round 40): summary card (done out of everything tickable, next timed item, overdue, a week strip that picks the day, counts), then schedule, numbered top priorities, tasks & bills, habit ring tiles, routines. Month is a grid plus the picked day's list. |
+| calendar | Day, week (hours or days) or month. Day (round 40): summary card, with a morning-to-night sky across its top since round 41 (done out of everything tickable, next timed item, overdue, a week strip that picks the day, counts), then schedule, numbered top priorities, tasks & bills, habit ring tiles, routines. Month is that month's picture, the grid and the picked day's list. |
 | to-do | Summary card (open, overdue, due today; its three counts switch the list on phones), then reminders, to-do, grocery list. Ticked rows wait behind an "n done" button. Swipe rows for shortcuts. |
 | habits | Summary card (today, this week's bars, month ticks, full days, best run), today's ring tiles, the all-habits month chart, one swipe card holding every habit's month grid (side by side on desktop), routines, yearly list, year heat map. |
 | money (wallet) | Wallet strip, then per active currency (round 37): summary card (left to spend, or spent when there is no income; per day, today, change on last month; ring of % used; in, spent, bills due). Desktop left: bills, spending by day, money in; right: budget rings, where it goes, in and out (six months), month calendar. Phone order: bills, budget, where it goes, spending, money in, in and out, calendar. |
@@ -412,7 +413,7 @@ Source: `drift_complete_colour_palette.md`. Direction: elegant botanical, deep o
 - Radii 8px and 12px.
 
 ### Art
-- White/ocean line art on the surface colour, colour follows the theme. Scenes: 12 month scenes. The day arc and the habit sprouts were removed in round 40. Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37). The year and goal hero scene was removed from the planner (round 38).
+- Since round 41: painted month pictures and the day card's sky use their own colours. The old line art (never shown anywhere by then) was removed. Moving parts are HTML layers animated with transform and opacity; small SVG parts (wings, paddles) are the exception. Everything stands still while touching, scrolling or typing, and with reduce motion. The day arc and the habit sprouts were removed in round 40. Wallet and net worth show a water level inside the summary card instead of the old tide scene (round 37). The year and goal hero scene was removed from the planner (round 38).
 - Motion respects "reduce motion".
 
 ### Favicon
@@ -974,3 +975,12 @@ Fixed:
 - Add goal shows the same ring tiles as the empty goals page.
 - The `cal` Worker auto-deploys from GitHub (check run `Workers Builds: cal`).
 - Each money section card has an on/off switch for counting it in net worth.
+
+
+### Round 41: month pictures and the day sky (27 Dec 2026)
+
+- **Asked by the owner:** an artwork or animation of its own for every month in month view; the day card shows morning turning to night.
+- **Months** (`MONTH_SCENES`): Jan northern lights and snow, Feb lanterns and fireworks, Mar sakura and Fuji, Apr rain, rainbow and ducks, May meadow and butterflies, Jun dragon boat, Jul beach, Aug meteors and campfire, Sep mid-autumn moon, Oct pumpkins, Nov maple woods, Dec Christmas. The same month looks the same every year, so lunar festivals sit in their usual month, not on their exact date. The picture is part of the page, so it turns with it and is included in a saved picture of the month.
+- **Day card:** `daySky()`. Dawn to night runs left to right. Today the sun or moon sits at the current time (redrawn each minute) and the card colour follows the time of day; small dots mark timed items. A past day shows night, a coming day first light. Sunrise 6:30 and sunset 19:15 are fixed, not looked up. A header colour picked with the palette replaces the time-of-day card colour; the sky stays.
+- **Also:** the turning page now keeps gradient ids, so art keeps its paint mid-turn.
+- **Checked:** headless Chromium at 360, 390 and 1280 px, light and dark; all 12 months; six times of day, a past and a coming day; picking a day, turning the month, week strip, add and colour popups, saving a picture, reduce motion, profile W; no errors or sideways overflow. **Not tested:** iPhone or Safari, real finger swipe, battery or smoothness on a real phone.

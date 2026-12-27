@@ -693,7 +693,6 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 @media (hover:none){.madd{opacity:.6}.tlb .rz::after{opacity:.6}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .art .drift,.art .bob{animation:none}
 }
 /* ==========================================================================
    v2 additions. Type scale: 10 (micro labels) · 11 · 12 · 13 · 15 · 20 · 28. One sans for the interface,
@@ -709,14 +708,6 @@ html.mobile .tlb .grip{width:16px;font-size:var(--fsm)}
 .sy{color:var(--ec)}
 
 /* ---------- art ---------- */
-.art{display:block;width:100%;height:auto;color:var(--t3)}
-.art .tw{animation:twinkle 3.6s steps(8,end) infinite}
-@keyframes twinkle{50%{opacity:.12}}
-.art .fly{animation:fly 6s ease-in-out infinite}
-@keyframes fly{50%{transform:translate(10px,-4px)}}
-.art .hk{animation:hike 2.6s steps(3,end) infinite;transform-box:fill-box;transform-origin:center bottom}
-@keyframes hike{50%{transform:translateY(-1.5px)}}
-.art .trail{filter:drop-shadow(0 0 3px var(--jade))}
 
 /* ---------- today / up next ---------- */
 .todaygrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-top:10px}
@@ -753,7 +744,6 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .every-unit{font-size:var(--fsm);color:var(--t2);white-space:nowrap}
 #txnForm[data-kind="in"] .catfield{display:none}
 .mhero{position:relative;overflow:hidden;border-radius:var(--radl);border:.5px solid var(--bd);background:var(--surface);margin-bottom:10px}
-.mhero .mscene{width:100%;height:auto}
 .mhero .mfade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 65%,transparent) 28%,transparent 56%)}
 .mhero .mtext{position:absolute;left:18px;top:14px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .mhero .mtext .display{font-size:var(--fxl)}
@@ -1067,7 +1057,6 @@ html.mobile .daygrid .tgcard{order:3}
 html.mobile .routines{grid-template-columns:1fr}
 html.mobile .wkdays{grid-template-columns:1fr}
 html.mobile .bookpage{padding:10px 10px 10px 18px}
-html.mobile .mhero .mscene{height:auto}
 html.mobile .mhero .mbtns{justify-content:flex-start}
 html.mobile .mhero .mtext{left:14px;top:10px}
 html.mobile .mhero2 .mr div{padding:var(--sp2)}
@@ -1086,9 +1075,6 @@ html.mobile .mcalg .d .mchip{padding:1px 3px;font-size:var(--f2xs)}
 html.mobile .tg{--hh:44px}
 html.mobile .tgb .tge .tm{display:none}
 @media (hover:none){.tge .tgrz::after{opacity:.6}}
-/* decorative art stands still while you touch, scroll or type, so taps are never competing with repaints */
-html.calm .art .tw,html.calm .art .fly,html.calm .art .hk{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.art .tw,.art .fly,.art .hk{animation:none}}
 
 
 /* round 3: header safe area, one button gap, headings, pull to refresh, currency */
@@ -1743,6 +1729,121 @@ html:not(.mobile) .hcal .nwnav{display:none}
 .tcol.folded{padding-bottom:0}
 .tcol>.ch>.stamp{margin-left:auto}
 .tcol>.ch>.stamp+*{margin-left:0!important}
+
+/* ---------- month pictures ---------- */
+.mart{position:relative;height:150px;margin:0 0 var(--sp2);border-radius:12px;overflow:hidden;container-type:size;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);isolation:isolate}
+html:not(.mobile) .mart{height:200px}
+.mstage{position:absolute;left:50%;bottom:0;width:min(100cqw,250cqh);aspect-ratio:400/160;transform:translateX(-50%);container-type:inline-size;pointer-events:none}
+.mstage>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mart .sp{position:absolute;display:block}
+.mart .sp>svg{width:100%;height:100%;overflow:visible}
+.mart .pt{position:absolute;display:block;pointer-events:none;animation:mdrift linear infinite}
+.pt.snow{width:calc(4.5px * var(--k));height:calc(4.5px * var(--k));border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8)}
+.pt.petal{width:calc(8px * var(--k));height:calc(6.5px * var(--k));border-radius:100% 0 100% 40%;background:var(--c)}
+.pt.rain{width:1.3px;height:calc(13px * var(--k));border-radius:1px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.85));rotate:13deg}
+.pt.maple{width:calc(13px * var(--k));height:calc(13px * var(--k));fill:var(--c)}
+.pt.maple svg{width:100%;height:100%}
+.pt.leafb{width:calc(12px * var(--k));height:calc(4px * var(--k));border-radius:100% 0 100% 0;background:var(--c)}
+.pt.glim{width:calc(3.5px * var(--k));height:calc(3.5px * var(--k));border-radius:50%;background:#FFF2A8;box-shadow:0 0 6px 2px rgba(255,226,120,.55)}
+@keyframes mdrift{0%{transform:translate(calc(var(--dx) * -1),calc(var(--dy) * -1)) rotate(0);opacity:0}14%{opacity:1}84%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--turn));opacity:0}}
+.a-twinkle{animation:mtwinkle ease-in-out infinite}
+@keyframes mtwinkle{50%{opacity:.15;transform:scale(.5)}}
+.a-smoke{animation:msmoke linear infinite}
+@keyframes msmoke{0%{transform:translate(0,30%) scale(.5);opacity:0}25%{opacity:.8}100%{transform:translate(120%,-260%) scale(1.7);opacity:0}}
+.a-aurora{animation:maurora 9s ease-in-out infinite alternate}
+.a-aurora.b{animation-name:maurora2}
+@keyframes maurora{from{transform:translateX(-4%) scaleY(.82);opacity:.65}to{transform:translateX(5%) scaleY(1.16) skewX(-8deg);opacity:1}}
+@keyframes maurora2{from{transform:translateX(6%) scaleY(1.15) skewX(7deg);opacity:.9}to{transform:translateX(-6%) scaleY(.85);opacity:.5}}
+.a-burst{animation:mburst ease-out infinite}
+@keyframes mburst{0%{transform:scale(.12);opacity:0}8%{opacity:1}42%{transform:scale(1);opacity:1}72%{transform:scale(1.08) translateY(5%);opacity:0}100%{transform:scale(1.08);opacity:0}}
+.a-swing{animation:mswing ease-in-out infinite}
+@keyframes mswing{0%,100%{transform:rotate(4.5deg)}50%{transform:rotate(-4.5deg)}}
+.a-cloud{animation:mcloud ease-in-out infinite}
+@keyframes mcloud{50%{transform:translateX(28%)}}
+.a-sway{animation:msway ease-in-out infinite}
+@keyframes msway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.8deg)}}
+.a-ripple{animation:mripple ease-out infinite;opacity:.7}
+@keyframes mripple{from{transform:scale(.2);opacity:.95}to{transform:scale(1.25);opacity:0}}
+.a-bob{animation:mbob ease-in-out infinite}
+@keyframes mbob{50%{transform:translateY(-9%) rotate(-2deg)}}
+.a-float{animation:mfloat ease-in-out infinite}
+@keyframes mfloat{50%{transform:translate(12%,-12%)}}
+.a-turn{animation:mturn linear infinite}
+@keyframes mturn{to{transform:rotate(360deg)}}
+.a-wander{animation:mwander ease-in-out infinite}
+@keyframes mwander{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(90%,-55%) rotate(12deg)}50%{transform:translate(190%,10%) rotate(-4deg)}75%{transform:translate(70%,55%) rotate(-16deg)}}
+.a-flap{animation:mflap ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mflap{50%{transform:scaleX(.45)}}
+.a-slide{animation:mslide linear infinite}
+@keyframes mslide{to{transform:translateX(calc(var(--tx) * -1))}}
+.a-boat{animation:mboat ease-in-out infinite}
+@keyframes mboat{0%,100%{transform:translate(-1.5%,0) rotate(-.8deg)}50%{transform:translate(1.5%,-3%) rotate(.9deg)}}
+.a-row{animation:mrow ease-in-out infinite}
+@keyframes mrow{50%{transform:translate(-7px,-3px)}}
+.a-sail{animation:msail ease-in-out infinite}
+@keyframes msail{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(45%,-4%) rotate(3deg)}}
+.a-across{animation:macross linear infinite}
+@keyframes macross{from{transform:translateX(calc(var(--tx) * -1))}to{transform:translateX(var(--tx))}}
+.a-sleigh{animation:msleigh linear infinite}
+@keyframes msleigh{0%{transform:translate(calc(var(--tx) * -1),22%) rotate(-3deg)}25%{transform:translate(calc(var(--tx) * -.5),-4%)}50%{transform:translate(0,8%) rotate(-2deg)}75%{transform:translate(calc(var(--tx) * .5),-12%)}100%{transform:translate(var(--tx),2%) rotate(-3deg)}}
+.a-meteor{animation:mmeteor linear infinite;opacity:.9}
+@keyframes mmeteor{0%{transform:translate(calc(var(--tx) * -1),calc(var(--ty) * -1));opacity:0}4%{opacity:1}14%{opacity:1}20%{transform:translate(var(--tx),var(--ty));opacity:0}100%{transform:translate(var(--tx),var(--ty));opacity:0}}
+.a-flame{animation:mflame ease-in-out infinite}
+@keyframes mflame{0%,100%{transform:scale(1,1) skewX(0)}35%{transform:scale(.9,1.16) skewX(5deg)}70%{transform:scale(1.07,.9) skewX(-4deg)}}
+.a-rise{animation:mrise ease-out infinite}
+@keyframes mrise{0%{transform:translate(0,0);opacity:1}100%{transform:translate(180%,-520%);opacity:0}}
+.a-lamp{animation:mlamp linear infinite}
+@keyframes mlamp{0%{transform:translate(0,190%);opacity:0}14%{opacity:1}82%{opacity:1}100%{transform:translate(90%,-190%);opacity:0}}
+.a-bat{animation:mbat ease-in-out infinite}
+@keyframes mbat{0%,100%{transform:translate(0,0)}25%{transform:translate(-130%,50%)}50%{transform:translate(20%,95%)}75%{transform:translate(150%,15%)}}
+.a-ghost{animation:mghost ease-in-out infinite;opacity:.9}
+@keyframes mghost{0%,100%{transform:translate(0,0) rotate(-5deg);opacity:.9}50%{transform:translate(120%,-24%) rotate(6deg);opacity:.55}}
+.a-pulse{animation:mpulse ease-in-out infinite}
+@keyframes mpulse{50%{opacity:.3;transform:scale(.9)}}
+.a-blink{animation:mblink steps(1,end) infinite}
+@keyframes mblink{50%{opacity:.2}}
+
+/* ---------- day card: morning to night ---------- */
+.mhero2.ghero.thero.dhero,html[data-theme="dark"] .mhero2.ghero.thero.dhero{--htx:#FBF6EA}
+html .mhero2.ghero.thero.dhero.ph-dawn:not(.tinted){--h1:#4A3766;--h2:#8E4F68}
+html .mhero2.ghero.thero.dhero.ph-morning:not(.tinted){--h1:#1D4F78;--h2:#1F6A80}
+html .mhero2.ghero.thero.dhero.ph-noon:not(.tinted){--h1:#1E4579;--h2:#2F5F93}
+html .mhero2.ghero.thero.dhero.ph-dusk:not(.tinted){--h1:#4B2A5E;--h2:#96465A}
+html .mhero2.ghero.thero.dhero.ph-night:not(.tinted){--h1:#10143A;--h2:#2C2A62}
+.mhero2.dhero>.dsky{position:absolute;left:0;right:0;top:0;height:132px;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.dsky::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,24,66,.66),rgba(18,24,66,.2) 48%,rgba(255,232,196,.04) 70%,rgba(255,224,176,.22))}
+.dsky>*{position:absolute}
+.dhero .htop{height:104px;align-items:flex-start;pointer-events:none}
+.dhero .htop button{pointer-events:auto}
+.dhero .htop .eyebrow{opacity:1;line-height:32px;text-shadow:0 1px 4px rgba(8,10,30,.6)}
+.dhero .hmain{margin-top:var(--sp2)}
+.darc{left:0;top:0;width:100%;height:132px;fill:none}
+.darc path{vector-effect:non-scaling-stroke;stroke:rgba(255,246,224,.55);stroke-width:1.2px;stroke-dasharray:2 5;stroke-linecap:round}
+.darc path.gone{stroke:#FFE9A8;stroke-width:2px;stroke-dasharray:none}
+.dhill{left:0;bottom:0;width:100%;height:44px}
+.dhill .far{fill:rgba(18,24,60,.34)}
+.dhill .near{fill:rgba(12,16,44,.55)}
+.dorb{width:20px;height:20px;margin:-10px 0 0 -10px}
+.dorb b{position:absolute;inset:0;border-radius:50%}
+.dorb::before{content:"";position:absolute;inset:-16px;border-radius:50%;animation:dglow 4s ease-in-out infinite}
+.dorb.sun b{background:radial-gradient(circle at 40% 35%,#FFFBE6,#FFD75E 62%,#FFB02E);box-shadow:0 0 10px 2px rgba(255,214,102,.75)}
+.dorb.sun::before{background:radial-gradient(circle,rgba(255,226,130,.65),rgba(255,200,90,.22) 45%,transparent 70%)}
+.dorb.moon b{box-shadow:inset -7px -3px 0 1px #FFF1C4;filter:drop-shadow(0 0 4px rgba(255,238,190,.8));transform:rotate(12deg)}
+.dorb.moon::before{background:radial-gradient(circle,rgba(220,226,255,.3),transparent 68%)}
+@keyframes dglow{50%{transform:scale(1.22);opacity:.65}}
+.dstar{width:var(--z);height:var(--z);border-radius:50%;background:#FFF8E7;opacity:.85}
+.dstar.tw{animation:mtwinkle ease-in-out infinite}
+.dcloud{width:46px;height:12px;border-radius:12px;background:rgba(255,255,255,.55);animation:mcloud ease-in-out infinite}
+.dcloud::before{content:"";position:absolute;left:10px;bottom:4px;width:19px;height:16px;border-radius:50%;background:inherit}
+.dcloud.s{scale:.65;opacity:.75}
+.dsky>.skev{bottom:37px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#FFF6DC;box-shadow:0 0 0 2px rgba(12,16,44,.55)}
+.dsky>.skev.done{background:#8FA0B8}
+.dnow.side{transform:translateX(calc(-100% - 14px))!important}
+.dnow{transform:translateX(-50%);padding:1px 7px;border-radius:9px;background:rgba(12,16,44,.62);color:#FFF6DC;font-size:var(--f2xs);font-weight:600;font-variant-numeric:tabular-nums;line-height:15px;white-space:nowrap}
+.dtick{bottom:22px;text-shadow:0 1px 3px rgba(8,10,30,.7);transform:translateX(-50%);color:rgba(255,246,224,.88);font-size:9px;letter-spacing:.04em;line-height:12px;white-space:nowrap}
+/* pictures stand still while you touch, scroll or type, and when motion is turned down */
+html.calm .mart *,html.calm .dsky *,html.calm .dorb::before{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.mart *,.dsky *,.dorb::before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3018,193 +3119,415 @@ function safeImageSrc(src) {
 }
 
 
-/* ---------- Line art ----------
-   Stacked contour lines (each line hides the ones behind it), a sun that rides an orbit across the year, a small
-   climber on the goal trail, and one scene per month. Everything is drawn from CSS variables, so it follows the theme.
-   Shapes are generated from fixed seeds, so the same month always draws the same picture. */
+/* ---------- Month pictures ----------
+   One painted scene per month, shown above the month grid. Each is drawn on a 400×160 stage that is always fully
+   visible; sky and ground run past it, so a wide screen shows more landscape instead of cropping. Whatever moves is
+   a small HTML layer animated with transform and opacity only, so scrolling stays smooth. */
 let _artUid = 0;
-const _artCache = new Map();
-function artMemo(key, fn) {
-  if (_artCache.has(key)) return _artCache.get(key);
-  const v = fn();
-  if (_artCache.size > 60) _artCache.clear();
-  _artCache.set(key, v);
-  return v;
-}
 function rng(seed) {
   let a = (seed * 2654435761) >>> 0;
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const f1 = n => (Math.round(n * 10) / 10).toString();
-
-/* one contour line k (0 = back, lines-1 = front) of a mountain described by gaussian peaks */
-function contourLine(o, k, phases) {
-  const N = o.n || 110, f = o.lines > 1 ? k / (o.lines - 1) : 0;
-  const base = o.top + (o.bottom - o.top) * f;
-  const pts = [];
-  for (let i = 0; i <= N; i++) {
-    const t = i / N, x = o.x0 + (o.x1 - o.x0) * t;
-    let h = 0;
-    for (const p of o.peaks) { const d = (t - p.x) / p.w; h += p.h * Math.exp(-d * d); }
-    let n = 0;
-    for (let j = 0; j < phases.length; j++) n += phases[j].a * Math.sin(phases[j].f * t * 6.283 + phases[j].p + k * phases[j].d);
-    const ampk = o.amp * (1 - (o.decay == null ? .8 : o.decay) * f);
-    let y = base - ampk * h - (o.rough || 8) * n * (0.25 + Math.min(1.2, h));
-    if (o.taper) { const env = Math.pow(Math.sin(Math.PI * t), .55); y = o.bottom + (y - o.bottom) * env; }
-    pts.push([x, y]);
+const artU = n => (n / 4).toFixed(2) + 'cqw';   // one stage unit
+// Where a loop is by the clock, so a redraw (a tap on a day) does not send everything back to the start.
+const beat = (dur, off) => `animation-duration:${dur}s;animation-delay:-${((Date.now() / 1000 + (off || 0)) % dur).toFixed(2)}s`;
+// A box centred on stage point (x, y); it draws around its own centre.
+function sprite(cls, x, y, w, h, inner, style) {
+  return `<i class="sp ${cls}" style="left:${((x - w / 2) / 4).toFixed(2)}%;top:${((y - h / 2) / 1.6).toFixed(2)}%;width:${artU(w)};height:${artU(h)};${style || ''}">${inner ? `<svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg>` : ''}</i>`;
+}
+function grad(stops, o) {
+  const id = 'mg' + (++_artUid), x = o || {};
+  const s = stops.map((c, i) => { const [col, op] = String(c).split('/'); return `<stop offset="${x.at ? x.at[i] : i / (stops.length - 1)}" stop-color="${col}" stop-opacity="${op == null ? 1 : op}"/>`; }).join('');
+  const def = x.radial ? `<radialGradient id="${id}">${s}</radialGradient>` : `<linearGradient id="${id}" x1="0" y1="0" x2="${x.h ? 1 : 0}" y2="${x.h ? 0 : 1}">${s}</linearGradient>`;
+  return {def, url:`url(#${id})`};
+}
+const fillG = (stops, o) => { const g = grad(stops, o); return {def:g.def, url:g.url}; };
+const circ = (x, y, r, fill, extra) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" ${extra || ''}/>`;
+const shape = (d, fill, extra) => `<path d="${d}" fill="${fill}" ${extra || ''}/>`;
+const line = (d, col, w, extra) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra || ''}/>`;
+// A soft round glow.
+function halo(x, y, r, col, op) { const g = grad([`${col}/${op}`, `${col}/${op * .35}`, `${col}/0`], {radial:true}); return g.def + circ(x, y, r, g.url); }
+// Rolling ground: a smooth edge through the points, filled down past the bottom of the picture.
+function land(pts, fill, extra) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]} ${p2[1]}`;
   }
-  return pts;
+  return shape(`${d}V240H${pts[0][0]}Z`, fill, extra);
 }
-function contours(o) {
-  const r = rng(o.seed || 1);
-  const phases = [0, 1, 2].map(j => ({a:[.55, .3, .18][j], f:[3.1, 7.3, 15.7][j] * (0.85 + r() * .3), p:r() * 6.28, d:[.09, .14, .22][j] * (r() > .5 ? 1 : -1)}));
-  const lines = [], bottom = o.bottom + 40;
-  let strokeD = '', out = '';
-  for (let k = 0; k < o.lines; k++) {
-    const pts = contourLine(o, k, phases);
-    lines.push(pts);
-    const d = 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L');
-    const op = (0.38 + 0.62 * (k / Math.max(1, o.lines - 1))).toFixed(2);
-    out += `<path d="${d}L${f1(o.x1)} ${bottom}L${f1(o.x0)} ${bottom}Z" fill="var(--art-bg)" stroke="none"/><path d="${d}" fill="none" stroke="var(--art-ln)" stroke-width="${o.sw || .9}" stroke-opacity="${op}"/>`;
-  }
-  return {svg:out, lines};
-}
-function starField(seed, n, x0, x1, y0, y1) {
-  const r = rng(seed); let s = '', twinkling = 0;   // at most 4 stars twinkle per field: each frame repaints the whole masked scene
-  for (let i = 0; i < n; i++) {
-    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), rad = 0.5 + r() * 1.1, tw = r() < .22 && twinkling < 4;
-    if (tw) twinkling++;
-    s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="var(--art-star)" opacity="${(0.3 + r() * .6).toFixed(2)}"${tw ? ` class="tw" style="animation-delay:${(r() * 4).toFixed(1)}s"` : ''}/>`;
-  }
-  return s;
-}
-function sunDisc(x, y, rad, gid, o) {
-  const op = o && o.glow != null ? o.glow : 1;
-  let s = `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad * 4.2)}" fill="url(#${gid})" opacity="${op}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="var(--gold)"/>`;
-  if (o && o.rays) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = rad * 1.5, r2 = rad * (i % 2 ? 1.9 : 2.3); s += `<path d="M${f1(x + Math.cos(a) * r1)} ${f1(y + Math.sin(a) * r1)}L${f1(x + Math.cos(a) * r2)} ${f1(y + Math.sin(a) * r2)}" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" fill="none"/>`; }
-  return s;
-}
-function moonDisc(x, y, rad) {
-  return `<path d="M${f1(x + rad * .35)} ${f1(y - rad)}a${f1(rad)} ${f1(rad)} 0 1 0 ${f1(rad * .7)} ${f1(rad * 1.7)}a${f1(rad * .8)} ${f1(rad * .8)} 0 1 1 ${f1(-rad * .7)} ${f1(-rad * 1.7)}Z" fill="var(--gold)" opacity=".95"/>`;
-}
-function glowDefs(gid) {
-  return `<radialGradient id="${gid}"><stop offset="0" stop-color="var(--gold)" stop-opacity=".55"/><stop offset=".45" stop-color="var(--gold)" stop-opacity=".16"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></radialGradient>`;
-}
-function edgeMask(mid, W, H, fade) {
-  return `<linearGradient id="${mid}g" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${fade}" stop-color="#fff"/><stop offset="${1 - fade}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${mid}"><rect width="${W}" height="${H}" fill="url(#${mid}g)"/></mask>`;
-}
-function artSvg(W, H, inner, o) {
-  const x = o || {};
-  // "meet" keeps the whole drawing inside its box; "slice" cropped scenes on narrow screens.
-  const par = String(x.par || 'xMidYMax slice').replace('slice', 'meet');
-  return `<svg class="art ${x.cls || ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${par}" role="img" aria-label="${esc(x.label || '')}" focusable="false">${inner}</svg>`;
-}
-
-/* ----- hero: the year. sun = where you are in the year, climber = how far you are towards the goal ----- */
-
-/* ----- a scene for each month ----- */
-function ridge(seed, peaks, top, bottom, amp, lines, x0, x1, sw) { const tp = x0 != null && x0 > 0; return contours({x0:x0 == null ? -20 : x0, x1:x1 == null ? 1020 : x1, top, bottom, amp, lines, peaks, seed, rough:6, sw:sw || .8, n:90, taper:tp, decay:tp ? .5 : .8}).svg; }
-function waterLines(y0, rows, x0, x1, amp, seed, op) {
-  const r = rng(seed); let s = '';
-  for (let i = 0; i < rows; i++) {
-    const y = y0 + i * (5 + i * .9), a = amp * (.5 + i * .18), len = 26 + r() * 20, ph = r() * 40;
-    let d = `M${x0} ${f1(y)}`;
-    for (let x = x0 + ph; x < x1; x += len) d += `q${f1(len / 4)} ${f1(-a)} ${f1(len / 2)} 0t${f1(len / 2)} 0`;
-    s += `<path d="${d}" fill="none" stroke="var(--art-ln)" stroke-opacity="${((op || .6) * (1 - i * .08)).toFixed(2)}" stroke-width=".9"/>`;
-  }
-  return s;
-}
-function palm(x, y, s) {
-  let d = `M${x} ${y}q${f1(s * 4)} ${f1(-s * 22)} ${f1(s * 2)} ${f1(-s * 40)}`;
-  const tx = x + s * 2, ty = y - s * 40;
-  [[-30, -10], [-22, -24], [-4, -30], [18, -22], [30, -8], [10, -30]].forEach(([dx, dy]) => { d += `M${f1(tx)} ${f1(ty)}q${f1(s * dx * .5)} ${f1(s * dy * .9)} ${f1(s * dx)} ${f1(s * (dy + 16))}`; });
-  return `<path d="${d}" fill="none" stroke="var(--art-ln)" stroke-width="1.3" stroke-linecap="round"/>`;
-}
-function lighthouse(x, y, s, gid) {
-  let t = `<path d="M${x - 7 * s} ${y}L${x - 4 * s} ${y - 40 * s}h${8 * s}L${x + 7 * s} ${y}Z M${x - 5 * s} ${y - 40 * s}v${-6 * s}h${10 * s}v${6 * s}M${x - 3 * s} ${y - 46 * s}l${3 * s} ${-6 * s} ${3 * s} ${6 * s}M${x - 5.5 * s} ${y - 22 * s}h${11 * s}" fill="var(--art-bg)" stroke="var(--art-ln)" stroke-width="1.2" stroke-linejoin="round"/>`;
-  t += `<circle cx="${x}" cy="${y - 43 * s}" r="${2.4 * s}" fill="var(--gold)"/><circle cx="${x}" cy="${y - 43 * s}" r="${16 * s}" fill="url(#${gid})"/>`;
-  t += `<path d="M${x + 4 * s} ${y - 43 * s}L${x + 230 * s} ${y - 70 * s}M${x + 4 * s} ${y - 43 * s}L${x + 230 * s} ${y - 20 * s}M${x - 4 * s} ${y - 43 * s}L${x - 190 * s} ${y - 62 * s}M${x - 4 * s} ${y - 43 * s}L${x - 190 * s} ${y - 28 * s}" stroke="var(--gold)" stroke-opacity=".4" stroke-width="1" fill="none"/>`;
-  for (let i = 1; i <= 3; i++) t += `<circle cx="${x}" cy="${y - 43 * s}" r="${i * 22 * s}" fill="none" stroke="var(--gold)" stroke-opacity="${(.34 - i * .08).toFixed(2)}" stroke-width="1" stroke-dasharray="2 4"/>`;
-  return t;
-}
-function pine(x, y, s) {
-  let d = '';
-  [[0, 14, 8], [10, 18, 11], [22, 22, 14]].forEach(([dy, w, h]) => { d += `M${x - w * s / 2} ${y - dy * s}L${x} ${y - (dy + h + 6) * s}L${x + w * s / 2} ${y - dy * s}Z`; });
-  return `<path d="${d}M${x} ${y}v${-3 * s}" fill="var(--art-bg)" stroke="var(--art-ln)" stroke-width="1" stroke-linejoin="round"/>`;
-}
-function birds(seed, n, x0, x1, y0, y1) {
+const water = (y, fill) => `<rect x="-400" y="${y}" width="1200" height="${240 - y}" fill="${fill}"/>`;
+function glints(seed, n, x0, x1, y0, y1, col, op) {
   const r = rng(seed); let d = '';
-  for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), s = 4 + r() * 5; d += `M${f1(x - s)} ${f1(y)}q${f1(s / 2)} ${f1(-s * .7)} ${f1(s)} 0q${f1(s / 2)} ${f1(-s * .7)} ${f1(s)} 0`; }
-  return `<path d="${d}" fill="none" stroke="var(--art-ln)" stroke-width="1.1" stroke-linecap="round" class="fly"/>`;
+  for (let i = 0; i < n; i++) { const w = 6 + r() * 20; d += `M${f1(x0 + r() * (x1 - x0))} ${f1(y0 + r() * (y1 - y0))}h${f1(w)}`; }
+  return line(d, col, 1, `stroke-opacity="${op}"`);
 }
-function fallers(seed, n, kind, x0, x1, y0, y1) {
+function stars(seed, n, y1, col) {
+  const r = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) s += circ(-200 + r() * 800, -20 + r() * (y1 + 20), .35 + r() * .9, col || '#FFF8E7', `opacity="${(.3 + r() * .65).toFixed(2)}"`);
+  return s;
+}
+// At most four stars twinkle.
+function twinkles(list) { return list.map(([x, y], i) => sprite('a-twinkle', x, y, 8, 8, shape('M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z', '#FFF8E7'), beat(2.6 + i * .5, i))).join(''); }
+// Things that fall (or drift) across the whole width of the picture.
+function weather(seed, n, cls, o) {
   const r = rng(seed); let s = '';
   for (let i = 0; i < n; i++) {
-    const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), a = r() * 360, z = 3 + r() * 3.5;
-    if (kind === 'snow') s += `<path d="M${f1(x - z)} ${f1(y)}h${f1(z * 2)}M${f1(x)} ${f1(y - z)}v${f1(z * 2)}M${f1(x - z * .7)} ${f1(y - z * .7)}l${f1(z * 1.4)} ${f1(z * 1.4)}M${f1(x + z * .7)} ${f1(y - z * .7)}l${f1(-z * 1.4)} ${f1(z * 1.4)}" stroke="var(--art-ln)" stroke-width=".8" opacity=".65" fill="none" stroke-linecap="round"/>`;
-    else if (kind === 'rain') s += `<path d="M${f1(x)} ${f1(y)}l${f1(-z * .9)} ${f1(z * 3.4)}" stroke="var(--blue)" stroke-width="1" opacity=".7" stroke-linecap="round"/>`;
-    else s += `<path transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})" d="M${f1(x - z)} ${f1(y)}q${f1(z)} ${f1(-z * .9)} ${f1(z * 2)} 0q${f1(-z)} ${f1(z * .9)} ${f1(-z * 2)} 0Zm0 0h${f1(z * 2)}" fill="none" stroke="var(--${kind === 'blossom' ? 'rose' : 'coral'})" stroke-width="1"/>`;
+    const k = .55 + r() * .75, dur = o.dur * (.75 + r() * .6), col = o.cols ? o.cols[i % o.cols.length] : '';
+    s += `<i class="pt ${cls}" style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 100).toFixed(1)}%;--k:${k.toFixed(2)};--dx:${f1(o.dx * (.5 + r()))}px;--dy:${f1(o.dy * (.7 + r() * .6))}px;--turn:${Math.round((o.turn || 0) * (r() - .4))}deg;${col ? `--c:${col};` : ''}${beat(+dur.toFixed(2), r() * dur)}">${o.inner || ''}</i>`;
   }
   return s;
 }
-function blossom(x, y, dir) {
-  let s = `<path d="M${x} ${y}q${dir * 60} -30 ${dir * 130} -22 M${x + dir * 50} ${y - 20}q${dir * 20} -26 ${dir * 8} -48" fill="none" stroke="var(--art-ln)" stroke-width="1.2" stroke-linecap="round"/>`;
-  const r = rng(x + 3);
-  for (let i = 0; i < 16; i++) { const px = x + dir * (14 + r() * 120), py = y - 8 - r() * 40 - Math.abs(px - x) * .1; s += `<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(2.6 + r() * 2.4)}" fill="var(--rose)" fill-opacity=".35" stroke="var(--rose)" stroke-width="1"/>`; }
-  return s;
-}
-function flowers(seed, n, x0, x1, y0, y1) {
-  const r = rng(seed); let s = '';
-  for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), h = 8 + r() * 12, c = ['coral', 'gold', 'rose', 'lav'][i % 4]; s += `<path d="M${f1(x)} ${f1(y)}v${f1(-h)}" stroke="var(--art-ln)" stroke-width=".9" stroke-opacity=".7"/><circle cx="${f1(x)}" cy="${f1(y - h)}" r="${f1(2 + r() * 1.6)}" fill="var(--${c})" fill-opacity=".5" stroke="var(--${c})" stroke-width="1"/>`; }
-  return s;
-}
-function waterfall(x, y0, y1) {
-  let d = '';
-  for (let i = -4; i <= 4; i++) d += `M${x + i * 3.2} ${y0}q${i * .6} ${(y1 - y0) / 2} ${i * 1.2} ${y1 - y0}`;
-  return `<path d="${d}" stroke="var(--blue)" stroke-width="1" fill="none" opacity=".8"/><path d="M${x - 24} ${y1}q12 -8 24 0t24 0" stroke="var(--art-ln)" fill="none" stroke-opacity=".6"/>`;
-}
-function sailboat(x, y, s) {
-  return `<path d="M${x} ${y - 34 * s}V${y}M${x + 2 * s} ${y - 32 * s}L${x + 18 * s} ${y - 4 * s}H${x + 2 * s}ZM${x - 2 * s} ${y - 26 * s}L${x - 12 * s} ${y - 4 * s}H${x - 2 * s}ZM${x - 16 * s} ${y}h${34 * s}l${-6 * s} ${6 * s}h${-22 * s}Z" fill="var(--art-bg)" stroke="var(--art-ln)" stroke-width="1.2" stroke-linejoin="round"/>`;
-}
-function dunes(seed, y0, rows, x0, x1) {
-  const r = rng(seed); let s = '';
-  for (let i = 0; i < rows; i++) {
-    const y = y0 + i * 9, a = 14 + r() * 12, p = r() * 6, f = 1.2 + r() * .8;
-    let d = `M${x0} ${f1(y)}`;
-    for (let x = x0; x <= x1; x += 20) d += `L${x} ${f1(y - a * Math.max(0, Math.sin(x / 1000 * f * 6.28 + p)) ** 1.3)}`;
-    s += `<path d="${d}L${x1} 200L${x0} 200Z" fill="var(--art-bg)" stroke="var(--art-ln)" stroke-opacity="${(.45 + i * .12).toFixed(2)}" stroke-width=".9"/>`;
-  }
-  return s;
-}
-function mist(y, seed) {
-  const r = rng(seed); let s = '';
-  for (let i = 0; i < 4; i++) { const x = r() * 700, w = 160 + r() * 220; s += `<path d="M${f1(x)} ${f1(y + i * 7)}h${f1(w)}" stroke="var(--art-ln)" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/>`; }
-  return s;
-}
-/* month index 0-11, optional progress through the year */
-const MONTH_ART_NAMES = ['a palm island under stars', 'the lighthouse at night', 'blossom over the hills', 'rain on green hills', 'a meadow in bloom', 'a mountain and the long sun', 'sails at midsummer', 'dunes under a big sun', 'birds heading south', 'pines, mist and a moon', 'a waterfall under the sun', 'snow peaks under stars'];
-function monthScene(m) {
-  m = ((Number(m) || 0) % 12 + 12) % 12;
-  return artMemo('month|' + m, () => {
-    const id = 'm' + (++_artUid), W = 1000, H = 150, g = id + 'g';
-    const defs = `<defs>${glowDefs(g)}${edgeMask(id + 'm', W, H, .05)}</defs>`;
-    let s = '';
-    switch (m) {
-      case 0: s = starField(21, 60, 0, W, 4, 90) + moonDisc(760, 36, 14) + ridge(3, [{x:.3, h:.5, w:.1}, {x:.42, h:.3, w:.07}], 112, 128, 38, 9, 120, 520) + palm(300, 108, 1) + palm(332, 112, .72) + waterLines(116, 6, 0, 1000, 2.4, 5, .55); break;
-      case 1: s = starField(22, 70, 0, W, 4, 90) + ridge(4, [{x:.7, h:.55, w:.11}, {x:.85, h:.3, w:.08}], 100, 138, 46, 10, 440, 1020) + lighthouse(700, 104, 1.05, g) + waterLines(120, 5, 0, 1000, 2, 8, .5); break;
-      case 2: s = sunDisc(740, 56, 11, g) + ridge(5, [{x:.25, h:.5, w:.14}, {x:.62, h:.38, w:.12}, {x:.9, h:.5, w:.1}], 82, 128, 46, 12, -20, 1020) + blossom(60, 48, 1) + blossom(960, 54, -1) + fallers(9, 9, 'blossom', 120, 880, 20, 120); break;
-      case 3: s = ridge(6, [{x:.3, h:.5, w:.15}, {x:.7, h:.4, w:.13}], 84, 130, 44, 12, -20, 1020) + `<path d="M120 30h60a14 14 0 0 0-10-18 18 18 0 0 0-34-6 12 12 0 0 0-16 24ZM620 38h70a14 14 0 0 0-10-18 18 18 0 0 0-34-6 12 12 0 0 0-26 24Z" fill="var(--art-bg)" stroke="var(--art-ln)" stroke-width="1"/>` + fallers(10, 40, 'rain', 90, 760, 44, 120); break;
-      case 4: s = sunDisc(500, 58, 13, g, {rays:true}) + ridge(7, [{x:.22, h:.5, w:.16}, {x:.75, h:.55, w:.15}], 86, 132, 40, 10, -20, 1020) + flowers(12, 26, 40, 960, 108, 140); break;
-      case 5: s = starField(23, 24, 0, W, 4, 44) + sunDisc(560, 40, 13, g) + `<path d="M120 120A440 120 0 0 1 880 120" fill="none" stroke="var(--art-ln)" stroke-opacity=".4" stroke-dasharray="1.5 5" stroke-linecap="round"/>` + ridge(31, [{x:.5, h:1, w:.06}, {x:.5, h:.3, w:.2}, {x:.35, h:.5, w:.05}, {x:.66, h:.55, w:.06}], 84, 140, 78, 24, -20, 1020); break;
-      case 6: s = sunDisc(520, 84, 22, g, {rays:true}) + `<path d="M0 90H1000" stroke="var(--art-ln)" stroke-opacity=".5"/>` + waterLines(96, 8, 0, 1000, 2.6, 14, .6) + `<path d="M480 98h80M492 106h56M500 114h40" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>` + sailboat(250, 96, 1.2) + sailboat(780, 102, .8); break;
-      case 7: s = sunDisc(500, 70, 28, g, {rays:true}) + dunes(15, 96, 5, -20, 1020); break;
-      case 8: s = birds(18, 9, 160, 800, 14, 74) + ridge(8, [{x:.2, h:.55, w:.14}, {x:.55, h:.4, w:.15}, {x:.88, h:.6, w:.1}], 84, 130, 42, 12, -20, 1020) + fallers(11, 8, 'leaf', 80, 920, 50, 130); break;
-      case 9: s = starField(24, 30, 0, W, 4, 60) + moonDisc(150, 36, 15) + mist(78, 3) + ridge(12, [{x:.5, h:.25, w:.3}, {x:.15, h:.3, w:.1}], 104, 142, 22, 7, -20, 1020) + [60, 110, 170, 560, 620, 700, 780, 860, 920].map((x, i) => pine(x, 128 + (i % 3) * 5, .9 + (i % 4) * .18)).join('') + fallers(13, 7, 'leaf', 80, 920, 30, 120); break;
-      case 10: s = sunDisc(760, 46, 14, g) + ridge(9, [{x:.34, h:1, w:.055}, {x:.34, h:.3, w:.18}, {x:.22, h:.45, w:.05}, {x:.46, h:.5, w:.05}], 84, 140, 76, 20, -20, 1020) + waterfall(346, 72, 136); break;
-      default: s = starField(25, 80, 0, W, 4, 80) + moonDisc(820, 34, 14) + ridge(33, [{x:.3, h:.9, w:.05}, {x:.5, h:.55, w:.06}, {x:.7, h:.8, w:.05}, {x:.5, h:.25, w:.3}], 86, 140, 72, 18, -20, 1020) + fallers(14, 18, 'snow', 40, 960, 10, 130); break;
-    }
-    return artSvg(W, H, `${defs}<g mask="url(#${id}m)">${s}</g>`, {cls:'mscene', par:'xMidYMid slice', label:MONTH_NAMES[m] + ': ' + MONTH_ART_NAMES[m]});
+function pineT(x, y, h, fill, snow) {
+  let s = '';
+  [[0, .62, .5], [.24, .54, .4], [.48, .52, .29]].forEach(([up, len, w]) => {
+    const b = y - h * up, t = b - h * len, hw = h * w * .7;
+    s += shape(`M${f1(x - hw)} ${f1(b)}L${f1(x)} ${f1(t)}L${f1(x + hw)} ${f1(b)}Q${f1(x)} ${f1(b - h * .07)} ${f1(x - hw)} ${f1(b)}Z`, fill);
+    if (snow) s += shape(`M${f1(x - hw * .42)} ${f1(t + h * len * .4)}L${f1(x)} ${f1(t)}L${f1(x + hw * .42)} ${f1(t + h * len * .4)}Q${f1(x + hw * .15)} ${f1(t + h * len * .27)} ${f1(x)} ${f1(t + h * len * .4)}T${f1(x - hw * .42)} ${f1(t + h * len * .4)}Z`, snow);
   });
+  return s + `<rect x="${f1(x - h * .035)}" y="${f1(y)}" width="${f1(h * .07)}" height="${f1(h * .09)}" fill="#3B2A28"/>`;
+}
+function cluster(seed, x, y, rx, ry, n, cols, r0, r1) {
+  const r = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()); s += circ(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, r0 + r() * (r1 - r0), cols[i % cols.length]); }
+  return s;
+}
+function flower(x, y, r, col, eye) {
+  let s = '';
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; s += circ(x + Math.cos(a) * r * .75, y + Math.sin(a) * r * .75, r * .62, col); }
+  return s + circ(x, y, r * .38, eye || '#FFE08A');
+}
+const cloud = (col, op) => shape('M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z', col, `opacity="${op}"`);
+const mapleLeaf = '<svg viewBox="-10 -10 20 20"><path d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/></svg>';
+
+/* Each scene: sky (CSS), back (far), live (moving, behind the land), front (land), over (moving, in front), fall (weather) */
+const MONTH_SCENES = [
+  { name:'northern lights over a snowy valley', scene() {
+    const g1 = fillG(['#8CFFC1/0', '#5CF2A8/.75', '#35C9B0/0']), g2 = fillG(['#B58CFF/0', '#7FA8FF/.55', '#4FE0C0/0']), sn = fillG(['#FFFFFF', '#AFC8EA']);
+    const rays = (col) => { let d = ''; for (let x = -330; x < 340; x += 13) d += `M${x} ${f1(8 * Math.sin(x / 34) - 26)}v${f1(30 + 14 * Math.sin(x / 19))}`; return line(d, col, 3, 'stroke-opacity=".13"'); };
+    const aur = (g, col) => g.def + shape('M-340 -10C-280 20 -250 -20 -210 6C-150 -44 -90 14 -30 -14S90 -52 210 -22S300 8 340 -18V18C300 44 270 0 210 14C110 -14 40 44 -30 22S-150 6 -210 44S-300 8 -340 26Z', g.url) + rays(col);
+    const smoke = [0, 1, 2].map(i => sprite('a-smoke', 112, 92, 14, 14, circ(0, 0, 6, '#D8E6FF', 'opacity=".55"'), beat(4.5, i * 1.5))).join('');
+    return {sky:'linear-gradient(180deg,#070E2E,#122A54 55%,#35688A)',
+      back:stars(101, 90, 95),
+      live:sprite('a-aurora', 190, 42, 680, 100, aur(g1, '#9DFFD0')) + sprite('a-aurora b', 240, 56, 680, 90, aur(g2, '#CBB8FF')) + twinkles([[46, 22], [352, 18], [300, 46]]),
+      front:sn.def + shape('M-300 140L-200 92L-150 122L-80 78L-10 128L62 66L134 132L196 84L262 130L330 58L404 126L470 90L540 132L620 80L720 140V240H-300Z', '#27436F')
+        + shape('M38 90L62 66L88 92Q76 86 70 94Q62 84 54 93Q48 86 38 90ZM304 85L330 58L358 84Q346 78 340 88Q332 76 324 86Q316 78 304 85ZM-102 96L-80 78L-58 96Q-70 92 -76 100Q-86 90 -102 96ZM596 100L620 80L646 100Q632 94 626 104Q614 94 596 100Z', '#E4EFFF')
+        + land([[-300, 130], [-80, 118], [60, 128], [160, 114], [270, 126], [360, 112], [480, 128], [720, 116]], '#1B3359')
+        + [[6, 126, 30], [24, 128, 42], [142, 124, 30], [160, 128, 40], [262, 128, 32], [360, 122, 46], [384, 126, 34], [-70, 124, 38], [-150, 128, 30], [450, 128, 42], [520, 126, 30], [600, 122, 40]].map(([x, y, h]) => pineT(x, y, h, '#0F3340', '#D5E8F7')).join('')
+        + land([[-300, 140], [-100, 134], [60, 142], [200, 132], [320, 144], [440, 136], [720, 142]], sn.url)
+        + `<rect x="70" y="112" width="50" height="28" fill="#5A3430"/>` + shape('M62 114L95 92L128 114Z', '#F2F8FF') + shape('M68 114L95 97L122 114Z', '#3E2220') + `<rect x="108" y="96" width="9" height="12" fill="#3E2220"/>`
+        + halo(95, 126, 46, '#FFC35C', .5) + `<g fill="#FFD36B"><rect x="77" y="119" width="11" height="11" rx="1.5"/><rect x="102" y="119" width="11" height="11" rx="1.5"/></g>` + line('M82.500 119v11M77 124.500h11M107.500 119v11M102 124.500h11', '#5A3430', 1.2)
+        + circ(306, 142, 14, '#F7FBFF') + circ(306, 122, 10, '#F7FBFF') + circ(306, 108, 7.5, '#F7FBFF')
+        + `<rect x="298" y="93" width="16" height="10" fill="#1E2547"/><rect x="294" y="101" width="24" height="3.500" rx="1.5" fill="#1E2547"/>`
+        + shape('M298 114q8 5 16 0l1 4q-9 5-18 0Z', '#E0453F') + shape('M311 117l5 13l-6 1l-3-12Z', '#E0453F')
+        + circ(303, 106, 1.3, '#1E2547') + circ(309, 106, 1.3, '#1E2547') + shape('M306 109l11 2l-11 2Z', '#FF9A3C') + circ(306, 121, 1.4, '#1E2547') + circ(306, 127, 1.4, '#1E2547')
+        + line('M297 122l-15 -10M283 113l-1 -7M315 122l15 -9M329 113l3 -7', '#5A3430', 1.6),
+      over:smoke,
+      fall:weather(11, 34, 'snow', {dur:7, dx:16, dy:70})};
+  } },
+  { name:'lanterns, plum blossom and new year fireworks', scene() {
+    const burst = (col, n, R) => { let d = '', dots = ''; for (let i = 0; i < n; i++) { const a = i * 6.283 / n, c = Math.cos(a), s = Math.sin(a); d += `M${f1(c * R * .35)} ${f1(s * R * .35)}L${f1(c * R * .82)} ${f1(s * R * .82)}`; dots += circ(c * R, s * R, 1.6, col); } return line(d, col, 1.4) + dots + circ(0, 0, 2.5, '#FFF6D8'); };
+    const fire = [[128, 42, 33, '#FFD166', 16, 0], [208, 34, 27, '#FF9EC4', 12, 1.3], [238, 80, 22, '#FFF1B0', 14, 2.5]].map(([x, y, R, c, n, off]) => sprite('a-burst', x, y, R * 2 + 8, R * 2 + 8, burst(c, n, R), beat(3.8, off))).join('');
+    const lantern = (x, len, size, off) => {
+      const h = len + 34 * size;
+      return sprite('a-swing', x, h / 2 - 8, 46 * size, h, `<g transform="translate(0,${-h / 2})">` + line(`M0 -10V${len - 13 * size}`, '#F4C35A', 1)
+        + `<g transform="translate(0,${len}) scale(${size})">` + halo(0, 0, 26, '#FFB23F', .6) + `<ellipse rx="14" ry="12" fill="#E5352F"/>` + line('M0 -12V12M-6 -11Q-12 0 -6 11M6 -11Q12 0 6 11', '#FF7A45', 1, 'stroke-opacity=".85"')
+        + `<rect x="-7" y="-15" width="14" height="4.500" rx="1.500" fill="#F4C35A"/><rect x="-7" y="10.500" width="14" height="4.500" rx="1.500" fill="#F4C35A"/>` + line('M0 15v5M-3 20v9M0 20v11M3 20v9', '#F4C35A', 1.2) + '</g></g>', `transform-origin:50% 0;${beat(3.6, off)}`);
+    };
+    const branch = line('M430 6C380 14 362 40 322 40S284 62 268 60M372 24C356 8 338 12 326 4M340 40C338 54 352 62 350 74M302 47C296 34 282 36 276 28', '#3A0B12', 3)
+      + [[268, 60, 7], [287, 55, 5], [302, 45, 6.500], [276, 28, 6], [290, 36, 4], [322, 40, 7], [326, 6, 6], [342, 12, 4.500], [350, 73, 6.500], [342, 55, 5], [368, 28, 7], [389, 14, 5.500], [412, 9, 6.500], [356, 33, 4]].map(([x, y, r]) => flower(x, y, r, '#FF8FA8')).join('');
+    const eave = (x, y, w, h) => shape(`M${x - w / 2 - 10} ${y - 3}Q${x - w / 2 + 4} ${y + 2} ${x - w * .3} ${y - h}H${x + w * .3}Q${x + w / 2 - 4} ${y + 2} ${x + w / 2 + 10} ${y - 3}Q${x + w / 2 + 2} ${y + 5} ${x + w / 2 - 8} ${y + 4}H${x - w / 2 + 8}Q${x - w / 2 - 2} ${y + 5} ${x - w / 2 - 10} ${y - 3}Z`, '#2C050E') + line(`M${x - w * .3} ${y - h}H${x + w * .3}`, '#F4C35A', 1.4);
+    const lit = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFC861"/>`;
+    const pagoda = `<rect x="62" y="96" width="40" height="60" fill="#2C050E"/>` + [[82, 100, 54, 10], [82, 120, 68, 11], [82, 142, 84, 12]].map(a => eave(...a)).join('') + eave(82, 84, 36, 12) + line('M82 72v-12', '#F4C35A', 2) + circ(82, 60, 2.6, '#F4C35A') + lit(72, 106, 6, 8) + lit(86, 106, 6, 8) + lit(72, 127, 6, 9) + lit(86, 127, 6, 9);
+    const hall = `<rect x="226" y="130" width="112" height="40" fill="#2C050E"/>` + eave(282, 132, 136, 18) + eave(282, 115, 82, 12) + `<rect x="260" y="112" width="44" height="8" fill="#2C050E"/>` + [236, 252, 268, 290, 306, 322].map(x => lit(x, 140, 7, 12)).join('');
+    return {sky:'linear-gradient(180deg,#330613,#8A1327 55%,#E5592F)',
+      back:halo(200, 150, 170, '#FFC65C', .38) + stars(102, 40, 80, '#FFE3A1'),
+      live:fire,
+      front:land([[-300, 128], [-160, 112], [-40, 134], [70, 122], [190, 140], [320, 118], [450, 136], [580, 116], [720, 134]], '#57101C')
+        + [[-190, 140, 60], [-60, 146, 44], [430, 144, 58], [540, 138, 40]].map(([x, y, w]) => `<rect x="${x - w / 3}" y="${y}" width="${w * .66}" height="40" fill="#2C050E"/>` + eave(x, y + 2, w, 13)).join('')
+        + pagoda + hall + land([[-300, 156], [0, 152], [150, 158], [300, 153], [500, 157], [720, 152]], '#1E030A') + branch,
+      over:lantern(24, 46, 1, 0) + lantern(56, 22, .78, 1.1) + lantern(176, 14, .6, 2.3) + lantern(372, 62, .86, .6),
+      fall:weather(12, 14, 'petal', {dur:8, dx:30, dy:60, turn:300, cols:['#FF9DB4', '#FFC1D0']})};
+  } },
+  { name:'cherry blossom by Mount Fuji', scene() {
+    const mt = fillG(['#6466A6', '#B4A6D2']), lake = fillG(['#C4D9F0', '#7FA8D2']);
+    const fuji = 'M62 118C118 104 152 62 180 34Q186 30 192 34Q200 29 208 34Q214 30 220 34C248 62 282 104 338 118Z';
+    const cap = 'M157 58C165 49 173 41 180 34Q186 30 192 34Q200 29 208 34Q214 30 220 34C227 41 235 49 243 58L232 55L226 66L214 54L205 70L196 55L186 66L177 55L168 63Z';
+    const pinks = ['#F48FB1', '#F9B4CB', '#FFD6E2', '#EC7BA0'];
+    const trunk = (d, w) => line(d, '#5B3440', w);
+    return {sky:'linear-gradient(180deg,#86B3EA,#F3C3DA 58%,#FFE9DC)',
+      back:halo(292, 52, 70, '#FFF3E0', .9) + circ(292, 52, 22, '#FFF6EA') + mt.def + shape(fuji, mt.url) + shape(cap, '#FDF8FF'),
+      live:sprite('a-cloud', 110, 72, 70, 34, cloud('#FFFFFF', .75), beat(26, 0)) + sprite('a-cloud', 296, 92, 90, 40, cloud('#FFE9F0', .85), beat(34, 9)),
+      front:lake.def + water(118, lake.url) + `<g transform="translate(0,236) scale(1,-1)" opacity=".22">${shape(fuji, '#4F5396')}${shape(cap, '#FFFFFF')}</g>` + glints(103, 46, -300, 700, 122, 160, '#FFFFFF', .75)
+        + land([[-300, 108], [-160, 122], [-20, 112], [50, 120], [104, 138], [130, 164]], '#8FB996') + land([[268, 166], [300, 138], [352, 116], [420, 122], [540, 108], [720, 120]], '#8FB996')
+        + line('M94 128v-34M128 128v-34', '#C93A36', 5) + line('M82 93Q111 86 140 93', '#C93A36', 6) + line('M80 89Q111 81 142 89', '#2F2440', 3) + line('M90 103h42M111 93v10', '#C93A36', 3.5)
+        + trunk('M20 176C36 140 30 112 40 84', 9) + trunk('M34 118C52 104 60 88 74 82M36 100C20 86 16 72 2 68', 4.5)
+        + trunk('M382 176C368 142 376 116 364 86', 9) + trunk('M372 122C352 108 346 96 328 92M368 100C386 88 390 72 404 66', 4.5)
+        + cluster(31, 30, 66, 56, 36, 100, pinks, 3.5, 9) + cluster(32, 76, 80, 26, 17, 34, pinks, 3, 7) + cluster(33, 376, 68, 52, 34, 92, pinks, 3.5, 9) + cluster(34, 328, 90, 24, 16, 30, pinks, 3, 7)
+        + [[14, 52], [44, 44], [62, 68], [28, 78], [360, 50], [392, 70], [346, 78], [378, 46], [80, 78], [326, 86]].map(([x, y]) => flower(x, y, 5, '#FFF0F4', '#E4698F')).join('')
+        + land([[-300, 154], [-60, 148], [60, 156], [140, 166]], '#6E9E78') + land([[260, 168], [340, 154], [460, 148], [720, 156]], '#6E9E78'),
+      over:sprite('a-sway', 66, 14, 120, 44, line('M-60 -18C-30 -10 -6 -8 26 6M-20 -9C-14 4 -2 8 4 18', '#5B3440', 2.5) + cluster(35, 14, 6, 34, 13, 26, pinks, 2.5, 5.5) + flower(30, 8, 6, '#FFD6E2', '#E4698F') + flower(4, 16, 5, '#F9B4CB', '#C94F7A'), `transform-origin:0 20%;${beat(5, 0)}`),
+      fall:weather(13, 30, 'petal', {dur:7.5, dx:58, dy:55, turn:420, cols:['#F48FB1', '#FFD6E2', '#F9B4CB']})};
+  } },
+  { name:'spring rain, a rainbow and ducks on the pond', scene() {
+    const bow = ['#FF6B6B', '#FFA94D', '#FFE066', '#7BD88F', '#63C7F2', '#9B8CFF'].map((c, i) => line(`M${100 + i * 5} 150A${150 - i * 5} ${136 - i * 5} 0 0 1 ${400 - i * 5} 150`, c, 5.2, 'stroke-opacity=".62"')).join('');
+    const duck = (mum) => { const c = mum ? '#FFFFFF' : '#FFDC4F'; return shape('M-13 0Q-18 -8 -10 -6Q-2 -9 6 -4Q4 -14 11 -14Q18 -14 17 -7Q16 -2 12 0Q12 8 -1 8Q-11 8 -13 0Z', c) + shape('M16.500 -8l7 2l-7 3Z', '#FF8A2A') + circ(12, -9, 1.3, '#25324A') + line('M-7 -1q6 5 12 0', mum ? '#C9D6E2' : '#EDB92E', 1.4); };
+    const rip = [[236, 143, 0], [298, 136, .9], [268, 152, 1.7], [330, 148, .4]].map(([x, y, off]) => sprite('a-ripple', x, y, 34, 12, `<ellipse rx="15" ry="4.500" fill="none" stroke="#FFFFFF" stroke-width="1.200"/>`, beat(2.2, off))).join('');
+    const girl = `<g transform="translate(114,132)">` + line('M4 -26V-58', '#5B4632', 2.2) + shape('M-30 -54Q-24 -84 4 -84Q32 -84 38 -54Q31 -61 24.500 -54Q17.500 -61 10.500 -54Q4 -61 -3 -54Q-10 -61 -16.500 -54Q-23 -61 -30 -54Z', '#FFC531') + line('M4 -84v-5M4 -84Q-14 -76 -16.500 -54M4 -84Q22 -76 24.500 -54', '#E89B16', 1.3)
+      + circ(-4, -36, 9, '#F6C9A4') + shape('M-14 -36Q-14 -49 -3 -47Q8 -48 7 -34Q3 -43 -5 -42Q-11 -41 -14 -28Z', '#3B2A28') + circ(-1, -35, 1.1, '#3B2A28') + shape('M-13 -27Q-4 -31 6 -27L12 4H-19Z', '#E4553F') + line('M2 -22L5 -30', '#E4553F', 4)
+      + `<rect x="-11" y="4" width="6" height="12" rx="2" fill="#2F5E86"/><rect x="-1" y="4" width="6" height="12" rx="2" fill="#2F5E86"/></g>`;
+    return {sky:'linear-gradient(180deg,#56779F,#96B7D2 55%,#E0F1E8)',
+      back:bow,
+      live:sprite('a-cloud', 62, 26, 110, 48, `<g transform="scale(1.500)">${cloud('#EDF3F8', .96)}</g>`, beat(24, 0)) + sprite('a-cloud', 226, 16, 130, 52, `<g transform="scale(1.900)">${cloud('#D3DFEA', .96)}</g>`, beat(31, 7)) + sprite('a-cloud', 376, 36, 90, 40, `<g transform="scale(1.200)">${cloud('#FFFFFF', .9)}</g>`, beat(27, 14)),
+      front:land([[-300, 112], [-140, 90], [-20, 118], [110, 96], [250, 122], [380, 94], [520, 118], [720, 98]], '#8CC48B')
+        + [[40, 112, 26], [58, 116, 34], [352, 108, 30], [368, 112, 22], [-90, 108, 32], [470, 112, 34], [560, 118, 26]].map(([x, y, h]) => pineT(x, y, h, '#3E7C5C')).join('')
+        + land([[-300, 134], [-100, 122], [60, 134], [190, 122], [290, 118], [390, 130], [520, 120], [720, 134]], '#62A86F')
+        + `<ellipse cx="276" cy="143" rx="96" ry="17" fill="#5C9FC0"/><ellipse cx="276" cy="141" rx="88" ry="13" fill="#86C3DA"/>` + glints(104, 10, 206, 330, 134, 150, '#FFFFFF', .7)
+        + line('M176 146v-16M182 148v-22M188 147v-13M366 148v-18M372 150v-12', '#3E7C4A', 2) + circ(182, 124, 2.6, '#8A5A34') + circ(366, 128, 2.6, '#8A5A34')
+        + land([[-300, 150], [-50, 156], [60, 146], [160, 156], [240, 166], [330, 164], [400, 152], [560, 148], [720, 156]], '#3F8757') + girl
+        + [[20, 152], [44, 148], [70, 154], [150, 154], [396, 154], [-40, 150], [440, 150]].map(([x, y], i) => flower(x, y, 3.6, ['#FFF1F5', '#FFD166', '#FF9EBB'][i % 3])).join(''),
+      over:rip + sprite('a-bob', 298, 137, 46, 30, duck(true), beat(2.8, 0)) + sprite('a-bob', 260, 144, 28, 18, `<g transform="scale(.6)">${duck()}</g>`, beat(2.4, .7)) + sprite('a-bob', 236, 141, 26, 16, `<g transform="scale(.52)">${duck()}</g>`, beat(2.6, 1.4)),
+      fall:weather(14, 40, 'rain', {dur:1.1, dx:-12, dy:52})};
+  } },
+  { name:'a flower meadow with butterflies, a windmill and a balloon', scene() {
+    const blade = [0, 90, 180, 270].map(a => `<g transform="rotate(${a})">` + line('M0 0V-40', '#7A5234', 2.2) + `<rect x="1.500" y="-39" width="9" height="28" fill="#FFF8EA" stroke="#B98A5C" stroke-width="1"/>` + line('M1.500 -30h9M1.500 -21h9', '#B98A5C', .8) + '</g>').join('') + circ(0, 0, 4, '#E4553F');
+    const balloon = shape('M-20 -8Q-20 -30 0 -30Q20 -30 20 -8Q20 4 6 18H-6Q-20 4 -20 -8Z', '#FF7A5C') + shape('M-8 -29Q-15 -8 -4 18H4Q15 -8 8 -29Q0 -31 -8 -29Z', '#FFF2D6') + shape('M-2 -30Q-5 -8 -1 18H1Q5 -8 2 -30Z', '#FFB03A') + line('M-6 18L-4 26M6 18L4 26', '#7A5234', .8) + `<rect x="-6" y="26" width="12" height="9" rx="2" fill="#9A6B45"/>`;
+    const fly = (x, y, c, d, off, s) => sprite('a-wander', x, y, 30 * s, 24 * s, `<g transform="scale(${s})"><g class="a-flap" style="${beat(.55, off)}">` + shape('M0 0C-4 -13 -17 -12 -14 -3Q-12 2 0 0ZM0 0C4 -13 17 -12 14 -3Q12 2 0 0Z', c) + shape('M0 0C-10 1 -12 11 -5 10Q-1 8 0 0ZM0 0C10 1 12 11 5 10Q1 8 0 0Z', c, 'opacity=".82"') + circ(-9, -6, 1.7, '#FFF', 'opacity=".8"') + circ(9, -6, 1.7, '#FFF', 'opacity=".8"') + '</g>' + line('M0 -5V7M0 -5q-2 -5 -5 -6M0 -5q2 -5 5 -6', '#4A2F3A', 1.3) + '</g>', beat(d, off));
+    const tulips = (seed, x0, x1, y, h, n) => { const r = rng(seed); let s = ''; const cols = ['#FF5E78', '#FFB02E', '#B388FF', '#FF8BC2', '#FF7A45'];
+      for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), hh = h * (.65 + r() * .5), c = cols[Math.floor(r() * cols.length)];
+        s += line(`M${f1(x)} ${y}q${f1(r() * 6 - 3)} ${f1(-hh / 2)} 0 ${f1(-hh)}`, '#2F8A4C', 1.6) + line(`M${f1(x)} ${y - 2}q-7 -6 -6 -14`, '#43A35C', 2.4) + shape(`M${f1(x - 5.500)} ${f1(y - hh - 7)}l3 4l2.500 -5l2.500 5l3 -4q2 13 -5.500 12.500q-7.500 .5 -5.500 -12.500Z`, c); }
+      return s; };
+    const daisies = (seed, n) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) s += flower(-300 + r() * 1000, 128 + r() * 32, 2 + r() * 1.8, i % 3 ? '#FFFFFF' : '#FFC1DA', '#FFC531'); return s; };
+    return {sky:'linear-gradient(180deg,#5FBDEF,#B7E9FA 55%,#FFF1C0)',
+      back:halo(342, 34, 62, '#FFF6B0', 1) + circ(342, 34, 17, '#FFE66D'),
+      live:sprite('a-cloud', 196, 24, 80, 36, cloud('#FFFFFF', .95), beat(30, 0)) + sprite('a-cloud', 396, 70, 60, 28, `<g transform="scale(.8)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 12)) + sprite('a-float', 66, 46, 46, 70, balloon, beat(6, 0)),
+      front:land([[-300, 108], [-160, 90], [-30, 114], [100, 96], [210, 118], [300, 90], [420, 112], [560, 94], [720, 110]], '#A7D98C')
+        + shape('M291 116L297 66H311L317 116Z', '#FFF4E0') + shape('M294 67L304 53L314 67Z', '#C9503F') + `<rect x="300" y="98" width="8" height="14" rx="4" fill="#7A5234"/>` + circ(304, 84, 3.4, '#7A5234')
+        + land([[-300, 124], [-100, 112], [60, 128], [180, 114], [300, 120], [420, 110], [560, 126], [720, 114]], '#7DC873')
+        + land([[-300, 140], [-60, 132], [90, 144], [220, 134], [340, 146], [480, 134], [720, 144]], '#57B062') + daisies(105, 90),
+      over:sprite('a-turn', 304, 68, 84, 84, blade, beat(14, 0))
+        + sprite('a-sway', 40, 134, 90, 56, tulips(41, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4, 0)}`)
+        + sprite('a-sway', 214, 143, 110, 44, tulips(42, -50, 50, 20, 22, 13), `transform-origin:50% 100%;${beat(4.6, 1.5)}`)
+        + sprite('a-sway', 362, 134, 90, 56, tulips(43, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4.2, 2.4)}`)
+        + fly(136, 66, '#FF6FA5', 9, 0, 1) + fly(244, 92, '#FFA826', 11, 3, .85) + fly(176, 108, '#8C6CFF', 8, 5, .66) + fly(372, 92, '#FF5E5E', 10, 1.5, .72),
+      fall:weather(15, 10, 'glim', {dur:6, dx:20, dy:-30})};
+  } },
+  { name:'a dragon boat race between the green peaks', scene() {
+    const river = fillG(['#3BAFA0', '#11596A']);
+    const peak = (x, w, h, col) => shape(`M${x - w} 118C${x - w * .55} 112 ${x - w * .5} ${118 - h} ${x} ${118 - h}S${x + w * .55} 112 ${x + w} 118Z`, col);
+    const wave = (col, op) => { let d = 'M-560 0'; for (let x = -560; x < 560; x += 40) d += 'q10 -6 20 0t20 0'; return line(d, col, 2, `stroke-opacity="${op}"`); };
+    const rowers = [-62, -34, -6, 22, 50].map((x, i) => `<g transform="translate(${x},0)">` + shape('M-7 6Q-8 -11 0 -11Q9 -11 8 6Z', i % 2 ? '#1F4E8C' : '#F6F1E4') + circ(1, -17, 6, '#F1C19A') + shape('M-5.500 -19Q1 -27 7.500 -19Z', '#2B1D1C') + line('M-5.500 -19H7.500', '#E5352F', 2.4) + '</g>').join('');
+    const paddles = `<g class="a-row" style="${beat(1.5, 0)}">` + [-62, -34, -6, 22, 50].map(x => line(`M${x + 3} -5L${x + 16} 24`, '#8A5A2B', 3) + `<ellipse cx="${x + 18}" cy="28" rx="4" ry="8" transform="rotate(-24 ${x + 18} 28)" fill="#C98B45"/>`).join('') + '</g>';
+    const hull = shape('M-104 -2Q-86 10 -60 8H70Q92 8 104 -6Q104 20 74 27H-70Q-98 22 -104 -2Z', '#D9382E') + line('M-92 12Q0 20 92 10', '#F6C445', 3) + line('M-76 20h6M-58 21h6M-40 21h6M-22 21h6M-4 21h6M14 21h6M32 21h6M50 21h6M68 20h6', '#F6C445', 4.5);
+    const tail = shape('M-102 0Q-124 -6 -120 -30Q-112 -18 -106 -22Q-108 -10 -94 2Z', '#2E9E5B') + line('M-118 -28q-10 -6 -6 -16M-112 -20q-2 -12 8 -16', '#F6C445', 2.6);
+    const head = `<g transform="translate(100,-12)">` + shape('M-6 10Q-10 -12 6 -22Q20 -28 34 -18L22 -13L36 -8Q32 4 16 2Q6 4 8 14Z', '#2E9E5B') + shape('M-6 -6Q-24 -10 -22 -24Q-14 -18 -8 -20Q-16 -30 -6 -40Q-4 -28 6 -26L0 -10Z', '#E5352F') + line('M6 -22q-2 -14 10 -18M14 -22q4 -10 14 -10', '#F6C445', 2.8) + circ(14, -15, 4, '#FFFFFF') + circ(15.500, -15, 2, '#1B1B2F') + shape('M22 -13L36 -8L24 -6Z', '#FF6B5E') + line('M34 -18q10 0 9 -9M30 0q10 6 16 0', '#F6C445', 1.6) + '</g>';
+    const drum = `<g transform="translate(78,0)">` + `<ellipse cy="-1" rx="9" ry="10" fill="#B3261E" stroke="#F6C445" stroke-width="2"/>` + circ(-13, -18, 5.5, '#F1C19A') + shape('M-19 4Q-20 -13 -12 -13Q-5 -13 -6 4Z', '#E5352F') + line('M-10 -8L0 -18M-12 -6L1 -9', '#F1C19A', 2.6) + '</g>';
+    const flag = line('M-88 2V-44', '#5B3A24', 2) + shape('M-88 -44L-62 -37L-88 -28Z', '#F6C445') + shape('M-88 -40L-72 -36L-88 -32Z', '#E5352F');
+    const zong = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">` + shape('M0 -18L18 10Q0 18 -18 10Z', '#3E8E4E') + shape('M0 -18L4 14L-18 10Z', '#56A862') + line('M-11 -1Q0 6 11 -1M0 -18q-8 -6 -5 -12', '#F4E3B0', 1.6) + '</g>';
+    return {sky:'linear-gradient(180deg,#F0855B,#F9C36A 45%,#FDEDC6)',
+      back:halo(298, 56, 80, '#FFF6CF', 1) + circ(298, 56, 26, '#FFF4C9')
+        + peak(-210, 60, 70, '#9DBFA9') + peak(-120, 56, 52, '#9DBFA9') + peak(30, 48, 92, '#9DBFA9') + peak(118, 56, 62, '#9DBFA9') + peak(232, 42, 46, '#9DBFA9') + peak(372, 52, 84, '#9DBFA9') + peak(470, 60, 60, '#9DBFA9') + peak(580, 56, 78, '#9DBFA9')
+        + `<rect x="-400" y="92" width="1200" height="12" fill="#FDEDC6" opacity=".55"/>`
+        + peak(-160, 50, 40, '#5E9C83') + peak(-20, 52, 56, '#5E9C83') + peak(64, 40, 34, '#5E9C83') + peak(346, 44, 40, '#5E9C83') + peak(410, 40, 58, '#5E9C83') + peak(520, 52, 36, '#5E9C83'),
+      front:river.def + water(114, river.url) + glints(106, 40, -300, 700, 118, 158, '#FFE9B0', .55),
+      over:sprite('a-slide', 200, 124, 1120, 12, wave('#BFF0E2', .7), `--tx:${artU(40)};${beat(2.6, 0)}`)
+        + sprite('a-boat', 194, 118, 270, 100, flag + rowers + drum + tail + hull + head + paddles, beat(3, 0))
+        + sprite('a-slide', 200, 147, 1120, 12, wave('#E3FFF6', .85), `--tx:${artU(40)};${beat(1.8, 0)}`)
+        + sprite('a-bob', 14, 144, 44, 46, zong(0, 6, 1), beat(3.2, 1)) + sprite('a-bob', 40, 151, 30, 30, zong(0, 4, .65), beat(3.6, 2)),
+      fall:weather(16, 9, 'leafb', {dur:7, dx:44, dy:40, turn:240, cols:['#3E8E4E', '#6CB96A']})};
+  } },
+  { name:'a summer beach with sails and palms', scene() {
+    const sea = fillG(['#1FB5C4', '#0C6E99']), sand = fillG(['#FBE3A9', '#E9BC72']);
+    const rays = (() => { let s = ''; for (let i = 0; i < 12; i++) s += `<path d="M0 0L-4.500 -44L4.500 -44Z" transform="rotate(${i * 30})" fill="#FFF3A8" opacity=".32"/>`; return s; })();
+    const boat = shape('M-1 -34V2H-18Q-12 -20 -1 -34Z', '#FFFFFF') + shape('M2 -28Q16 -12 18 2H2Z', '#FF6B5E') + line('M0 -36V4', '#5B4632', 1.4) + shape('M-22 4H22L15 12H-15Z', '#1F3F66');
+    const gull = `<g class="a-flap" style="${beat(1.1, 0)}">` + line('M-12 0Q-6 -8 0 0Q6 -8 12 0', '#FFFFFF', 2.2) + '</g>';
+    const frond = (dx, dy, s) => shape(`M0 0Q${dx * .5} ${dy - 18 * s} ${dx} ${dy}Q${dx * .55} ${dy - 6 * s} 0 6Z`, s > .9 ? '#1F8A54' : '#2FA866');
+    const crown = frond(-46, 12, 1) + frond(-38, -12, .8) + frond(-10, -26, 1) + frond(26, -20, .8) + frond(46, 6, 1) + frond(32, 26, .8) + frond(-28, 28, .8) + circ(-4, 5, 5, '#8A5A2B') + circ(5, 6, 4.5, '#A06A32');
+    const brolly = `<g transform="translate(86,128) rotate(-9)">` + line('M0 -34V30', '#8A5A2B', 2.6) + shape('M-42 -26Q-38 -56 0 -58Q38 -56 42 -26Q21 -34 0 -26Q-21 -34 -42 -26Z', '#FF5C5C') + shape('M-14 -30Q-14 -52 0 -58Q14 -52 14 -30Q0 -26 -14 -30Z', '#FFF6E6') + circ(0, -59, 2.5, '#8A5A2B') + '</g>';
+    const star = shape('M0 -9L2.6 -3L9 -2.6L4 1.600L5.600 8L0 4.400L-5.600 8L-4 1.600L-9 -2.6L-2.6 -3Z', '#FF7E5F');
+    const ball = `<g transform="translate(140,143)">` + circ(0, 0, 10, '#FFFFFF') + shape('M0 0L-9 -4A10 10 0 0 1 3 -9.500Z', '#FF5C5C') + shape('M0 0L10 0A10 10 0 0 1 4 9Z', '#2D9CDB') + shape('M0 0L-4 9A10 10 0 0 1 -10 1Z', '#FFC531') + circ(0, 0, 2.4, '#FFFFFF') + '</g>';
+    return {sky:'linear-gradient(180deg,#1877CC,#62C0EE 52%,#CDF1F5)',
+      back:halo(284, 40, 74, '#FFF6B0', .9),
+      live:sprite('a-turn', 284, 40, 92, 92, rays, beat(40, 0)) + sprite('a-still', 284, 40, 40, 40, circ(0, 0, 18, '#FFE45C')) + sprite('a-cloud', 106, 34, 80, 36, cloud('#FFFFFF', .95), beat(28, 0)) + sprite('a-cloud', 208, 62, 60, 28, `<g transform="scale(.75)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 8)),
+      front:shape('M-260 96Q-230 78 -196 96ZM12 96Q44 74 70 88Q84 82 100 96ZM520 96Q560 72 600 96Z', '#3F8F7A') + sea.def + water(94, sea.url) + glints(107, 60, -300, 700, 98, 138, '#FFFFFF', .6)
+        + line('M270 99h30M276 106h20M280 114h12', '#FFF3A8', 1.8, 'stroke-opacity=".8"')
+        + sand.def + land([[-300, 126], [-120, 120], [40, 128], [150, 138], [250, 150], [330, 130], [420, 122], [560, 132], [720, 120]], sand.url)
+        + line('M-300 124Q-200 116 -120 118Q-30 120 40 126T150 136T250 148Q290 140 330 128T420 120T560 130T720 118', '#FFFFFF', 3, 'stroke-opacity=".9"')
+        + line('M352 148C366 118 352 96 356 68', '#9A6A38', 8) + line('M351 134h9M354 120h9M354 106h9M351 92h9M351 80h9', '#7A4F28', 1.6)
+        + brolly + ball + `<g transform="translate(196,152)">${star}</g>` + shape('M310 156Q300 120 312 104Q324 120 318 156Z', '#2D9CDB') + line('M312 110V150', '#FFF6E6', 2)
+        + [[30, 150], [62, 156], [232, 156], [388, 152], [-40, 146], [470, 148]].map(([x, y]) => circ(x, y, 2, '#FFF6E6') + circ(x + 8, y + 3, 1.3, '#D99A55')).join(''),
+      over:sprite('a-sail', 196, 102, 48, 54, boat, beat(9, 0)) + sprite('a-sail', 20, 100, 28, 32, `<g transform="scale(.55)">${boat}</g>`, beat(11, 4))
+        + sprite('a-sway', 357, 66, 110, 80, crown, beat(4.5, 0))
+        + sprite('a-across', 140, 50, 30, 20, gull, `--tx:${artU(330)};${beat(22, 6)}`) + sprite('a-across', 180, 34, 20, 14, `<g transform="scale(.62)">${gull}</g>`, `--tx:${artU(330)};${beat(22, 4.5)}`)};
+  } },
+  { name:'shooting stars over a campfire', scene() {
+    const way = grad(['#D9C8FF/.42', '#A98CE0/.14', '#A98CE0/0'], {radial:true}), trail = fillG(['#FFFFFF/0', '#BFE3FF/.75', '#FFFFFF/1'], {h:true});
+    const meteor = (x, y, len, off) => sprite('a-meteor', x, y, len * 2, len * 2, trail.def + `<g transform="rotate(28)"><rect x="${-len / 2}" y="-1" width="${len}" height="2" rx="1" fill="${trail.url}"/>${circ(len / 2, 0, 2.2, '#FFFFFF')}</g>`, `--tx:${artU(len * 1.5)};--ty:${artU(len * .8)};${beat(5.2, off)}`);
+    const flame = shape('M0 -17Q11 -3 8 5Q6 12 0 12Q-7 12 -9 5Q-11 -2 -3 -8Q-3 -2 1 -1Q4 -7 0 -17Z', '#FF8A2A') + shape('M0 -5Q6 3 4 8Q2 12 0 12Q-5 11 -4 5Q-3 1 0 -5Z', '#FFE066');
+    const person = (x, face) => `<g transform="translate(${x},141) scale(${face},1)">` + circ(0, -20, 5.5, '#0A0D22') + shape('M-6 4Q-9 -14 0 -15Q7 -14 7 -3L14 2V6H-6Z', '#0A0D22') + (face > 0 ? line('M2 -9L13 -18', '#0A0D22', 3) : '') + '</g>';
+    return {sky:'linear-gradient(180deg,#040820,#171A4A 55%,#483679)',
+      back:way.def + `<ellipse cx="190" cy="46" rx="260" ry="44" transform="rotate(-17 190 46)" fill="${way.url}"/>` + stars(108, 170, 108) + cluster(51, 190, 46, 150, 20, 60, ['#E8DCFF', '#FFFFFF'], .25, .8),
+      live:meteor(108, 34, 62, 0) + meteor(268, 24, 48, 1.7) + meteor(344, 58, 36, 3.1) + meteor(196, 56, 30, 4.2) + twinkles([[58, 20], [152, 18], [316, 30], [372, 14]]),
+      front:shape('M-300 132L-180 86L-100 120L-10 80L70 122L140 98L214 128L300 76L386 120L450 94L540 126L640 84L720 122V240H-300Z', '#1F1F52')
+        + land([[-300, 126], [-120, 134], [30, 118], [150, 136], [280, 126], [400, 136], [520, 120], [720, 134]], '#131640')
+        + [[8, 134, 44], [28, 138, 56], [52, 134, 34], [340, 136, 40], [362, 138, 58], [388, 134, 42], [-60, 136, 48], [-140, 134, 36], [440, 134, 44], [500, 138, 56], [590, 132, 38]].map(([x, y, h]) => pineT(x, y, h, '#0A0E2A')).join('')
+        + land([[-300, 146], [-60, 140], [90, 150], [200, 146], [300, 150], [440, 142], [720, 150]], '#0B0E28')
+        + halo(266, 138, 40, '#FFB55C', .75) + shape('M236 148L266 108L298 148Z', '#E2683C') + shape('M266 108L298 148H282Z', '#B8492C') + shape('M266 121L256 148H278Z', '#FFD38A') + line('M266 108l-4 -7M266 108l4 -7', '#C9B8A0', 1.2)
+        + halo(170, 148, 56, '#FF9A3C', .55) + person(128, 1) + person(208, -1),
+      over:sprite('a-flame', 170, 138, 30, 36, flame, `transform-origin:50% 90%;${beat(.9, 0)}`) + sprite('a-still', 170, 150, 40, 14, line('M-13 3L13 -3M-13 -3L13 3', '#6B4226', 4.5))
+        + sprite('a-rise', 174, 122, 6, 6, circ(0, 0, 1.6, '#FFC466'), beat(2.4, 0)) + sprite('a-rise', 164, 124, 6, 6, circ(0, 0, 1.2, '#FF9A3C'), beat(2.9, 1.2)),
+      fall:weather(18, 8, 'glim', {dur:5, dx:26, dy:-18})};
+  } },
+  { name:'the mid-autumn moon, jade rabbits and sky lanterns', scene() {
+    const lake = fillG(['#3A2F6A', '#141238']), moon = grad(['#FFF8D6', '#FFE9A0', '#F9CE6C'], {radial:true, at:[0, .65, 1]});
+    const lamp = shape('M-6 -8Q0 -12 6 -8L5 7Q0 9 -5 7Z', '#FF9D4D') + shape('M-3.500 -6Q0 -8 3.500 -6L3 5Q0 6 -3 5Z', '#FFDf8A') + line('M-4 8h8', '#B5502C', 1.6);
+    const lamps = [[34, 100, 1, 0, 11], [70, 66, .7, 4, 13], [132, 92, .85, 7, 12], [164, 52, .55, 2, 15], [206, 108, .65, 9, 12], [348, 70, .9, 5, 11], [384, 98, .65, 1, 13], [316, 112, .5, 8, 14]].map(([x, y, s, off, d]) => sprite('a-lamp', x, y, 24 * s, 28 * s, `<g transform="scale(${s})">${halo(0, 0, 14, '#FFB45C', .55)}${lamp}</g>`, beat(d, off))).join('');
+    const rabbit = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s * face},${s})">` + `<ellipse cx="0" cy="0" rx="12" ry="10" fill="#FBF7FF"/>` + circ(-11, 3, 3.6, '#FBF7FF') + circ(8, -10, 7.5, '#FBF7FF') + `<ellipse cx="4" cy="-23" rx="2.8" ry="9" transform="rotate(-12 4 -23)" fill="#FBF7FF"/><ellipse cx="11" cy="-22" rx="2.800" ry="9" transform="rotate(10 11 -22)" fill="#FBF7FF"/>` + line('M4 -28l1 10M11 -27l-1 9', '#F5A9C0', 1.6) + circ(11, -11, 1.3, '#3A2F6A') + '</g>';
+    const onMoon = `<g fill="#D89A4E" opacity=".62"><ellipse cx="255" cy="70" rx="11" ry="9"/><circle cx="265" cy="59" r="6.5"/><ellipse cx="262" cy="47" rx="2.4" ry="8.5" transform="rotate(-18 262 47)"/><ellipse cx="269" cy="48" rx="2.400" ry="8.500" transform="rotate(8 269 48)"/><circle cx="245" cy="72" r="3.400"/><path d="M276 66h14l-2.500 14h-9Z"/></g>` + line('M270 50L284 72', '#D89A4E', 3, 'stroke-opacity=".62"');
+    const pav = `<g transform="translate(92,126)">` + shape('M-34 -34Q-16 -36 0 -52Q16 -36 34 -34Q30 -29 24 -29H-24Q-30 -29 -34 -34Z', '#251C48') + line('M-34 -34Q-16 -36 0 -52Q16 -36 34 -34', '#F4C35A', 1.5) + circ(0, -55, 3, '#F4C35A') + line('M-20 -29V0M-7 -29V0M7 -29V0M20 -29V0', '#B2413F', 3) + line('M-20 -9H20', '#B2413F', 2) + `<rect x="-30" y="0" width="60" height="6" fill="#251C48"/>` + halo(0, -18, 24, '#FFC861', .7) + circ(0, -20, 4, '#FF8A4C') + '</g>';
+    return {sky:'linear-gradient(180deg,#0E1340,#2D2B69 55%,#82537F)',
+      back:stars(109, 70, 90) + halo(262, 58, 116, '#FFE7A6', .55) + moon.def + circ(262, 58, 46, moon.url) + circ(240, 40, 8, '#F3CC70', 'opacity=".35"') + circ(286, 76, 11, '#F3CC70', 'opacity=".3"') + circ(280, 34, 4.5, '#F3CC70', 'opacity=".35"') + onMoon,
+      live:sprite('a-cloud', 214, 88, 110, 36, line('M-50 8H30C46 8 46 -10 32 -10C22 -10 22 2 30 2M-34 8C-34 -6 -12 -8 -10 2C-8 -14 20 -14 18 0', '#C9A2C9', 3.4, 'stroke-opacity=".85"'), beat(22, 0)) + sprite('a-cloud', 316, 28, 80, 28, line('M36 6H-20C-34 6 -34 -10 -22 -10C-14 -10 -14 0 -20 0M22 6C22 -8 2 -8 2 3', '#A98FC4', 2.8, 'stroke-opacity=".8"'), beat(29, 8)) + lamps,
+      front:shape('M-300 118L-200 92L-120 112L-40 88L40 116L120 100L190 120L330 104L420 90L500 114L620 92L720 118V240H-300Z', '#2A245C')
+        + lake.def + water(118, lake.url) + glints(110, 30, -300, 700, 122, 158, '#B9A6E8', .4) + line('M238 123h48M246 130h32M240 137h20M268 137h14M250 145h26M258 153h12', '#FFE39A', 2.2, 'stroke-opacity=".85"')
+        + land([[-300, 126], [-80, 118], [30, 134], [94, 132], [150, 148], [180, 170]], '#1A1540') + pav
+        + land([[286, 172], [316, 140], [352, 124], [410, 132], [520, 116], [720, 130]], '#1A1540') + rabbit(340, 120, 1, -1) + rabbit(368, 122, .72, -1)
+        + line('M430 -6C394 12 376 8 352 26M392 12C386 26 394 34 390 46', '#3D2A30', 2.6) + cluster(61, 368, 20, 26, 10, 22, ['#4E7A58', '#3C6249'], 3, 6) + cluster(62, 360, 26, 26, 11, 26, ['#FFC54D', '#FFE08A'], 1.2, 2.4) + cluster(63, 391, 40, 8, 10, 10, ['#FFC54D', '#FFE08A'], 1.2, 2.4),
+      over:''};
+  } },
+  { name:'a pumpkin patch below the haunted house', scene() {
+    const bat = `<g class="a-flap" style="${beat(.5, 0)}">` + shape('M0 -2L2.500 -6L3.500 -2Q10 -10 22 -6Q16 -4 17 2Q11 -2 9 4Q4 0 0 6Q-4 0 -9 4Q-11 -2 -17 2Q-16 -4 -22 -6Q-10 -10 -3.500 -2L-2.500 -6Z', '#160A26') + '</g>';
+    const ghost = shape('M-13 16V-4Q-13 -18 0 -18Q13 -18 13 -4V16Q9 11 6.500 16Q3 11 0 16Q-3 11 -6.500 16Q-9 11 -13 16Z', '#F6F1FF', 'opacity=".92"') + `<ellipse cx="-4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cx="4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cy="2" rx="2.400" ry="2.800" fill="#2A1544"/>`;
+    const pumpkin = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s})">` + `<ellipse cx="-9" rx="11" ry="14" fill="#E8641F"/><ellipse cx="9" rx="11" ry="14" fill="#E8641F"/><ellipse rx="11" ry="15" fill="#FF8426"/>` + line('M0 -15q-1 -7 5 -9', '#4C7A3A', 3.4)
+      + (face ? shape('M-10 -5l7 1l-5 5ZM10 -5l-7 1l5 5ZM-11 5Q0 16 11 5L7 7L5 5L2 9L0 7L-3 10L-5 6L-8 8Z', '#FFE066') : '') + '</g>';
+    const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#FFD54A"/>`;
+    const house = shape('M252 122V66H262V52L272 34L282 52V66H300L318 46L336 66H342V44L350 28L358 44V122Z', '#1B0C2E') + shape('M248 68L272 30L286 54L282 56L272 40L254 70ZM296 68L318 42L340 68L336 70L318 50L300 70ZM339 46L350 24L362 46L358 48L350 34L343 48Z', '#2C1446') + line('M350 24v-9M272 30v-8', '#2C1446', 2) + halo(305, 92, 60, '#FFB53A', .4) + win(268, 54, 9, 13) + win(262, 78, 9, 14) + win(281, 78, 9, 14) + win(311, 64, 13, 13) + win(330, 82, 8, 13) + win(346, 52, 8, 12) + win(299, 98, 15, 24) + line('M272 54v13M266.500 78v14M285.500 78v14M317.500 64v13M311 70.500h13', '#1B0C2E', 1.1);
+    const tree = line('M44 150C50 118 40 96 48 66M46 100C30 90 26 72 10 66M24 78l-2 -14M46 82C62 72 62 56 78 48M66 62l14 2M48 66C42 52 48 44 40 30M45 46l12 -12M14 68l-14 2', '#1B0C2E', 4.5) + line('M44 152C50 126 42 112 45 96', '#1B0C2E', 10);
+    const grave = (x, y, t) => shape(`M${x - 8} ${y}V${y - 14}a8 8 0 0 1 16 0V${y}Z`, '#4C3A63', `transform="rotate(${t} ${x} ${y})"`) + line(`M${x - 4} ${y - 14}h8M${x} ${y - 18}v9`, '#2C1446', 1.4, `transform="rotate(${t} ${x} ${y})"`);
+    return {sky:'linear-gradient(180deg,#180A33,#4A1C5E 50%,#EA6F2C)',
+      back:stars(111, 55, 70, '#FFE9C2') + halo(190, 40, 52, '#FFE6A0', .55) + shape('M196 18A23 23 0 1 0 212 52A18 18 0 1 1 196 18Z', '#FFE9A8'),
+      live:sprite('a-ghost', 110, 80, 32, 40, ghost, beat(8, 0)),
+      front:land([[-300, 126], [-140, 108], [0, 130], [120, 116], [220, 132], [300, 112], [380, 118], [500, 132], [620, 110], [720, 122]], '#3A1650') + house
+        + land([[-300, 140], [-90, 128], [60, 142], [170, 130], [250, 122], [330, 118], [420, 134], [560, 128], [720, 140]], '#26103C') + tree
+        + grave(196, 138, -8) + grave(222, 134, 6) + line('M352 148v-18M364 147v-20M376 148v-18M388 149v-18M400 149v-19M347 137h58', '#160A26', 2.6)
+        + land([[-300, 156], [-40, 148], [110, 158], [260, 150], [390, 158], [520, 148], [720, 156]], '#160A26')
+        + pumpkin(18, 148, .72, false) + halo(92, 144, 34, '#FF9B2F', .5) + pumpkin(90, 144, 1.15, true) + pumpkin(120, 152, .68, false) + halo(288, 148, 26, '#FF9B2F', .45) + pumpkin(286, 148, .88, true) + pumpkin(310, 152, .56, false) + halo(382, 148, 26, '#FF9B2F', .45) + pumpkin(382, 148, .8, true) + pumpkin(-60, 150, .9, false) + pumpkin(460, 150, .85, true),
+      over:sprite('a-pulse', 90, 144, 60, 50, halo(0, 0, 28, '#FFD24A', .7), beat(1.7, 0)) + sprite('a-pulse', 286, 148, 44, 40, halo(0, 0, 20, '#FFD24A', .7), beat(2.1, .6)) + sprite('a-pulse', 290, 82, 60, 44, halo(0, 0, 26, '#FFCF55', .55), beat(3.3, 1))
+        + sprite('a-bat', 148, 40, 46, 22, bat, beat(9, 0)) + sprite('a-bat', 236, 62, 32, 16, `<g transform="scale(.68)">${bat}</g>`, beat(11, 3)) + sprite('a-bat', 110, 26, 24, 12, `<g transform="scale(.5)">${bat}</g>`, beat(8, 5)) + sprite('a-bat', 382, 28, 30, 14, `<g transform="scale(.62)">${bat}</g>`, beat(10, 7)),
+      fall:weather(20, 10, 'maple', {dur:8, dx:40, dy:55, turn:360, cols:['#FF8426', '#B64A1C'], inner:mapleLeaf})};
+  } },
+  { name:'maple woods around a still lake', scene() {
+    const lake = fillG(['#E9A774', '#8F4F52']);
+    const autumn = ['#C8402C', '#E66A2C', '#F29A36', '#B32F32', '#F6B845'];
+    const wood = (seed, y, h, n, x0, x1, cols) => { const r = rng(seed); let s = '';
+      for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + r() * .8) / n, hh = h * (.65 + r() * .6), c = cols[Math.floor(r() * cols.length)];
+        s += r() < .28 ? shape(`M${f1(x - hh * .24)} ${y}Q${f1(x - hh * .14)} ${f1(y - hh * .6)} ${f1(x)} ${f1(y - hh * 1.15)}Q${f1(x + hh * .14)} ${f1(y - hh * .6)} ${f1(x + hh * .24)} ${y}Z`, c) : `<ellipse cx="${f1(x)}" cy="${f1(y - hh * .55)}" rx="${f1(hh * .36)}" ry="${f1(hh * .5)}" fill="${c}"/>` + line(`M${f1(x)} ${y}v${f1(-hh * .6)}`, '#6E3328', 1.1); }
+      return s; };
+    const trees = wood(71, 112, 24, 60, -300, 700, ['#E59A62', '#D9845A', '#EBB06A']) + wood(72, 120, 32, 22, -300, 100, autumn) + wood(73, 120, 32, 24, 256, 700, autumn) + wood(74, 120, 17, 12, 100, 256, autumn);
+    const deer = `<g transform="translate(318,134)" fill="#4A2422">` + `<ellipse cx="0" cy="0" rx="17" ry="9"/><path d="M8 -4L17 -24L25 -22L16 2Z"/><ellipse cx="24" cy="-25" rx="8" ry="5" transform="rotate(18 24 -25)"/><circle cx="-16" cy="-4" r="3.4" fill="#F8E2C4"/>` + line('M-11 6L-13 24M-4 7L-2 24M8 6L7 24M13 4L17 24', '#4A2422', 2.6) + line('M20 -29Q14 -40 18 -48M17 -38l-7 -5M18 -44l5 -5M25 -29Q28 -40 36 -44M28 -37l8 1', '#4A2422', 2) + circ(27, -26, 1, '#F8E2C4') + '</g>';
+    const bridge = line('M92 138Q132 106 172 138', '#A9372C', 6) + line('M94 126Q132 96 170 126', '#A9372C', 2.6) + line('M104 130v-13M118 122v-13M132 119v-13M146 122v-13M160 130v-13M116 127v12M148 127v12', '#A9372C', 2.6);
+    const leaf = (x, y, s, c, t) => `<path transform="translate(${x},${y}) rotate(${t}) scale(${s})" fill="${c}" d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/>`;
+    const sprig = line('M-62 -26C-30 -14 -10 -16 28 4M-22 -16C-16 0 -20 8 -12 18', '#5A2A24', 2.6) + [[-38, -10, 1.2, '#E66A2C', 20], [-14, -20, 1, '#C8402C', -30], [-12, 16, 1.3, '#B32F32', 8], [2, -6, 1.15, '#F29A36', 40], [28, 6, 1.35, '#C8402C', -15], [14, 10, .9, '#F6B845', 60], [-48, -20, .9, '#F6B845', -50], [34, -8, .8, '#E66A2C', 25]].map(a => leaf(...a)).join('');
+    return {sky:'linear-gradient(180deg,#E48A57,#F5C07B 50%,#FCE9C6)',
+      back:halo(206, 80, 110, '#FFF3C4', .95) + circ(206, 80, 24, '#FFF1C2')
+        + shape('M-300 110L-190 74L-110 98L-30 60L60 104L120 84L200 108L300 70L380 100L450 76L560 104L640 80L720 108V240H-300Z', '#C9705E', 'opacity=".55"'),
+      live:sprite('a-across', 120, 34, 60, 22, line('M-24 4q6 -7 12 0q6 -7 12 0M4 -6q5 -6 10 0q5 -6 10 0M2 9q4 -5 8 0q4 -5 8 0', '#8A3F38', 1.6), `--tx:${artU(360)};${beat(40, 14)}`),
+      front:trees + lake.def + water(120, lake.url) + `<g transform="translate(0,240) scale(1,-1)" opacity=".26">${trees}</g>` + glints(112, 48, -300, 700, 124, 160, '#FFE9C2', .7)
+        + bridge + land([[-300, 134], [-130, 144], [-10, 130], [60, 136], [100, 142], [130, 170]], '#7A3A30') + land([[240, 170], [270, 152], [320, 140], [390, 136], [480, 148], [720, 134]], '#7A3A30') + deer
+        + [[12, 140], [34, 150], [62, 148], [284, 156], [358, 148], [384, 156], [-40, 146], [450, 154]].map(([x, y], i) => leaf(x, y, .5, autumn[i % 5], i * 47)).join(''),
+      over:sprite('a-sway', 58, 26, 124, 60, sprig, `transform-origin:0 0;${beat(5.5, 0)}`) + sprite('a-sway b', 352, 24, 124, 60, `<g transform="scale(-1,1)">${sprig}</g>`, `transform-origin:100% 0;${beat(6.4, 2)}`),
+      fall:weather(21, 20, 'maple', {dur:7.5, dx:46, dy:60, turn:420, cols:autumn, inner:mapleLeaf})};
+  } },
+  { name:'Christmas night, with the sleigh flying past the moon', scene() {
+    const snow = fillG(['#FFFFFF', '#B6CBEB']);
+    const reindeer = (x, lead) => `<g transform="translate(${x},0)" fill="#3A2320">` + `<ellipse rx="8" ry="4.200"/><path d="M5 -2L10 -11L14 -9L9 2Z"/><ellipse cx="13.500" cy="-11" rx="4" ry="2.800"/>` + line('M-5 2L-10 9M-2 3L-4 11M5 2L11 8M7 1L13 4', '#3A2320', 1.6) + line('M11 -13q-2 -6 2 -9M12 -18l-4 -2M14 -13q3 -5 7 -5', '#C9975F', 1.3) + circ(17.500, -11, lead ? 1.8 : .8, lead ? '#FF4D4D' : '#120C10') + '</g>';
+    const sleigh = line('M-62 2Q-20 -6 58 0', '#F4C35A', 1) + `<g transform="translate(-52,0)">` + shape('M-18 -8Q-20 8 -4 8H12Q20 6 18 -4Q10 2 2 -2V-8Z', '#D63A32') + line('M-20 13H14Q24 12 22 4M-10 8v5M8 8v5', '#F4C35A', 1.8) + circ(-12, -13, 6.500, '#8A5A2B') + circ(4, -12, 5.500, '#D63A32') + circ(5, -20, 4, '#F6C9A4') + shape('M0 -22Q4 -32 -3 -30Q8 -30 9 -22Z', '#D63A32') + circ(-3.500, -30, 1.8, '#FFF') + shape('M2 -18q4 6 8 0Z', '#FFF') + '</g>' + reindeer(-10) + reindeer(22) + reindeer(52, true);
+    const sparkle = [[-92, 2, 2], [-106, -3, 1.4], [-118, 4, 1.1], [-130, 0, .8]].map(([x, y, r]) => circ(x, y, r, '#FFE9A0')).join('');
+    const house = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>` + shape(`M${x - 6} ${y + 2}L${x + w / 2} ${y - w * .42}L${x + w + 6} ${y + 2}Z`, '#F4F8FF') + shape(`M${x} ${y + 2}L${x + w / 2} ${y - w * .42 + 7}L${x + w} ${y + 2}Z`, col)
+      + halo(x + w / 2, y + h * .5, w * .8, '#FFC35C', .42) + `<g fill="#FFD36B"><rect x="${x + w * .16}" y="${y + 7}" width="${w * .24}" height="9" rx="1"/><rect x="${x + w * .6}" y="${y + 7}" width="${w * .24}" height="9" rx="1"/></g>`;
+    const tree = [[146, 62, 24], [126, 54, 20], [106, 45, 19], [88, 34, 18]].map(([y, w, h]) => shape(`M${200 - w} ${y}Q${200 - w * .4} ${y - h * .5} 200 ${y - h - 12}Q${200 + w * .4} ${y - h * .5} ${200 + w} ${y}Q${200 + w * .5} ${y - 4} ${200 + w * .33} ${y + 2}Q${200 + w * .16} ${y - 5} 200 ${y + 1}Q${200 - w * .16} ${y - 5} ${200 - w * .33} ${y + 2}Q${200 - w * .5} ${y - 4} ${200 - w} ${y}Z`, '#14664A') + line(`M${200 - w * .72} ${y - 6}Q200 ${y + 5} ${200 + w * .62} ${y - 11}`, '#F4C35A', 1.6)).join('')
+      + [[158, 137, '#E5484D'], [186, 143, '#FFD166'], [224, 140, '#63C7F2'], [243, 133, '#E5484D'], [170, 118, '#63C7F2'], [208, 121, '#E5484D'], [232, 114, '#FFD166'], [182, 99, '#E5484D'], [214, 96, '#63C7F2'], [194, 80, '#FFD166'], [210, 74, '#E5484D'], [198, 62, '#63C7F2']].map(([x, y, c]) => circ(x, y, 3.6, c) + circ(x - 1.2, y - 1.2, 1, '#FFFFFF', 'opacity=".8"')).join('');
+    const bulbs = (list) => list.map(([x, y]) => circ(x, y, 4.2, '#FFE38A', 'opacity=".35"') + circ(x, y, 1.9, '#FFF6CF')).join('');
+    const gift = (x, y, w, h, c, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.500" fill="${c}"/>` + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h * .4}h${w}`, r, 2.4) + line(`M${x + w / 2} ${y}q-7 -8 -6 -1q1 2 6 1q7 -8 6 -1q-1 2 -6 1`, r, 1.8);
+    return {sky:'linear-gradient(180deg,#09173B,#1B3A6E 58%,#628BBD)',
+      back:stars(113, 90, 90) + halo(322, 36, 62, '#FFF4CE', .7) + circ(322, 36, 22, '#FFF2C4') + circ(314, 30, 4, '#F1DE9C', 'opacity=".6"') + circ(330, 44, 6, '#F1DE9C', 'opacity=".55"'),
+      live:sprite('a-sleigh', 208, 32, 270, 52, sparkle + sleigh, `--tx:${artU(520)};${beat(18, 9)}`),
+      front:land([[-300, 112], [-150, 96], [-20, 118], [90, 100], [200, 116], [310, 96], [420, 116], [560, 98], [720, 112]], '#8FAAD4')
+        + [[-4, 112, 26], [118, 110, 32], [134, 114, 22], [272, 110, 30], [288, 114, 22], [404, 112, 30], [-110, 110, 34], [500, 110, 32]].map(([x, y, h]) => pineT(x, y, h, '#2A5A66', '#E5F0FF')).join('')
+        + land([[-300, 134], [-90, 126], [60, 136], [200, 128], [330, 136], [460, 126], [720, 136]], '#D3E2F7')
+        + house(18, 112, 42, 30, '#A33B3B') + house(76, 118, 32, 24, '#2F5D8A') + house(298, 116, 36, 26, '#3D7A5A') + house(346, 110, 44, 32, '#A33B3B') + house(-80, 114, 40, 28, '#2F5D8A') + house(440, 114, 42, 28, '#3D7A5A')
+        + snow.def + land([[-300, 148], [-70, 142], [80, 150], [200, 146], [330, 152], [470, 144], [720, 150]], snow.url)
+        + `<rect x="195" y="146" width="10" height="10" fill="#5A3430"/>` + tree + shape('M200 26L203.500 36L214 36.500L206 43L209 53L200 47L191 53L194 43L186 36.500L196.500 36Z', '#FFD84D')
+        + gift(150, 144, 20, 14, '#E5484D', '#FFE38A') + gift(172, 149, 14, 10, '#63C7F2', '#FFFFFF') + gift(220, 146, 17, 13, '#FFC531', '#C0362F') + gift(240, 150, 13, 9, '#7BC47F', '#FFF4DA'),
+      over:sprite('a-blink', 200, 100, 400, 160, `<g transform="translate(-200,-100)">${bulbs([[152, 141], [216, 132], [180, 126], [230, 104], [176, 104], [210, 84], [190, 68]])}</g>`, beat(1.8, 0))
+        + sprite('a-blink', 200, 100, 400, 160, `<g transform="translate(-200,-100)">${bulbs([[244, 141], [192, 134], [220, 108], [170, 110], [188, 86], [214, 64], [200, 92]])}</g>`, beat(1.8, .9))
+        + sprite('a-pulse', 200, 40, 50, 50, halo(0, 0, 24, '#FFE17A', .85), beat(2.4, 0)),
+      fall:weather(22, 34, 'snow', {dur:8, dx:14, dy:66})};
+  } }
+];
+// The picture for month index 0-11.
+function monthArt(m) {
+  const d = MONTH_SCENES[((m % 12) + 12) % 12], p = d.scene();
+  const layer = (svg, extra) => (svg || extra) ? `<div class="mstage">${svg ? `<svg viewBox="0 0 400 160">${svg}</svg>` : ''}${extra || ''}</div>` : '';
+  return `<div class="mart m${m + 1}" role="img" aria-label="${esc(`${MONTH_NAMES[m]}: ${d.name}`)}" style="background:${p.sky}">${layer(p.back, p.live)}${layer(p.front, p.over)}${p.fall || ''}</div>`;
+}
+
+/* ---------- The day card's sky: morning to night, left to right ----------
+   The sun (or moon) sits where the day has got to. A past day is shown at night, a coming day at first light. */
+const SKY = {from:5, to:24, rise:6.5, set:19.25};
+const skyX = h => 5 + clamp((h - SKY.from) / (SKY.to - SKY.from), 0, 1) * 90;   // per cent across
+function skyOrbY(h) {   // pixels from the top of the sky
+  if (h >= SKY.rise && h <= SKY.set) return 100 - Math.sin(Math.PI * (h - SKY.rise) / (SKY.set - SKY.rise)) * 62;
+  if (h > SKY.set) return 100 - Math.sin(Math.min(1, (h - SKY.set) / (SKY.to - SKY.set)) * Math.PI * .68) * 27;
+  return 100 - Math.sin(Math.PI * clamp((SKY.rise - h) / (SKY.rise - SKY.from), .12, .8)) * 27;
+}
+function skyHour(ds) {
+  const today = todayStr();
+  if (ds < today) return 22.8;
+  if (ds > today) return SKY.rise + .35;
+  const n = new Date(), h = n.getHours() + n.getMinutes() / 60;
+  return h < SKY.from - 1 ? SKY.to : Math.max(SKY.from, h);   // the small hours still belong to last night
+}
+function skyPhase(h) { return h < 8.5 ? 'dawn' : h < 12 ? 'morning' : h < 16.75 ? 'noon' : h < 20 ? 'dusk' : 'night'; }
+function skyArc(a, b) {
+  let d = '';
+  for (let i = 0; i <= 40; i++) { const h = a + (b - a) * i / 40; d += `${i ? 'L' : 'M'}${skyX(h).toFixed(2)} ${skyOrbY(h).toFixed(1)}`; }
+  return d;
+}
+function daySky(ds, list) {
+  const today = todayStr(), isToday = ds === today, h = skyHour(ds), x = skyX(h), y = skyOrbY(h);
+  const night = h > SKY.set + .2 || h < SKY.rise - .2;
+  const at = (hh, c) => `${c} ${skyX(hh).toFixed(1)}%`;
+  const bg = `linear-gradient(90deg,${[at(5, '#2E2C68'), at(6.4, '#B56B8E'), at(7.6, '#E7A285'), at(8.8, '#B9BCC4'), at(10.2, '#6FAEDC'), at(12.8, '#4294D9'), at(15.2, '#5E9DD2'), at(16.8, '#B5A8A0'), at(18, '#E29A62'), at(19.4, '#B9608A'), at(20.8, '#4F3A7C'), at(22.3, '#1D2154'), at(24, '#0B0F2E')].join(',')})`;
+  const r = rng(83); let dots = '';
+  for (let i = 0; i < 26; i++) {
+    const late = i % 9, sx = late ? 77 + r() * 22 : 1 + r() * 9;
+    dots += `<i class="dstar${i < 3 ? ' tw' : ''}" style="left:${sx.toFixed(1)}%;top:${f1(late ? 8 + r() * 66 : 52 + r() * 26)}px;--z:${f1(1 + r() * 1.4)}px;${i < 3 ? beat(3 + i, i) : ''}"></i>`;
+  }
+  const events = (list || []).filter(o => o.date === ds && /^\d\d:\d\d/.test(o.entry.startTime || '')).slice(0, 14).map(o => {
+    const t = Number(o.entry.startTime.slice(0, 2)) + Number(o.entry.startTime.slice(3, 5)) / 60;
+    return `<i class="skev${isOccDone(o) ? ' done' : ''}" style="left:${skyX(t).toFixed(1)}%" data-tt="${esc(o.entry.startTime + ' ' + o.entry.title)}"></i>`;
+  }).join('');
+  const n = new Date(), clock = `${pad2(n.getHours())}:${pad2(n.getMinutes())}`;
+  return `<div class="dsky" data-sky="${ds}" role="img" aria-label="${isToday ? `The sky at ${clock}` : ds < today ? 'Night' : 'Dawn'}" style="background:${bg}">
+    ${dots}<i class="dcloud" style="left:30%;top:42px;${beat(26, 0)}"></i><i class="dcloud s" style="left:52%;top:22px;${beat(34, 11)}"></i>
+    <svg class="darc" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="${skyArc(SKY.rise, SKY.set)}"/>${isToday && h > SKY.rise ? `<path class="gone" d="${skyArc(SKY.rise, Math.min(h, SKY.set))}"/>` : ''}</svg>
+    <i class="dorb ${night ? 'moon' : 'sun'}" style="left:${x.toFixed(2)}%;top:${y.toFixed(1)}px"><b></b></i>
+    <svg class="dhill" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 24C30 10 62 12 96 22S160 8 204 18S280 30 318 14S376 12 400 20V44H0Z"/><path class="near" d="M0 34C44 24 82 36 130 30S214 24 262 33S350 24 400 32V44H0Z"/></svg>
+    ${events}
+    ${isToday ? `<span class="dnow${night ? ' side' : ''}" style="left:${(night ? x : clamp(x, 11, 89)).toFixed(2)}%;top:${(night ? y - 8 : y > 62 ? y - 31 : y + 16).toFixed(1)}px">${clock}</span>` : ''}
+    <span class="dtick" style="left:${skyX(7).toFixed(1)}%">7am</span><span class="dtick" style="left:${skyX(12).toFixed(1)}%">noon</span><span class="dtick" style="left:${skyX(18).toFixed(1)}%">6pm</span><span class="dtick" style="left:${skyX(23).toFixed(1)}%">11pm</span>
+  </div>`;
+}
+// The sky keeps time while the day view is open.
+function refreshDaySky() {
+  const sky = document.querySelector('#view-calendar .dsky');
+  if (!sky || sky.dataset.sky !== todayStr() || document.visibilityState !== 'visible' || ui.view !== 'calendar') return;
+  const card = sky.closest('.dhero'), list = occsByDate(sky.dataset.sky, sky.dataset.sky)[sky.dataset.sky] || [];
+  sky.outerHTML = daySky(sky.dataset.sky, list);
+  card.classList.remove('ph-dawn', 'ph-morning', 'ph-noon', 'ph-dusk', 'ph-night');
+  card.classList.add('ph-' + skyPhase(skyHour(todayStr())));
 }
 
 function getEntry(id) { return state.entries.find(e => e.id === id) || null; }
@@ -4584,7 +4907,7 @@ function calMonthHTML(pl) {
   const list = byDate[sel] || [];
   const hs = sectionOn('habits') ? habitList(false) : [];
   return `<div class="mgrid">
-    <div class="book"><div class="bookpage" id="bookpage" role="region" aria-label="${MONTH_NAMES[month]} ${year}">${monthGridHTML(year, month, sel, byDate)}</div></div>
+    <div class="book"><div class="bookpage" id="bookpage" role="region" aria-label="${MONTH_NAMES[month]} ${year}">${monthArt(month)}${monthGridHTML(year, month, sel, byDate)}</div></div>
     <aside class="side agenda-panel">
       <section class="card">
         <div class="ch"><button type="button" class="plbl" data-action="plan-open-day" data-date="${sel}" aria-label="Open the day">${esc(fmtLongDate(sel).toLowerCase())}${lunarFull(sel) ? ` · <span class="lun${lunarParts(sel).day === 1 ? ' m1' : ''}">${esc(lunarFull(sel))}</span>` : ''}</button>${iconBtn('add-entry', 'plus', 'add', `data-date="${sel}"`)}</div>
@@ -5329,7 +5652,7 @@ function tabHero(o) {
   const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
   const tint = headTint(o.tab);
   return `<section class="card mhero2 ghero thero ${o.cls} c-${o.tone}${tint.cls}" style="--lvl:${Math.round(clamp(o.level || 0, 0, 1) * 100)}${tint.style}"><div class="hwater" aria-hidden="true">${wave}</div>
-    <div class="htop"><span class="eyebrow">${o.eyebrow}</span>${headBtn(o.tab)}${o.add || ''}</div>
+    ${o.sky || ''}<div class="htop"><span class="eyebrow">${o.eyebrow}</span>${headBtn(o.tab)}${o.add || ''}</div>
     <div class="hmain"><div class="hfig"><div class="display">${o.big}${o.of ? `<small>${o.of}</small>` : ''}</div>${chips ? `<div class="hchips">${chips}</div>` : ''}</div>${o.ring || ''}</div>
     ${o.visual || ''}${o.stats ? `<div class="mr">${o.stats}</div>` : ''}</section>`;
 }
@@ -5385,7 +5708,7 @@ function dayHero(ds, list, hs, rs, habitsOn) {
     const cls = [x.all && x.done === x.all ? 'gon' : x.done ? 'gsoft' : '', i === 0 || i === 6 ? 'we' : '', d === ds ? 'sel' : '', d === today ? 'today' : ''].filter(Boolean).join(' ');
     return `<button type="button" class="${cls}" data-action="day-pick" data-n="${i - weekdayOf(ds)}" data-date="${d}" aria-label="${esc(fmtLongDate(d))}${x.done ? `, ${x.done} of ${x.all} done` : ''}"${d === ds ? ' aria-current="date"' : ''}><small>${DOW_SHORT[i]}</small>${Number(d.slice(8))}</button>`;
   }).join('')}</div>`;
-  return tabHero({tab:'calendar', tone:'blue', cls:'dhero', level:pct,
+  return tabHero({tab:'calendar', tone:'blue', cls:'dhero ph-' + skyPhase(skyHour(ds)), sky:daySky(ds, list), level:pct,
     eyebrow:isToday ? 'today' : ds === addDays(today, 1) ? 'tomorrow' : ds === addDays(today, -1) ? 'yesterday' : DOW_LONG[weekdayOf(ds)].toLowerCase(),
     add:heroAdd('add-entry', 'Add', `data-date="${ds}"`),
     big:String(c.all ? c.done : c.events), of:c.all ? `of ${c.all} done` : c.events === 1 ? 'event' : 'events',
@@ -8626,7 +8949,7 @@ function makeCurl(delta, grabY, change) {
   const nb = $(pick[0]), np = $(pick[1]);
   if (!nb || !np) return null;
   old.removeAttribute('id');
-  old.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  old.querySelectorAll('[id]:not(linearGradient):not(radialGradient)').forEach(x => x.removeAttribute('id'));
   old.querySelectorAll('[data-action]').forEach(x => x.removeAttribute('data-action'));
   old.querySelectorAll('button,input,textarea,select,a,[tabindex]').forEach(x => { x.tabIndex = -1; });
   const W = np.offsetWidth, H = Math.max(np.offsetHeight, h0), next = delta > 0;
@@ -12271,6 +12594,8 @@ function boot(loaded) {
   requestAnimationFrame(() => setTimeout(afterPaint, 0));
   setTimeout(afterPaint, 600);   // a page opened in the background gets no frame
   setInterval(checkReminders, 30000);
+  setInterval(refreshDaySky, 60000);
+  document.addEventListener('visibilitychange', refreshDaySky);
   setInterval(checkZoneChange, 60000);
   shownDay = todayStr();
   setInterval(checkDayChange, 30000);
