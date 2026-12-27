@@ -19,9 +19,12 @@ test('the clock arms for the next alert, retries a failure, then stops', async (
   const add = (k, at) => env.DB.db.prepare('INSERT INTO drift_alerts VALUES (?,?,?,?,?,0)').run('id', k, new Date(at).toISOString(), 't', 'b');
   const later = Date.now() + 3600000;
   add('later', later);
+  await armClock(env);
+  assert.equal(alarm, null);            // no subscribed device: nothing to wake for
+  env.DB.db.prepare('INSERT INTO drift_push_subs VALUES (?,?,?,?,?)').run('id', 'https://web.push.apple.com/x', 'bad-key', 'bad-auth', 'now');
   assert.equal(await armClock(env), true);
   assert.equal(alarm, later);
-  add('now', Date.now() - 1000);        // due, but no device is subscribed, so the send fails
+  add('now', Date.now() - 1000);        // due, but this device's keys are broken, so the send fails
   const before = Date.now();
   await clock.alarm();
   assert.ok(alarm >= before + RETRY_MS);

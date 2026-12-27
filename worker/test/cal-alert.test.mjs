@@ -156,3 +156,29 @@ test('the dashboard single file has the alert routes, and the scheduled hook is 
   assert.equal(typeof calWorker.scheduled, 'function');
   await calWorker.scheduled({}, env, { waitUntil: p => p });
 });
+
+async function pushEnv() {
+  const env = await vapidEnv(), phone = makePhone();
+  await call(calWorker, env, 'PUT', '/drift/push/subscription', { headers: AUTH, body: { subscription: { endpoint: ENDPOINT, keys: { p256dh: phone.p256dh, auth: phone.authB64 } } } });
+  const sent = [], opts = { fetch: async () => { sent.push(1); return { status: 201 }; } };
+  const upload = (alerts, q = '') => call(calWorker, env, 'PUT', '/drift/push/alerts' + q, { headers: AUTH, body: { alerts } });
+  return { env, sent, opts, upload };
+}
+const alertAt = (k, ms) => ({ k, at: new Date(ms).toISOString(), title: 't', body: 'b' });
+
+test('an alert that already fired is sent again only if its time moves later', async () => {
+  const { env, sent, opts, upload } = await pushEnv(), t0 = Date.now();
+  await upload([alertAt('e1@d', t0)]); await runDueAlerts(env, t0 + 1000, opts);
+  await upload([alertAt('e1@d', t0)]); await runDueAlerts(env, t0 + 2000, opts);
+  assert.equal(sent.length, 1);
+  await upload([alertAt('e1@d', t0 + 3600000)]); await runDueAlerts(env, t0 + 3601000, opts);
+  assert.equal(sent.length, 2);
+});
+
+test('a profile with no device does not hold up the other one', async () => {
+  const { env, sent, opts, upload } = await pushEnv(), t0 = Date.now();
+  await upload(Array.from({ length: 25 }, (_, i) => alertAt('w' + i, t0 - 60000)), '?who=w');
+  await upload([alertAt('j1', t0)]);
+  const r = await runDueAlerts(env, t0 + 1000, opts);
+  assert.deepEqual([r.sent, r.failed, sent.length], [1, 0, 1]);
+});
