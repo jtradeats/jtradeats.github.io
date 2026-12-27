@@ -587,7 +587,7 @@ async function sendPush(env, sub, message, opts = {}) {
     headers: {
       'Content-Encoding': 'aes128gcm',
       'Content-Type': 'application/octet-stream',
-      TTL: String(opts.ttl || 3600),
+      TTL: String(opts.ttl || 6 * 3600),   // a phone that is offline for a while still gets it
       Urgency: 'high',
       Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`
     },
@@ -620,7 +620,9 @@ const ALERT_SCHEMA = [
 const MAX_ALERTS = 500;
 const MAX_SUBS = 5;
 const STALE_MS = 6 * 3600 * 1000;   // an alert missed by more than this is dropped, not sent late
-const BATCH = 20;                    // pushes per cron run (free-plan CPU budget)
+const BATCH = 10;                    // alerts per run: stays under the free plan's 50 D1 queries and 50 fetches
+// Alerts of a profile with no subscribed device wait (and go stale) without holding up anyone else's.
+const HAS_DEVICE = 'EXISTS (SELECT 1 FROM drift_push_subs s WHERE s.id = drift_alerts.id)';
 
 /** Ask the planner's clock (cal-clock.js) to re-read the next due time. Never fails the request. */
 async function armClock(env) {
@@ -633,7 +635,7 @@ async function armClock(env) {
 async function nextAlertAt(env) {
   if (!dbOf(env) || !pushConfigured(env)) return null;
   await ensureAlertSchema(env);
-  const r = await env.DB.prepare('SELECT MIN(at) AS at FROM drift_alerts WHERE sent = 0').first();
+  const r = await env.DB.prepare(`SELECT MIN(at) AS at FROM drift_alerts WHERE sent = 0 AND ${HAS_DEVICE}`).first();
   return r && r.at ? Date.parse(r.at) : null;
 }
 
@@ -718,7 +720,8 @@ async function alertRoute(req, env, ctx, url) {
       }
       // Replace the unsent ones; rows already sent stay so a re-upload cannot fire the same alert twice.
       const stmts = [d.prepare('DELETE FROM drift_alerts WHERE id = ?1 AND sent = 0').bind(id)];
-      for (const a of clean) stmts.push(d.prepare('INSERT OR IGNORE INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0)').bind(id, a.k, a.at, a.title, a.body));
+      // A sent row whose time has since moved later is armed again; the same or an earlier time stays sent.
+      for (const a of clean) stmts.push(d.prepare('INSERT INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0) ON CONFLICT(id, k) DO UPDATE SET at = excluded.at, title = excluded.title, body = excluded.body, sent = 0 WHERE excluded.at > drift_alerts.at').bind(id, a.k, a.at, a.title, a.body));
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();
       await armClock(env);
       return jsonReply({ ok: true, count: clean.length });
@@ -752,14 +755,15 @@ async function runDueAlerts(env, now = Date.now(), opts = {}) {
   const d = env.DB, nowIso = new Date(now).toISOString(), staleIso = new Date(now - STALE_MS).toISOString();
   const dropped = await d.prepare('UPDATE drift_alerts SET sent = 2 WHERE sent = 0 AND at < ?1').bind(staleIso).run();
   out.dropped = (dropped.meta && dropped.meta.changes) || 0;
-  const due = await d.prepare('SELECT id, k, at, title, body FROM drift_alerts WHERE sent = 0 AND at <= ?1 ORDER BY at ASC LIMIT ?2').bind(nowIso, BATCH).all();
+  const due = await d.prepare(`SELECT id, k, at, title, body FROM drift_alerts WHERE sent = 0 AND at <= ?1 AND ${HAS_DEVICE} ORDER BY at ASC LIMIT ?2`).bind(nowIso, BATCH).all();
+  const devices = new Map();   // one lookup per profile, not one per alert
   for (const a of (due.results || [])) {
     // Claim first: a second run (or a retry) can never send the same alert twice.
     const claim = await d.prepare('UPDATE drift_alerts SET sent = 1 WHERE id = ?1 AND k = ?2 AND sent = 0').bind(a.id, a.k).run();
     if (!claim.meta || !claim.meta.changes) continue;
-    const subs = await d.prepare('SELECT endpoint, p256dh, auth FROM drift_push_subs WHERE id = ?1').bind(a.id).all();
+    if (!devices.has(a.id)) devices.set(a.id, (await d.prepare('SELECT endpoint, p256dh, auth FROM drift_push_subs WHERE id = ?1').bind(a.id).all()).results || []);
     let any = false;
-    for (const s of (subs.results || [])) {
+    for (const s of devices.get(a.id)) {
       const r = await sendPush(env, s, { title: a.title, body: a.body, tag: a.k }, opts).catch(() => ({ ok: false }));
       if (r.ok) any = true;
       if (r.gone) await d.prepare('DELETE FROM drift_push_subs WHERE id = ?1 AND endpoint = ?2').bind(a.id, s.endpoint).run();
@@ -827,11 +831,11 @@ const SAID = {dining:'eating', groceries:'groceries', transport:'transport', sho
 const iso = d => d.toISOString().slice(0, 10);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
-function parseQuick(input, stamp) {
+function parseOne(input, stamp) {
   const [today, zone = ''] = String(stamp).split(' ');
   // Currency follows the phone's time zone unless the line names one.
   const home = /^Australia\//.test(zone) ? 'AUD' : zone === 'Asia/Singapore' ? 'SGD' : /^America\//.test(zone) ? 'USD' : 'MYR';
-  let t = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 200).replace(/[.!?\s]+$/, ''), kind = '', m, date = today, time = '', amount = 0, cur = home, paid = false;
+  let t = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 2000).replace(/[.!?\s]+$/, ''), kind = '', m, date = today, time = '', amount = 0, cur = home, paid = false;
   const take = re => { const x = t.match(re); if (x) t = t.replace(x[0], ' '); return x; };
   const code = c => /^rm$/i.test(c) ? 'MYR' : c.toUpperCase();
   const money = () => {
@@ -917,7 +921,45 @@ function parseQuick(input, stamp) {
   return {kind, text, date, time, amount, cur, cat, said, tz:zone};
 }
 
+// "all grocery bought", "all to do today done", "done all reminders": every open item of one list.
+const ALL = /^(?:(done|bought|completed|finished|paid|ticked|tick off|check off)\s+)?(?:all|everything)(?:\s+(?:of|my|the))*\s+(grocery|groceries|to[- ]?dos?|tasks?|reminders?|bills?|habits?)(?:\s+(?:list|items))?(?:\s+(today|yesterday))?(?:\s+(done|bought|completed|finished|paid|ticked))?(?:\s+(today|yesterday))?[.!\s]*$/i;
+function parseAll(line, stamp) {
+  const m = ALL.exec(line.trim());
+  if (!m || !(m[1] || m[4])) return null;
+  const [today, zone = ''] = String(stamp).split(' '), w = m[2].toLowerCase(), day = (m[3] || m[5] || '').toLowerCase();
+  const what = /^gro/.test(w) ? 'grocery' : /^(to|task)/.test(w) ? 'todo' : w.replace(/s$/, '');
+  return {kind:'done', verb:'done', all:true, onDay:!!day, what, text:'all ' + w, date:day === 'yesterday' ? iso(new Date(Date.parse(today) - 864e5)) : today, tz:zone};
+}
+// One log can hold many items, split by commas, semicolons or new lines. A keyword ("remind me", "buy", "done" …) carries on until the next one.
+const KEY = /^(remind me(?: to)?|reminder|to[- ]?do|task|bill|spent|paid|grocery|groceries|buy|bought|done|did|completed|finished|ticked off|ticked|tick off|checked off|check off|habits?)\b[:,]?\s*/i;
+const DAY = /^(today|tomorrow|tmr|tmrw|yesterday|(?:next |this )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b/i;
+function parseQuick(input, stamp) {
+  const line = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 2000);
+  const parts = line.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  const groups = [];
+  parts.forEach(p => {
+    if (ALL.test(p)) return groups.push({all:p});
+    const k = KEY.exec(p), last = groups[groups.length - 1];
+    if (k || !last || last.all) groups.push({key:k ? k[1] : '', items:[k ? p.slice(k[0].length) : p]});
+    else last.items.push(p);
+  });
+  // "eat potato, call mom done" stays one tick line.
+  if (groups.length === 1 && !groups[0].all && !groups[0].key && /\s(done|completed|finished)(\s+(today|yesterday))?[.!\s]*$/i.test(line)) return [parseOne(line, stamp)];
+  return groups.flatMap(g => {
+    if (g.all) return parseAll(g.all, stamp) || [parseOne(g.all, stamp)];
+    const pre = g.key ? g.key + ' ' : '';
+    if (/^(grocery|groceries|buy|bought|done|did|completed|finished|tick|check|habit)/i.test(g.key) || (/^paid$/i.test(g.key) && !/\d/.test(g.items.join()))) return [parseOne(pre + g.items.join(', '), stamp)];
+    // A day said first ("remind me tomorrow to …") covers every item without its own.
+    const lead = DAY.exec(g.items[0].trim()), dayless = x => !new RegExp(DAY.source.slice(1), 'i').test(x) && !/\b\d{1,2}(\/\d{1,2}|(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.test(x);
+    const out = g.items.map((x, n) => parseOne(pre + x + (n && lead && dayless(x) ? ' ' + lead[1] : ''), stamp));
+    // Money mixed with plain words ("lunch with Ann, Ben 40") is one line, as before.
+    const paid = out.filter(o => o.kind === 'spend').length;
+    return (!g.key || /^(spent|paid)$/i.test(g.key)) && paid && paid < out.length ? [parseOne(pre + g.items.join(', '), stamp)] : out;
+  });
+}
+
 const say = p => p.kind === 'grocery' ? 'Grocery: ' + p.items.join(', ')
+  : p.all ? 'Sent to tick ' + p.text + '. The planner shows the result.'
   : p.kind === 'done' ? 'Sent to tick: ' + p.text + '. The planner shows the result.'
   : p.kind + ': ' + p.text + (p.amount ? ' · ' + p.cur + ' ' + p.amount.toFixed(2) : '') + ' · ' + p.date + (p.time ? ' ' + p.time : '');
 
@@ -935,10 +977,11 @@ async function quickRoute(req, env, url, idOf, keyOf) {
     if (!String(b.text || '').trim() || !/^\d{4}-\d\d-\d\d( \S+)?$/.test(b.date)) return reply({msg:'Nothing logged: text or date missing.'}, 400);
     const n = await d.prepare('SELECT COUNT(*) AS n FROM drift_quick_items WHERE id = ?1').bind(row.id).first();
     if (n.n >= 200) return reply({msg:'Inbox full. Open the planner first.'}, 429);
-    const p = Object.assign(parseQuick(b.text, b.date), {who:row.who});
-    if (p.kind === 'grocery' ? !p.items.length : !p.text) return reply({msg:'Nothing logged: add a description.'}, 400);
-    await d.prepare('INSERT INTO drift_quick_items (id, item, at, data) VALUES (?1, ?2, ?3, ?4)').bind(row.id, crypto.randomUUID(), new Date().toISOString(), JSON.stringify(p)).run();
-    return reply({ok:true, msg:say(p)});
+    const list = parseQuick(b.text, b.date).filter(p => p.kind === 'grocery' ? p.items.length : p.text).slice(0, 200 - n.n).map(p => Object.assign(p, {who:row.who}));
+    if (!list.length) return reply({msg:'Nothing logged: add a description.'}, 400);
+    const at = new Date().toISOString();
+    for (const p of list) await d.prepare('INSERT INTO drift_quick_items (id, item, at, data) VALUES (?1, ?2, ?3, ?4)').bind(row.id, crypto.randomUUID(), at, JSON.stringify(p)).run();
+    return reply({ok:true, msg:list.map(say).join('\n')});
   }
   const key = keyOf(req);
   if (!key) return reply({error:'Add a valid Drift sync key to continue.'}, 401);
