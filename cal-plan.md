@@ -949,3 +949,19 @@ Fixed:
 - Quick log: the planner looks for new items as it opens (was 5 s later), when it returns to the screen, and every 10 s while showing (was 30 s).
 
 **25 Dec 2026: grocery capitals.** In new grocery items (typed in the page or quick-logged), each all-lowercase word gets a capital first letter; words with any capital stay as typed (`titleCase` in `cal.html`). Items already on the list are unchanged.
+
+### Header colours and alert fixes (27 Dec 2026)
+
+- **Asked by the owner:** change the colour of every tab's header card; alert 3 never worked, alerts 1 and 2 only sometimes.
+- **Header colours:** palette icon on each header card (planner, calendar day, to-do, habits, wallet, money). Per profile, synced, in `heads`; refresh icon returns to the default. On the planner tab it sets the open goal's colour. Vision and the week and month calendar views have no header card. Very light custom colours are darkened so the text stays readable.
+- **Alert 3:** items with no time never got it while alerts 1 and 2 were on. This replaces the round 34 rule "one alert only": such items now get the on-the-day alert, plus alert 3 when it is a day or more ahead.
+- **Fixed:** a sent alert moved to a later time now fires again; a profile with no subscribed device no longer blocks the other's alerts or exceeds the free plan's D1 query limit (10 alerts per run); the list uploads after 0.8 s and on leaving the app; items arriving by sync refresh it; a dropped push subscription is renewed on opening; pushes are kept 6 hours for an offline phone.
+- **Deploy:** upload `cal.html` and redeploy the `cal` Worker (both are needed).
+- **Checked:** reproduced the three alert faults before the fix; 437 Worker tests; headless Chromium at 390 px for colour change, reload, reset and upload on leaving. **Not tested:** iPhone or Safari, real push delivery, the live Worker, subscription renewal.
+
+
+## Round: habit emoji and bulk quick log (27 Dec 2026; not run on a phone)
+
+- Habits: optional `emoji` fills the ring (else first letter); `hideName` hides the name on the day view; an emoji alone is enough. Old names starting with an emoji are split on load.
+- Quick log: comma, semicolon or new line adds several items; 2,000 characters a log, 200 waiting in the inbox.
+- `all grocery|to do|reminders|bills|habits done` ticks the lot; with `today`, only that day's; without, overdue plus 14 days.
