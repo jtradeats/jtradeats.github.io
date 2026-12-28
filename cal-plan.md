@@ -23,8 +23,13 @@ This file records what the planner is for, what was built, the design rules, and
 - **Behaviour:** the same control looks, sits and responds the same way on every tab. The same gesture does the same thing.
 
 ### 0.3 Layout and controls
+- Swipe cards (28 Dec 2026, asked by the owner): dots on every card, whatever the count (no arrows or page number). One tap on the header returns to the first page; double tap still folds. On a ring list line, one tap edits that account and a double tap opens its card (a line holding several deposits opens its card). Crypto names show the coin, as in Luno (BTC). Each fixed deposit card takes its own picked colour.
 - Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
 - Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
+- Planner goals card (28 Dec 2026, asked by the owner): no header, rings only, with a + ring last that adds a goal. Rings are neutral until picked, then take the goal colour. The goal summary card has a painted walker whose place on the path is the progress.
+- Phone popups (28 Dec 2026, asked by the owner): mid-screen, moving to the top while typing, never a bottom sheet. Fields are 16px or larger so nothing zooms. The picked goal has no box behind it.
+- Character animation (28 Dec 2026, asked by the owner): people and animals in the month pictures are their own layers with joints (helpers jt, actor, birdRig, batRig), never painted flat into the background. No box behind the goal rings. A zoomed popup keeps its title bar on screen.
+- Art style (28 Dec 2026, asked by the owner): modern 2.5D. New shapes get their light from volume(); looping poses go through flow() splines. Improve what moves rather than adding movement.
 - Icon buttons, with as little text as possible. No hint or filler sentences.
 - An action whose icon reads at a glance (undo, delete, copy, refresh, download, upload, link, cancel, confirm) is icon only, never icon plus word. This includes the navigation and confirmation boxes. Words stay where an icon would be a guess (Create sync key, Join with key, Set passphrase) and on choices such as day / week / month (round 36). Every icon button keeps an `aria-label`.
 - Every popup keeps its title bar in view while its contents scroll.
@@ -51,6 +56,8 @@ This file records what the planner is for, what was built, the design rules, and
 - Lists the person orders themselves (calendars) can be dragged.
 
 - Alerts: three master timings (at time, 15 min, day before). 1 and 2 share one on/off switch per kind and calendar; 3 has its own. Each of the three can be Off (round 42). Two collapsible sections, saved as the default with the header tick. An entry follows these ("Default") unless it sets its own.
+- **Glass and motion (round 46, from the owner liking Liquid Glass).** Glass is only for what floats over the page: the phone tab bar, menus, lists, messages, popup title bars, the edit sheet's bottom bar and the chart value bubble. Cards stay solid, and the top header stays solid (round 6). On phones the tab bar floats at the bottom and tucks in while scrolling down. Tabs and segmented controls can be pressed and slid, then released to choose. Charts show a value when pressed or slid across. All motion respects reduced motion; glass turns solid with reduced transparency or higher contrast.
+- The one-row goal tiles apply to your own goals only; the starter list keeps its grid with names.
 
 ### 0.4 Calendar, dates and sync
 - Month grid spacing follows Apple Calendar: date, lunar day under it, red line under the first day of a lunar month, a clear gap, events, space at the bottom of the row.
@@ -1019,3 +1026,17 @@ Fixed:
 - **Day card:** `daySky()`. Dawn to night runs left to right. Today the sun or moon sits at the current time (redrawn each minute) and the card colour follows the time of day; small dots mark timed items. A past day shows night, a coming day first light. Sunrise 6:30 and sunset 19:15 are fixed, not looked up. A header colour picked with the palette replaces the time-of-day card colour; the sky stays.
 - **Also:** the turning page now keeps gradient ids, so art keeps its paint mid-turn.
 - **Checked:** headless Chromium at 360, 390 and 1280 px, light and dark; all 12 months; six times of day, a past and a coming day; picking a day, turning the month, week strip, add and colour popups, saving a picture, reduce motion, profile W; no errors or sideways overflow. **Not tested:** iPhone or Safari, real finger swipe, battery or smoothness on a real phone.
+
+### Rounds 45 and 46: motion, layout and Liquid Glass (28 Dec 2026; not run on a phone)
+
+- **Asked by the owner:** improve design, fluidity, layout, visualisation and animation without a full redesign, using Apple, Meta and Figma design references; then Liquid Glass and better animation of all charts.
+- **References:** Apple HIG (materials) and WWDC25 talks on Liquid Glass; `emilkowalski/skills` (community notes on Apple-style motion); `facebook/astryx`; `figma/sds`.
+- **Round 45:** press feedback; hover only with a real pointer; tab and period changes slide; popups are bottom sheets on phones and can be pulled down; rings sweep and figures count; goal, habit and budget rows tidied; month and week targets drawn as columns.
+- **Round 46:** glass material and floating phone tab bar; sliding lens on tabs and segments; chart value bubble (month, week, habit, year grid, net worth line); donut slices can be picked out; bars spring in and grow when values change; cards and rows slide to new places; folding and theme change animate; rounder, glossy bars.
+- **Fixed on the way:** round 45 had unpinned phone popup titles and left a gap under the edit sheet's bottom bar. Neither had been handed over.
+- **Not done:** true light-bending glass, which only Chrome-based browsers can draw from CSS.
+- **Checked:** headless Chromium at 390 and 1280 px, light and dark, all seven tabs; 43 taps, drags and popup checks with seeded data.
+- **Not tested:** a real iPhone or Safari (blur speed, keyboard with the bottom sheet, finger feel), the W profile on its own, and live rates and sync.
+
+### Motion polish (28 Dec 2026)
+Character motion in the month scenes (bob, sway, flap, row, boat), a tick ripple, and depth on phone swipe cards. CSS only, plus one line so saved pictures keep every slide solid.
