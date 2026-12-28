@@ -23,18 +23,14 @@ This file records what the planner is for, what was built, the design rules, and
 - **Behaviour:** the same control looks, sits and responds the same way on every tab. The same gesture does the same thing.
 
 ### 0.3 Layout and controls
-- Divider spacing (28 Dec 2026, asked by the owner): the space above and below every divider line between rows is the same, on every screen. A list with a flex gap must not add it on one side of a line.
-- Desktop week view (28 Dec 2026, asked by the owner): all eight cards are the same height, set by the day cards; the tasks list scrolls inside its card.
-- Popup layout (28 Dec 2026, asked by the owner, replaces the earlier 16px field rule for phone popups): centred on phone and desktop, as tall as the contents, capped inside the safe area with scrolling, field text as in the earlier version (--finput). It moves to the top only while the keyboard is really open. The mobile viewport's maximum-scale stops the focus zoom.
-- Money month calendar (28 Dec 2026, asked by the owner): day spend shows the currency symbol and decimals, centred; every currency spent that day has its own line and they are never added together.
-- Forex accounts have no name (28 Dec 2026, asked by the owner): the form is currency and amount (plus colour and the retirement tick), and each is listed by its currency name.
-- Swipe cards (28 Dec 2026, asked by the owner): dots on every card, whatever the count (no arrows or page number). One tap on the header returns to the first page; double tap still folds. On a ring list line, one tap edits that account and a double tap opens its card (a line holding several deposits opens its card). Crypto names show the coin, as in Luno (BTC). Each fixed deposit card takes its own picked colour.
 - Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
 - Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
 - Planner goals card (28 Dec 2026, asked by the owner): no header, rings only, with a + ring last that adds a goal. Rings are neutral until picked, then take the goal colour. The goal summary card has a painted walker whose place on the path is the progress.
 - Phone popups (28 Dec 2026, asked by the owner): mid-screen, moving to the top while typing, never a bottom sheet. Fields are 16px or larger so nothing zooms. The picked goal has no box behind it.
 - Character animation (28 Dec 2026, asked by the owner): people and animals in the month pictures are their own layers with joints (helpers jt, actor, birdRig, batRig), never painted flat into the background. No box behind the goal rings. A zoomed popup keeps its title bar on screen.
 - Art style (28 Dec 2026, asked by the owner): modern 2.5D. New shapes get their light from volume(); looping poses go through flow() splines. Improve what moves rather than adding movement.
+- Computers (28 Dec 2026, asked by the owner): the tabs float at the bottom as glass, as on phones, and the header is glass on its own layer (a blur on .topwrap itself would trap the fixed tabs).
+- Picture size (28 Dec 2026, asked by the owner): the frame keeps its fixed height. Background scenery may be cropped; characters may not. Side characters come from flank(m) as .sp.edge, anchored to the frame edges. Fix a cut figure by moving it, never by removing it.
 - Icon buttons, with as little text as possible. No hint or filler sentences.
 - An action whose icon reads at a glance (undo, delete, copy, refresh, download, upload, link, cancel, confirm) is icon only, never icon plus word. This includes the navigation and confirmation boxes. Words stay where an icon would be a guess (Create sync key, Join with key, Set passphrase) and on choices such as day / week / month (round 36). Every icon button keeps an `aria-label`.
 - Every popup keeps its title bar in view while its contents scroll.

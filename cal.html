@@ -2221,12 +2221,36 @@ html dialog#modal.zoomed.zoomed>.modal-card{height:100%;max-height:100%}
 /* ---------- depth and light ---------- */
 .mart .mstage:first-child>svg{filter:blur(.6px) saturate(.92)}
 .mart .mstage+.mstage>svg{filter:drop-shadow(0 -3px 5px rgba(12,10,45,.28))}
-.mart::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;background:radial-gradient(90% 80% at 12% 0,rgba(255,236,196,.2),transparent 55%),linear-gradient(transparent 62%,rgba(14,10,46,.2));box-shadow:inset 0 0 34px rgba(10,8,40,.28)}
+.mart::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;background:radial-gradient(90% 80% at 12% 0,rgba(255,236,196,.2),transparent 55%),linear-gradient(transparent 68%,rgba(14,10,46,.11));box-shadow:inset 0 0 28px rgba(10,8,40,.18)}
 .dsky .dcl svg{filter:drop-shadow(0 -1.5px 0 rgba(255,255,255,.75)) drop-shadow(0 6px 5px rgba(20,40,95,.3))}
 /* splines carry their own easing */
 .nod,.rock,.tilt,.waddle,.tassel,.flag,.wag,.lean,.stroke,.breathe,.beat,.poke,.bwing,.btip,.bbody,.a-sway,.a-swing{animation-timing-function:linear!important}
 /* a hop is thrown and caught by gravity */
 @keyframes jhop{0%,44%{transform:none;animation-timing-function:ease-in-out}53%{transform:scale(1.14,.84);animation-timing-function:cubic-bezier(.2,.7,.4,1)}67%{transform:translateY(-18px) scale(.93,1.09);animation-timing-function:cubic-bezier(.6,0,.8,.4)}80%{transform:scale(1.12,.88);animation-timing-function:ease-out}89%{transform:scale(.97,1.03)}100%{transform:none}}
+
+/* ---------- computers: the same floating glass as the phone ---------- */
+html:not(.mobile) .topwrap{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+html:not(.mobile) .topwrap::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,var(--glass-lo),transparent 45%),color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);box-shadow:inset 0 -1px 0 var(--glass-edge),0 10px 26px -20px rgba(0,0,0,.6)}
+html:not(.mobile) .topbar>.pillnav{position:fixed;left:0;right:0;bottom:16px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);padding:6px;z-index:75;background:linear-gradient(165deg,var(--glass-lo),transparent 42%,transparent 70%,var(--glass-lo)),var(--glass-tint);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);border:.5px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),var(--glass-shadow)}
+html:not(.mobile) .topbar>.pillnav .pill{min-height:44px;flex:0 0 auto}
+html:not(.mobile) body{padding-bottom:92px}
+html:not(.mobile) .topbaracts{grid-column:3;justify-self:end}
+html:not(.mobile) .toasts{bottom:88px}
+@media (prefers-reduced-transparency:reduce){html:not(.mobile) .topbar>.pillnav,html:not(.mobile) .topwrap::before{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+.wave,.ear,.graze,.gallop,.bfly,.bsit{animation-timing-function:linear!important}
+.bfly{animation-name:bfly;animation-duration:1.9s}.bsit{animation-name:bsit;animation-duration:5s}
+.mart .a-wander svg>g{animation:none}
+.nod{animation-duration:4.2s}.bwing,.btip,.bbody{animation-duration:2.6s}.lean,.stroke{animation-duration:1.9s}.wave{animation-duration:4s}
+@keyframes jhop{0%,52%{transform:none;animation-timing-function:ease-in-out}62%{transform:scale(1.08,.9);animation-timing-function:cubic-bezier(.2,.7,.4,1)}73%{transform:translateY(-11px) scale(.95,1.06);animation-timing-function:cubic-bezier(.6,0,.8,.4)}84%{transform:scale(1.08,.91);animation-timing-function:ease-out}92%{transform:scale(.98,1.02)}100%{transform:none}}
+
+/* side characters hang from the frame's own edges, so no width can cut them; u is one unit of the picture */
+.mart .sp.edge{--u:min(.25cqw,.625cqh);z-index:2}
+.mart .sp.edge>svg{width:100%;height:100%;overflow:visible}
+.mart .sp.edge.a-wander{animation-name:ewander}
+@keyframes ewander{0%,100%{transform:translate(-8%,4%)}35%{transform:translate(12%,-10%)}70%{transform:translate(4%,8%)}}
+@container (max-aspect-ratio:31/10){.mart .sp.edge.wide{display:none}}
+@container (max-aspect-ratio:4/1){.mart .sp.edge.wider{display:none}}
 
 </style>
 </head>
@@ -3597,11 +3621,12 @@ function flower(x, y, r, col, eye) {
 }
 const jt = (cls, x, y, inner, d) => `<g class="j ${cls}" style="transform-origin:${x}px ${y}px;animation-delay:-${d || 0}s">${inner}</g>`;
 const actor = (x, y, w, h, inner) => sprite('a-still', x, y, w, h, `<g transform="translate(${-x} ${-y})">${inner}</g>`);
-const birdRig = (col, d) => { const wing = k => jt('bwing', 0, -1, `<path d="M-4 -1Q-3 -6 -6 -9L1 -9Q4 -5 4 -1Z"/>` + jt('btip', -2, -9, '<path d="M-6 -8Q-8 -13 -15 -16Q-3 -16 1 -8Z"/>', d), +d + k);
-  return `<g fill="${col}">` + jt('bbody', 0, 0, `<g opacity=".6">${wing(.08)}</g><path d="M-8 -1L-15 -4L-13 0L-15 3L-8 1Q-2 4 4 2Q7 1 8 -1L13 -1.500L8 -3Q6 -6 3 -3Q-3 -3 -8 -1Z"/>${wing(0)}`, d) + '</g>'; };
+const birdRig = (col, d) => { const wing = jt('bwing', 0, 0, '<path d="M0 -1C-4 -5-8-6-11-4L-10-1C-7-2-4 0 0 1.500Z"/>' + jt('btip', -11, -3, '<path d="M-11-4C-15-3-19-1-23 3C-18 1-14 0-10-1Z"/>', d), d);
+  return `<g fill="${col}">` + jt('bbody', 0, 0, `${wing}<g transform="scale(-1,1)">${wing}</g><ellipse rx="2" ry="3.200"/><circle cy="-3" r="1.700"/>`, d) + '</g>'; };
+const butterfly = (c, c2, d, cls) => { const w = jt(cls || 'bfly', 0, 0, `<path d="M1-2C4-14 18-15 17-6C16 1 7 1 1 0Z" fill="${c}"/><path d="M1 0C8 0 14 5 11 10C8 14 2 8 1 2Z" fill="${c2}"/><circle cx="11" cy="-7" r="2.200" fill="#FFF" opacity=".85"/>`, d);
+  return `${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="1.500" ry="7" fill="#43283A"/><path d="M0-6Q-2-11-5-12M0-6Q2-11 5-12" fill="none" stroke="#43283A" stroke-width="1"/>`; };
 const batRig = () => { const w = jt('bwing fast', 0, 0, '<path d="M0 -2Q-8 -12 -22 -7Q-16 -4 -17 3Q-12 -2 -9 4Q-5 -1 0 4Z"/>'); return `<g fill="#160A26">${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="3.500" ry="6"/><path d="M-3 -4L-3 -10L0 -6L3 -10L3 -4Z"/></g>`; };
-const cloud = (col, op) => `<g opacity="${op}">` + shape('M-31 8Q-34 1 -22-2H24Q34 2 30 8Q28 12 20 12H-22Q-29 12 -31 8Z', col)
-  + [[-18, 0, 10], [-4, -7, 14], [13, -4, 11.500], [23, 3, 7.500], [3, 1, 11]].map(([x, y, r]) => circ(x, y, r, col)).join('') + '</g>';
+const cloud = (col, op) => `<g opacity="${op}">` + shape('M-32 10C-36 2-27-4-20-2C-20-12-6-18 2-10C7-16 20-13 20-3C28-6 36 2 32 10Q30 13 24 13H-25Q-30 13-32 10Z', col) + '</g>';
 const mapleLeaf = '<svg viewBox="-10 -10 20 20"><path d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/></svg>';
 
 /* Each scene: sky (CSS), back (far), live (moving, behind the land), front (land), over (moving, in front), fall (weather) */
@@ -3696,7 +3721,7 @@ const MONTH_SCENES = [
   { name:'a flower meadow with butterflies, a windmill and a balloon', scene() {
     const blade = [0, 90, 180, 270].map(a => `<g transform="rotate(${a})">` + line('M0 0V-40', '#7A5234', 2.2) + `<rect x="1.500" y="-39" width="9" height="28" fill="#FFF8EA" stroke="#B98A5C" stroke-width="1"/>` + line('M1.500 -30h9M1.500 -21h9', '#B98A5C', .8) + '</g>').join('') + circ(0, 0, 4, '#E4553F');
     const balloon = shape('M-20 -8Q-20 -30 0 -30Q20 -30 20 -8Q20 4 6 18H-6Q-20 4 -20 -8Z', '#FF7A5C') + shape('M-8 -29Q-15 -8 -4 18H4Q15 -8 8 -29Q0 -31 -8 -29Z', '#FFF2D6') + shape('M-2 -30Q-5 -8 -1 18H1Q5 -8 2 -30Z', '#FFB03A') + line('M-6 18L-4 26M6 18L4 26', '#7A5234', .8) + `<rect x="-6" y="26" width="12" height="9" rx="2" fill="#9A6B45"/>`;
-    const fly = (x, y, c, d, off, s) => sprite('a-wander', x, y, 30 * s, 24 * s, `<g transform="scale(${s})"><g class="a-flap" style="${beat(.55, off)}">` + shape('M0 0C-4 -13 -17 -12 -14 -3Q-12 2 0 0ZM0 0C4 -13 17 -12 14 -3Q12 2 0 0Z', c) + shape('M0 0C-10 1 -12 11 -5 10Q-1 8 0 0ZM0 0C10 1 12 11 5 10Q1 8 0 0Z', c, 'opacity=".82"') + circ(-9, -6, 1.7, '#FFF', 'opacity=".8"') + circ(9, -6, 1.7, '#FFF', 'opacity=".8"') + '</g>' + line('M0 -5V7M0 -5q-2 -5 -5 -6M0 -5q2 -5 5 -6', '#4A2F3A', 1.3) + '</g>', beat(d, off));
+    const fly = (x, y, c, d, off, s) => sprite('a-wander', x, y, 40 * s, 32 * s, `<g transform="scale(${s})">${butterfly(c, mixC(c.length === 7 ? c : '#F59E42', '#FFF4DC', .45), off)}</g>`, beat(12, off * 4));
     const tulips = (seed, x0, x1, y, h, n) => { const r = rng(seed); let s = ''; const cols = ['#FF5E78', '#FFB02E', '#B388FF', '#FF8BC2', '#FF7A45'];
       for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), hh = h * (.65 + r() * .5), c = cols[Math.floor(r() * cols.length)];
         s += line(`M${f1(x)} ${y}q${f1(r() * 6 - 3)} ${f1(-hh / 2)} 0 ${f1(-hh)}`, '#2F8A4C', 1.6) + line(`M${f1(x)} ${y - 2}q-7 -6 -6 -14`, '#43A35C', 2.4) + shape(`M${f1(x - 5.500)} ${f1(y - hh - 7)}l3 4l2.500 -5l2.500 5l3 -4q2 13 -5.500 12.500q-7.500 .5 -5.500 -12.500Z`, c); }
@@ -3816,7 +3841,7 @@ const MONTH_SCENES = [
         + grave(196, 138, -8) + grave(222, 134, 6) + line('M352 148v-18M364 147v-20M376 148v-18M388 149v-18M400 149v-19M347 137h58', '#160A26', 2.6)
         + land([[-300, 156], [-40, 148], [110, 158], [260, 150], [390, 158], [520, 148], [720, 156]], '#160A26')
         + pumpkin(18, 148, .72, false) + halo(92, 144, 34, '#FF9B2F', .5) + pumpkin(90, 144, 1.15, true) + pumpkin(120, 152, .68, false) + halo(288, 148, 26, '#FF9B2F', .45) + pumpkin(286, 148, .88, true) + pumpkin(310, 152, .56, false) + halo(382, 148, 26, '#FF9B2F', .45) + pumpkin(382, 148, .8, true) + pumpkin(-60, 150, .9, false) + pumpkin(460, 150, .85, true),
-      over:actor(376, 122, 56, 46, jt('wag', 386, 136, line('M386 136q16 0 12 -18', '#0B0614', 3.500)) + jt('breathe', 376, 138, `<g fill="#0B0614"><ellipse cx="377" cy="129" rx="10" ry="9"/><circle cx="368" cy="117" r="7"/><path d="M362 114l1 -9l6 5ZM369 110l6 -5v10Z"/></g>` + jt('blink', 368, 117, circ(365.500, 117, 1.5, '#FFE066') + circ(371, 117, 1.5, '#FFE066')))) + sprite('a-pulse', 90, 144, 60, 50, halo(0, 0, 28, '#FFD24A', .7), beat(1.7, 0)) + sprite('a-pulse', 286, 148, 44, 40, halo(0, 0, 20, '#FFD24A', .7), beat(2.1, .6)) + sprite('a-pulse', 290, 82, 60, 44, halo(0, 0, 26, '#FFCF55', .55), beat(3.3, 1))
+      over:actor(366, 122, 56, 46, '<g transform="translate(-10 0)">' + jt('wag', 386, 136, line('M386 136q16 0 12 -18', '#0B0614', 3.500)) + jt('breathe', 376, 138, `<g fill="#0B0614"><ellipse cx="377" cy="129" rx="10" ry="9"/><circle cx="368" cy="117" r="7"/><path d="M362 114l1 -9l6 5ZM369 110l6 -5v10Z"/></g>` + jt('blink', 368, 117, circ(365.500, 117, 1.5, '#FFE066') + circ(371, 117, 1.5, '#FFE066'))) + '</g>') + sprite('a-pulse', 90, 144, 60, 50, halo(0, 0, 28, '#FFD24A', .7), beat(1.7, 0)) + sprite('a-pulse', 286, 148, 44, 40, halo(0, 0, 20, '#FFD24A', .7), beat(2.1, .6)) + sprite('a-pulse', 290, 82, 60, 44, halo(0, 0, 26, '#FFCF55', .55), beat(3.3, 1))
         + sprite('a-bat', 148, 40, 46, 22, bat, beat(9, 0)) + sprite('a-bat', 236, 62, 32, 16, `<g transform="scale(.68)">${bat}</g>`, beat(11, 3)) + sprite('a-bat', 110, 26, 24, 12, `<g transform="scale(.5)">${bat}</g>`, beat(8, 5)) + sprite('a-bat', 382, 28, 30, 14, `<g transform="scale(.62)">${bat}</g>`, beat(10, 7)),
       fall:weather(20, 10, 'maple', {dur:8, dx:40, dy:55, turn:360, cols:['#FF8426', '#B64A1C'], inner:mapleLeaf})};
   } },
@@ -3859,7 +3884,7 @@ const MONTH_SCENES = [
       front:land([[-300, 112], [-150, 96], [-20, 118], [90, 100], [200, 116], [310, 96], [420, 116], [560, 98], [720, 112]], '#8FAAD4')
         + [[-4, 112, 26], [118, 110, 32], [134, 114, 22], [272, 110, 30], [288, 114, 22], [404, 112, 30], [-110, 110, 34], [500, 110, 32]].map(([x, y, h]) => pineT(x, y, h, '#2A5A66', '#E5F0FF')).join('')
         + land([[-300, 134], [-90, 126], [60, 136], [200, 128], [330, 136], [460, 126], [720, 136]], '#D3E2F7')
-        + house(18, 112, 42, 30, '#A33B3B') + house(76, 118, 32, 24, '#2F5D8A') + house(298, 116, 36, 26, '#3D7A5A') + house(346, 110, 44, 32, '#A33B3B') + house(-80, 114, 40, 28, '#2F5D8A') + house(440, 114, 42, 28, '#3D7A5A')
+        + house(18, 112, 42, 30, '#A33B3B') + house(76, 118, 32, 24, '#2F5D8A') + house(298, 116, 36, 26, '#3D7A5A') + house(346, 110, 44, 32, '#A33B3B')
         + snow.def + land([[-300, 148], [-70, 142], [80, 150], [200, 146], [330, 152], [470, 144], [720, 150]], snow.url)
         + `<rect x="195" y="146" width="10" height="10" fill="#5A3430"/>` + tree + shape('M200 26L203.500 36L214 36.500L206 43L209 53L200 47L191 53L194 43L186 36.500L196.500 36Z', '#FFD84D')
         + gift(150, 144, 20, 14, '#E5484D', '#FFE38A') + gift(172, 149, 14, 10, '#63C7F2', '#FFFFFF') + gift(220, 146, 17, 13, '#FFC531', '#C0362F') + gift(240, 150, 13, 9, '#7BC47F', '#FFF4DA'),
@@ -3875,11 +3900,11 @@ const mixC = (h, t, a) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(
 function volume(html) {
   const used = new Map(), pre = 'v' + (++_artUid);
   html = html.replace(/<(g|circle|ellipse|path|rect)\b([^>]*?)fill="(#[0-9a-fA-F]{6})"/g, (m, tag, attrs, hex) => {
-    const r = tag === 'circle' && / r="([\d.]+)"/.exec(attrs); if (r && r[1] < 4) return m;
+    const r = tag === 'circle' && / r="([\d.]+)"/.exec(attrs); if (r && (r[1] < 11 || hex.startsWith('#FF'))) return m;
     const round = tag === 'circle' || tag === 'ellipse', id = pre + (round ? 'r' : 'l') + hex.slice(1);
     used.set(id, [round, hex]); return `<${tag}${attrs}fill="url(#${id})"`;
   });
-  const defs = [...used].map(([id, [round, c]]) => { const stops = `<stop offset="0" stop-color="${mixC(c, '#FFF4DC', round ? .5 : .3)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mixC(c, '#1D1850', .34)}"/>`;
+  const defs = [...used].map(([id, [round, c]]) => { const stops = `<stop offset="0" stop-color="${mixC(c, '#FFF4DC', round ? .5 : .3)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mixC(c, '#1D1850', parseInt(c.substr(1, 2), 16) > 200 && parseInt(c.substr(3, 2), 16) > 200 ? .13 : .3)}"/>`;
     return round ? `<radialGradient id="${id}" cx=".36" cy=".3" r=".78">${stops}</radialGradient>` : `<linearGradient id="${id}" x1="0" y1="0" x2=".6" y2="1">${stops}</linearGradient>`; }).join('');
   return html.replace(/<\/div>$/, `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg></div>`);
 }
@@ -3899,20 +3924,58 @@ function volume(html) {
   const rot = r => `transform:rotate(${r.toFixed(2)}deg)`, sy = y => `transform:scaleY(${y.toFixed(3)})`;
   const sc = (x, y) => `transform:scale(${x.toFixed(3)},${y.toFixed(3)})`;
   const st = document.createElement('style');
+  const up = y => `transform:translateY(${y.toFixed(2)}px)`, one = (n, p, f) => flow(n, p, f || rot);
   st.textContent = [
-    flow('jnod', [[0, -4], [45, 7], [70, 2]], rot), flow('jrock', [[0, -3], [50, 3.5]], rot), flow('jwag', [[0, -12], [50, 14]], rot),
-    flow('jlean', [[0, -9], [45, 14], [72, 3]], rot), flow('jbeat', [[0, -30], [55, 16], [72, 8]], rot), flow('jbreathe', [[0, 1, 1], [50, 1.025, .965]], sc),
-    flow('jstroke', [[0, -30, 0], [22, 2, 0], [45, 30, 0], [72, 4, -7]], (r, y) => `transform:rotate(${r.toFixed(2)}deg) translateY(${y.toFixed(2)}px)`),
-    flow('bwing', [[0, 1], [22, -.7], [40, .9], [60, -.55], [76, .3], [88, .4]], sy), flow('btip', [[0, -6], [14, 20], [32, -18], [52, 18], [74, 0], [88, -2]], rot),
-    flow('bbody', [[0, 1], [22, -2.2], [40, 1.4], [60, -2.2], [82, 0]], y => `transform:translateY(${y.toFixed(2)}px)`),
-    flow('msway', [[0, -2.2], [40, 3.1], [56, 1.6], [70, 2.3]], rot), flow('mswing', [[0, 4.5], [50, -4.5]], rot)
+    one('jnod', [[0,0],[18,-2],[32,6],[44,4.5],[56,5],[72,-1],[86,0]]), one('jrock', [[0,-2],[30,2.5],[45,1.6],[75,-2.4]]),
+    one('jwag', [[0,-8],[22,11],[40,-4],[52,6],[70,-9],[86,3]]), one('jlean', [[0,-7],[18,-10],[45,13],[62,10],[80,-2]]),
+    one('jbeat', [[0,-28],[40,-36],[52,18],[60,6],[70,12],[85,-12]]), one('jbreathe', [[0,1,1],[35,1.012,.982],[55,1.014,.978],[85,.998,1.004]], sc),
+    one('jwave', [[0,0],[48,0],[58,8],[66,-24],[73,-6],[80,-20],[90,3]]), one('jear', [[0,0],[68,0],[73,14],[79,-5],[85,4],[92,0]]),
+    one('jgraze', [[0,0],[28,-4],[45,42],[52,38],[60,43],[68,40],[84,-3]]), one('jgallop', [[0,24],[25,-6],[50,-26],[75,4]]),
+    one('jstroke', [[0,-28,0],[18,-32,0],[48,26,1],[62,22,-4],[80,-6,-7]], (r, y) => `transform:rotate(${r.toFixed(2)}deg) translateY(${y.toFixed(2)}px)`),
+    one('bwing', [[0,-16],[10,-20],[22,13],[34,-11],[46,9],[60,-4],[75,-6],[88,-8]]), one('btip', [[0,-8],[14,-15],[28,12],[40,-12],[52,9],[66,0],[82,-2]]),
+    one('bbody', [[0,0],[22,-1.6],[34,.8],[46,-1.4],[62,0],[82,.6]], up),
+    one('bfly', [[0,1,1],[14,.56,1.04],[28,1,1],[40,.62,1.03],[54,1,1],[78,.93,1]], sc), one('bsit', [[0,1,1],[30,1,1],[46,.36,1.05],[62,.95,1],[80,.9,1]], sc),
+    one('msway', [[0,-1.6],[38,2.2],[56,1.1],[72,1.7]]), one('mswing', [[0,3.5],[50,-3.5]])
   ].join('');
   document.head.append(st);
 })();
+function flank(m) {
+  const all = [-190, -85, 485, 590], g = (a, f) => a.map(f).join('');
+  const pines = (c, snow) => g(all, (x, i) => pineT(x, 144, 42 + (i % 3) * 14, c, snow) + pineT(x + 26, 148, 30, c, snow));
+  const tree = (x, cols) => line(`M${x} 146Q${x - 4} 112 ${x + 2} 92M${x} 116L${x - 20} 96M${x + 1} 108L${x + 22} 88`, '#4A2F3A', 5) + cluster(x + 900, x, 84, 36, 22, 60, cols, 4, 8);
+  const flowers = cols => g([-230, -200, -170, -120, -95, -40, 440, 470, 520, 545, 600, 630], (x, i) => line(`M${x} 152v${-10 - i % 3 * 4}`, '#3F8757', 1.6) + flower(x, 142 - i % 3 * 4, 4.5, cols[i % cols.length], '#FFD166'));
+  const pink = ['#F6A5C0', '#FBC9D8', '#FFE3EC'], fall = ['#D9462B', '#F08A24', '#F7B733'];
+  const edge = (side, off, y, w, h, inner, cls, st) => `<i class="sp edge ${cls || ''}" style="${side < 0 ? 'left' : 'right'}:calc(var(--u)*${off - w / 2});bottom:calc(var(--u)*${160 - y - h / 2});width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}"><svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg></i>`;
+  const penguin = (side, off, i) => edge(side, off, 134, 30, 36, jt('waddle', 0, 14, '<ellipse rx="11" ry="15" fill="#22304F"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.500, -10, 1.300, '#FFF') + circ(3.500, -10, 1.300, '#FFF')), i * .5));
+  const birds = c => [-1, 1].map((d, i) => edge(d, 48, 40 + i * 14, 48, 30, birdRig(c, .4 + i), 'a-wander', beat(14, i * 5))).join('');
+  const fly = (side, off, y, c, o, cls) => edge(side, off, y, 40, 32, butterfly(c, mixC(c, '#FFF4DC', .45), o, cls), cls ? '' : 'a-wander', cls ? '' : beat(12, o * 4));
+  const lamps = y => [-1, 1].map((d, i) => edge(d, 30, y + i * 10, 34, 62, line('M0-31V-12', '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing', beat(4, i))).join('');
+  const pumpkin = (side, off, i, cls) => edge(side, off, 144, 34, 30, jt('breathe', 0, 11, '<ellipse rx="15" ry="11" fill="#E8741E"/><ellipse rx="7" ry="11" fill="#F58A2A"/><path d="M-1-10q0-7 6-8" fill="none" stroke="#3F5A2A" stroke-width="3"/><path d="M-8-2l4-4l2 5ZM8-2l-4-4l-2 5ZM-7 3q7 6 14 0Z" fill="#FFE066"/>', i), cls);
+  const cabin = (side, off, col, cls) => edge(side, off, 126, 56, 52, shape('M-20-4h40v28h-40Z', col) + shape('M-26-2L0-22L26-2Z', '#F4F8FF') + shape('M-20-2L0-16L20-2Z', col) + '<path d="M-12 5h9v10h-9ZM4 5h9v10H4Z" fill="#FFD166"/>', cls);
+  const castle = side => edge(side, 40, 136, 54, 26, shape('M-26 12v-18h8v-8h8v8h6v-18h8v18h6v-8h8v8h8v18Z', '#E0B872'));
+  const owl = edge(1, 40, 92, 60, 50, line('M-28 12h56', '#0A0D22', 3) + jt('breathe', 0, 12, '<g fill="#0A0D22"><ellipse cy="-1" rx="10" ry="13"/><path d="M-8-10l-2-9l8 5h4l8-5l-2 9Z"/></g>' + jt('blink', 0, -7, circ(-4, -7, 2.6, '#FFE066') + circ(4, -7, 2.6, '#FFE066'))));
+  const rabbit = edge(-1, 40, 138, 40, 44, jt('hop', 0, 9, '<ellipse rx="13" ry="9" fill="#F7F4FF"/><circle cx="10" cy="-8" r="7" fill="#F7F4FF"/>' + jt('ear', 10, -14, '<ellipse cx="8" cy="-19" rx="3" ry="8" fill="#F7F4FF"/><ellipse cx="14" cy="-18" rx="3" ry="8" fill="#F7F4FF"/>') + circ(12, -9, 1.3, '#3B2A48'), 1.4));
+  const green = ['#5DAE6A', '#7CC47F', '#9AD48F'];
+  return [
+    () => [pines('#16324F', '#EAF4FF'), penguin(-1, 24, 0) + penguin(-1, 50, 1) + penguin(1, 26, 2)],
+    () => [tree(-190, pink) + tree(590, pink), lamps(76)],
+    () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(585, pink), birds('#5B3A5E')],
+    () => [pines('#3F7F62') + flowers(['#FF8FAB', '#FFE066', '#FFFFFF']), birds('#3E5C84')],
+    () => [tree(-205, green) + tree(605, green) + flowers(['#FF6B8B', '#B58CF0', '#FFB23F']), fly(-1, 30, 128, '#F59E42', 1, 'bsit') + fly(1, 30, 130, '#6C9BE8', 2.3, 'bsit') + fly(-1, 70, 70, '#F59E42', .7) + fly(1, 70, 62, '#6C9BE8', 2.1)],
+    () => [pines('#2F7A62') + flowers(['#FFF', '#FFD166']), birds('#2F5F55')],
+    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), castle(-1) + castle(1) + birds('#FFFFFF')],
+    () => [pines('#0E1636'), owl],
+    () => [pines('#1D1A48'), lamps(48) + rabbit],
+    () => ['', pumpkin(-1, 22, 0) + pumpkin(-1, 58, 1, 'wide') + pumpkin(1, 24, 2) + pumpkin(1, 62, 3, 'wide') + pumpkin(-1, 104, 4, 'wider') + pumpkin(1, 110, 5, 'wider') + birds('#160A26')],
+    () => [[-190, -80, 480, 590].map(x => tree(x, fall)).join(''), birds('#8A3F38')],
+    () => [pines('#1C5A50', '#EAF4FF'), cabin(-1, 34, '#2F5D8A', 'wide') + cabin(1, 34, '#3D7A5A', 'wide') + cabin(-1, 100, '#B0413A', 'wider') + cabin(1, 100, '#B0413A', 'wider') + penguin(-1, 26, 1) + penguin(1, 26, 2)]
+  ][m]();
+}
 function monthArt(m) {
   const d = MONTH_SCENES[((m % 12) + 12) % 12], p = d.scene();
   const layer = (svg, extra) => (svg || extra) ? `<div class="mstage">${svg ? `<svg viewBox="0 0 400 160">${svg}</svg>` : ''}${extra || ''}</div>` : '';
-  return volume(`<div class="mart m${m + 1}" role="img" aria-label="${esc(`${MONTH_NAMES[m]}: ${d.name}`)}" style="background:${p.sky}">${layer(p.back, p.live)}${layer(p.front, p.over)}${p.fall || ''}</div>`);
+  const fl = flank(m);
+  return volume(`<div class="mart m${m + 1}" role="img" aria-label="${esc(`${MONTH_NAMES[m]}: ${d.name}`)}" style="background:${p.sky}">${layer(p.back, p.live)}${layer(p.front + fl[0], p.over)}${p.fall || ''}${fl[1]}</div>`);
 }
 
 /* ---------- The day card's sky: a small seascape that follows the sun ----------
@@ -10052,7 +10115,7 @@ function onVisionDragEnd(ev) {
 /* ---------- Screenshot export: the real cards, cloned into their own frame ---------- */
 const SHOT_CARDS = 'section.card, .rmain, .ryear';
 const SHOT_NAMES = {dhero:'day summary', hbhero:'habits summary', tdhero:'to-do summary', ghero:'goal summary', mhero2:'money summary'};
-const SHOT_CSS = `html.mobile .topbar>.pillnav{position:static!important;scale:1!important;translate:none!important}
+const SHOT_CSS = `html .topbar>.pillnav{position:static!important;scale:1!important;translate:none!important}
 html,body{margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
 body::before,body::after{display:none!important}
 .wplus,.btn-icon,.hpaint,.morebtn,.vsel,.vlayout aside,#view-vision .ch>:not(.plbl){display:none!important}
@@ -13577,6 +13640,26 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 })();
+</script>
+<style id="skill-fixes">
+/* Readability: light-mode secondary text now 4.5:1 or better; dark tertiary lifted */
+:root:not([data-theme="dark"]){--t2:#525A52;--t3:#666E66}
+:root[data-theme="dark"]{--t3:#96ADA1}
+/* Bigger touch areas on the period bar, same look */
+.pbarrow,.pbjump{position:relative}
+.pbarrow::before,.pbjump::before{content:"";position:absolute;inset:-13px -4px}
+.pbarrow::before{inset:-13px -10px}
+/* Paintings rest when off screen or tapped */
+.anim-off,.anim-off *,.anim-off *::before,.anim-off *::after{animation-play-state:paused!important}
+</style>
+<script id="skill-fixes-js">
+(()=>{const seen=new WeakSet();let userPaused=false,queued=false;
+const set=e=>e.classList.toggle('anim-off',e.dataset.off==='1'||(userPaused&&e.matches('.mart')));
+const io=new IntersectionObserver(a=>a.forEach(x=>{x.target.dataset.off=x.isIntersecting?'0':'1';set(x.target)}));
+const scan=()=>{queued=false;document.querySelectorAll('.mart,.dsky').forEach(e=>{if(!seen.has(e)){seen.add(e);io.observe(e)}set(e)})};
+new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const m=e.target.closest('.mart');if(!m||e.target.closest('button,a,input,[data-action]'))return;userPaused=!userPaused;document.querySelectorAll('.mart').forEach(set)});
+scan()})();
 </script>
 </body>
 </html>
