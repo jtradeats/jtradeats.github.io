@@ -23,6 +23,7 @@ This file records what the planner is for, what was built, the design rules, and
 - **Behaviour:** the same control looks, sits and responds the same way on every tab. The same gesture does the same thing.
 
 ### 0.3 Layout and controls
+- Desktop week view (28 Dec 2026, asked by the owner): all eight cards are the same height, set by the day cards; the tasks list scrolls inside its card.
 - Popup layout (28 Dec 2026, asked by the owner, replaces the earlier 16px field rule for phone popups): centred on phone and desktop, as tall as the contents, capped inside the safe area with scrolling, field text as in the earlier version (--finput). It moves to the top only while the keyboard is really open. The mobile viewport's maximum-scale stops the focus zoom.
 - Money month calendar (28 Dec 2026, asked by the owner): day spend shows the currency symbol and decimals, centred; every currency spent that day has its own line and they are never added together.
 - Forex accounts have no name (28 Dec 2026, asked by the owner): the form is currency and amount (plus colour and the retirement tick), and each is listed by its currency name.

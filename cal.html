@@ -1675,6 +1675,10 @@ html.mobile .gcols .g-costs{order:6}
 .wkdays.split{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
 .wktasks .wh .plbl{border:0;background:none;padding:0;cursor:pointer}
 .wktasks .wb{max-height:440px;overflow-y:auto}
+/* desktop: all eight cards are one height, set by the day cards; the task list scrolls inside it */
+html:not(.mobile) .wkdays.split{grid-auto-rows:minmax(360px,1fr)}
+html:not(.mobile) .wkdays.split>.wktasks{contain:size}
+html:not(.mobile) .wkdays.split>.wktasks .wb{flex:1;min-height:0;max-height:none}
 .wktasks .wb .mchip{flex:none}
 .wtday{font-size:var(--f2xs);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:-4px}
 .wtday.today{color:var(--jade-tx);font-weight:700}
@@ -10050,7 +10054,7 @@ body::before,body::after{display:none!important}
 #shot{display:flex;flex-direction:column;gap:var(--sp3);padding:var(--sp3);background:var(--bg)}
 .shotw{visibility:visible!important;display:block!important;position:static!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;transform:none!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
-.wktasks .wb{max-height:none!important;overflow:visible!important}
+.wktasks{contain:none!important}.wktasks .wb{max-height:none!important;overflow:visible!important}
 .nwtrack{display:block!important;overflow:visible!important}.nwnav{display:none!important}.nwslide{animation:none!important}`;
 let shotAll = false;   // true only while drawing for an export (ignores hidden calendars, blocks saving)
 let shot = null;
