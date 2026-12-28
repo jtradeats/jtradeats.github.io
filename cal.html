@@ -824,7 +824,9 @@ form.all-day .timefield,form.all-day .tzfield{display:none}
 .wkd .wplus{border:none;background:none;color:var(--t3);font-size:var(--fmd);line-height:1;padding:4px 7px;border-radius:var(--rad)}
 @media (hover:hover){.wkd .wplus:hover{color:var(--jade-tx);background:var(--jade-hl)}}
 .wkd .wb .ai{padding:7px 0;gap:8px}
-.wkd .wb .ai:first-child{padding-top:2px}
+.wkd .wb .ai:first-child{padding-top:1px}
+/* the same space above and below each divider: cancel the list gap between two event rows */
+.wkd .wb>.ai+.ai{margin-top:-8px}
 .wkd .wb .ai:last-child{padding-bottom:2px}
 .prio{display:flex;flex-direction:column;gap:4px;padding:8px 10px}
 .prio .ai{border:.5px solid var(--bd);background:var(--s2);border-radius:var(--rad);padding:7px 9px}
@@ -1229,9 +1231,12 @@ html.locked .topwrap,html.locked #app,html.locked .toasts{visibility:hidden}
 .srow .copy-row{flex:0 1 260px;flex-wrap:nowrap}
 .backup-box summary{padding:4px 0 8px}
 #feedSection:empty,#syncStatusBox:empty{display:none}
-.backup-box #quickSection,.backup-box #widgetSection{padding:12px 0;margin:4px 0 12px;border-bottom:.5px solid var(--bd)}
-.backup-box #quickSection{margin-bottom:0}
-.backup-box #quickSection[hidden],.backup-box #widgetSection[hidden]{display:none}.backup-box #widgetSection{margin-top:0;border-top:0}
+.backup-box #quickSection,.backup-box #widgetSection{padding:6px 0;margin:0}
+.backup-box #widgetSection{border-bottom:.5px solid var(--bd)}
+.backup-box #widgetSection+details{margin-top:-3px}
+/* the box's list gap sat above each divider only: cancel it between two rows */
+.backup-box>.subrow+.subrow,.backup-box>.srow+.srow{margin-top:-7px}
+.backup-box #quickSection[hidden],.backup-box #widgetSection[hidden]{display:none}
 .backup-box #keyActs{border-top:.5px solid var(--bd);padding-top:12px;margin:0}
 .subname{font-weight:600}
 .subedit{flex:1;display:flex;flex-direction:column;gap:8px}
