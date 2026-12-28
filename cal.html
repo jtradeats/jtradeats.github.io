@@ -979,7 +979,7 @@ html[data-theme="dark"] .mhero2{--h1:#22483F;--h2:#3B3A22;--htx:#F1E9DC}
 .mcalg .d.out{background:var(--s2);opacity:.5}
 .mcalg .d.today .n{background:var(--jade);color:var(--on-jade)}
 .mcalg .d .n{font-size:var(--fxs);color:var(--t2);min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;padding:0 4px;align-self:flex-start;font-variant-numeric:tabular-nums}
-.mcalg .d .sp{align-self:flex-start;max-width:100%;color:var(--coral-tx);background:var(--coral-hl);border-radius:5px;padding:1px 5px;font-weight:600;font-size:var(--f2xs);line-height:1.4;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mcalg .d .sp{align-self:center;text-align:center;max-width:100%;color:var(--coral-tx);background:var(--coral-hl);border-radius:5px;padding:1px 5px;font-weight:600;font-size:var(--f2xs);line-height:1.4;font-variant-numeric:tabular-nums;white-space:normal}
 .mcalg .d .mchip{width:100%;min-height:0;border:none;border-left:2px solid var(--ec);background:var(--ebg);color:var(--etx);border-radius:3px 5px 5px 3px;padding:2px 4px;font:inherit;font-size:var(--f2xs);line-height:1.25;text-align:left;cursor:pointer;gap:3px}
 @media (hover:hover){.mcalg .d .mchip:hover{box-shadow:inset 0 0 0 .5px var(--ec)}}
 .mcalg .d .gmore{font-size:var(--f2xs);color:var(--t3);padding-left:2px;line-height:1.3}
@@ -1071,6 +1071,7 @@ html.mobile .mgrid2 .w-month{order:6}
 html.mobile .mgrid2 .w-bills{order:0}
 html.mobile .stat3{gap:6px;padding:10px}
 html.mobile .mcalg .d{min-height:56px;padding:3px}
+html.mobile .mcalg .d .sp{font-size:9px;padding:1px 2px;letter-spacing:-.02em}
 html.mobile .mcalg .d .mchip{padding:1px 3px;font-size:var(--f2xs)}
 html.mobile .tg{--hh:44px}
 html.mobile .tgb .tge .tm{display:none}
@@ -1942,12 +1943,7 @@ dialog[open]::backdrop{animation:dim var(--t-med) ease}
 .sheetghost{position:fixed;z-index:2147482000;margin:0;pointer-events:none;overflow:hidden}
 .ghostdim{position:fixed;inset:0;z-index:2147481999;pointer-events:none;background:var(--overlay)}
 /* phones: a sheet from the bottom edge, pulled down by its title bar to close */
-html.mobile dialog#modal{width:100%;max-width:100%;margin:auto 0 var(--kb,0px);max-height:calc(var(--vvh,100dvh) - 12px)}
-html.mobile #modal>.modal-card{max-height:calc(var(--vvh,100dvh) - 12px);border-radius:18px 18px 0 0;border-width:.5px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
-html.mobile dialog#modal[open]{animation:sheetin .34s var(--ease-drawer) backwards}
 @keyframes sheetin{from{transform:translateY(100%)}}
-html.mobile #modal .modal-head{touch-action:none}
-html.mobile #modal .modal-head::before{content:"";position:absolute;left:50%;top:-9px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--bdm)}
 
 /* toasts */
 .toast{animation:toastIn .32s var(--ease-out) backwards}
@@ -2010,14 +2006,9 @@ html.mobile:has(#main input:focus,#main textarea:focus) .topbar>.pillnav{transla
 html.mobile body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.mobile .toasts{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
 
-html.mobile dialog#modal{top:calc(env(safe-area-inset-top,0px) + 12px);bottom:0;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 12px)}
-html.mobile #modal>.modal-card{max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 12px)}
 
-html.mobile #modal .entry-sheet>.modal-head::before{top:5px}
 .ds-bar{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx)}
 
-html.mobile #modal>.modal-card.entry-sheet{padding-bottom:0}
-html.mobile #modal .entry-sheet .ds-bar{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
 
 /* the highlight is a drop of glass: it stretches as it travels and lifts while held */
 .gl>.glider.pn{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.12),0 4px 12px -5px rgba(0,0,0,.5);background-image:var(--gloss)}
@@ -2171,15 +2162,12 @@ html[data-theme="dark"] .mart.wk-scene{background:linear-gradient(#14213F,#35496
 #view-planner button.gtile.on{background:none;border-color:transparent}
 #view-planner .gtile.on .ring .trk{stroke:color-mix(in srgb,var(--ec) 60%,transparent)}
 /* popups sit mid-screen, and move to the top once you type so the keyboard cannot cover them */
-html.mobile dialog#modal{top:0;bottom:0;margin:auto;width:calc(100% - 20px);max-height:calc(var(--vvh,100dvh) - 24px)}
-html.mobile #modal>.modal-card{max-height:calc(var(--vvh,100dvh) - 24px);border-radius:18px;border-width:.5px}
-html.mobile dialog#modal[open]{animation:dlg var(--t-med) var(--ease-out) backwards}
-html.mobile #modal .modal-head::before{display:none}
-html.mobile dialog#modal.typing{margin:calc(env(safe-area-inset-top,0px) + 8px) auto auto;max-height:min(56dvh,calc(var(--vvh,100dvh) - 16px))}
+/* Popups sit mid-screen, as tall as their contents up to the safe area. Only an open keyboard moves one to the top. */
+html.mobile dialog#modal.typing{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;margin:0 auto;max-height:min(56dvh,calc(var(--vvh,100dvh) - 16px))}
 html.mobile #modal.typing>.modal-card{max-height:min(56dvh,calc(var(--vvh,100dvh) - 16px))}
 @media (pointer:coarse){
   /* under 16px, iPhone zooms in on focus */
-  input,select,textarea,[contenteditable="true"]{font-size:max(16px,1em)!important}
+  :is(input,select,textarea,[contenteditable="true"]):not(html.mobile dialog *){font-size:max(16px,1em)!important}
   .ck{position:relative}.ck::before{content:"";position:absolute;inset:-12px}
   .modal-close{min-width:44px;min-height:44px}
 }
@@ -2748,7 +2736,7 @@ function nwPayoff(x,extra){
   return{n,interest:Math.max(0,p*(r?-Math.log(1-A*r/p)/Math.log(1+r):A/p)-A),when:MONTH_SHORT[d.getMonth()]+' '+d.getFullYear()};
 }
 const nwSpan=n=>(n>=12?Math.floor(n/12)+'y ':'')+(n%12?n%12+'m':'');
-const nwName=(r,cat)=>{const a=nwVal(r),n=r.x.name||(r.x.cat==='xfx'&&curName(a.cur))||(a.px&&a.px.n)||r.x.sym||cat.n,s=r.x.cat==='coin'?r.x.sym:'';return s&&!n.toUpperCase().includes(s.toUpperCase())?n+' ('+s+')':n;};
+const nwName=(r,cat)=>{const a=nwVal(r),n=(r.x.cat==='xfx'?curName(a.cur):r.x.name)||(a.px&&a.px.n)||r.x.sym||cat.n,s=r.x.cat==='coin'?r.x.sym:'';return s&&!n.toUpperCase().includes(s.toUpperCase())?n+' ('+s+')':n;};
 // A fixed deposit card takes the colour picked on its deposit, not only when every deposit matches.
 const nwOwn=(rs,cat,base)=>(rs.map(r=>r.x.color).find(v=>v&&v!==cat.c&&v!==base)||'');
 // Accounts run A to Z. Fixed deposits run by maturity date, undated ones last.
@@ -2917,7 +2905,7 @@ function nwItemModal(cat,id,src){
   const x=((own||{}).items||[]).find(i=>i.id===id)||{cat,cur:Object.keys(same).sort((a,b)=>same[b]-same[a])[0]||(cat==='xfx'?['USD','AUD'].find(c=>c!==nwGrand()):curCode()),fire:cat!=='property'};
   if(src&&src!=='me'&&src!=='joint'&&src!==who)return toast('Only '+src.toUpperCase()+' can edit this.');
   const k=x.cat, curSel=`<div class="field"><label for="nw_cur">Currency</label><select class="input" id="nw_cur" name="cur">${(k==='xfx'?nwCurOptions:curOptionsHTML)(x.cur)}</select></div>`;
-  let h=nwField('name','Name',x.name,'text');
+  let h=k==='xfx'?'':nwField('name','Name',x.name,'text');
   if(k==='stock')h+=nwField('sym','Code (KLSE: 5280 or AAPL)',x.sym,'text')+nwField('qty','Quantity',x.qty)+nwField('price','Own price (optional)',x.price)+curSel;
   else if(k==='coin')h+=`<div class="field"><label for="nw_sym">Coin</label><select class="input" id="nw_sym" name="sym">${NW_COINS.map(c=>`<option${c===x.sym?' selected':''}>${c}</option>`).join('')}</select></div>`+nwField('qty','Quantity',x.qty);
   else h+=nwField('amount',k==='trading'?'Cash and unlisted positions':k==='debt'?'Owed':k==='xfx'?'Amount held':'Value',x.amount)+curSel+(k==='fd'||k==='debt'?nwField('rate','Rate % a year',x.rate):'')+(k==='fd'?nwField('due','Matures',x.due,'date'):'');
@@ -2961,7 +2949,7 @@ function nwClick(el){
     if(c)nwSave('Count in net worth',()=>{const o=nwJoint()?state.nwj:state.nw;(o.cats[c.k]||(o.cats[c.k]={n:c.n,c:c.c,o:c.o,off:!!c.off})).ex=!c.ex;});}
   else if(a==='nw-cats'){nwModal('Sections','nwCatsForm','',nwCats(nwJoint()).map(c=>`<label class="field full"><span><input type="checkbox" name="show" value="${esc(c.k)}"${c.off?'':' checked'}> ${esc(c.n)}</span></label>`).join('')+nwField('add','New section','','text'));}
   else if(a==='nw-pull'){const have=new Map(((state.nwj||{}).pulls||[]).map(p=>[p.id,p.pct]));
-    const h=nwRows(false).map(({x})=>{const key=who+'|'+x.id;return `<div class="field full"><span><input type="checkbox" name="on" value="${esc(key)}"${have.has(key)?' checked':''}> ${esc(x.name||x.sym||x.cat)}</span><input class="input" type="number" min="1" max="100" name="pct_${esc(key)}" value="${have.get(key)||100}" aria-label="percent"></div>`;}).join('');
+    const h=nwRows(false).map(({x})=>{const key=who+'|'+x.id;return `<div class="field full"><span><input type="checkbox" name="on" value="${esc(key)}"${have.has(key)?' checked':''}> ${esc((x.cat==='xfx'&&curName(x.cur))||x.name||x.sym||x.cat)}</span><input class="input" type="number" min="1" max="100" name="pct_${esc(key)}" value="${have.get(key)||100}" aria-label="percent"></div>`;}).join('');
     nwModal('Pull from mine','nwPullForm','',h);}
   else if(a==='nw-fire'){const f=(state.nw||{}).fire||{};
     nwModal('Retirement','fireForm','',nwField('spend','Yearly spending',f.spend)+`<div class="field"><label for="nw_cur">Currency</label><select class="input" id="nw_cur" name="cur">${curOptionsHTML(f.cur||'MYR')}</select></div>`+nwField('age','Age now',f.age)+nwField('save','Monthly savings',f.save)+nwField('ret','Return % a year',f.ret==null?6:f.ret)+nwField('inf','Inflation %',f.inf==null?3:f.inf)+nwField('wr','Withdrawal %',f.wr||4));}
@@ -6985,6 +6973,13 @@ function renderMoney() {
   const firstDow = weekdayOf(dateOf(year, m, 1));
   let cal = DOW_SHORT.map(x => `<div class="h">${x}</div>`).join('');
   for (let i = 0; i < firstDow; i++) cal += `<div class="d out"></div>`;
+  // Spending on each day, every currency on its own line (never added together); the open wallet comes first.
+  const spendBy = {};
+  (state.txns || []).forEach(t => { if (t.kind !== 'out') return; const day = spendBy[t.date] || (spendBy[t.date] = {}), c = curOf(t); day[c] = round2((day[c] || 0) + t.amount); });
+  const daySpend = ds => Object.keys(spendBy[ds] || {}).sort((a, b) => (b === cur) - (a === cur) || a.localeCompare(b)).map(c => {
+    const sym = curSym(c), full = figTabs().includes('money:' + c) ? sym + '••••' : money(spendBy[ds][c], c);
+    return `<span class="sp" title="${esc(full)}">−${esc(sym)}<wbr>${esc(full.slice(full.indexOf(sym) + sym.length))}</span>`;
+  }).join('');
   for (let d = 1; d <= dim; d++) {
     const ds = dateOf(year, m, d);
     const items = by[ds] || [], shown = items.slice(0, 3), rest = items.slice(3);
@@ -6995,7 +6990,7 @@ function renderMoney() {
       return `<button type="button" class="mchip ${entryColourClass(e)}" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="tx">${inc ? '+' : ''}${esc(e.title)}</span></button>`;
     }).join('');
     const moreDay = rest.length ? `<span class="gmore" title="${esc(rest.map(o => o.entry.title).join(', '))}">+${rest.length}</span>` : '';
-    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${dsp[ds] ? `<span class="sp" title="${esc(money(dsp[ds], cur))}">−${bareMoney(dsp[ds])}</span>` : ''}${chipsDay}${moreDay}</div>`;
+    cal += `<div class="d${ds === today ? ' today' : ''}"><span class="n">${d}</span>${daySpend(ds)}${chipsDay}${moreDay}</div>`;
   }
   const tail = (firstDow + dim) % 7;
   if (tail) for (let i = tail; i < 7; i++) cal += `<div class="d out"></div>`;
@@ -7117,7 +7112,16 @@ function boardMarkup(items, opts) {
 
 /* ---------- Modal plumbing ---------- */
 const TYPING = 'textarea,input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=file],[type=button])';
-document.addEventListener('focusin', e => { const d = e.target.matches(TYPING) && e.target.closest('dialog'); if (!d) return; d.classList.add('typing'); if (!e.target.autocomplete) e.target.autocomplete = 'off'; });
+document.addEventListener('focusin', e => { if (e.target.matches(TYPING) && e.target.closest('dialog') && !e.target.autocomplete) e.target.autocomplete = 'off'; });
+// "typing" means the keyboard is really up, not merely that a field has focus.
+function typingModal() {
+  const vv = window.visualViewport, d = document.getElementById('modal'); if (!vv || !d) return;
+  const f = document.activeElement, up = Math.max(innerHeight, document.documentElement.clientHeight) - vv.height * vv.scale > 120;
+  d.classList.toggle('typing', d.open && up && !!f && d.contains(f) && f.matches(TYPING));
+}
+if (window.visualViewport) visualViewport.addEventListener('resize', typingModal);
+document.addEventListener('focusin', () => setTimeout(typingModal, 350));
+document.addEventListener('focusout', () => setTimeout(typingModal, 100));
 document.addEventListener('close', e => e.target.classList && e.target.classList.remove('typing'), true);
 function pinModal() {
   const vv = window.visualViewport, d = document.getElementById('modal'); if (!vv || !d) return;

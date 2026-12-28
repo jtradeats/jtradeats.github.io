@@ -23,6 +23,9 @@ This file records what the planner is for, what was built, the design rules, and
 - **Behaviour:** the same control looks, sits and responds the same way on every tab. The same gesture does the same thing.
 
 ### 0.3 Layout and controls
+- Popup layout (28 Dec 2026, asked by the owner, replaces the earlier 16px field rule for phone popups): centred on phone and desktop, as tall as the contents, capped inside the safe area with scrolling, field text as in the earlier version (--finput). It moves to the top only while the keyboard is really open. The mobile viewport's maximum-scale stops the focus zoom.
+- Money month calendar (28 Dec 2026, asked by the owner): day spend shows the currency symbol and decimals, centred; every currency spent that day has its own line and they are never added together.
+- Forex accounts have no name (28 Dec 2026, asked by the owner): the form is currency and amount (plus colour and the retirement tick), and each is listed by its currency name.
 - Swipe cards (28 Dec 2026, asked by the owner): dots on every card, whatever the count (no arrows or page number). One tap on the header returns to the first page; double tap still folds. On a ring list line, one tap edits that account and a double tap opens its card (a line holding several deposits opens its card). Crypto names show the coin, as in Luno (BTC). Each fixed deposit card takes its own picked colour.
 - Thin, comfortable, even spacing from the one scale (`--sp1..4`). No empty rows or gaps that look as if something is missing.
 - Add is an icon-only **+** at the right of the card header, and it opens a popup. No inline add boxes.
