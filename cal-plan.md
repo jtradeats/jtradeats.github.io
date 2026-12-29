@@ -82,7 +82,7 @@ This file records what the planner is for, what was built, the design rules, and
 - Subscribed events are not assigned; they stay with whoever subscribed.
 
 ### 0.6 Money categories
-- Spending (things bought), most to least common: 🛒 Groceries, 🍽️ Dining, 🚕 Transportation, 🛍️ Shopping, 🛁 Personal Care, 💊 Health, 🎡 Fun, 💪🏻 Fitness, 💐 Gifts, ✈️ Travel, Other.
+- Spending (things bought), most to least common: 🛒 Groceries, 🍽️ Dining, 🚕 Transportation, 🛍️ Shopping, 🏡 House (vacuum, cleaning and other things bought for the home; added 29 Dec 2026), 🛁 Personal Care, 💊 Health, 🎡 Fun, 💪🏻 Fitness, 💐 Gifts, ✈️ Travel, Other.
 - Bills (things billed: memberships, hospital bills): 🏡 Housing, 🔌 Utilities, 🎵 Subscriptions, ⛑️ Insurance, ⛽️ Gas, 🏋🏻 Fitness, 🏥 Health, 🏛️ Council tax, Other.
 - Health and Fitness appear in both on purpose. They are never merged or added together.
 - Old spending saved as Bills or Business keeps its label; neither is offered for new spending.
@@ -670,6 +670,8 @@ Checked by reading and searching the code at commit 2d45d04. The planner Worker 
 
 **Capitals (27 Dec 2026; not run on a phone).** To-dos and reminders now follow the grocery rule, typed or quick-logged: each all-lowercase word gets a capital first letter, words with any capital stay as typed. Other fields are unchanged.
 
+**Emoji habits (29 Dec 2026; not run on a phone).** A habit's emoji now ticks it (`💩`, `done 💧`, `💩💧`; skin tone and gender ignored). A habit with no name also answers to everyday words for its emoji (`MARK_WORDS` in `cal.html`, e.g. 💩 poop, 💧 water, 📚 read), said exactly. For any other word, give the habit that name and tick Hide name on day view. Page only; the Worker is unchanged.
+
 **Habit phrases and swipe (27 Dec 2026; not run on a phone).** `habit X`, `X done` and a bare habit name (also past tense) tick the habit; `X done` that fits nothing stays a to-do. Swipe: the first button stretches with the pull and its icon moves to the row edge past the finishing point; a short pull holds the buttons open, a long unfinished one snaps back.
 
 **Widgets (round 35).** Scriptable script `cal-widgets.js`, view only. 26 Dec 2026: the calendar widget is plain white in light mode; dark mode and the other widgets are unchanged (not run on a phone). 26 Dec 2026 (later, not run on a phone): today's date is a rounded 20×11 pill in one bright red (`#FF3B30`) in both modes, with 1pt of air inside the 13pt date line and the 3pt gap to the events kept, so it touches neither the weekday row nor the events. Every event chip now uses one width and starts at the top of its line, and the colour bar is as tall as the title's lines, so a two-line Shift entry no longer has a bar that sits off the one-line entries. 26 Dec 2026 (later, not run on a phone): the weekend date numbers (Sunday and Saturday columns) are the same bright red `#FF3B30` in both modes; before, Sunday was the muted page red and Saturday was the text colour.
@@ -1041,3 +1043,13 @@ Fixed:
 
 ### Motion polish (28 Dec 2026)
 Character motion in the month scenes (bob, sway, flap, row, boat), a tick ripple, and depth on phone swipe cards. CSS only, plus one line so saved pictures keep every slide solid.
+- Figures (28 Dec 2026, asked by the owner): refine the existing drawings, do not redraw them. Penguins in January only; no birds in March or October; May butterflies small and mini; bunnies hop about every 9s; bats beat slowly on a long glide.
+- One art style (29 Dec 2026, asked by the owner): the 12 months, day view and goal card are one project. Every hex fill goes through volume() (gradient and rim light); figures carry faces and detail to the same level. No CSS filter on picture layers: Safari blurs them.
+- Figures (29 Dec 2026, asked by the owner): one outline per body so nothing shows a seam, no outline strokes, sizes true to their surroundings, no two animals in step, nothing floating without support.
+
+### Widget: tick items on the extra large calendar (29 Dec 2026; not run on a phone)
+
+- **Asked by the owner:** to-dos, reminders, bills and the like on the expanded (tall extra large, 5-row) calendar widget. Medium and large stay events only.
+- **How:** `widgetData` also sends `marks` (open tick items for this profile, every date of a repeat). `cal-widgets.js` draws them with a ○ under that day's events; they count in `+N`. The Worker passes the field through unchanged.
+- **Bars (29 Dec 2026, asked by the owner):** colour bars sat a few points right of the column edge on some days (Shift entries most), because iOS centred whatever the guessed text width left over. Each title now sits in a column held to the full width by an empty strut.
+- **Month at a glance (29 Dec 2026, asked by the owner):** spending amounts carry no minus sign.

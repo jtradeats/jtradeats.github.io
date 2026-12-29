@@ -2038,13 +2038,13 @@ function tvDstChanges(zone,fromMs,toMs){
 }
 // ── activity log parser ───────────────────────────────────────────────────────
 const TV_RE={
-  call:/^Call to place (limit|market|stop|stop limit) order to (buy|sell) ([\d.]+) units of symbol (\S+?)(?: at price ([\d.]+))?(?: with SL ([\d.]+))?(?: and TP ([\d.]+))?\s*$/,
+  call:/^Call to place (limit|market|stop|stop limit) order to (buy|sell) ([\d.]+) units of symbol (\S+?)(?: at price ([\d.]+))?(?: with SL ([\d.]+(?:\s*,\s*[\d.]+)*))?(?: and TP ([\d.]+(?:\s*,\s*[\d.]+)*))?\s*$/,
   placed:/^Order (\d+) successfully placed$/,
   canc:/^Order (\d+) successfully cancelled$/,
   modc:/^Order (\d+) modification confirmed$/,
   act:/^Order (\d+) activated at price ([\d.]+)$/,
   exec:/^Order (\d+) for symbol (\S+) has been executed at price ([\d.]+) for ([\d.]+) units$/,
-  modo:/^Modified order (\d+) for symbol (\S+) with price ([\d.]+) for ([\d.]+) units(?: with SL ([\d.]+))?(?: and TP ([\d.]+))?\s*$/,
+  modo:/^Modified order (\d+) for symbol (\S+) with price ([\d.]+) for ([\d.]+) units(?: with SL ([\d.]+(?:\s*,\s*[\d.]+)*))?(?: and TP ([\d.]+(?:\s*,\s*[\d.]+)*))?\s*$/,
   modp:/^Modify position for symbol (\S+?)(?: with SL ([\d.,\s]+?))?(?: and TP ([\d.,\s]+?))?\s*$/,
   fail:/^Failed to execute order (\d+); reason: (.*)$/
 };
@@ -2065,7 +2065,7 @@ function tvResolveFirstProt(g,prot){
   g.execs.forEach(e=>{
     e.slFirst=null;e.tpFirst=null;const t0=tvSecs(e.wall);
     for(let i=0;i<prot.length;i++){const x=prot[i];
-      if(!(x.t>=t0)||!(x.t<=t1)||tvRoot(x.sym)!==g.root)continue;
+      if(!(x.t>=t0)||!(x.t<=t1)||x.sym!==g.sym)continue;
       if(e.slFirst==null&&x.sl!=null)e.slFirst=x.sl;
       if(e.tpFirst==null&&x.tp!=null)e.tpFirst=x.tp;
       if(e.slFirst!=null&&e.tpFirst!=null)break;}
@@ -2079,39 +2079,78 @@ function tvOpenQty(t){const d=(t.direction||"long")==="short"?-1:1;let p=0;(t.fi
 function tvParseActivity(rows){
   const recs=rows.slice(1).map(r=>({time:(r[0]||"").trim(),text:(r[1]||"").trim()})).reverse(); // file is newest-first
   const out={execs:[],unrecognised:[],failed:[],ignored:0,badTime:[],unresolved:[],prot:[],lines:recs.length};
-  const callSide={},prot={},pend=[],seen={};let lastCall=null;
+  const callSide={},prot={},pend=[],seen={},guards={},calls=[];let lastCall=null,lastProt=null;
   const nums=s=>s?s.split(",").map(x=>parseFloat(x.trim())).filter(x=>!isNaN(x)):null;
-  recs.forEach(r=>{
+  // one value out of a split-bracket list: keep the one already in force if it's still listed, else the first
+  const pick=(str,prev)=>{const a=nums(str);return!a||!a.length?null:(a.indexOf(prev)>=0?prev:a[0]);};
+  // TradingView sometimes leaves out an order's "placed" line. A bracket's orders get consecutive ids, entry first, so an
+  // executed order sitting just below the ids placed after a matching bracket call is that call's entry: restore the line.
+  const placedAt=new Map();recs.forEach((r,i)=>{const m=r.text.match(TV_RE.placed);if(m)placedAt.set(+m[1],i);});
+  const restore=[];
+  recs.forEach(r=>{const m=r.text.match(TV_RE.exec);if(!m||placedAt.has(+m[1]))return;const id=+m[1];
+    const j=placedAt.has(id+1)?placedAt.get(id+1):placedAt.get(id+2);if(j===undefined||placedAt.has(id-1))return;
+    for(let k=j-1;k>=0&&k>=j-4;k--){const c=recs[k].text.match(TV_RE.call);
+      if(!c){if(TV_RE.placed.test(recs[k].text)||TV_RE.canc.test(recs[k].text))continue;break;}
+      if((c[6]||c[7])&&c[4]===m[2]&&+c[3]===+m[4]&&tvSecs(recs[j].time)-tvSecs(recs[k].time)<=5)restore.push({after:k,rec:{time:recs[j].time,text:`Order ${id} successfully placed`}});
+      break;}});
+  restore.sort((a,b)=>b.after-a.after).forEach(x=>recs.splice(x.after+1,0,x.rec));
+  const asCall=c=>({side:c.side,type:c.type,sym:c.sym,sl:c.sl,tp:c.tp,own:c.sl!=null||c.tp!=null});
+  recs.forEach((r,n)=>{
     if(!r.text)return;const t=r.text;let m;
     if(!/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(r.time)){out.badTime.push(r);return;}
     if((m=t.match(TV_RE.call))){
-      lastCall={type:m[1],side:m[2],qty:+m[3],sym:m[4],sl:m[6]?+m[6]:null,tp:m[7]?+m[7]:null,id:null};
+      lastCall={type:m[1],side:m[2],qty:+m[3],sym:m[4],sl:pick(m[6],null),tp:pick(m[7],null),id:null,ids:[],n,t:tvSecs(r.time),placedWall:"",done:false};
+      calls.push(lastCall);
       prot[lastCall.sym]=(lastCall.sl!=null||lastCall.tp!=null)?Object.assign({},prot[lastCall.sym],{sl:lastCall.sl,tp:lastCall.tp}):{sl:null,tp:null};
       return;}
-    if((m=t.match(TV_RE.placed))){if(lastCall&&!lastCall.id){lastCall.id=m[1];callSide[m[1]]={side:lastCall.side,type:lastCall.type,sym:lastCall.sym,sl:lastCall.sl,tp:lastCall.tp};}out.ignored++;return;}
+    if((m=t.match(TV_RE.placed))){
+      // only the order placed right after the call is the call's own (a stop/target set seconds later must not inherit its side)
+      let claimed=false;
+      if(lastCall&&!lastCall.done){
+        if(!lastCall.id){if(tvSecs(r.time)-lastCall.t<=5){lastCall.id=m[1];lastCall.placedWall=r.time;callSide[m[1]]=asCall(lastCall);lastCall.ids.push(m[1]);claimed=true;}else lastCall.done=true;}
+        // bracket orders are logged in the same second in any order; the entry is the lowest id
+        else if(r.time===lastCall.placedWall){lastCall.ids.push(m[1]);claimed=true;if(+m[1]<+lastCall.id){delete callSide[lastCall.id];lastCall.id=m[1];callSide[m[1]]=asCall(lastCall);}}
+      }
+      // any other order placed right after a stop/target edit is that stop or target
+      if(!claimed&&lastProt&&tvSecs(r.time)-lastProt.t<=5)guards[m[1]]={side:lastProt.side};
+      out.ignored++;return;}
     if((m=t.match(TV_RE.modo))){
-      const p=prot[m[2]]||(prot[m[2]]={sl:null,tp:null});if(m[5]!=null)p.sl=+m[5];if(m[6]!=null)p.tp=+m[6];
-      if(callSide[m[1]]){callSide[m[1]].sl=p.sl;callSide[m[1]].tp=p.tp;}out.ignored++;return;}
+      const p=prot[m[2]]||(prot[m[2]]={sl:null,tp:null});if(m[5]!=null)p.sl=pick(m[5],p.sl);if(m[6]!=null)p.tp=pick(m[6],p.tp);
+      if(callSide[m[1]]){callSide[m[1]].sl=p.sl;callSide[m[1]].tp=p.tp;callSide[m[1]].own=m[5]!=null||m[6]!=null;}
+      if(m[5]!=null||m[6]!=null)lastProt={t:tvSecs(r.time),side:callSide[m[1]]?callSide[m[1]].side:null};
+      out.ignored++;return;}
     if((m=t.match(TV_RE.modp))){
+      if(lastCall)lastCall.done=true;
+      lastProt={t:tvSecs(r.time),side:null};
       const p=prot[m[1]]||(prot[m[1]]={sl:null,tp:null});const sl=nums(m[2]),tp=nums(m[3]);
       if(sl&&sl.length)p.sl=sl[0];if(tp&&tp.length)p.tp=tp[0];
-      out.prot.push({sym:m[1],wall:r.time,t:tvSecs(r.time),sl:sl&&sl.length?sl[0]:null,tp:tp&&tp.length?tp[0]:null}); // timeline of position-level SL/TP edits, resolved per trade in tvBuild
+      out.prot.push({n,sym:m[1],wall:r.time,t:tvSecs(r.time),sl:sl&&sl.length?sl[0]:null,tp:tp&&tp.length?tp[0]:null}); // timeline of position-level SL/TP edits, resolved per trade in tvBuild
       pend.forEach(x=>{if(x.sym===m[1]&&tvSecs(r.time)-x.t0<=60){if(x.e.slFirst==null&&sl&&sl.length)x.e.slFirst=sl[0];if(x.e.tpFirst==null&&tp&&tp.length)x.e.tpFirst=tp[0];}});
       out.ignored++;return;}
     if((m=t.match(TV_RE.exec))){
-      const id=m[1],sym=m[2],px=parseFloat(m[3]),q=parseFloat(m[4]);const cs=callSide[id];
+      const id=m[1],sym=m[2],px=parseFloat(m[3]),q=parseFloat(m[4]);
+      if(!callSide[id]&&lastCall&&!lastCall.done&&!lastCall.id&&lastCall.type==="market"&&lastCall.sym===sym&&lastCall.qty===q&&tvSecs(r.time)-lastCall.t<=5){lastCall.id=id;callSide[id]=asCall(lastCall);}
+      const cs=callSide[id];
       const base=`tv:${id}|${px}|${q}`;seen[base]=(seen[base]||0)+1;
       const ps=prot[sym]||{sl:null,tp:null};
       // side is known for orders the user placed (a "Call to place" line); bracket stop/target fills carry no call -> side resolved later (they close the open position)
-      const e={key:`${base}#${seen[base]}`,orderId:id,sym,root:tvRoot(sym),side:cs?cs.side:null,type:null,px,q,wall:r.time,
+      const e={n,own:!!(cs&&cs.own),guard:null,key:`${base}#${seen[base]}`,orderId:id,sym,root:tvRoot(sym),side:cs?cs.side:null,type:null,px,q,wall:r.time,
         sl:cs&&cs.sl!=null?cs.sl:ps.sl,tp:cs&&cs.tp!=null?cs.tp:ps.tp,slFirst:null,tpFirst:null,slNow:ps.sl,tpNow:ps.tp,orderType:cs?cs.type:null};
       pend.push({sym,t0:tvSecs(r.time),e});
       out.execs.push(e);
       return;}
     if((m=t.match(TV_RE.fail))){out.failed.push({orderId:m[1],reason:m[2],time:r.time});return;}
     if(TV_RE.canc.test(t)||TV_RE.modc.test(t)||TV_RE.act.test(t)){out.ignored++;return;}
-    out.unrecognised.push(r);
+    const us=/symbol (\S+)/.exec(t);
+    out.unrecognised.push({time:r.time,text:t,n,sym:us?us[1]:null});
   });
+  // the other orders placed together with a "Call to place" are its stop and target
+  calls.forEach(c=>c.ids.forEach(x=>{if(x!==c.id)guards[x]={side:c.side};}));
+  out.execs.forEach(e=>{e.guard=guards[e.orderId]||null;});
+  out.firstCall=calls.length?calls[0].n:recs.length;
+  // a market order fills at once: one with neither a fill nor a rejection means a line is missing
+  const done=new Set(out.execs.map(e=>e.orderId).concat(out.failed.map(f=>f.orderId)));
+  out.lost=calls.filter(c=>c.type==="market"&&!(c.id&&done.has(c.id))).map(c=>({n:c.n,sym:c.sym,side:c.side,qty:c.qty}));
   return out;
 }
 // ── fills -> journal trade fields (same maths as the entry form) ──────────────
@@ -2144,9 +2183,86 @@ function tvTradeFields(execs,direction,setup,root){
     result:s.result!==null?s.result.toFixed(2):"",fees:s.fee!==null?s.fee.toFixed(2):"",fills}};
 }
 function tvExecRecord(e,zone){return{key:e.key,orderId:e.orderId,sym:e.sym,side:e.side,type:e.type,px:e.px,q:e.q,wall:e.wall,zone,utc:e.utc,et:`${e.et.date} ${e.et.hms}`};}
+// ── work out the position before every fill, one contract at a time ──────────
+// The log never states the position, and an export can start part-way through a trade. So instead of assuming it starts
+// flat and adding up, this finds the run of positions that agrees with everything the log does say: which orders were
+// stops/targets, which way each stop/target edit points, which entries carried their own bracket, and how it ends.
+// A reading pays for every contradiction; the cheapest one wins, and whatever two equally good readings disagree on is
+// reported as unproven.
+function tvMoves(v,s){
+  if(v.kind==="odd")return[{to:s,cost:0,bad:null}];
+  if(v.kind==="prot"){
+    const bad=s===0?"a stop/target was set with no open position":(v.sl!=null&&v.tp!=null&&v.sl!==v.tp&&Math.sign(v.tp-v.sl)!==Math.sign(s))?"a stop/target points the other way to the position":null;
+    return[{to:s,cost:bad?10:0,bad}];}
+  return(v.side?[v.side]:s>0?["sell"]:s<0?["buy"]:["buy","sell"]).map(side=>{
+    const sg=side==="buy"?1:-1,reduces=s!==0&&Math.sign(s)!==sg;let bad=null,cost=0;
+    if(v.kind==="fill"){
+      if(v.guard&&(s===0||v.q>Math.abs(s)||(v.guard.side&&(v.guard.side==="buy")!==(s>0))))bad="a stop/target order doesn't fit the position it should close";
+      if(v.own&&reduces&&v.q<=Math.abs(s))bad="an entry order (it has its own stop/target) reads as closing a trade";
+      if(!v.side&&(s===0||v.q>Math.abs(s)))bad="the log doesn't show whether a fill was a buy or a sell";
+      if(reduces&&v.q>Math.abs(s))cost=0.5; // a reversal is allowed, just less likely
+    }
+    return{to:s+sg*v.q,cost:cost+(bad?10:0),side,bad};});
+}
+function tvSolve(ev,anchor,midOrder){
+  const N=ev.length;let maxQ=1;ev.forEach(v=>{if(v.q)maxQ=Math.max(maxQ,v.q);});
+  const K=Math.min(80,Math.max(12,4*maxQ+4,Math.abs(anchor||0)+2*maxQ)),INF=1e9,EPS=1e-6;
+  const pref=[];if(anchor!=null&&Math.abs(anchor)<=K)pref.push(anchor);for(let a=0;a<=K;a++)(a?[a,-a]:[0]).forEach(x=>{if(pref.indexOf(x)<0)pref.push(x);});
+  const row=f=>{const r=new Array(2*K+1);for(let s=-K;s<=K;s++)r[s+K]=f(s);return r;};
+  const jump=v=>v.kind==="odd"?5:25; // cost of "a line is missing here"
+  const M=ev.map(v=>row(s=>tvMoves(v,s).filter(m=>Number.isInteger(m.to)&&Math.abs(m.to)<=K)));
+  const F=[row(s=>s===anchor?0:s===0?(anchor==null?0:1):(midOrder?1.5:2.5))],G=[],H=new Array(N),B=new Array(N+1);
+  for(let i=0;i<N;i++){
+    const low=Math.min(...F[i])+jump(ev[i]);G[i]=F[i].map(c=>Math.min(c,low));
+    const next=row(()=>INF);
+    for(let k=0;k<=2*K;k++)M[i][k].forEach(m=>{const c=G[i][k]+m.cost;if(c<next[m.to+K])next[m.to+K]=c;});
+    F.push(next);}
+  B[N]=row(s=>s===0?0:2); // exports are normally taken when flat
+  for(let i=N-1;i>=0;i--){
+    H[i]=row(s=>M[i][s+K].reduce((a,m)=>Math.min(a,m.cost+B[i+1][m.to+K]),INF));
+    const low=Math.min(...H[i])+jump(ev[i]);B[i]=H[i].map(c=>Math.min(c,low));}
+  if(!N)return[];
+  let best=INF,s=0;pref.forEach(x=>{const c=F[0][x+K]+B[0][x+K];if(c<best-EPS){best=c;s=x;}});
+  return ev.map((v,i)=>{
+    let at=s,jumped=false;
+    if(H[i][s+K]>B[i][s+K]+EPS){jumped=true;at=pref.find(x=>H[i][x+K]+jump(v)<=B[i][s+K]+EPS);}
+    const m=M[i][at+K].find(m=>m.cost+B[i+1][m.to+K]<=H[i][at+K]+EPS);
+    let fits=0;for(let k=0;k<=2*K;k++)if(G[i][k]+H[i][k]<=best+0.75)fits++;
+    s=m.to;
+    return{before:at,after:m.to,side:m.side||null,bad:m.bad,jumped,unsure:fits>1};
+  });
+}
 // ── build the preview (pure: reads the journal, changes nothing) ──────────────
+// Journal trades that don't match the log are rebuilt: the preview is made again as if they weren't there, and one is only
+// replaced if the rebuilt trades account for every contract of every fill it held.
 function tvBuild(text,zone,account,fileName){
-  const out={ok:false,error:"",zone,account,newTrades:[],links:[],appends:[],review:[],dupExecs:0,deletedSkipped:0,newExecs:0,warnings:[],failed:[],ignored:0,unrecognised:[],lines:0,period:null,calib:null,unsupported:0,blockers:[],zoneChecks:[],suggest:[],suggestMany:false,dst:null,exportUtc:null};
+  const first=tvBuildOn(trades,text,zone,account,fileName,[]);
+  if(!first.ok||!first.mismatched||first.blockers.length)return first;
+  const base=k=>k.replace(/:rev$/,""),refused=new Set(),unloaded=new Set();
+  const usable=t=>{if(!t||t.source!=="tradingview"||refused.has(t.id))return false;
+    if((t.screenshots||[]).length&&!t.screenshots[0].dataUrl){unloaded.add(t.id);return false;}return true;};
+  const need=new Map();trades.forEach(t=>(t.execs||[]).forEach(x=>need.set(base(x.key),(need.get(base(x.key))||0)+x.q)));
+  let drop=first.mismatched.map(id=>trades.find(t=>t.id===id)).filter(usable),out=first;
+  while(drop.length){
+    const rest=trades.filter(t=>drop.indexOf(t)<0),p=tvBuildOn(rest,text,zone,account,fileName,drop.map(t=>t.id));
+    const have=new Map(),count=x=>have.set(base(x.key),(have.get(base(x.key))||0)+x.q);
+    rest.forEach(t=>(t.execs||[]).forEach(count));p.newTrades.forEach(x=>x.rec.execs.forEach(count));
+    p.links.forEach(l=>l.group.execs.forEach(count));p.appends.forEach(a=>a.execs.forEach(count));
+    const short=drop.filter(t=>t.execs.some(x=>(have.get(base(x.key))||0)<need.get(base(x.key))));
+    if(short.length){short.forEach(t=>refused.add(t.id));drop=drop.filter(t=>!refused.has(t.id));continue;}
+    const more=(p.mismatched||[]).map(id=>rest.find(t=>t.id===id)).filter(usable);
+    if(more.length){drop=drop.concat(more);continue;}
+    p.replaced=drop;p.blockers=first.blockers;p.zoneChecks=first.zoneChecks;out=p;break;
+  }
+  const left=(out.mismatched||[]).map(id=>trades.find(t=>t.id===id)).filter(Boolean);
+  if(left.length){
+    const list=left.slice(0,4).map(t=>`${t.ticker} ${t.date} ${t.entryTime||""} (${t.contracts}ct)`).join(", ")+(left.length>4?", …":"");
+    out.warnings.push(left.some(t=>unloaded.has(t.id))?`Not rebuilt yet, because screenshots haven't loaded on this device: ${list}. Connect Drive, let them load, then import again.`:`Left as they are: ${list}. ${left.length!==1?"They don't":"It doesn't"} match this log, but the file doesn't hold everything needed to rebuild ${left.length!==1?"them":"it"}. Export further back and import again.`);}
+  return out;
+}
+function tvBuildOn(journal,text,zone,account,fileName,reservedIds){
+  const trades=journal; // everything below reads this copy
+  const out={ok:false,error:"",zone,account,replaced:[],cut:0,newTrades:[],links:[],appends:[],review:[],dupExecs:0,deletedSkipped:0,newExecs:0,warnings:[],confirm:[],held:0,failed:[],ignored:0,unrecognised:[],lines:0,period:null,calib:null,unsupported:0,blockers:[],zoneChecks:[],suggest:[],suggestMany:false,dst:null,exportUtc:null};
   const rows=tvParseCSV(text);
   if(!rows.length){out.error="That file is empty.";return out;}
   const hdr=rows[0].map(x=>x.trim());
@@ -2193,58 +2309,124 @@ function tvBuild(text,zone,account,fileName){
     if(a&&b){const zc=tvDstChanges(zone,a.utc,b.utc),nc=tvDstChanges("America/New_York",a.utc,b.utc);
       out.dst={zone,start:tvZoneLabel(zone,a.utc),zoneChanges:zc,etStart:tvZoneLabel("America/New_York",a.utc),etChanges:nc};}}
   // time conversion
-  const execs=[];let globexBad=0;
+  const execs=[],dropped=[];let globexBad=0;
   parsed.execs.forEach(e=>{
     const c=tvWallToUtc(e.wall,zone);
-    if(!c){out.review.push({reason:"unreadable timestamp",detail:`${e.wall} · order ${e.orderId}`});return;}
+    if(!c){dropped.push(e);out.review.push({reason:"unreadable timestamp",detail:`${e.wall} · order ${e.orderId}`});return;}
     e.utc=c.utc;e.flag=c.flag;e.et=tvEt(c.utc);e.globexClosed=tvGlobexClosed(e.et.date,e.et.hm);if(e.globexClosed)globexBad++;
-    if(c.flag){out.review.push({reason:`time falls in a daylight-saving ${c.flag==="gap"?"gap":"repeated hour"} in ${zone}`,detail:`${e.wall} · order ${e.orderId}`});return;}
+    if(c.flag){dropped.push(e);out.review.push({reason:`time falls in a daylight-saving ${c.flag==="gap"?"gap":"repeated hour"} in ${zone}`,detail:`${e.wall} · order ${e.orderId}`});return;}
     execs.push(e);
   });
   if(execs.length){out.period={from:execs[0].et.date,to:execs[execs.length-1].et.date};}
-  // walk executions in time order, per underlying (all contract months of one product are one position)
-  const cursor={},groups=[],appendMap=new Map();
-  // an open imported trade only takes part when a new fill comes AFTER its last fill (a file that starts mid-position)
-  const touched=new Set(); // trades whose chain this file already walked (their open quantity is then known from the file itself)
-  const seedFor=e=>trades.find(t=>!touched.has(t.id)&&t.source==="tradingview"&&t.execs&&t.execs.length&&tvRoot(t.execs[t.execs.length-1].sym)===e.root&&tvOpenQty(t)!==0&&(t.execs[t.execs.length-1].utc||0)<=e.utc);
-  const canAppend=t=>t.source==="tradingview"&&!((t.updatedAt||0)>(t.importedAt||0)+2000);
+  // ── step 1: split the file into round trips (flat -> flat). One position per contract symbol, as TradingView keeps it.
+  // Uses the log ONLY, so the grouping can't be bent by what's already in the journal.
+  const trips=[],appendMap=new Map(),groups=[],mismatch=new Map();
+  const openTrade=(sym,utc)=>trades.find(t=>t.source==="tradingview"&&t.execs&&t.execs.length&&t.execs[t.execs.length-1].sym===sym&&tvOpenQty(t)!==0&&(t.execs[t.execs.length-1].utc||0)<=utc);
+  const bySym=new Map(),put0=(sym,v)=>{if(!bySym.has(sym))bySym.set(sym,[]);bySym.get(sym).push(v);};
   execs.forEach(e=>{
-    let c=cursor[e.root];
-    const known=keyToRec.get(e.key);
-    if(known){e.side=known.side;e.type=known.type;}
-    const isDup=!!known,isDel=deletedKeys.has(e.key);
-    if(!c&&!isDup&&!isDel){const ot=seedFor(e);if(ot){touched.add(ot.id);c=cursor[e.root]={kind:"existing",trade:ot,pos:tvOpenQty(ot)};}}
-    if(!e.side){ // bracket stop/target fill: it closes whatever is open
-      const p=c?c.pos:0;
-      if(p===0){if(isDel){out.deletedSkipped++;return;}out.review.push({reason:"fill with no matching order and no open position — can't tell buy from sell",detail:`${e.wall} · order ${e.orderId} · ${e.root}`});return;}
-      e.side=p>0?"sell":"buy";}
-    const sg=e.side==="buy"?1:-1;
-    const p0=c?c.pos:0;
-    if(!e.type)e.type=(p0===0||Math.sign(p0)===sg)?"add":"exit";
-    const step=()=>{const p=tvRound(((c&&c.pos)||0)+sg*e.q);if(c){c.pos=p;if(p===0)cursor[e.root]=null;}};
-    if(isDup){out.dupExecs++;const t=keyToTrade.get(e.key);touched.add(t.id);if(!c||c.kind!=="existing"||c.trade!==t){c={kind:"existing",trade:t,pos:c?c.pos:0};cursor[e.root]=c;}step();return;}
-    if(isDel){out.deletedSkipped++;if(!c||c.kind!=="deleted"){c={kind:"deleted",pos:c?c.pos:0};cursor[e.root]=c;}step();return;}
-    if(c&&c.kind==="deleted"){out.deletedSkipped++;step();return;}
-    if(c&&c.kind==="existing"){
-      if(canAppend(c.trade)){if(!appendMap.has(c.trade.id))appendMap.set(c.trade.id,{trade:c.trade,execs:[]});appendMap.get(c.trade.id).execs.push(e);}
-      else out.review.push({reason:"new fills for a trade you've linked or edited by hand — not changed",detail:`${e.wall} · order ${e.orderId} · ${c.trade.ticker} ${c.trade.date}`});
-      step();return;}
-    if(c&&c.kind==="new"){c.group.execs.push(e);step();return;}
-    const g={sym:e.sym,root:e.root,execs:[e]};groups.push(g);cursor[e.root]={kind:"new",group:g,pos:tvRound(sg*e.q)};
+    // a fill older than the file's first "Call to place" has lost its call: if the journal already has it, use that side
+    let side=e.side;
+    if(!side&&!e.guard&&e.n<parsed.firstCall){const k=keyToRec.get(e.key);if(k&&k.type==="add")side=k.side;}
+    put0(e.sym,{n:e.n,kind:"fill",e,q:e.q,side,guard:e.guard,own:e.own});});
+  parsed.prot.forEach(x=>put0(x.sym,{n:x.n,kind:"prot",sl:x.sl,tp:x.tp}));
+  dropped.forEach(e=>put0(e.sym,{n:e.n,kind:"gap",side:e.side,q:e.q,why:`order ${e.orderId} has a time that can't be converted`}));
+  parsed.lost.forEach(c=>put0(c.sym,{n:c.n,kind:"gap",side:c.side,q:c.qty,why:`a market order to ${c.side} ${c.qty} has no fill in the log`}));
+  parsed.unrecognised.filter(u=>u.sym).forEach(u=>put0(u.sym,{n:u.n,kind:"odd"}));
+  const fileKeys=new Set(parsed.execs.map(e=>e.key)),unsureWhy="the log can be read more than one way here";
+  const oldestText=rows.length>1?String(rows[rows.length-1][1]||"").trim():"";
+  const midOrder=!/^Call to place/.test(oldestText);
+  bySym.forEach((list,sym)=>{
+    list.sort((a,b)=>a.n-b.n);
+    // if the journal already knows the position held going into this file, start from that
+    let anchor=null;const f=list.find(v=>v.kind==="fill");
+    if(f){const t=keyToTrade.get(f.e.key);
+      if(t){const i=t.execs.findIndex(x=>x.key===f.e.key);anchor=tvRound(t.execs.slice(0,i).reduce((a,x)=>a+(x.side==="buy"?1:-1)*x.q,0));}
+      else if(!deletedKeys.has(f.e.key)){const o=openTrade(sym,f.e.utc);if(o&&o.execs.every(x=>!fileKeys.has(x.key)))anchor=tvOpenQty(o);}}
+    let g=null,last=null,pending=null;
+    const open=(root,pos)=>{g={sym,root,execs:[],pos,start:pos,partial:pos!==0,broken:pending};pending=null;trips.push(g);return g;};
+    const close=()=>{if(g.pos===0){last=g;g=null;}};
+    tvSolve(list,anchor,midOrder).forEach((x,i)=>{
+      const v=list[i];
+      if(x.jumped){const why="a line is missing from the log here";if(g){g.broken=g.broken||why;g=null;}if(x.before!==0)pending=why;}
+      if(v.kind==="odd")return;
+      if(v.kind==="prot"){if(x.bad){if(g)g.broken=x.bad;else{pending=x.bad;if(last)last.broken=x.bad;}}return;}
+      if(v.kind==="gap"){if(!g)open(tvRoot(sym),x.before);g.broken=v.why;g.pos=x.after;close();return;}
+      const e=v.e;e.side=x.side;const sg=e.side==="buy"?1:-1,before=x.before;
+      if(!g)open(e.root,before);
+      let why=x.bad||(x.unsure&&!g.partial?unsureWhy:null);
+      const add=y=>{if(!g)open(e.root,0);if(why&&(why!==unsureWhy||!g.broken))g.broken=why;y.posBefore=g.pos;y.type=(g.pos===0||Math.sign(g.pos)===sg)?"add":"exit";
+        if(g.pos*tvRound(g.pos+sg*y.q)<0)g.broken="one trade would flip from long to short"; // never happens unless the split above breaks
+        g.execs.push(y);g.pos=tvRound(g.pos+sg*y.q);close();};
+      // one order bigger than the open position closes it AND opens the opposite side: two trades, not one
+      if(before!==0&&Math.sign(before)!==sg&&e.q>Math.abs(before)+1e-9){
+        const closeQty=Math.abs(before);
+        // an entry that "reverses" a position nobody saw being opened usually means a fill is missing, not a reversal
+        if(g.broken)why=why||g.broken; // a reversal out of a doubtful trade is just as doubtful
+        if(g.partial&&e.own&&anchor==null)g.broken=why="an entry order would be closing a position the file never shows being opened";
+        add(Object.assign({},e,{q:closeQty}));
+        add(Object.assign({},e,{key:e.key+":rev",q:tvRound(e.q-closeQty)}));
+      }else add(e);
+    });
   });
+  trips.forEach(g=>{
+    if(g.broken!==unsureWhy||g.start!==0||g.pos!==0||g.execs.length<2)return;
+    if(g.execs[0].own&&g.execs.slice(1).every(e=>e.guard&&e.type==="exit"))g.broken=null; // your entry, closed only by stops/targets, back to flat
+  });
+  trips.sort((a,b)=>(a.execs.length?a.execs[0].n:0)-(b.execs.length?b.execs[0].n:0));
+  // ── step 2: compare each round trip with the journal
+  // safe to extend as long as its fills are still the ones that were imported (notes, rules, screenshots don't matter)
+  const canAppend=t=>t.source==="tradingview"&&(t.fills||[]).length===t.execs.length&&t.fills.every((f,i)=>f.type===t.execs[i].type&&parseFloat(f.contracts)===t.execs[i].q);
+  trips.forEach(g=>{
+    if(!g.execs.length)return;
+    const known=[],fresh=[];let deleted=0;
+    g.execs.forEach(e=>{if(keyToRec.has(e.key))known.push(e);else{if(deletedKeys.has(e.key))deleted++;fresh.push(e);}});
+    out.dupExecs+=known.length;
+    if(deleted){out.deletedSkipped+=fresh.length;return;}
+    const keys=new Set(g.execs.map(e=>e.key));
+    const owners=Array.from(new Set(known.map(e=>keyToTrade.get(e.key))));
+    // a journal trade holding fills from outside this round trip (or a different quantity) was grouped wrongly before
+    // (and a closed imported trade has to be exactly one round trip)
+    const bad=owners.filter(t=>!g.partial&&!g.broken&&(t.execs.some(x=>!keys.has(x.key))||known.some(e=>keyToTrade.get(e.key)===t&&keyToRec.get(e.key).q!==e.q)||(t.source==="tradingview"&&tvOpenQty(t)===0&&t.execs.length!==g.execs.length)));
+    bad.forEach(t=>mismatch.set(t.id,t));
+    if(!fresh.length)return;
+    g.fresh=true;g.doubt=g.broken||null;
+    const flag=(reason,t)=>fresh.forEach(e=>out.review.push({reason,detail:`${e.wall} · order ${e.orderId} · ${t.ticker} ${t.date}`}));
+    let host=null;
+    if(g.partial&&!owners.length){const o=openTrade(g.sym,fresh[0].utc);if(o&&tvOpenQty(o)===g.start)host=o;}
+    // held: may still be linked to a trade you logged by hand (that changes none of your data), never imported or appended
+    if(g.doubt&&(host||owners.length)){out.held+=fresh.length;flag("held back: "+g.doubt,host||owners[0]);return;}
+    if(!host&&owners.length){
+      const t=owners[0];
+      // only a trade that is still open, and only with fills that come after its last one, may be extended
+      if(owners.length===1&&!bad.length&&tvOpenQty(t)!==0&&fresh.every(e=>e.utc>=(t.execs[t.execs.length-1].utc||0)))host=t;
+      else{flag("part of this round trip is already in your journal but doesn't match it — not changed",t);return;}
+    }
+    if(host){
+      if(fresh[0].posBefore!==tvOpenQty(host)){flag("the log doesn't agree with your journal on how much was open — not changed",host);return;}
+      if(!canAppend(host)){flag("new fills for a trade you've linked or edited by hand — not changed",host);return;}
+      if(!appendMap.has(host.id))appendMap.set(host.id,{trade:host,execs:[]});
+      appendMap.get(host.id).execs.push(...fresh);
+      return;}
+    if(g.partial){
+      if(g.doubt){out.held+=fresh.length;}else out.cut++;
+      out.review.push({reason:g.doubt?"held back: "+g.doubt:"opened before this export starts, so its entry isn't in the file",detail:fresh.map(e=>e.wall+" · order "+e.orderId).join(" | ")});return;}
+    groups.push(g);
+  });
+  if(mismatch.size)out.mismatched=Array.from(mismatch.keys());
   appendMap.forEach(a=>{
     // the trade's first stop/target may only be set in this later file (e.g. a TP set minutes after the entry fill)
     const t0=a.trade.execs[0].utc||0,t1=a.execs[a.execs.length-1].utc;let sl=null,tp=null;
-    parsed.prot.forEach(x=>{if(tvRoot(x.sym)!==(a.trade.ticker||""))return;const u=tvWallToUtc(x.wall,zone);if(!u||u.utc<t0||u.utc>t1)return;
+    parsed.prot.forEach(x=>{if(x.sym!==a.trade.execs[0].sym)return;const u=tvWallToUtc(x.wall,zone);if(!u||u.utc<t0||u.utc>t1)return;
       if(sl==null&&x.sl!=null)sl=x.sl;if(tp==null&&x.tp!=null)tp=x.tp;});
     a.protFirst={sl,tp};out.appends.push(a);});
   // groups -> new trades / links
-  const used=new Set(),now=Date.now();const idsTaken=new Set(trades.map(t=>String(t.id)));
+  const used=new Set(),now=Date.now();const idsTaken=new Set(trades.map(t=>String(t.id)).concat(reservedIds.map(String)));
   const manual=trades.filter(t=>!(t.execs&&t.execs.length));
   groups.forEach(g=>{
     const ti=tickerInfo(g.root);
     if(!ti){out.unsupported++;out.review.push({reason:`instrument ${g.root||g.sym} isn't in the journal's ticker list`,detail:g.execs.map(e=>e.wall+" · order "+e.orderId).join(" | ")});return;}
     tvResolveFirstProt(g,parsed.prot);
+    const hold=()=>{out.held+=g.execs.length;out.review.push({reason:"held back: "+g.doubt,detail:g.execs.map(e=>e.wall+" · order "+e.orderId).join(" | ")});};
     const direction=g.execs[0].side==="buy"?"long":"short";
     const setup=direction==="long"?"Bounce":"Reject";
     const built=tvTradeFields(g.execs,direction,setup,g.root);
@@ -2259,11 +2441,14 @@ function tvBuild(text,zone,account,fileName){
       const cand={t,d,ad};if(!best||ad<best.ad){second=best;best=cand;}else if(!second||ad<second.ad)second=cand;});
     if(best){
       if(second&&Math.abs(second.ad-best.ad)<=15&&best.ad<=180){out.review.push({reason:"matches more than one of your logged trades — link it by hand",detail:`${g.root} ${built.fields.date} ${built.fields.entryTime} ET @ ${built.fields.entry}`});return;}
+      const xv=parseFloat(best.t.exit);
+      if(g.doubt&&!(Math.abs(xv-built.s.weightedExit)<=ti.tick+1e-9)){hold();return;}
       used.add(best.t.id);
-      const notes=[];const xv=parseFloat(best.t.exit);
+      const notes=[];
       if(!isNaN(xv)&&!isNaN(built.s.weightedExit)&&Math.abs(xv-built.s.weightedExit)>ti.tick+1e-9)notes.push(`exit differs (journal ${xv}, import ${built.s.weightedExit.toFixed(2)})`);
       if(best.ad>180)notes.push(`date/time differs by ${(best.ad/60).toFixed(1)}h (journal ${best.t.date} ${best.t.entryTime||""}, import ${built.fields.date} ${built.fields.entryTime} ET)`);
       out.links.push({trade:best.t,group:g,deltaMin:best.d,quality:best.ad<=180?"match":"shifted",notes,built});return;}
+    if(g.doubt){hold();return;}
     let id=g.execs[0].utc;while(idsTaken.has(String(id)))id+=1;idsTaken.add(String(id));
     const ra={};RULES.forEach(r=>ra[r.id]=null);const dqa={};dq.forEach(d=>dqa[d.id]=false);
     const rec=Object.assign({id,ticker:g.root,setup,direction,platform:TV_PLATFORM,lossCat:"",comments:"",screenshots:[],ra,dqa},built.fields,{
@@ -2272,11 +2457,15 @@ function tvBuild(text,zone,account,fileName){
     out.newTrades.push({rec,built,gap});
   });
   out.newExecs=out.newTrades.reduce((a,x)=>a+x.rec.execs.length,0)+out.links.reduce((a,x)=>a+x.group.execs.length,0)+out.appends.reduce((a,x)=>a+x.execs.length,0);
+  // things only you can confirm: the import button stays off until you tick them
+  trips.forEach(g=>{if(g.fresh&&!g.doubt&&g.pos!==0)out.confirm.push(`The log says you were still ${g.pos>0?"long":"short"} ${Math.abs(g.pos)} ${g.sym.replace(/^.*:/,"")} when you exported. If you were flat, the log has been misread: don't import.`);});
+  const odd=parsed.unrecognised;
+  if(odd.length)out.confirm.push(`${odd.length} line${odd.length!==1?"s":""} in this file couldn't be read, e.g. "${String(odd[0].text||"").slice(0,90)}". Import only if ${odd.length!==1?"they have":"it has"} nothing to do with your trades.`);
+  if(out.held)out.warnings.push(`${out.held} fill${out.held!==1?"s":""} can't be rebuilt: something needed is missing from the log (see needs review). Everything else imports normally.`);
   // time-zone sanity
   const dm=out.links.filter(l=>l.quality==="match").map(l=>l.deltaMin).sort((a,b)=>a-b);
   out.calib={matched:dm.length,medianMin:dm.length?dm[Math.floor(dm.length/2)]:null,within5:dm.filter(x=>Math.abs(x)<=5).length,shifted:out.links.filter(l=>l.quality==="shifted").length};
-  const oldest=rows.length>1?rows[rows.length-1][1]:"";
-  if(rows.length>1&&!/^Call to place/.test((oldest||"").trim()))out.warnings.push("This file doesn't begin at the start of your activity log (its first line is mid-order). Trades that were already open when it starts can't be rebuilt, so any such fills are skipped or flagged — export again after scrolling further back if you expect older trades.");
+  if(out.cut)out.warnings.push(`This export starts part-way through ${out.cut===1?"a trade":out.cut+" trades"}. ${out.cut===1?"That one is":"Those are"} left out; export further back to get ${out.cut===1?"it":"them"}.`);
   if(out.calib.matched&&Math.abs(out.calib.medianMin)>45)out.warnings.push(`Your logged trades differ from the converted times by about ${(out.calib.medianMin/60).toFixed(1)}h — the time zone is probably not what the file was exported in.`);
   out.ok=true;return out;
 }
@@ -2284,8 +2473,36 @@ function tvBuild(text,zone,account,fileName){
 function tvApply(p,fileName){
   const now=Date.now();let added=0,linked=0,appended=0;
   // detail kept with the import-log entry: exactly what this CSV changed, so "undo" can reverse only that
-  const det={added:[],linked:[],appended:[]};
+  const det={added:[],linked:[],appended:[],replaced:[]};
   const brief=t=>({id:t.id,tk:t.ticker,dir:t.direction,ct:t.contracts,d:t.date,tm:t.entryTime||"",xt:t.exitTime||"",res:t.result});
+  // wrong trades make way for the rebuilt ones; what you wrote on them moves to the trade holding the same entry
+  const base=k=>k.replace(/:rev$/,"");
+  (p.replaced||[]).forEach(old=>{
+    const t=trades.find(x=>x.id===old.id);if(!t)return;
+    const has=(execs,keys)=>execs.some(e=>keys.indexOf(base(e.key))>=0);
+    const pickFor=keys=>{const n=p.newTrades.find(x=>has(x.rec.execs,keys));if(n)return{to:n.rec};
+      const l=p.links.find(l=>has(l.group.execs,keys));return l?{to:trades.find(x=>x.id===l.trade.id),own:true}:null;};
+    const dest=pickFor([base(t.execs[0].key)])||pickFor(t.execs.map(e=>base(e.key)));
+    const snap=JSON.parse(JSON.stringify(Object.assign({},t,{screenshots:[]})));delete snap.localCacheExcluded;
+    const entry={t:snap,shots:(t.screenshots||[]).map(x=>x.name),to:dest&&dest.to?dest.to.id:null};
+    if(dest&&dest.to){
+      const n=dest.to;
+      if(dest.own){entry.toPrev={comments:n.comments||""};n.updatedAt=now;}
+      if((t.screenshots||[]).length)n.screenshots=(n.screenshots||[]).concat(t.screenshots);
+      if(t.comments)n.comments=n.comments&&n.comments!==t.comments?n.comments+"\n"+t.comments:t.comments;
+      if(!dest.own){
+        if(t.lossCat)n.lossCat=t.lossCat;
+        if(t.account)n.account=t.account;
+        Object.keys(t.ra||{}).forEach(k=>{if(t.ra[k]!==null)(n.ra=n.ra||{})[k]=t.ra[k];});
+        Object.keys(t.dqa||{}).forEach(k=>{if(t.dqa[k])(n.dqa=n.dqa||{})[k]=t.dqa[k];});
+        if(t.setup&&t.setup!==((t.direction||"long")==="short"?"Reject":"Bounce"))n.setup=t.setup;
+      }
+    }
+    det.replaced.push(entry);
+    trades=trades.filter(x=>x!==t);
+    // no execKeys: the same fills must stay importable
+    tombstones.push({type:"trade",id:t.id,deletedAt:now,execKeys:[]});expandedIds.delete(t.id);idbDeleteScreenshots(t.id);
+  });
   p.links.forEach(l=>{
     const t=trades.find(x=>x.id===l.trade.id);if(!t)return;
     const prev={account:t.account,linkedAt:t.linkedAt};
@@ -2315,7 +2532,7 @@ function tvApply(p,fileName){
   importLog=importLog.slice(0,100);
   try{localStorage.setItem("wss_tv_account",p.account);}catch(e){}
   save();render();
-  return{added,linked,appended};
+  return{added,linked,appended,replaced:det.replaced.length};
 }
 // ── modal UI ─────────────────────────────────────────────────────────────────
 function openTvImport(){
@@ -2329,16 +2546,19 @@ function tvOnFile(ev){
 }
 function tvSetZone(z){if(!tvImp)return;tvImp.zone=z;tvImp.override=false;tvRecompute(true);}
 function tvToggleOverride(on){if(tvImp){tvImp.override=!!on;renderTvImport();}}
+function tvToggleConfirm(on){if(tvImp){tvImp.confirmed=!!on;renderTvImport();}}
 function tvRecompute(skipRead){
   if(!tvImp)return;
   const z=document.getElementById("tv-zone"),a=document.getElementById("tv-acct");
   if(z&&!skipRead){const nz=z.value.trim()||tvImp.deviceZone;if(nz!==tvImp.zone)tvImp.override=false;tvImp.zone=nz;}
   if(a)tvImp.account=a.value.trim()||"TV Paper";
+  tvImp.confirmed=false;
   tvImp.preview=tvImp.text?tvBuild(tvImp.text,tvImp.zone,tvImp.account,tvImp.fileName):null;renderTvImport();
 }
 function tvConfirmImport(){
   if(!tvImp||!tvImp.preview||!tvImp.preview.ok)return;
   if(tvImp.preview.blockers.length&&!tvImp.override)return; // time-zone evidence disagrees — needs the explicit override
+  if(tvImp.preview.confirm.length&&!tvImp.confirmed)return;
   tvImp.preview.overridden=!!(tvImp.preview.blockers.length&&tvImp.override);
   const res=tvApply(tvImp.preview,tvImp.fileName);tvImp.done=res;renderTvImport();
 }
@@ -2350,7 +2570,7 @@ function renderTvImport(){
   const accts=Array.from(new Set(trades.map(t=>t.account).filter(Boolean))).map(a=>`<option value="${escAttr(a)}"></option>`).join("");
   let body="";
   if(s.done){
-    body=`<div style="font-size:var(--fbase);color:var(--t2);line-height:1.6">Imported <strong style="color:var(--g)">${s.done.added}</strong> new trade${s.done.added!==1?"s":""}${s.done.linked?`, linked <strong>${s.done.linked}</strong> of your existing trades`:""}${s.done.appended?`, updated <strong>${s.done.appended}</strong> open trade${s.done.appended!==1?"s":""}`:""}. Nothing you'd already logged was removed or changed.<br/>Imported trades start with Bounce (long) / Reject (short), Tradovate fees, and blank rules — review and adjust as needed.</div>
+    body=`<div style="font-size:var(--fbase);color:var(--t2);line-height:1.6">Imported <strong style="color:var(--g)">${s.done.added}</strong> new trade${s.done.added!==1?"s":""}${s.done.linked?`, linked <strong>${s.done.linked}</strong> of your existing trades`:""}${s.done.appended?`, updated <strong>${s.done.appended}</strong> open trade${s.done.appended!==1?"s":""}`:""}. ${s.done.replaced?`Replaced <strong>${s.done.replaced}</strong> wrongly recorded trade${s.done.replaced!==1?"s":""}; your notes and screenshots moved across. Nothing else was changed.`:"Nothing you'd already logged was removed or changed."}<br/>Imported trades start with Bounce (long) / Reject (short), Tradovate fees, and blank rules — review and adjust as needed.</div>
       <div style="margin-top:16px;text-align:right"><button class="btn btng" onclick="closeTvImport()">done</button></div>`;
   }else{
     const tzNote=`${esc(s.zone)} (${tvZoneLabel(s.zone,p&&p.exportUtc!=null?p.exportUtc:Date.now())}${p&&p.exportUtc!=null?" on the export date":" now"})`;
@@ -2365,18 +2585,21 @@ function renderTvImport(){
       const pill=(n,l,c)=>`<div class="scard" style="min-height:0;padding:8px 10px"><div class="slabel">${l}</div><div class="sval" style="color:${c};flex:0 1 auto;font-size:var(--flg)">${n}</div></div>`;
       body+=`<div style="font-size:var(--fsm);color:var(--t2);margin-bottom:8px">${esc(s.fileName)} · ${p.lines} log lines${p.period?` · ${p.period.from} → ${p.period.to} (ET)`:""}</div>
       <div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-bottom:10px">
-        ${pill(p.newTrades.length,"new trades","var(--g)")}${pill(p.links.length,"linked to yours","var(--tabdash)")}${pill(p.appends.length,"open trades updated","var(--t)")}${pill(p.dupExecs,"already imported","var(--t3)")}${pill(p.review.length,"needs review",p.review.length?"var(--a)":"var(--t3)")}</div>`;
+        ${p.replaced.length?pill(p.replaced.length,"wrong trades fixed","var(--a)"):""}${pill(p.newTrades.length,"new trades","var(--g)")}${pill(p.links.length,"linked to yours","var(--tabdash)")}${pill(p.appends.length,"open trades updated","var(--t)")}${pill(p.dupExecs,"already imported","var(--t3)")}${pill(p.review.length,"needs review",p.review.length?"var(--a)":"var(--t3)")}</div>`;
       if(p.dst){const d=p.dst;const fmtCh=c=>c.length?c.map(x=>`${dispDate(x.date)}: ${x.from} → ${x.to}`).join(", "):null;
         body+=`<div style="font-size:var(--fxs);color:var(--t3);margin-bottom:8px;line-height:1.55">Daylight saving across this file's dates — ${esc(d.zone)}: ${fmtCh(d.zoneChanges)||`no change (${d.start} throughout)`} · New York: ${fmtCh(d.etChanges)||`no change (${d.etStart} throughout)`}</div>`;}
       p.zoneChecks.forEach(c=>{body+=`<div style="font-size:var(--fxs);color:${c.ok?"var(--g)":"var(--t3)"};margin-bottom:4px">${c.ok?"✓":"•"} ${esc(c.text)}</div>`;});
       p.blockers.forEach(b=>{body+=`<div class="qwarn" style="margin:6px 0 8px;border-color:var(--r)">⛔ ${esc(b)}</div>`;});
       if(p.suggest.length){body+=`<div style="font-size:var(--fxs);color:var(--t2);margin:6px 0 8px;line-height:1.7">${p.suggestMany?"Many zones fit the evidence — a few of them: ":"Zones that fit every check: "}${p.suggest.map(g=>`<button class="btn" style="margin:0 4px 4px 0;padding:2px 8px" onclick="tvSetZone('${escAttr(g.pick)}')">${esc(g.label)} · ${esc(g.zones.join(", "))}</button>`).join("")}</div>`;}
       if(p.blockers.length)body+=`<label style="display:flex;gap:8px;align-items:flex-start;font-size:var(--fxs);color:var(--t2);margin:4px 0 10px;cursor:pointer"><input type="checkbox" ${s.override?"checked":""} onchange="tvToggleOverride(this.checked)" style="margin-top:2px"/> I've checked the time zone and still want to import with ${esc(p.zone)}</label>`;
+      p.confirm.forEach(c=>{body+=`<div class="qwarn" style="margin:6px 0 8px;border-color:var(--r)">⛔ ${esc(c)}</div>`;});
+      if(p.confirm.length)body+=`<label style="display:flex;gap:8px;align-items:flex-start;font-size:var(--fxs);color:var(--t2);margin:4px 0 10px;cursor:pointer"><input type="checkbox" ${s.confirmed?"checked":""} onchange="tvToggleConfirm(this.checked)" style="margin-top:2px"/> I've checked ${p.confirm.length!==1?"these and they're":"this and it's"} right</label>`;
       p.warnings.forEach(w=>{body+=`<div class="qwarn" style="margin-bottom:8px">⚠ ${esc(w)}</div>`;});
       if(p.calib&&p.calib.matched)body+=`<div style="font-size:var(--fxs);color:var(--t3);margin-bottom:8px">Time-zone check: ${p.calib.within5} of ${p.calib.matched} linked trades land within 5 minutes of the times you logged${p.calib.shifted?`; ${p.calib.shifted} differ by hours (see below)`:""}.</div>`;
       if(p.deletedSkipped)body+=`<div style="font-size:var(--fxs);color:var(--t3);margin-bottom:8px">${p.deletedSkipped} execution${p.deletedSkipped!==1?"s":""} belong to trades you deleted earlier — skipped.</div>`;
       if(p.failed.length||p.unrecognised.length)body+=`<div style="font-size:var(--fxs);color:var(--t3);margin-bottom:8px">${p.failed.length?`${p.failed.length} rejected order${p.failed.length!==1?"s":""} ignored (e.g. ${esc(p.failed[0].reason)}). `:""}${p.unrecognised.length?`<span style="color:var(--a)">${p.unrecognised.length} line${p.unrecognised.length!==1?"s":""} not recognised: ${esc(p.unrecognised[0].text||"")}</span>`:""}</div>`;
       const row=(a,b,c)=>`<div class="explistrow" style="align-items:center"><span>${a}</span><span style="color:${c||"var(--t2)"};white-space:nowrap">${b}</span></div>`;
+      if(p.replaced.length)body+=`<details style="margin-bottom:8px" open><summary class="seclab" style="cursor:pointer;margin:0 0 6px;color:var(--a)">recorded wrongly — will be replaced by the correct trades below (${p.replaced.length})</summary>${p.replaced.map(t=>{const r=parseFloat(t.result);return row(`<strong style="color:var(--t)">${esc(t.ticker)}</strong> ${t.direction==="short"?"short":"long"} ${esc(String(t.contracts))}ct · ${dispDate(t.date)} ${esc(t.entryTime||"")} ET · ${tvFmt(parseFloat(t.entry))} → ${t.exit?tvFmt(parseFloat(t.exit)):"—"}`,isNaN(r)?"open":cu(r),"var(--t3)");}).join("")}<div class="dqok">notes, screenshots and rule checks move across. Undo from import history.</div></details>`;
       if(p.newTrades.length){
         const shown=p.newTrades.slice().sort((x,y)=>y.rec.id-x.rec.id);
         body+=`<details style="margin-bottom:8px" ${p.newTrades.length<=8?"open":""}><summary class="seclab" style="cursor:pointer;margin:0 0 6px">new trades (${p.newTrades.length})</summary>${shown.slice(0,60).map(x=>{const r=x.rec,res=parseFloat(r.result);
@@ -2385,9 +2608,9 @@ function renderTvImport(){
       if(p.review.length)body+=`<details style="margin-bottom:8px"><summary class="seclab" style="cursor:pointer;margin:0 0 6px;color:var(--a)">needs review — not imported (${p.review.length})</summary>${p.review.slice(0,30).map(r=>row(esc(r.reason)+`<br/><span style="font-size:var(--fxs);color:var(--t3)">${esc(r.detail||"")}</span>`,"")).join("")}</details>`;
       const n=p.newTrades.length,l=p.links.length,a=p.appends.length;
       body+=`<div style="margin-top:14px;padding-top:12px;border-top:.5px solid var(--bd);display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap">
-        <span style="flex:1;font-size:var(--fxs);color:var(--t3);min-width:200px">${n||l||a?`Adds ${n} new trade${n!==1?"s":""}${l?`, links ${l}`:""}${a?`, updates ${a} open`:""}; skips ${p.dupExecs+p.deletedSkipped} already-known execution${p.dupExecs+p.deletedSkipped!==1?"s":""}. Existing entries are never removed or overwritten.`:"Nothing new to import — everything in this file is already in the journal."}</span>
+        <span style="flex:1;font-size:var(--fxs);color:var(--t3);min-width:200px">${n||l||a?`${p.replaced.length?`Replaces ${p.replaced.length} wrong trade${p.replaced.length!==1?"s":""}. `:""}Adds ${n} new trade${n!==1?"s":""}${l?`, links ${l}`:""}${a?`, updates ${a} open`:""}; skips ${p.dupExecs+p.deletedSkipped} already-known execution${p.dupExecs+p.deletedSkipped!==1?"s":""}. ${p.replaced.length?"Everything else is left as it is.":"Existing entries are never removed or overwritten."}`:"Nothing new to import — everything in this file is already in the journal."}</span>
         <button class="btn" onclick="closeTvImport()">cancel</button>
-        <button class="btn btng" ${(n||l||a)&&!(p.blockers.length&&!s.override)?"":"disabled"} onclick="tvConfirmImport()">import</button></div>`;
+        <button class="btn btng" ${(n||l||a)&&!(p.blockers.length&&!s.override)&&!(p.confirm.length&&!s.confirmed)?"":"disabled"} onclick="tvConfirmImport()">import</button></div>`;
     }
     if(!p||!p.ok){body+=`<div style="margin-top:14px;text-align:right"><button class="btn" onclick="closeTvImport()">cancel</button></div>`;}
   }
@@ -2403,14 +2626,14 @@ function renderTvImport(){
 // carry no detail, so it is rebuilt from the import timestamps and only offered when that rebuild is unambiguous.
 let tvHist=null;
 function tvImportDetail(e){
-  if(e.det)return{legacy:false,ok:true,added:e.det.added||[],linked:e.det.linked||[],appended:e.det.appended||[]};
+  if(e.det)return{legacy:false,ok:true,added:e.det.added||[],linked:e.det.linked||[],appended:e.det.appended||[],replaced:e.det.replaced||[]};
   const brief=t=>({id:t.id,tk:t.ticker,dir:t.direction,ct:t.contracts,d:t.date,tm:t.entryTime||"",xt:t.exitTime||"",res:t.result,keys:(t.execs||[]).map(x=>x.key)});
   const ids=importLog.map(x=>x.id).sort((a,b)=>a-b);
   const entryFor=ts=>ids.find(i=>i>=ts);
   const added=trades.filter(t=>t.source==="tradingview"&&!t.linkedAt&&t.importedAt&&entryFor(t.importedAt)===e.id).map(brief);
   const linked=trades.filter(t=>t.linkedAt===e.id).map(brief);
   const ok=(e.appended||0)===0&&added.length===(e.added||0)&&linked.length===(e.linked||0);
-  return{legacy:true,ok,added,linked,appended:[]};
+  return{legacy:true,ok,added,linked,appended:[],replaced:[]};
 }
 function tvEditedSince(t){return(t.updatedAt||0)>(t.importedAt||0)+2000;}
 function openTvHistory(){tvHist={open:new Set()};renderTvHistory();}
@@ -2431,10 +2654,12 @@ function tvUndoImport(id){
   const e=importLog.find(x=>x.id===id);if(!e||e.undoneAt)return;
   const pl=tvUndoPlan(e);
   if(!pl.det.ok){alert("This import is from before import history was recorded and can't be reconstructed safely, so it can't be undone automatically.");return;}
-  if(!pl.remove.length&&!pl.unlink.length&&!pl.revert.length&&!confirm("Nothing from this import is left in the journal (it was already deleted). Mark it as undone anyway?"))return;
+  const back=pl.det.replaced.filter(r=>!trades.some(x=>x.id===r.t.id));
+  if(!pl.remove.length&&!pl.unlink.length&&!pl.revert.length&&!back.length&&!confirm("Nothing from this import is left in the journal (it was already deleted). Mark it as undone anyway?"))return;
   const msg=[`Undo this import?`,`${e.file||"(file)"}`,``,
     `• remove ${pl.remove.length} trade${pl.remove.length!==1?"s":""} this file created`,
     pl.unlink.length?`• unlink ${pl.unlink.length} of your own trade${pl.unlink.length!==1?"s":""} (only the TradingView order ids are detached — your data is untouched)`:null,
+    back.length?`• bring back the ${back.length} trade${back.length!==1?"s":""} this import replaced`:null,
     pl.revert.length?`• put ${pl.revert.length} open trade${pl.revert.length!==1?"s":""} back as they were before this file extended them`:null,
     pl.revertSkipped?`• leave ${pl.revertSkipped} extended trade${pl.revertSkipped!==1?"s":""} as is (changed since)`:null,
     pl.edited?`\n⚠ ${pl.edited} of the trades being removed were edited after import (rules, notes, screenshots…). Those edits go with them.`:null,
@@ -2442,6 +2667,13 @@ function tvUndoImport(id){
     `\nTrades from other imports or entered by hand are not touched. You can re-import the same file afterwards.`].filter(x=>x!==null).join("\n");
   if(!confirm(msg))return;
   const now=Date.now();
+  // screenshots that moved across come back with the replaced trade
+  const restored=back.map(r=>{
+    const from=trades.find(x=>x.id===r.to),shots=[];
+    if(from&&r.shots.length){from.screenshots=(from.screenshots||[]).filter(x=>{if(r.shots.indexOf(x.name)>=0&&shots.length<r.shots.length){shots.push(x);return false;}return true;});}
+    if(from&&r.toPrev){from.comments=r.toPrev.comments;from.updatedAt=now;}
+    return Object.assign({},r.t,{screenshots:shots,updatedAt:now+1});
+  });
   const rmIds=new Set(pl.remove.map(t=>t.id));
   trades=trades.filter(t=>!rmIds.has(t.id));
   // empty execKeys on purpose: unlike a manual delete, an undo must let the same file be imported again
@@ -2457,6 +2689,7 @@ function tvUndoImport(id){
     a.prevKeys.forEach(k=>{if(a.prev[k]!==undefined)t[k]=a.prev[k];else delete t[k];});
     t.updatedAt=now;
   });
+  if(restored.length){const ids=new Set(restored.map(t=>t.id));tombstones=tombstones.filter(tb=>!(tb.type==="trade"&&ids.has(tb.id)));trades=trades.concat(restored).sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));}
   e.undoneAt=now;e.undone={removed:pl.remove.length,unlinked:pl.unlink.length,reverted:pl.revert.length};
   save();render();renderTvHistory();
 }
@@ -2471,6 +2704,7 @@ function renderTvHistory(){
     const sum=[`${det.added.length||e.added||0} added`,(det.linked.length||e.linked)?`${det.linked.length||e.linked} linked`:null,(det.appended.length||e.appended)?`${det.appended.length||e.appended} extended`:null].filter(Boolean).join(" · ");
     const body=
       `<div style="font-size:var(--fxs);color:var(--t3);margin:4px 0 8px;line-height:1.6">account ${esc(e.account||"—")} · CSV read as ${esc(e.zone||"—")}${e.zoneOverride?" (time-zone warning overridden)":""} · ${e.skippedExecs||0} executions were already in the journal and skipped${e.review?` · ${e.review} needed review and weren't imported`:""}</div>`+
+      (det.replaced&&det.replaced.length?`<div class="expsub">wrong trades it replaced (${det.replaced.length})</div>${det.replaced.map(r=>tr({tk:r.t.ticker,dir:r.t.direction,ct:r.t.contracts,d:r.t.date,tm:r.t.entryTime||"",xt:r.t.exitTime||"",res:r.t.result},!undone,false)).join("")}`:"")+
       (det.added.length?`<div class="expsub">trades this file added (${det.added.length})</div>${det.added.slice().sort((a,b)=>b.id-a.id).map(a=>{const t=trades.find(x=>x.id===a.id);return tr(a,!t&&!undone,t&&tvEditedSince(t));}).join("")}`:"")+
       (det.linked.length?`<div class="expsub">your own trades it only linked (${det.linked.length})</div>${det.linked.map(a=>tr(a,!trades.find(x=>x.id===a.id)&&!undone,false)).join("")}`:"")+
       (det.appended.length?`<div class="expsub">open trades it extended (${det.appended.length})</div>${det.appended.map(a=>tr(a,!trades.find(x=>x.id===a.id)&&!undone,false)).join("")}`:"")+

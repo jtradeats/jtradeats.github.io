@@ -1,6 +1,6 @@
 // J. planner widgets for Scriptable. View only.
 // Widget "Parameter": lists (tabs: to-do, reminders, grocery) | money (tabs: AUD, MYR, USD, bills) | cal | todo | reminders | grocery | spend aud | spend myr | spend usd (outflow aud etc. adds paid bills)
-// cal: medium = this week, large and extra large = the month ahead (4 weeks on large, 5 on extra large). cal month (or month): large sizes show this calendar month. Reads only the planner's widget link.
+// cal: medium = this week, large and extra large = the month ahead (4 weeks on large, 5 on extra large). The tall extra large also shows open to-dos, reminders, bills, income and goal actions, marked ○. cal month (or month): large sizes show this calendar month. Reads only the planner's widget link.
 const LINK = '';  // cal > Sync and calendar > Widgets > Make link. Paste it here and run the script once.
 // The link is remembered on the phone, so a widget running another copy, or a newer file, still finds it
 if (LINK) Keychain.set('cal-feed', LINK.trim());
@@ -147,21 +147,42 @@ function titleLines(title, width, max) {
 }
 
 const roomFor = span => CW * span - 5;
+// A tick item (to-do, reminder, bill, income, goal action) gives up this much of its title to the ○
+const MARK = 8;
+const roomOf = (e, span) => roomFor(span) - (e.tick ? MARK : 0);
 
 // As few boxes as possible: iOS leaves a widget blank when it needs too much memory
 const paint = {};  // one Color per shade, made once
 const colour = (hex, fill) => paint[hex + fill] || (paint[hex + fill] = fill ? Color.dynamic(new Color(hex, 0.16), new Color(hex, 0.35)) : new Color(hex));
 
+// The title's lines in a column of a set width. The empty strut holds that width, so iOS has
+// nothing left over to centre: every bar or ○ starts at the same place, however long the title
+// is. (A guessed text width left a gap that pushed some bars a few points to the right.)
+function titles(to, lines, width, lead = '') {
+  const col = to.addStack();
+  col.layoutVertically();
+  for (const line of lines) text(col, lead + line, 7.5).minimumScaleFactor = 0.9;
+  col.addStack().addSpacer(width);
+}
+
 // h is the height of the lane, so every chip in a row has the same height and no gap opens under a one-line chip
 function chip(row, e, span, max, h) {
-  const filled = e.allDay || e.from !== e.to, lines = titleLines(e.title, roomFor(span), max);
-  // Every chip takes the same width (whole columns, with the 1pt gap beside a filled
-  // chip inside it) and starts at the top of its line, so every bar has the same top
-  // edge. A filled chip and a bare timed one (Shift) are drawn the same way.
-  const full = CW * span, w = full - 1;
-  const outer = box(row, full, h);
-  outer.topAlignContent();
-  const s = box(outer, w, h);
+  const filled = e.allDay || e.from !== e.to, lines = titleLines(e.title, roomOf(e, span), max);
+  const full = CW * span;
+  // Tick items have a ○ and no bar or fill
+  if (e.tick) {
+    const s = box(row, full, h);
+    s.topAlignContent();
+    text(box(s, MARK, LH), '○', 7.5, colour(e.hex, false), true);
+    titles(s, lines, full - MARK);
+    return;
+  }
+  // Every chip takes whole columns, less a 1pt gap after it, and starts at the top of its
+  // line, so every bar has the same top edge. A filled chip and a bare timed one (Shift)
+  // are drawn the same way.
+  const w = full - 1;
+  const s = box(row, w, h);
+  row.addSpacer(1);
   s.topAlignContent();
   if (filled) { s.backgroundColor = colour(e.hex, true); s.cornerRadius = 2; }
   // The bar is as tall as the title's lines, measured from the first line, so a
@@ -169,13 +190,8 @@ function chip(row, e, span, max, h) {
   const bar = box(s, 2, Math.min(h, LH * lines.length));
   bar.backgroundColor = colour(e.hex, false);
   bar.addSpacer();
-  let to = s;
-  if (lines.length > 1) { to = s.addStack(); to.layoutVertically(); }
   // A thin space stands in for a spacer after the bar
-  for (const line of lines) text(to, '\u2009' + line, 7.5).minimumScaleFactor = 0.9;
-  const spare = w - 3.5 - Math.max(...lines.map(measure));
-  if (spare >= 10) s.addSpacer();
-  else if (spare > 1) s.addSpacer(spare - 1);
+  titles(s, lines, w - 2, '\u2009');
 }
 
 // The same all-day entry on back-to-back days is drawn as one bar
@@ -198,7 +214,7 @@ function lanesFor(events, keys, month) {
   const items = joined(events.filter(e => shownKeys.some(k => e.from <= k && e.to >= k))).filter(e => e.from <= keys[6] && e.to >= keys[0]).map(e => ({e,
     a: keys.findIndex(k => k.startsWith(month) && k >= e.from),
     b: keys.reduce((last, k, i) => k.startsWith(month) && k <= e.to ? i : last, 0)}))
-    .sort((x, y) => x.a - y.a || (y.b - y.a) - (x.b - x.a) || y.e.allDay - x.e.allDay || x.e.time.localeCompare(y.e.time));
+    .sort((x, y) => !!x.e.tick - !!y.e.tick || x.a - y.a || (y.b - y.a) - (x.b - x.a) || y.e.allDay - x.e.allDay || x.e.time.localeCompare(y.e.time));
   const lanes = [];
   for (const it of items) {
     let l = 0;
@@ -208,7 +224,7 @@ function lanesFor(events, keys, month) {
   }
   return lanes;
 }
-const twoLines = (lane, max) => lane.some(it => it && titleLines(it.e.title, roomFor(it.b - it.a + 1), max).length > 1);
+const twoLines = (lane, max) => lane.some(it => it && titleLines(it.e.title, roomOf(it.e, it.b - it.a + 1), max).length > 1);
 
 // pitch: height of one event line with its gap
 function week(to, events, first, height, max, pitch = 13, month = '') {
@@ -822,12 +838,14 @@ function build(data, view, family, currency, outflow, whole) {
       month = today.slice(0, 7);
     }
     header(w, whole ? null : at(weeks * 7 - 1));
+    // Tall extra large only: tick items join the events, and take the lines under them
+    const items = huge ? data.events.concat((data.marks || []).map(m => ({...m, tick: true}))) : data.events;
     // 30 = month title, gap, weekday letters and line
     const gh = (huge ? HUGE : TALL) - 2 * CPAD - 30;
     const tall = Math.floor((gh - (weeks - 1)) / weeks);
     for (let i = 0; i < weeks; i++) {
       if (i) line(w);
-      week(w, data.events, start + i * 7, tall - 13 - GAP, WEEK_LINES, huge ? 12 : LINE, month);
+      week(w, items, start + i * 7, tall - 13 - GAP, WEEK_LINES, huge ? 12 : LINE, month);
     }
     return w;
   }

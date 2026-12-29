@@ -2219,10 +2219,8 @@ html dialog#modal.zoomed.zoomed{position:fixed;margin:0;top:var(--zy);left:var(-
 html dialog#modal.zoomed.zoomed>.modal-card{height:100%;max-height:100%}
 
 /* ---------- depth and light ---------- */
-.mart .mstage:first-child>svg{filter:blur(.6px) saturate(.92)}
-.mart .mstage+.mstage>svg{filter:drop-shadow(0 -3px 5px rgba(12,10,45,.28))}
 .mart::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;background:radial-gradient(90% 80% at 12% 0,rgba(255,236,196,.2),transparent 55%),linear-gradient(transparent 68%,rgba(14,10,46,.11));box-shadow:inset 0 0 28px rgba(10,8,40,.18)}
-.dsky .dcl svg{filter:drop-shadow(0 -1.5px 0 rgba(255,255,255,.75)) drop-shadow(0 6px 5px rgba(20,40,95,.3))}
+.dsky .dcl path,.dsky .dhg path,.wk-bg path{stroke:none;vector-effect:non-scaling-stroke}
 /* splines carry their own easing */
 .nod,.rock,.tilt,.waddle,.tassel,.flag,.wag,.lean,.stroke,.breathe,.beat,.poke,.bwing,.btip,.bbody,.a-sway,.a-swing{animation-timing-function:linear!important}
 /* a hop is thrown and caught by gravity */
@@ -2251,6 +2249,47 @@ html:not(.mobile) .toasts{bottom:88px}
 @keyframes ewander{0%,100%{transform:translate(-8%,4%)}35%{transform:translate(12%,-10%)}70%{transform:translate(4%,8%)}}
 @container (max-aspect-ratio:31/10){.mart .sp.edge.wide{display:none}}
 @container (max-aspect-ratio:4/1){.mart .sp.edge.wider{display:none}}
+
+.bunny{animation-name:jbunny;animation-duration:9s;animation-timing-function:ease-in-out}
+@keyframes jbunny{0%,80%,100%{transform:none}84%{transform:scale(1.1,.88)}89%{transform:translateY(-9px) scale(.95,1.07)}94%{transform:scale(1.09,.9)}97%{transform:scale(.98,1.03)}}
+.penguin{animation-name:pwaddle;animation-duration:2.8s}.flipper{animation-name:pflip;animation-duration:5.5s}
+@keyframes pwaddle{0%,100%{transform:rotate(-4deg)}25%,75%{transform:scale(1.03,.97)}50%{transform:rotate(4deg)}}
+@keyframes pflip{0%,60%,82%,100%{transform:rotate(0)}65%,75%{transform:rotate(30deg)}70%{transform:rotate(9deg)}}
+.owlhead{animation-name:owlhead;animation-duration:9s}
+@keyframes owlhead{0%,30%,88%,100%{transform:none}38%,54%{transform:rotate(-11deg)}63%,78%{transform:rotate(9deg)}}
+.rbob{animation-name:rbob;animation-duration:.8s}.gallop{animation-duration:.8s}
+@keyframes rbob{0%,100%{transform:translateY(.7px)}50%{transform:translateY(-1.3px)}}
+/* bats: one unhurried wingbeat along a slow glide */
+.mart .j.bwing.fast{animation-name:batflap;animation-duration:1.3s;animation-timing-function:ease-in-out!important}
+@keyframes batflap{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-12deg)}}
+.mart .a-bat{animation-duration:22s!important}
+@keyframes mbat{0%,100%{transform:translate(0,0)}50%{transform:translate(70%,30%)}}
+
+.wk-scene .wk-pine{bottom:16px;width:32px;height:40px;left:36%}.wk-scene .wk-pine.b{left:64%;width:24px;height:30px}
+.dsky .dland{display:none}
+.dsky .dcoast{position:absolute;inset:0;pointer-events:none}
+.dsky .dcoast>svg{position:absolute;width:130px;height:70px;overflow:visible}
+.dsky .dcoast>.l{left:0;bottom:36px}.dsky .dcoast>.r{right:0;bottom:40px}
+.wk-bg path{stroke-opacity:.22}
+.a-wander,.a-bob{animation-timing-function:linear!important}
+.dsky .dcoast.shade{opacity:calc(var(--lamp,0) * .72)}
+.dsky .dcl path{stroke-opacity:.18}
+
+/* sizes and tempos differ, so no two of a kind move together */
+.m1 .sp.edge>svg{scale:.64;transform-origin:50% 92%}.m1 .edge~.edge>svg{scale:.52}.m1 .edge~.edge~.edge>svg{scale:.54}
+.m8 .sp.edge>svg{scale:.55;transform-origin:50% 85%}.m9 .sp.edge>svg{scale:.76;transform-origin:50% 92%}
+.dbirds svg.brd{stroke:none}
+.m1 .edge~.edge .penguin{animation-duration:2.1s}.m1 .edge~.edge~.edge .penguin{animation-duration:3.7s}.m1 .edge~.edge .flipper{animation-duration:3.3s}
+.a-across~.a-across .bwing,.a-across~.a-across .btip,.a-across~.a-across .bbody,.edge~.edge .bwing,.edge~.edge .btip,.edge~.edge .bbody,.brd~.brd .bwing,.brd~.brd .btip,.brd~.brd .bbody{animation-duration:3.4s}
+.a-across~.a-across~.a-across .bwing,.a-across~.a-across~.a-across .btip,.brd~.brd~.brd .bwing,.brd~.brd~.brd .btip{animation-duration:2.1s}
+/* butterflies: uneven bursts, sudden jinks */
+.m5 .a-wander>svg,.m5 .edge>svg{animation:flit 5.3s ease-in-out infinite}.m5 .sp~.sp>svg{animation-duration:3.9s;animation-delay:-1.7s}.m5 .sp~.sp~.sp>svg{animation-duration:6.8s;animation-delay:-4s}
+.m5 .sp~.sp .bfly{animation-duration:1.3s}.m5 .sp~.sp~.sp .bfly{animation-duration:2.6s}
+@keyframes flit{0%,30%,100%{translate:0 0}38%{translate:14% -26%}43%{translate:-8% -8%}50%{translate:4% 6%}72%{translate:-6% -4%}76%{translate:18% 10%}84%{translate:2% -6%}}
+/* bats: each its own beat, one with sudden flutters */
+.a-bat~.a-bat>svg{scale:.72;animation:flit 4.6s ease-in-out infinite}.a-bat~.a-bat~.a-bat>svg{scale:.9;animation-duration:7.7s;animation-delay:-3s}
+.mart .a-bat~.a-bat .j.bwing.fast{animation-name:batburst;animation-duration:4.1s}.mart .a-bat~.a-bat~.a-bat .j.bwing.fast{animation-name:batflap;animation-duration:.95s}
+@keyframes batburst{0%,24%,48%,100%{transform:rotate(12deg)}12%,36%{transform:rotate(-11deg)}62%,70%,78%{transform:rotate(-20deg)}66%,74%,82%{transform:rotate(20deg)}}
 
 </style>
 </head>
@@ -2419,6 +2458,7 @@ const MONEY_CATS = [
   {k:'eating',    label:'Dining',         c:'coral',    i:'🍽️'},
   {k:'transport', label:'Transportation', c:'blue',     i:'🚕'},
   {k:'shopping',  label:'Shopping',       c:'rose',     i:'🛍️'},
+  {k:'house',     label:'House',          c:'gold',     i:'🏡'},
   {k:'selfcare',  label:'Personal Care',  c:'jade',     i:'🛁'},
   {k:'health',    label:'Health',         c:'burgundy', i:'💊'},
   {k:'fun',       label:'Fun',            c:'lavender', i:'🎡'},
@@ -3600,14 +3640,11 @@ function weather(seed, n, cls, o) {
   return s;
 }
 function pineT(x, y, h, fill, snow) {
-  let s = '';
-  [[0, .62, .5], [.24, .54, .4], [.48, .52, .29]].forEach(([up, len, w]) => {
-    const b = y - h * up, t = b - h * len, hw = h * w * .7;
-    s += shape(`M${f1(x - hw)} ${f1(b)}L${f1(x)} ${f1(t)}L${f1(x + hw)} ${f1(b)}Q${f1(x)} ${f1(b - h * .07)} ${f1(x - hw)} ${f1(b)}Z`, fill);
-    s += shape(`M${f1(x)} ${f1(t)}L${f1(x + hw)} ${f1(b)}Q${f1(x + hw * .5)} ${f1(b - h * .04)} ${f1(x)} ${f1(b - h * .035)}Z`, '#05051F', 'fill-opacity=".3"');
-    if (snow) s += shape(`M${f1(x - hw * .42)} ${f1(t + h * len * .4)}L${f1(x)} ${f1(t)}L${f1(x + hw * .42)} ${f1(t + h * len * .4)}Q${f1(x + hw * .15)} ${f1(t + h * len * .27)} ${f1(x)} ${f1(t + h * len * .4)}T${f1(x - hw * .42)} ${f1(t + h * len * .4)}Z`, snow);
-  });
-  return s + `<rect x="${f1(x - h * .035)}" y="${f1(y)}" width="${f1(h * .07)}" height="${f1(h * .09)}" fill="#3B2A28"/>`;
+  const w = h * .34, X = k => f1(x + w * k), Y = k => f1(y - h * k);
+  let s = `<rect x="${X(-.12)}" y="${f1(y - h * .05)}" width="${f1(w * .24)}" height="${f1(h * .12)}" fill="#4A2E2A"/>`;
+  s += shape(`M${X(0)} ${Y(1)}Q${X(.2)} ${Y(.76)} ${X(.56)} ${Y(.64)}Q${X(.36)} ${Y(.63)} ${X(.3)} ${Y(.65)}Q${X(.48)} ${Y(.45)} ${X(.8)} ${Y(.34)}Q${X(.6)} ${Y(.33)} ${X(.46)} ${Y(.36)}Q${X(.65)} ${Y(.16)} ${X(1)} ${Y(.04)}Q${X(0)} ${Y(-.04)} ${X(-1)} ${Y(.04)}Q${X(-.65)} ${Y(.16)} ${X(-.46)} ${Y(.36)}Q${X(-.6)} ${Y(.33)} ${X(-.8)} ${Y(.34)}Q${X(-.48)} ${Y(.45)} ${X(-.3)} ${Y(.65)}Q${X(-.36)} ${Y(.63)} ${X(-.56)} ${Y(.64)}Q${X(-.2)} ${Y(.76)} ${X(0)} ${Y(1)}Z`, fill);
+  if (snow) s += shape(`M${X(0)} ${Y(1)}Q${X(.16)} ${Y(.8)} ${X(.4)} ${Y(.71)}Q${X(.18)} ${Y(.75)} ${X(.05)} ${Y(.7)}Q${X(-.14)} ${Y(.76)} ${X(-.4)} ${Y(.71)}Q${X(-.16)} ${Y(.8)} ${X(0)} ${Y(1)}Z`, snow);
+  return s;
 }
 function cluster(seed, x, y, rx, ry, n, cols, r0, r1) {
   const r = rng(seed); let s = '';
@@ -3621,11 +3658,11 @@ function flower(x, y, r, col, eye) {
 }
 const jt = (cls, x, y, inner, d) => `<g class="j ${cls}" style="transform-origin:${x}px ${y}px;animation-delay:-${d || 0}s">${inner}</g>`;
 const actor = (x, y, w, h, inner) => sprite('a-still', x, y, w, h, `<g transform="translate(${-x} ${-y})">${inner}</g>`);
-const birdRig = (col, d) => { const wing = jt('bwing', 0, 0, '<path d="M0 -1C-4 -5-8-6-11-4L-10-1C-7-2-4 0 0 1.500Z"/>' + jt('btip', -11, -3, '<path d="M-11-4C-15-3-19-1-23 3C-18 1-14 0-10-1Z"/>', d), d);
-  return `<g fill="${col}">` + jt('bbody', 0, 0, `${wing}<g transform="scale(-1,1)">${wing}</g><ellipse rx="2" ry="3.200"/><circle cy="-3" r="1.700"/>`, d) + '</g>'; };
+const birdRig = (col, d) => { const wing = (o, k) => `<g opacity="${o}">` + jt('bwing', 0, 0, '<path d="M-3 0C-4-6-7-10-9-12L-2-11C2-8 3-4 4 0Z"/>' + jt('btip', -4, -10, '<path d="M-9-12C-11-14-14-16-18-16C-10-19-4-15-2-11Z"/>', +d + k), +d + k) + '</g>';
+  return `<g style="fill:${col}">` + jt('bbody', 0, 0, wing(.6, .06) + '<path d="M-9 0C-5-3 2-3.500 6-3C8-6 12-5.500 12.500-2.500L16-1L12 0C9 3 3 4-2 3C-5 2.500-7 1.500-9 1L-15 3L-13 0L-15-2Z"/><circle cx="9.500" cy="-2.800" r=".8" style="fill:#14101C"/>' + wing(1, 0), d) + '</g>'; };
 const butterfly = (c, c2, d, cls) => { const w = jt(cls || 'bfly', 0, 0, `<path d="M1-2C4-14 18-15 17-6C16 1 7 1 1 0Z" fill="${c}"/><path d="M1 0C8 0 14 5 11 10C8 14 2 8 1 2Z" fill="${c2}"/><circle cx="11" cy="-7" r="2.200" fill="#FFF" opacity=".85"/>`, d);
   return `${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="1.500" ry="7" fill="#43283A"/><path d="M0-6Q-2-11-5-12M0-6Q2-11 5-12" fill="none" stroke="#43283A" stroke-width="1"/>`; };
-const batRig = () => { const w = jt('bwing fast', 0, 0, '<path d="M0 -2Q-8 -12 -22 -7Q-16 -4 -17 3Q-12 -2 -9 4Q-5 -1 0 4Z"/>'); return `<g fill="#160A26">${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="3.500" ry="6"/><path d="M-3 -4L-3 -10L0 -6L3 -10L3 -4Z"/></g>`; };
+const batRig = () => { const w = jt('bwing fast', 0, 0, '<path d="M0 -2Q-8 -12 -22 -7Q-16 -4 -17 3Q-12 -2 -9 4Q-5 -1 0 4Z"/>'); return `<g fill="#160A26">${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="3.500" ry="6"/><path d="M-3 -4L-3 -10L0 -6L3 -10L3 -4Z"/><circle cx="-1.500" cy="-3" r="1" fill="#FFD166"/><circle cx="1.500" cy="-3" r="1" fill="#FFD166"/></g>`; };
 const cloud = (col, op) => `<g opacity="${op}">` + shape('M-32 10C-36 2-27-4-20-2C-20-12-6-18 2-10C7-16 20-13 20-3C28-6 36 2 32 10Q30 13 24 13H-25Q-30 13-32 10Z', col) + '</g>';
 const mapleLeaf = '<svg viewBox="-10 -10 20 20"><path d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/></svg>';
 
@@ -3695,7 +3732,7 @@ const MONTH_SCENES = [
         + cluster(31, 30, 66, 56, 36, 100, pinks, 3.5, 9) + cluster(32, 76, 80, 26, 17, 34, pinks, 3, 7) + cluster(33, 376, 68, 52, 34, 92, pinks, 3.5, 9) + cluster(34, 328, 90, 24, 16, 30, pinks, 3, 7)
         + [[14, 52], [44, 44], [62, 68], [28, 78], [360, 50], [392, 70], [346, 78], [378, 46], [80, 78], [326, 86]].map(([x, y]) => flower(x, y, 5, '#FFF0F4', '#E4698F')).join('')
         + land([[-300, 154], [-60, 148], [60, 156], [140, 166]], '#6E9E78') + land([[260, 168], [340, 154], [460, 148], [720, 156]], '#6E9E78'),
-      over:[[96, 40, .1], [74, 54, .7]].map(([x, y, d]) => sprite('a-across gpath', x, y, 34, 28, birdRig('#5B3A5E', d), `--tx:${artU(360)};${beat(26, 9 + d * 2)}`)).join('') + sprite('a-sway', 66, 14, 120, 44, line('M-60 -18C-30 -10 -6 -8 26 6M-20 -9C-14 4 -2 8 4 18', '#5B3440', 2.5) + cluster(35, 14, 6, 34, 13, 26, pinks, 2.5, 5.5) + flower(30, 8, 6, '#FFD6E2', '#E4698F') + flower(4, 16, 5, '#F9B4CB', '#C94F7A'), `transform-origin:0 20%;${beat(5, 0)}`),
+      over:sprite('a-sway', 66, 14, 120, 44, line('M-60 -18C-30 -10 -6 -8 26 6M-20 -9C-14 4 -2 8 4 18', '#5B3440', 2.5) + cluster(35, 14, 6, 34, 13, 26, pinks, 2.5, 5.5) + flower(30, 8, 6, '#FFD6E2', '#E4698F') + flower(4, 16, 5, '#F9B4CB', '#C94F7A'), `transform-origin:0 20%;${beat(5, 0)}`),
       fall:weather(13, 30, 'petal', {dur:7.5, dx:58, dy:55, turn:420, cols:['#F48FB1', '#FFD6E2', '#F9B4CB']})};
   } },
   { name:'spring rain, a rainbow and ducks on the pond', scene() {
@@ -3738,7 +3775,7 @@ const MONTH_SCENES = [
         + sprite('a-sway', 40, 134, 90, 56, tulips(41, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4, 0)}`)
         + sprite('a-sway', 214, 143, 110, 44, tulips(42, -50, 50, 20, 22, 13), `transform-origin:50% 100%;${beat(4.6, 1.5)}`)
         + sprite('a-sway', 362, 134, 90, 56, tulips(43, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4.2, 2.4)}`)
-        + fly(136, 66, '#FF6FA5', 9, 0, 1) + fly(244, 92, '#FFA826', 11, 3, .85) + fly(176, 108, '#8C6CFF', 8, 5, .66) + fly(372, 92, '#FF5E5E', 10, 1.5, .72),
+        + fly(136, 66, '#FF6FA5', 9, 0, .75) + fly(244, 92, '#FFA826', 11, 3, .55) + fly(176, 108, '#8C6CFF', 8, 5, .75) + fly(372, 92, '#FF5E5E', 10, 1.5, .55),
       fall:weather(15, 10, 'glim', {dur:6, dx:20, dy:-30})};
   } },
   { name:'a dragon boat race between the green peaks', scene() {
@@ -3793,7 +3830,10 @@ const MONTH_SCENES = [
     const way = grad(['#D9C8FF/.42', '#A98CE0/.14', '#A98CE0/0'], {radial:true}), trail = fillG(['#FFFFFF/0', '#BFE3FF/.75', '#FFFFFF/1'], {h:true});
     const meteor = (x, y, len, off) => sprite('a-meteor', x, y, len * 2, len * 2, trail.def + `<g transform="rotate(28)"><rect x="${-len / 2}" y="-1" width="${len}" height="2" rx="1" fill="${trail.url}"/>${circ(len / 2, 0, 2.2, '#FFFFFF')}</g>`, `--tx:${artU(len * 1.5)};--ty:${artU(len * .8)};${beat(5.2, off)}`);
     const flame = shape('M0 -17Q11 -3 8 5Q6 12 0 12Q-7 12 -9 5Q-11 -2 -3 -8Q-3 -2 1 -1Q4 -7 0 -17Z', '#FF8A2A') + shape('M0 -5Q6 3 4 8Q2 12 0 12Q-5 11 -4 5Q-3 1 0 -5Z', '#FFE066');
-    const person = (x, face) => `<g transform="translate(${x},141) scale(${face},1)">` + jt('breathe', 0, 6, jt('nod', 0, -14, circ(0, -20, 5.5, '#0A0D22'), x / 90) + shape('M-6 4Q-9 -14 0 -15Q7 -14 7 -3L14 2V6H-6Z', '#0A0D22') + (face > 0 ? jt('poke', 2, -9, line('M2 -9L13 -18L30 -10', '#0A0D22', 2.4)) : ''), x / 60) + '</g>';
+    const person = (x, face) => { const coat = face > 0 ? '#E2674A' : '#3E86AC', hat = face > 0 ? '#F2B23A' : '#D9536F';
+      return `<g transform="translate(${x},141) scale(${face},1)">` + jt('breathe', 0, 6, shape('M0 0L15 0Q17 5 14 7H0Z', '#34386A') + shape('M-8 6Q-10-13 0-14Q9-13 8-1L13 2Q12 5 7 4L7 7H-8Z', coat)
+        + jt('nod', 0, -14, '<ellipse cy="-20" rx="6.500" ry="6.500" fill="#F3C19A"/>' + circ(3, -20.500, 1.1, '#2A1A2E') + circ(2.500, -17.500, 1.5, '#F0968C') + shape('M-7-21Q-7-30 0-30Q7-30 7-21Z', hat) + circ(0, -31, 2.2, '#FFF4DC'), x / 90)
+        + (face > 0 ? jt('poke', 2, -8, line('M3-8L13-15', coat, 3.2) + line('M13-15L30-10', '#9A6A3C', 1.4) + circ(30, -10, 2.6, '#FFF4DC')) : ''), x / 60) + '</g>'; };
     return {sky:'linear-gradient(180deg,#040820,#171A4A 55%,#483679)',
       back:way.def + `<ellipse cx="190" cy="46" rx="260" ry="44" transform="rotate(-17 190 46)" fill="${way.url}"/>` + stars(108, 170, 108) + cluster(51, 190, 46, 150, 20, 60, ['#E8DCFF', '#FFFFFF'], .25, .8),
       live:meteor(108, 34, 62, 0) + meteor(268, 24, 48, 1.7) + meteor(344, 58, 36, 3.1) + meteor(196, 56, 30, 4.2) + twinkles([[58, 20], [152, 18], [316, 30], [372, 14]]),
@@ -3809,11 +3849,15 @@ const MONTH_SCENES = [
   } },
   { name:'the mid-autumn moon, jade rabbits and sky lanterns', scene() {
     const lake = fillG(['#3A2F6A', '#141238']), moon = grad(['#FFF8D6', '#FFE9A0', '#F9CE6C'], {radial:true, at:[0, .65, 1]});
-    const lamp = shape('M-6 -8Q0 -12 6 -8L5 7Q0 9 -5 7Z', '#FF9D4D') + shape('M-3.500 -6Q0 -8 3.500 -6L3 5Q0 6 -3 5Z', '#FFDf8A') + line('M-4 8h8', '#B5502C', 1.6);
+    const lamp = '';
     const lamps = [[34, 100, 1, 0, 11], [70, 66, .7, 4, 13], [132, 92, .85, 7, 12], [164, 52, .55, 2, 15], [206, 108, .65, 9, 12], [348, 70, .9, 5, 11], [384, 98, .65, 1, 13], [316, 112, .5, 8, 14]].map(([x, y, s, off, d]) => sprite('a-lamp', x, y, 24 * s, 28 * s, `<g transform="scale(${s})">${halo(0, 0, 14, '#FFB45C', .55)}${lamp}</g>`, beat(d, off))).join('');
-    const rabbit = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s * face},${s})">` + `<ellipse cx="0" cy="0" rx="12" ry="10" fill="#FBF7FF"/>` + circ(-11, 3, 3.6, '#FBF7FF') + circ(8, -10, 7.5, '#FBF7FF') + jt('ear', 7, -15, `<ellipse cx="4" cy="-23" rx="2.8" ry="9" transform="rotate(-12 4 -23)" fill="#FBF7FF"/><ellipse cx="11" cy="-22" rx="2.800" ry="9" transform="rotate(10 11 -22)" fill="#FBF7FF"/>` + line('M4 -28l1 10M11 -27l-1 9', '#F5A9C0', 1.6)) + circ(11, -11, 1.3, '#3A2F6A') + '</g>';
+    const rabbit = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s * face},${s})">` + `<ellipse cx="0" cy="0" rx="12" ry="10" fill="#FBF7FF"/>` + circ(-11, 3, 3.6, '#FBF7FF') + circ(8, -10, 7.5, '#FBF7FF') + jt('ear', 7, -15, `<ellipse cx="4" cy="-23" rx="2.8" ry="9" transform="rotate(-12 4 -23)" fill="#FBF7FF"/><ellipse cx="11" cy="-22" rx="2.800" ry="9" transform="rotate(10 11 -22)" fill="#FBF7FF"/>` + line('M4 -28l1 10M11 -27l-1 9', '#F5A9C0', 1.6)) + circ(11, -11, 1.5, '#3A2F6A') + circ(11.500, -11.500, .5, '#FFFFFF') + circ(15.300, -8.500, 1, '#F28FB0') + '<ellipse cx="-3" cy="9" rx="7" ry="2.200" fill="#E4DEF6"/><ellipse cx="8" cy="8.500" rx="3" ry="2" fill="#FFFFFF"/></g>';
     const onMoon = `<g fill="#D89A4E" opacity=".62"><ellipse cx="255" cy="70" rx="11" ry="9"/><circle cx="265" cy="59" r="6.5"/><ellipse cx="262" cy="47" rx="2.4" ry="8.5" transform="rotate(-18 262 47)"/><ellipse cx="269" cy="48" rx="2.400" ry="8.500" transform="rotate(8 269 48)"/><circle cx="245" cy="72" r="3.400"/><path d="M276 66h14l-2.500 14h-9Z"/></g>` + line('M270 50L284 72', '#D89A4E', 3, 'stroke-opacity=".62"');
-    const pav = `<g transform="translate(92,126)">` + shape('M-34 -34Q-16 -36 0 -52Q16 -36 34 -34Q30 -29 24 -29H-24Q-30 -29 -34 -34Z', '#251C48') + line('M-34 -34Q-16 -36 0 -52Q16 -36 34 -34', '#F4C35A', 1.5) + circ(0, -55, 3, '#F4C35A') + line('M-20 -29V0M-7 -29V0M7 -29V0M20 -29V0', '#B2413F', 3) + line('M-20 -9H20', '#B2413F', 2) + `<rect x="-30" y="0" width="60" height="6" fill="#251C48"/>` + halo(0, -18, 24, '#FFC861', .7) + circ(0, -20, 4, '#FF8A4C') + '</g>';
+    const roof = (y, w, h) => shape(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}Q${w} ${y + 3} ${w - 7} ${y + 3}H${7 - w}Q${-w} ${y + 3} ${-w - 8} ${y - 5}Z`, '#4B3288') + line(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}`, '#F4C35A', 1.6);
+    const red = x => jt('tassel', x, -28, line(`M${x} -30v6`, '#F4C35A', .8) + `<ellipse cx="${x}" cy="-19" rx="4.500" ry="5.500" fill="#E5402F"/>` + line(`M${x} -13.500v5`, '#F4C35A', 1), x / 40);
+    const pav = `<g transform="translate(92,126)">` + shape('M-38 6H38L42 12H-42Z', '#8C86B8') + shape('M-32 0H32V6H-32Z', '#A7A1CE') + `<rect x="-22" y="-30" width="44" height="30" fill="#FFB45A" opacity=".55"/>`
+      + halo(0, -16, 30, '#FFC56B', .7) + line('M-23 -30V0M-9 -30V0M9 -30V0M23 -30V0', '#C4453C', 3.400) + line('M-23 -9H23M-16 -9V0M0 -9V0M16 -9V0', '#C4453C', 1.400)
+      + roof(-33, 34, 18) + shape('M-13 -60H13V-46H-13Z', '#C4453C') + shape('M-7 -57h5v8h-5ZM2 -57h5v8H2Z', '#FFD166') + roof(-60, 18, 16) + circ(0, -79, 2.800, '#F4C35A') + line('M0 -76v-7', '#F4C35A', 1.200) + red(-33) + red(33) + '</g>';
     return {sky:'linear-gradient(180deg,#0E1340,#2D2B69 55%,#82537F)',
       back:stars(109, 70, 90) + halo(262, 58, 116, '#FFE7A6', .55) + moon.def + circ(262, 58, 46, moon.url) + circ(240, 40, 8, '#F3CC70', 'opacity=".35"') + circ(286, 76, 11, '#F3CC70', 'opacity=".3"') + circ(280, 34, 4.5, '#F3CC70', 'opacity=".35"') + onMoon,
       live:sprite('a-cloud', 214, 88, 110, 36, line('M-50 8H30C46 8 46 -10 32 -10C22 -10 22 2 30 2M-34 8C-34 -6 -12 -8 -10 2C-8 -14 20 -14 18 0', '#C9A2C9', 3.4, 'stroke-opacity=".85"'), beat(22, 0)) + sprite('a-cloud', 316, 28, 80, 28, line('M36 6H-20C-34 6 -34 -10 -22 -10C-14 -10 -14 0 -20 0M22 6C22 -8 2 -8 2 3', '#A98FC4', 2.8, 'stroke-opacity=".8"'), beat(29, 8)) + lamps,
@@ -3822,13 +3866,12 @@ const MONTH_SCENES = [
         + land([[-300, 126], [-80, 118], [30, 134], [94, 132], [150, 148], [180, 170]], '#1A1540') + pav
         + land([[286, 172], [316, 140], [352, 124], [410, 132], [520, 116], [720, 130]], '#1A1540') 
         + line('M430 -6C394 12 376 8 352 26M392 12C386 26 394 34 390 46', '#3D2A30', 2.6) + cluster(61, 368, 20, 26, 10, 22, ['#4E7A58', '#3C6249'], 3, 6) + cluster(62, 360, 26, 26, 11, 26, ['#FFC54D', '#FFE08A'], 1.2, 2.4) + cluster(63, 391, 40, 8, 10, 10, ['#FFC54D', '#FFE08A'], 1.2, 2.4),
-      over:actor(352, 92, 90, 80, jt('hop', 340, 130, rabbit(340, 120, 1, -1)) + jt('hop', 368, 130, rabbit(368, 122, .72, -1), 1.1)) + ''};
+      over:actor(352, 92, 90, 80, jt('bunny', 340, 130, rabbit(340, 120, 1, -1)) + jt('bunny', 368, 130, rabbit(368, 122, .72, -1), 6)) + ''};
   } },
   { name:'a pumpkin patch below the haunted house', scene() {
     const bat = batRig();
-    const ghost = shape('M-13 16V-4Q-13 -18 0 -18Q13 -18 13 -4V16Q9 11 6.500 16Q3 11 0 16Q-3 11 -6.500 16Q-9 11 -13 16Z', '#F6F1FF', 'opacity=".92"') + jt('blink', 0, -4, `<ellipse cx="-4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cx="4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cy="2" rx="2.400" ry="2.800" fill="#2A1544"/>`);
-    const pumpkin = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s})">` + `<ellipse cx="-9" rx="11" ry="14" fill="#E8641F"/><ellipse cx="9" rx="11" ry="14" fill="#E8641F"/><ellipse rx="11" ry="15" fill="#FF8426"/>` + line('M0 -15q-1 -7 5 -9', '#4C7A3A', 3.4)
-      + (face ? shape('M-10 -5l7 1l-5 5ZM10 -5l-7 1l5 5ZM-11 5Q0 16 11 5L7 7L5 5L2 9L0 7L-3 10L-5 6L-8 8Z', '#FFE066') : '') + '</g>';
+    const ghost = shape('M-11-3Q-21-3-20 7Q-15 4-11 7ZM11-3Q21-3 20 7Q15 4 11 7Z', '#E7DFFA') + '<ellipse cx="-8" cy="0" rx="2.500" ry="1.700" fill="#F6A5C0"/><ellipse cx="8" cy="0" rx="2.500" ry="1.700" fill="#F6A5C0"/>' + shape('M-13 16V-4Q-13 -18 0 -18Q13 -18 13 -4V16Q9 11 6.500 16Q3 11 0 16Q-3 11 -6.500 16Q-9 11 -13 16Z', '#F6F1FF', 'opacity=".92"') + jt('blink', 0, -4, `<ellipse cx="-4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cx="4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cy="2" rx="2.400" ry="2.800" fill="#2A1544"/>`);
+    const pumpkin = pumpkinArt;
     const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#FFD54A"/>`;
     const house = shape('M252 122V66H262V52L272 34L282 52V66H300L318 46L336 66H342V44L350 28L358 44V122Z', '#1B0C2E') + shape('M248 68L272 30L286 54L282 56L272 40L254 70ZM296 68L318 42L340 68L336 70L318 50L300 70ZM339 46L350 24L362 46L358 48L350 34L343 48Z', '#2C1446') + line('M350 24v-9M272 30v-8', '#2C1446', 2) + halo(305, 92, 60, '#FFB53A', .4) + win(268, 54, 9, 13) + win(262, 78, 9, 14) + win(281, 78, 9, 14) + win(311, 64, 13, 13) + win(330, 82, 8, 13) + win(346, 52, 8, 12) + win(299, 98, 15, 24) + line('M272 54v13M266.500 78v14M285.500 78v14M317.500 64v13M311 70.500h13', '#1B0C2E', 1.1);
     const tree = line('M44 150C50 118 40 96 48 66M46 100C30 90 26 72 10 66M24 78l-2 -14M46 82C62 72 62 56 78 48M66 62l14 2M48 66C42 52 48 44 40 30M45 46l12 -12M14 68l-14 2', '#1B0C2E', 4.5) + line('M44 152C50 126 42 112 45 96', '#1B0C2E', 10);
@@ -3841,7 +3884,7 @@ const MONTH_SCENES = [
         + grave(196, 138, -8) + grave(222, 134, 6) + line('M352 148v-18M364 147v-20M376 148v-18M388 149v-18M400 149v-19M347 137h58', '#160A26', 2.6)
         + land([[-300, 156], [-40, 148], [110, 158], [260, 150], [390, 158], [520, 148], [720, 156]], '#160A26')
         + pumpkin(18, 148, .72, false) + halo(92, 144, 34, '#FF9B2F', .5) + pumpkin(90, 144, 1.15, true) + pumpkin(120, 152, .68, false) + halo(288, 148, 26, '#FF9B2F', .45) + pumpkin(286, 148, .88, true) + pumpkin(310, 152, .56, false) + halo(382, 148, 26, '#FF9B2F', .45) + pumpkin(382, 148, .8, true) + pumpkin(-60, 150, .9, false) + pumpkin(460, 150, .85, true),
-      over:actor(366, 122, 56, 46, '<g transform="translate(-10 0)">' + jt('wag', 386, 136, line('M386 136q16 0 12 -18', '#0B0614', 3.500)) + jt('breathe', 376, 138, `<g fill="#0B0614"><ellipse cx="377" cy="129" rx="10" ry="9"/><circle cx="368" cy="117" r="7"/><path d="M362 114l1 -9l6 5ZM369 110l6 -5v10Z"/></g>` + jt('blink', 368, 117, circ(365.500, 117, 1.5, '#FFE066') + circ(371, 117, 1.5, '#FFE066'))) + '</g>') + sprite('a-pulse', 90, 144, 60, 50, halo(0, 0, 28, '#FFD24A', .7), beat(1.7, 0)) + sprite('a-pulse', 286, 148, 44, 40, halo(0, 0, 20, '#FFD24A', .7), beat(2.1, .6)) + sprite('a-pulse', 290, 82, 60, 44, halo(0, 0, 26, '#FFCF55', .55), beat(3.3, 1))
+      over:actor(366, 122, 56, 46, '<g transform="translate(-10 0)">' + jt('wag', 386, 136, line('M386 136q16 0 12 -18', '#0B0614', 3.500)) + jt('breathe', 376, 138, `<g fill="#0B0614"><ellipse cx="377" cy="129" rx="10" ry="9"/><circle cx="368" cy="117" r="7"/><path d="M362 114l1 -9l6 5ZM369 110l6 -5v10Z"/></g>` + jt('blink', 368, 117, circ(365.500, 117, 1.5, '#FFE066') + circ(371, 117, 1.5, '#FFE066'))) + shape('M366.500 120h3l-1.500 2Z', '#F48FB1') + line('M364 121l-7-1M364 123l-6 2M372 121l7-1M372 123l6 2', '#CFC6E8', .6) + '</g>') + sprite('a-pulse', 90, 144, 60, 50, halo(0, 0, 28, '#FFD24A', .7), beat(1.7, 0)) + sprite('a-pulse', 286, 148, 44, 40, halo(0, 0, 20, '#FFD24A', .7), beat(2.1, .6)) + sprite('a-pulse', 290, 82, 60, 44, halo(0, 0, 26, '#FFCF55', .55), beat(3.3, 1))
         + sprite('a-bat', 148, 40, 46, 22, bat, beat(9, 0)) + sprite('a-bat', 236, 62, 32, 16, `<g transform="scale(.68)">${bat}</g>`, beat(11, 3)) + sprite('a-bat', 110, 26, 24, 12, `<g transform="scale(.5)">${bat}</g>`, beat(8, 5)) + sprite('a-bat', 382, 28, 30, 14, `<g transform="scale(.62)">${bat}</g>`, beat(10, 7)),
       fall:weather(20, 10, 'maple', {dur:8, dx:40, dy:55, turn:360, cols:['#FF8426', '#B64A1C'], inner:mapleLeaf})};
   } },
@@ -3850,17 +3893,25 @@ const MONTH_SCENES = [
     const autumn = ['#C8402C', '#E66A2C', '#F29A36', '#B32F32', '#F6B845'];
     const wood = (seed, y, h, n, x0, x1, cols) => { const r = rng(seed); let s = '';
       for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + r() * .8) / n, hh = h * (.65 + r() * .6), c = cols[Math.floor(r() * cols.length)];
-        s += r() < .28 ? shape(`M${f1(x - hh * .24)} ${y}Q${f1(x - hh * .14)} ${f1(y - hh * .6)} ${f1(x)} ${f1(y - hh * 1.15)}Q${f1(x + hh * .14)} ${f1(y - hh * .6)} ${f1(x + hh * .24)} ${y}Z`, c) : `<ellipse cx="${f1(x)}" cy="${f1(y - hh * .55)}" rx="${f1(hh * .36)}" ry="${f1(hh * .5)}" fill="${c}"/>` + line(`M${f1(x)} ${y}v${f1(-hh * .6)}`, '#6E3328', 1.1); }
+        s += r() < .28 ? shape(`M${f1(x - hh * .24)} ${y}Q${f1(x - hh * .14)} ${f1(y - hh * .6)} ${f1(x)} ${f1(y - hh * 1.15)}Q${f1(x + hh * .14)} ${f1(y - hh * .6)} ${f1(x + hh * .24)} ${y}Z`, c) : crown(x, y, hh, c); }
       return s; };
     const trees = wood(71, 112, 24, 60, -300, 700, ['#E59A62', '#D9845A', '#EBB06A']) + wood(72, 120, 32, 22, -300, 100, autumn) + wood(73, 120, 32, 24, 256, 700, autumn) + wood(74, 120, 17, 12, 100, 256, autumn);
-    const deer = `<g transform="translate(318,134)" fill="#4A2422"><ellipse rx="17" ry="9"/>` + jt('flag', -16, -4, circ(-18, -4, 3.4, '#F8E2C4')) + line('M-11 6L-13 24M-4 7L-2 24M8 6L7 24M13 4L17 24', '#4A2422', 2.6) + jt('graze', 10, -2, `<path d="M8 -4L17 -24L25 -22L16 2Z"/><ellipse cx="24" cy="-25" rx="8" ry="5" transform="rotate(18 24 -25)"/>` + line('M20 -29Q14 -40 18 -48M17 -38l-7 -5M18 -44l5 -5M25 -29Q28 -40 36 -44M28 -37l8 1', '#4A2422', 2) + circ(27, -26, 1, '#F8E2C4')) + '</g>';
+    const leg = (x, c) => line(`M${x} 5l-1 10v8`, c, 3) + line(`M${x - 1} 23v2`, '#24140F', 3.4);
+    const flat = (d, c) => `<path d="${d}" style="fill:${c || '#9C603E'}"/>`;
+    const deer = `<g transform="translate(318,128)">` + leg(-6, '#754530') + leg(12, '#754530') + leg(-11, '#9C603E') + leg(7, '#9C603E') + flat('M-15-6l-8-2l5 9Z', '#F4E4CC')
+      + flat('M-19-1C-19-12 2-11 9-9C18-7 17 7 6 9C-7 12-19 9-19-1Z') + flat('M-12 6Q0 13 11 5Q0 9-12 6Z', '#DDB48C')
+      + jt('graze', 9, -3, flat('M3-2C9-9 12-17 14-24C14-32 24-33 27-28L32-25C34-23 32-20 28-20L23-20C21-11 19-3 12 4Z') + flat('M16-28l-9-5q1 7 9 9Z') + flat('M27-24l6-1q2 3-1 5l-5 0Z', '#E6C49C')
+        + circ(23, -27, 1.4, '#1C0F0A') + circ(32.500, -24, 1.5, '#3A211A') + line('M19-31q-6-8-2-17M17-39l-7-4M18-45l5-6M24-31q2-10 12-13M28-40l1-7', '#E3BC84', 2.2)) + '</g>';
+      + shape('M-18-1C-18-11 4-12 13-7C19-2 14 9 4 9C-7 11-18 8-18-1Z', '#9C603E') + shape('M-13 5Q0 13 12 4Q0 8-13 5Z', '#E6C49C') + circ(-8, -4, 1.3, '#F4E4CC') + circ(-2, -6, 1.1, '#F4E4CC') + circ(-3, -1, 1, '#F4E4CC')
+      + jt('graze', 10, -4, shape('M6-5L15-24L23-22L17 3Z', '#9C603E') + shape('M17-28l-9-5l4 9Z', '#8E5636') + '<ellipse cx="22" cy="-26" rx="8" ry="6" transform="rotate(16 22 -26)" fill="#A96C46"/><ellipse cx="28" cy="-23" rx="4.500" ry="3.500" fill="#E6C49C"/>'
+        + circ(22, -28, 1.5, '#1C0F0A') + circ(22.500, -28.500, .5, '#FFF') + circ(31, -23.500, 1.7, '#3A211A') + line('M19-31q-6-8-2-17M17-39l-7-4M18-45l5-6M24-31q2-10 12-13M28-40l1-7', '#E3BC84', 2.2)) + '</g>';
     const bridge = line('M92 138Q132 106 172 138', '#A9372C', 6) + line('M94 126Q132 96 170 126', '#A9372C', 2.6) + line('M104 130v-13M118 122v-13M132 119v-13M146 122v-13M160 130v-13M116 127v12M148 127v12', '#A9372C', 2.6);
     const leaf = (x, y, s, c, t) => `<path transform="translate(${x},${y}) rotate(${t}) scale(${s})" fill="${c}" d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/>`;
     const sprig = line('M-62 -26C-30 -14 -10 -16 28 4M-22 -16C-16 0 -20 8 -12 18', '#5A2A24', 2.6) + [[-38, -10, 1.2, '#E66A2C', 20], [-14, -20, 1, '#C8402C', -30], [-12, 16, 1.3, '#B32F32', 8], [2, -6, 1.15, '#F29A36', 40], [28, 6, 1.35, '#C8402C', -15], [14, 10, .9, '#F6B845', 60], [-48, -20, .9, '#F6B845', -50], [34, -8, .8, '#E66A2C', 25]].map(a => leaf(...a)).join('');
     return {sky:'linear-gradient(180deg,#E48A57,#F5C07B 50%,#FCE9C6)',
       back:halo(206, 80, 110, '#FFF3C4', .95) + circ(206, 80, 24, '#FFF1C2')
         + shape('M-300 110L-190 74L-110 98L-30 60L60 104L120 84L200 108L300 70L380 100L450 76L560 104L640 80L720 108V240H-300Z', '#C9705E', 'opacity=".55"'),
-      live:[[96, 36, .1], [120, 26, .6], [140, 44, 1.1]].map(([x, y, d]) => sprite('a-across gpath', x, y, 26, 22, birdRig('#8A3F38', d), `--tx:${artU(360)};${beat(34, 12 + d)}`)).join(''),
+      live:[[96, 36, .1], [120, 26, .6], [140, 44, 1.1]].map(([x, y, d]) => sprite('a-across gpath', x, y, 26, 22, birdRig('#6E5446', d), `--tx:${artU(360)};${beat(34, 12 + d)}`)).join(''),
       front:trees + lake.def + water(120, lake.url) + `<g transform="translate(0,240) scale(1,-1)" opacity=".26">${trees}</g>` + glints(112, 48, -300, 700, 124, 160, '#FFE9C2', .7)
         + bridge + land([[-300, 134], [-130, 144], [-10, 130], [60, 136], [100, 142], [130, 170]], '#7A3A30') + land([[240, 170], [270, 152], [320, 140], [390, 136], [480, 148], [720, 134]], '#7A3A30') 
         + [[12, 140], [34, 150], [62, 148], [284, 156], [358, 148], [384, 156], [-40, 146], [450, 154]].map(([x, y], i) => leaf(x, y, .5, autumn[i % 5], i * 47)).join(''),
@@ -3869,7 +3920,7 @@ const MONTH_SCENES = [
   } },
   { name:'Christmas night, with the sleigh flying past the moon', scene() {
     const snow = fillG(['#FFFFFF', '#B6CBEB']);
-    const reindeer = (x, lead) => `<g transform="translate(${x},0)" fill="#3A2320">` + `<ellipse rx="8" ry="4.200"/><path d="M5 -2L10 -11L14 -9L9 2Z"/><ellipse cx="13.500" cy="-11" rx="4" ry="2.800"/>` + jt('gallop', -4, 2, line('M-5 2L-10 9M-2 3L-4 11', '#3A2320', 1.6), -x / 200) + jt('gallop alt', 5, 2, line('M5 2L11 8M7 1L13 4', '#3A2320', 1.6), -x / 200) + line('M11 -13q-2 -6 2 -9M12 -18l-4 -2M14 -13q3 -5 7 -5', '#C9975F', 1.3) + circ(17.500, -11, lead ? 1.8 : .8, lead ? '#FF4D4D' : '#120C10') + '</g>';
+    const reindeer = (x, lead) => `<g transform="translate(${x},0)" fill="#6B4330">` + `<g class="j rbob" style="animation-delay:${x / 90}s">` + shape('M-7-2l-5-3l3 6Z', '#F4E4CC') + `<ellipse rx="8" ry="4.200"/><path d="M5 -2L10 -11L14 -9L9 2Z"/><ellipse cx="13.500" cy="-11" rx="4" ry="2.800"/>` + jt('gallop', -4, 2, line('M-5 2L-10 9M-2 3L-4 11', '#5A372A', 2.200), -x / 200) + jt('gallop alt', 5, 2, line('M5 2L11 8M7 1L13 4', '#5A372A', 2.200), -x / 200) + line('M11 -13q-2 -6 2 -9M12 -18l-4 -2M14 -13q3 -5 7 -5', '#C9975F', 1.3) + shape('M-6 2Q0 6 6 1Q0 3-6 2Z', '#E3C19A') + shape('M10-13l-5-3l2 5Z', '#6B4330') + circ(14.500, -12, .9, '#140C0A') + line('M6-6L11-1', '#D63A32', 1.800) + circ(10.500, 0, 1.500, '#F4C35A') + (lead ? halo(17.500, -11, 7, '#FF4D4D', .7) : '') + circ(17.500, -11, lead ? 2 : 1.100, lead ? '#FF4D4D' : '#120C10') + '</g></g>';
     const sleigh = line('M-62 2Q-20 -6 58 0', '#F4C35A', 1) + `<g transform="translate(-52,0)">` + shape('M-18 -8Q-20 8 -4 8H12Q20 6 18 -4Q10 2 2 -2V-8Z', '#D63A32') + line('M-20 13H14Q24 12 22 4M-10 8v5M8 8v5', '#F4C35A', 1.8) + circ(-12, -13, 6.500, '#8A5A2B') + circ(4, -12, 5.500, '#D63A32') + circ(5, -20, 4, '#F6C9A4') + shape('M0 -22Q4 -32 -3 -30Q8 -30 9 -22Z', '#D63A32') + circ(-3.500, -30, 1.8, '#FFF') + shape('M2 -18q4 6 8 0Z', '#FFF') + jt('wave', 8, -13, line('M8 -13l8 -10', '#D63A32', 2.8) + circ(16, -23, 1.8, '#F6C9A4')) + '</g>' + reindeer(-10) + reindeer(22) + reindeer(52, true);
     const sparkle = [[-92, 2, 2], [-106, -3, 1.4], [-118, 4, 1.1], [-130, 0, .8]].map(([x, y, r]) => circ(x, y, r, '#FFE9A0')).join('');
     const house = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>` + shape(`M${x - 6} ${y + 2}L${x + w / 2} ${y - w * .42}L${x + w + 6} ${y + 2}Z`, '#F4F8FF') + shape(`M${x} ${y + 2}L${x + w / 2} ${y - w * .42 + 7}L${x + w} ${y + 2}Z`, col)
@@ -3899,10 +3950,11 @@ const MONTH_SCENES = [
 const mixC = (h, t, a) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - a) + parseInt(t.substr(i, 2), 16) * a).toString(16).padStart(2, '0')).join('');
 function volume(html) {
   const used = new Map(), pre = 'v' + (++_artUid);
-  html = html.replace(/<(g|circle|ellipse|path|rect)\b([^>]*?)fill="(#[0-9a-fA-F]{6})"/g, (m, tag, attrs, hex) => {
+  html = html.replace(/<(g|circle|ellipse|path|rect)\b([^>]*?)fill="(#[0-9a-fA-F]{6})"([^>]*)/g, (m, tag, attrs, hex, rest) => {
     const r = tag === 'circle' && / r="([\d.]+)"/.exec(attrs); if (r && (r[1] < 11 || hex.startsWith('#FF'))) return m;
     const round = tag === 'circle' || tag === 'ellipse', id = pre + (round ? 'r' : 'l') + hex.slice(1);
-    used.set(id, [round, hex]); return `<${tag}${attrs}fill="url(#${id})"`;
+    used.set(id, [round, hex]); const rim = '';
+    return `<${tag}${attrs}fill="url(#${id})"${rim}${rest}`;
   });
   const defs = [...used].map(([id, [round, c]]) => { const stops = `<stop offset="0" stop-color="${mixC(c, '#FFF4DC', round ? .5 : .3)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mixC(c, '#1D1850', parseInt(c.substr(1, 2), 16) > 200 && parseInt(c.substr(3, 2), 16) > 200 ? .13 : .3)}"/>`;
     return round ? `<radialGradient id="${id}" cx=".36" cy=".3" r=".78">${stops}</radialGradient>` : `<linearGradient id="${id}" x1="0" y1="0" x2=".6" y2="1">${stops}</linearGradient>`; }).join('');
@@ -3926,49 +3978,73 @@ function volume(html) {
   const st = document.createElement('style');
   const up = y => `transform:translateY(${y.toFixed(2)}px)`, one = (n, p, f) => flow(n, p, f || rot);
   st.textContent = [
+    one('ewander', [[0,-8,4],[35,12,-10],[70,4,8]], (x, y) => `transform:translate(${x.toFixed(2)}%,${y.toFixed(2)}%)`),
+    one('mwander', [[0,0,0],[25,70,-45],[50,135,0],[75,60,40]], (x, y) => `transform:translate(${x.toFixed(2)}%,${y.toFixed(2)}%)`),
+    one('mbob', [[0,0,0],[30,-6,-1.4],[55,-9,-2],[82,-2,-.4]], (y, r) => `transform:translateY(${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg)`),
     one('jnod', [[0,0],[18,-2],[32,6],[44,4.5],[56,5],[72,-1],[86,0]]), one('jrock', [[0,-2],[30,2.5],[45,1.6],[75,-2.4]]),
     one('jwag', [[0,-8],[22,11],[40,-4],[52,6],[70,-9],[86,3]]), one('jlean', [[0,-7],[18,-10],[45,13],[62,10],[80,-2]]),
     one('jbeat', [[0,-28],[40,-36],[52,18],[60,6],[70,12],[85,-12]]), one('jbreathe', [[0,1,1],[35,1.012,.982],[55,1.014,.978],[85,.998,1.004]], sc),
     one('jwave', [[0,0],[48,0],[58,8],[66,-24],[73,-6],[80,-20],[90,3]]), one('jear', [[0,0],[68,0],[73,14],[79,-5],[85,4],[92,0]]),
     one('jgraze', [[0,0],[28,-4],[45,42],[52,38],[60,43],[68,40],[84,-3]]), one('jgallop', [[0,24],[25,-6],[50,-26],[75,4]]),
     one('jstroke', [[0,-28,0],[18,-32,0],[48,26,1],[62,22,-4],[80,-6,-7]], (r, y) => `transform:rotate(${r.toFixed(2)}deg) translateY(${y.toFixed(2)}px)`),
-    one('bwing', [[0,-16],[10,-20],[22,13],[34,-11],[46,9],[60,-4],[75,-6],[88,-8]]), one('btip', [[0,-8],[14,-15],[28,12],[40,-12],[52,9],[66,0],[82,-2]]),
+    one('bwing', [[0,1],[10,-.55],[20,.9],[30,-.5],[42,.85],[56,.3],[88,.2]], sy), one('btip', [[0,-8],[14,-15],[28,12],[40,-12],[52,9],[66,0],[82,-2]]),
     one('bbody', [[0,0],[22,-1.6],[34,.8],[46,-1.4],[62,0],[82,.6]], up),
-    one('bfly', [[0,1,1],[14,.56,1.04],[28,1,1],[40,.62,1.03],[54,1,1],[78,.93,1]], sc), one('bsit', [[0,1,1],[30,1,1],[46,.36,1.05],[62,.95,1],[80,.9,1]], sc),
+    one('bfly', [[0,1,1],[6,.3,1.05],[12,1,1],[18,.35,1.04],[24,1,1],[31,.45,1.03],[40,1,1],[66,.92,1],[80,.55,1.03],[90,1,1]], sc), one('bsit', [[0,1,1],[30,1,1],[46,.36,1.05],[62,.95,1],[80,.9,1]], sc),
     one('msway', [[0,-1.6],[38,2.2],[56,1.1],[72,1.7]]), one('mswing', [[0,3.5],[50,-3.5]])
   ].join('');
   document.head.append(st);
 })();
+function crown(x, y, h, c) {
+  const cy = y - h * .66, r = h * .36, P = (a, k) => `${f1(x + Math.cos(a) * r * k)} ${f1(cy + Math.sin(a) * r * k * 1.15)}`;
+  let d = `M${P(0, 1)}`; for (let i = 1; i <= 7; i++) d += `Q${P((i - .5) * Math.PI / 3.5, 1.36)} ${P(i * Math.PI / 3.5, 1)}`;
+  return line(`M${f1(x)} ${y}V${f1(cy)}M${f1(x)} ${f1(y - h * .3)}l${f1(-r * .5)} ${f1(-h * .18)}M${f1(x)} ${f1(y - h * .38)}l${f1(r * .5)} ${f1(-h * .18)}`, '#6E3A2C', Math.max(1.2, h * .05))
+    + shape(d + 'Z', c) + `<ellipse cx="${f1(x - r * .3)}" cy="${f1(cy - r * .4)}" rx="${f1(r * .45)}" ry="${f1(r * .32)}" fill="#FFF4DC" opacity=".22"/>`;
+}
+// The day view's shore, in the same material as the month pictures
+function dayCoast() {
+  const hill = (d, c) => shape(d, c), house = shape('M12 45h18v14H12Z', '#F6E7C8') + shape('M8 46L21 34L34 46Z', '#D9534A') + shape('M18 59v-7a3 3 0 0 1 6 0v7Z', '#8A5A3A') + shape('M14 49h4v4h-4Z', '#FFD166');
+  const raw = (`<div class="dcoast"><svg class="l" viewBox="0 0 130 70">${hill('M0 46Q34 36 70 56T128 70H0Z', '#3C8A68')}${crown(48, 58, 30, '#3F8F6A')}${crown(64, 62, 20, '#57A878')}${house}${crown(7, 52, 22, '#3F8F6A')}</svg>`
+    + `<svg class="r" viewBox="0 0 130 70">${hill('M2 70Q40 62 62 52T130 46V70Z', '#3C8A68')}${crown(72, 57, 20, '#4A9A70')}${shape('M92 60Q98 50 108 52Q120 48 124 60Z', '#8C94AA')}${shape('M102 54L104.500 24H111.500L114 54Z', '#FDF6EA')}${shape('M103.200 40h9.600l.5 6h-10.600ZM104.200 28h7.600l.4 5h-8.400Z', '#D9534A')}${shape('M104 24v-7h8v7Z', '#FFD166')}${shape('M102 17l6-7l6 7Z', '#D9534A')}</svg></div>`);
+  return volume(raw) + raw.replace('class="dcoast"', 'class="dcoast shade"').replace(/fill="(?!#FFD166)#[0-9A-Fa-f]{6}"/g, 'style="fill:var(--land)"');
+}
+function pumpkinArt(x, y, s, face) {
+  return `<g transform="translate(${x},${y}) scale(${s})">` + shape('M0-11C6-16 17-13 18-1C19 10 11 15 5 13Q0 16-5 13C-11 15-19 10-18-1C-17-13-6-16 0-11Z', '#EE7A22')
+    + line('M0-10Q-3 2 0 13M-8-11Q-15 1-8 12M8-11Q15 1 8 12', '#C9581A', 1.100) + line('M0-11q0-6 6-8', '#4F6B2E', 3.200)
+    + (face ? '<path d="M-10-3l5-4l2 6ZM10-3l-5-4l-2 6ZM-9 4Q0 13 9 4L5 6L3 4L0 8L-3 4L-5 6Z" style="fill:#FFE27A"/>' : '') + '</g>';
+}
 function flank(m) {
   const all = [-190, -85, 485, 590], g = (a, f) => a.map(f).join('');
   const pines = (c, snow) => g(all, (x, i) => pineT(x, 144, 42 + (i % 3) * 14, c, snow) + pineT(x + 26, 148, 30, c, snow));
   const tree = (x, cols) => line(`M${x} 146Q${x - 4} 112 ${x + 2} 92M${x} 116L${x - 20} 96M${x + 1} 108L${x + 22} 88`, '#4A2F3A', 5) + cluster(x + 900, x, 84, 36, 22, 60, cols, 4, 8);
   const flowers = cols => g([-230, -200, -170, -120, -95, -40, 440, 470, 520, 545, 600, 630], (x, i) => line(`M${x} 152v${-10 - i % 3 * 4}`, '#3F8757', 1.6) + flower(x, 142 - i % 3 * 4, 4.5, cols[i % cols.length], '#FFD166'));
   const pink = ['#F6A5C0', '#FBC9D8', '#FFE3EC'], fall = ['#D9462B', '#F08A24', '#F7B733'];
-  const edge = (side, off, y, w, h, inner, cls, st) => `<i class="sp edge ${cls || ''}" style="${side < 0 ? 'left' : 'right'}:calc(var(--u)*${off - w / 2});bottom:calc(var(--u)*${160 - y - h / 2});width:calc(var(--u)*${w});height:calc(var(--u)*${h});${st || ''}"><svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg></i>`;
-  const penguin = (side, off, i) => edge(side, off, 134, 30, 36, jt('waddle', 0, 14, '<ellipse rx="11" ry="15" fill="#22304F"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.500, -10, 1.300, '#FFF') + circ(3.500, -10, 1.300, '#FFF')), i * .5));
+  const U = n => `min(${(n * .25).toFixed(3)}cqw,${(n * .625).toFixed(3)}cqh)`;
+  const edge = (side, off, y, w, h, inner, cls, st) => `<i class="sp edge ${cls || ''}" style="${side < 0 ? 'left' : 'right'}:${U(off - w / 2)};bottom:${U(160 - y - h / 2)};width:${U(w)};height:${U(h)};${st || ''}"><svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg></i>`;
+  const penguin = (side, off, i) => edge(side, off, 128, 42, 50, `<g transform="translate(0,${i === 1 ? 3 : 0}) scale(${i === 1 ? 1.05 : 1.35})">` + '<path d="M-9 17q4-5 8 0ZM1 17q4-5 8 0Z" fill="#F59E42"/>' + jt('penguin', 0, 15, jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i) + '<g transform="scale(-1,1)">' + jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i + .2) + '</g><ellipse rx="11" ry="15" fill="#3B4E86"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.500, -9, 2, '#FFF') + circ(3.500, -9, 2, '#FFF') + circ(-3.200, -8.800, 1.100, '#101830') + circ(3.200, -8.800, 1.100, '#101830')) + circ(-6, -4, 1.600, '#FFB3BE') + circ(6, -4, 1.600, '#FFB3BE'), i * .7) + '</g>');
   const birds = c => [-1, 1].map((d, i) => edge(d, 48, 40 + i * 14, 48, 30, birdRig(c, .4 + i), 'a-wander', beat(14, i * 5))).join('');
-  const fly = (side, off, y, c, o, cls) => edge(side, off, y, 40, 32, butterfly(c, mixC(c, '#FFF4DC', .45), o, cls), cls ? '' : 'a-wander', cls ? '' : beat(12, o * 4));
-  const lamps = y => [-1, 1].map((d, i) => edge(d, 30, y + i * 10, 34, 62, line('M0-31V-12', '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing', beat(4, i))).join('');
-  const pumpkin = (side, off, i, cls) => edge(side, off, 144, 34, 30, jt('breathe', 0, 11, '<ellipse rx="15" ry="11" fill="#E8741E"/><ellipse rx="7" ry="11" fill="#F58A2A"/><path d="M-1-10q0-7 6-8" fill="none" stroke="#3F5A2A" stroke-width="3"/><path d="M-8-2l4-4l2 5ZM8-2l-4-4l-2 5ZM-7 3q7 6 14 0Z" fill="#FFE066"/>', i), cls);
+  const fly = (side, off, y, c, o, cls) => edge(side, off, y, 40, 32, `<g transform="scale(${cls ? (side < 0 ? .75 : .55) : side < 0 ? .55 : .75})">${butterfly(c, mixC(c, '#FFF4DC', .45), o, cls)}</g>`, cls ? '' : 'a-wander', cls ? '' : beat(12, o * 4));
+  const lamps = y => [-1, 1].map((d, i) => edge(d, 30, y + i * 10, 34, 62, line('M0-200V-12', '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing', beat(4, i))).join('');
+  const pumpkin = (side, off, i, cls) => edge(side, off, 141, 40, 36, jt('breathe', 0, 14, pumpkinArt(0, 2, .9 - (i % 3) * .14, true), i * .8), cls);
   const cabin = (side, off, col, cls) => edge(side, off, 126, 56, 52, shape('M-20-4h40v28h-40Z', col) + shape('M-26-2L0-22L26-2Z', '#F4F8FF') + shape('M-20-2L0-16L20-2Z', col) + '<path d="M-12 5h9v10h-9ZM4 5h9v10H4Z" fill="#FFD166"/>', cls);
-  const castle = side => edge(side, 40, 136, 54, 26, shape('M-26 12v-18h8v-8h8v8h6v-18h8v18h6v-8h8v8h8v18Z', '#E0B872'));
-  const owl = edge(1, 40, 92, 60, 50, line('M-28 12h56', '#0A0D22', 3) + jt('breathe', 0, 12, '<g fill="#0A0D22"><ellipse cy="-1" rx="10" ry="13"/><path d="M-8-10l-2-9l8 5h4l8-5l-2 9Z"/></g>' + jt('blink', 0, -7, circ(-4, -7, 2.6, '#FFE066') + circ(4, -7, 2.6, '#FFE066'))));
-  const rabbit = edge(-1, 40, 138, 40, 44, jt('hop', 0, 9, '<ellipse rx="13" ry="9" fill="#F7F4FF"/><circle cx="10" cy="-8" r="7" fill="#F7F4FF"/>' + jt('ear', 10, -14, '<ellipse cx="8" cy="-19" rx="3" ry="8" fill="#F7F4FF"/><ellipse cx="14" cy="-18" rx="3" ry="8" fill="#F7F4FF"/>') + circ(12, -9, 1.3, '#3B2A48'), 1.4));
+  const castle = side => edge(side, 40, 132, 56, 42, shape('M-27 21Q-24 14-18 15H18Q24 14 27 21Z', '#E6C27E') + shape('M-20 17V-2h3v-4h3v4h3v-4h3v4h2V17ZM6 17V-2h3v-4h3v4h3v-4h3v4h2V17Z', '#E9C884')
+    + shape('M-8 17V-10h3v-4h3v4h4v-4h3v4h3V17Z', '#F2D595') + shape('M-4 17V9a4 4 0 0 1 8 0v8Z', '#9C7440') + shape('M-16 4h4v5h-4ZM12 4h4v5h-4ZM-2-5h4v5h-4Z', '#9C7440') + line('M0-14v-7', '#8A5A2B', 1.2) + jt('flag', 0, -18, shape('M0-21l10 3l-10 3Z', '#E5533D')));
+  const owl = edge(1, 40, 92, 60, 50, line('M-28 13Q0 10 28 14M15 12l9-6', '#2A2038', 3.500) + jt('breathe', 0, 12, '<ellipse cy="-1" rx="10" ry="13" fill="#A8744E"/><ellipse cy="4" rx="6.500" ry="8" fill="#F1DDB8"/>' + line('M-9-4Q-11 6-4 11M9-4Q11 6 4 11', '#6A4530', 1) + line('M-3 2l1.500 2l1.500-2l1.500 2l1.500-2M-3 7l1.500 2l1.500-2l1.500 2l1.500-2', '#A87A52', .9)
+    + jt('owlhead', 0, -4, shape('M-9-10l-2-9l8 5h6l8-5l-2 9Q6-1 0-1Q-6-1-9-10Z', '#96643F') + jt('blink', 0, -7, [-4.2, 4.2].map(x => '<ellipse cx="' + x + '" cy="-7" rx="4.400" ry="4.400" fill="#F6E7C8"/>' + circ(x, -7, 3.1, '#FFC93C') + circ(x, -7, 1.6, '#141024') + circ(x + .7, -7.8, .6, '#FFFFFF')).join('')) + shape('M-1.800-4H1.800L0-.8Z', '#F59E42')) + line('M-4 11v3M-1 11v3M1 11v3M4 11v3', '#F59E42', 1.200)));
+  const rabbit = edge(-1, 40, 138, 40, 44, jt('bunny', 0, 9, circ(-13, -3, 4.200, '#FFFFFF') + '<ellipse rx="13" ry="9" fill="#F7F4FF"/><ellipse cx="-5" cy="1" rx="7.500" ry="7" fill="#FFFFFF"/><ellipse cx="-3" cy="8" rx="8" ry="2.200" fill="#E4DEF6"/><ellipse cx="9" cy="7.500" rx="3.500" ry="2" fill="#FFFFFF"/><circle cx="10" cy="-8" r="7" fill="#F7F4FF"/>' + jt('ear', 10, -14, '<ellipse cx="8" cy="-19" rx="3" ry="8" fill="#F7F4FF"/><ellipse cx="14" cy="-18" rx="3" ry="8" fill="#F7F4FF"/>' + line('M8-24v9M14-23l-.5 9', '#F5A9C0', 1.600)) + jt('blink', 12, -9, circ(12, -9, 1.500, '#3B2A48') + circ(12.500, -9.500, .500, '#FFFFFF')) + circ(16.700, -6.500, 1, '#F28FB0') + circ(12, -5.500, 1.600, '#F9C4D6'), 1.4));
   const green = ['#5DAE6A', '#7CC47F', '#9AD48F'];
   return [
-    () => [pines('#16324F', '#EAF4FF'), penguin(-1, 24, 0) + penguin(-1, 50, 1) + penguin(1, 26, 2)],
+    () => [pines('#16324F', '#EAF4FF'), penguin(-1, 34, 0) + penguin(-1, 70, 1) + penguin(1, 38, 2)],
     () => [tree(-190, pink) + tree(590, pink), lamps(76)],
-    () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(585, pink), birds('#5B3A5E')],
-    () => [pines('#3F7F62') + flowers(['#FF8FAB', '#FFE066', '#FFFFFF']), birds('#3E5C84')],
+    () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(585, pink), ''],
+    () => [pines('#3F7F62') + flowers(['#FF8FAB', '#FFE066', '#FFFFFF']), birds('#3B4A6A')],
     () => [tree(-205, green) + tree(605, green) + flowers(['#FF6B8B', '#B58CF0', '#FFB23F']), fly(-1, 30, 128, '#F59E42', 1, 'bsit') + fly(1, 30, 130, '#6C9BE8', 2.3, 'bsit') + fly(-1, 70, 70, '#F59E42', .7) + fly(1, 70, 62, '#6C9BE8', 2.1)],
-    () => [pines('#2F7A62') + flowers(['#FFF', '#FFD166']), birds('#2F5F55')],
-    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), castle(-1) + castle(1) + birds('#FFFFFF')],
+    () => [pines('#2F7A62') + flowers(['#FFF', '#FFD166']), birds('#3B4A6A')],
+    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), castle(-1) + castle(1)],
     () => [pines('#0E1636'), owl],
-    () => [pines('#1D1A48'), lamps(48) + rabbit],
-    () => ['', pumpkin(-1, 22, 0) + pumpkin(-1, 58, 1, 'wide') + pumpkin(1, 24, 2) + pumpkin(1, 62, 3, 'wide') + pumpkin(-1, 104, 4, 'wider') + pumpkin(1, 110, 5, 'wider') + birds('#160A26')],
-    () => [[-190, -80, 480, 590].map(x => tree(x, fall)).join(''), birds('#8A3F38')],
-    () => [pines('#1C5A50', '#EAF4FF'), cabin(-1, 34, '#2F5D8A', 'wide') + cabin(1, 34, '#3D7A5A', 'wide') + cabin(-1, 100, '#B0413A', 'wider') + cabin(1, 100, '#B0413A', 'wider') + penguin(-1, 26, 1) + penguin(1, 26, 2)]
+    () => [pines('#1D1A48'), rabbit],
+    () => ['', pumpkin(-1, 22, 0) + pumpkin(-1, 58, 1, 'wide') + pumpkin(1, 24, 2) + pumpkin(1, 62, 3, 'wide') + pumpkin(-1, 104, 4, 'wider') + pumpkin(1, 110, 5, 'wider')],
+    () => [[-190, -80, 480, 590].map((x, i) => crown(x, 148, 66, fall[i % 3]) + crown(x + 28, 150, 44, fall[(i + 1) % 3])).join(''), ''],
+    () => [pines('#1C5A50', '#EAF4FF'), cabin(-1, 34, '#2F5D8A', 'wide') + cabin(1, 34, '#3D7A5A', 'wide') + cabin(-1, 100, '#B0413A', 'wider') + cabin(1, 100, '#B0413A', 'wider')]
   ][m]();
 }
 function monthArt(m) {
@@ -4074,7 +4150,7 @@ function daySky(ds) {
     <span class="skyup"><span class="dstars">${stars}<b class="dshoot"></b></span>
       <i class="dhg"></i><i class="dsun"></i><i class="dmoon">${moonSVG(ds, south)}</i>
       ${cloud('a', 34, 92, 110, 62)}${cloud('b', 70, 62, 150, 30)}${cloud('c', 16, 46, 190, 150)}
-      <span class="dbirds">${[[8,8,38,.1],[20,20,28,.7],[27,2,22,1.2]].map(b => `<svg class="brd" style="left:${b[0]}%;top:${b[1]}px;width:${b[2]}px;animation-delay:-${b[3]*4}s" viewBox="-18 -12 36 24">${birdRig('var(--land)', b[3])}</svg>`).join('')}</span></span>
+      <span class="dbirds">${[[8,8,38,.1],[20,20,28,.7],[27,2,22,1.2]].map(b => `<svg class="brd" style="left:${b[0]}%;top:${b[1]}px;width:${b[2]}px;animation-delay:-${b[3]*4}s" viewBox="-18 -12 36 24">${birdRig('#FFFFFF', b[3])}</svg>`).join('')}</span></span>${dayCoast()}
     <span class="dsea"><svg class="dwaves" viewBox="0 0 400 52" preserveAspectRatio="none">${waves}</svg><span class="drefl">${'<i></i>'.repeat(7)}</span></span>
     <svg class="dland l" width="60" height="42" viewBox="0 4 62 42" aria-hidden="true"><path class="earth" d="M0 14C10 12 18 22 30 25S48 33 62 38H0Z"/><path class="earth" d="M6 17l5 -14l5 14ZM15 22l4 -11l4 11Z"/><path class="earth" d="M27 25v-7l6 -5l6 5v9Z"/><rect class="lamp" x="30.500" y="19" width="4" height="4" rx=".8"/></svg>
     <svg class="dland r" width="64" height="58" viewBox="28 0 64 58" aria-hidden="true"><path class="earth" d="M28 50C38 46 44 40 56 39S76 32 92 34V50Z"/><path class="earth" d="M66 37L68.500 16H73.500L76 36Z"/><path class="earth" d="M67 16h8v-2h-8ZM68 10l3 -4l3 4Z"/><rect class="lamp" x="68.800" y="10" width="4.400" height="4" rx=".6"/></svg>
@@ -7050,7 +7126,7 @@ function renderMoney() {
   (state.txns || []).forEach(t => { if (t.kind !== 'out') return; const day = spendBy[t.date] || (spendBy[t.date] = {}), c = curOf(t); day[c] = round2((day[c] || 0) + t.amount); });
   const daySpend = ds => Object.keys(spendBy[ds] || {}).sort((a, b) => (b === cur) - (a === cur) || a.localeCompare(b)).map(c => {
     const sym = curSym(c), full = figTabs().includes('money:' + c) ? sym + '••••' : money(spendBy[ds][c], c);
-    return `<span class="sp" title="${esc(full)}">−${esc(sym)}<wbr>${esc(full.slice(full.indexOf(sym) + sym.length))}</span>`;
+    return `<span class="sp" title="${esc(full)}">${esc(sym)}<wbr>${esc(full.slice(full.indexOf(sym) + sym.length))}</span>`;
   }).join('');
   for (let d = 1; d <= dim; d++) {
     const ds = dateOf(year, m, d);
@@ -7351,10 +7427,21 @@ function pastCat(text) {
    An exact title wins; if two or more still fit, nothing is ticked. */
 const quickWords = s => String(s || '').toLowerCase().replace(/['’]/g, '').split(/[^\p{L}\p{N}]+/u).filter(w => w && !/^(a|an|the|my|some|to)$/.test(w))
   .map(w => w.length > 3 ? w.replace(/([^s])s$/, '$1').replace(/(o|ch|sh|x)e$/, '$1').replace(/(ie|y)$/, 'i') : w);
+// A habit can be just an emoji, so it answers to the emoji itself (skin tone and gender ignored) ...
+const quickMarks = s => (String(s || '').match(/\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/gu) || [])
+  .map(e => e.replace(/\uFE0F|\p{Emoji_Modifier}|\u200D[\u2640\u2642]/gu, ''));
+// ... and, with no name of its own, to the everyday words for it.
+const MARK_WORDS = {'💩':'poop,poo', '💧':'water,drink water,hydrate', '🚰':'water,drink water', '🥤':'water,drink',
+  '📚':'read,reading', '📖':'read,reading', '🏃':'run,running,jog', '🚶':'walk,walking,steps', '🚴':'cycle,cycling,bike', '🏊':'swim,swimming',
+  '🏋':'gym,lift,weights,workout', '💪':'workout,exercise,gym', '🧘':'meditate,meditation,yoga', '💊':'pills,meds,medicine,vitamins,supplements',
+  '🦷':'floss,teeth,brush teeth', '🪥':'brush,teeth,brush teeth', '✍':'write,writing,journal', '📝':'journal,notes,write', '📓':'journal',
+  '😴':'sleep', '🛌':'sleep,bed', '🛏':'bed,make bed', '🍎':'fruit,apple', '🥗':'salad,veg,vegetables', '🥦':'veg,vegetables',
+  '🧴':'skincare,sunscreen', '🚿':'shower', '🛁':'bath', '🧹':'clean,tidy', '🎸':'guitar', '🎹':'piano', '🎨':'draw,paint,art',
+  '💻':'code,coding', '📈':'trade,trading', '🙏':'pray,prayer,gratitude', '🧠':'study,learn', '☕':'coffee', '☀':'sunlight,sunshine', '🪴':'plants,water plants', '🐕':'dog,walk dog'};
 function quickPool(when) {
   const pool = [];
   (state.grocery || []).filter(g => !g.done).forEach(g => pool.push({kind:'grocery', name:g.text, done:false, tick:() => { g.done = true; }}));
-  habitList(false).forEach(h => pool.push({kind:'habit', name:habitTitle(h), done:habitDone(h, when), tick:() => { if (!state.habitLog) state.habitLog = {}; (state.habitLog[h.id] || (state.habitLog[h.id] = {}))[when] = 1; }}));
+  habitList(false).forEach(h => pool.push({kind:'habit', name:habitTitle(h), mark:quickMarks(h.emoji)[0] || '', alias:h.name ? [] : (MARK_WORDS[quickMarks(h.emoji)[0]] || '').split(',').map(quickWords).filter(w => w.length), done:habitDone(h, when), tick:() => { if (!state.habitLog) state.habitLog = {}; (state.habitLog[h.id] || (state.habitLog[h.id] = {}))[when] = 1; }}));
   state.entries.forEach(e => {
     if (!completionApplicable(e) || isSubEntry(e) || e.source === 'ics' || othersTodo(e)) return;
     let date = e.start;
@@ -7371,19 +7458,27 @@ function quickPool(when) {
 }
 // Habits also answer to the past tense: "pooped" is "poop", "jogged" is "jog".
 const quickSame = (said, w) => said === w || said === w + 'd' || said === w + 'ed' || said === w + w.slice(-1) + 'ed';
+const quickFits = (p, a, b) => a.length > 0 && a.every(x => b.some(y => p.kind === 'habit' ? quickSame(x, y) || quickSame(y, x) : x === y));
+const quickExact = (p, want, w) => quickFits(p, want, w) && quickFits(p, w, want);
 function quickFind(i, kind, text) {
-  const want = quickWords(i.verb === 'bought' ? text.replace(/^\d+\s*(x\s+)?/i, '') : text);
-  const fits = (p, a, b) => a.length > 0 && a.every(x => b.some(y => p.kind === 'habit' ? quickSame(x, y) || quickSame(y, x) : x === y));
+  const said = i.verb === 'bought' ? text.replace(/^\d+\s*(x\s+)?/i, '') : text, want = quickWords(said), marks = quickMarks(said);
   const rows = quickPool(i.date).filter(p => !kind || p.kind === kind).map(p => Object.assign(p, {w:quickWords(p.name)}));
-  const exact = rows.find(p => fits(p, want, p.w) && fits(p, p.w, want));
+  const marked = rows.filter(p => p.mark && marks.includes(p.mark));
+  if (!want.length) return marked;   // only emoji was sent
+  const exact = rows.find(p => quickExact(p, want, p.w));
+  if (exact) return [exact];
+  const byWord = rows.filter(p => (p.alias || []).some(w => quickExact(p, want, w)));   // "poop" for an unnamed 💩
+  if (byWord.length) return byWord;
   // a habit may be shorter than what was said: "done morning run" ticks "Run"
-  return exact ? [exact] : rows.filter(p => fits(p, want, p.w) || (p.kind === 'habit' && fits(p, p.w, want)));
+  const some = rows.filter(p => quickFits(p, want, p.w) || (p.kind === 'habit' && quickFits(p, p.w, want)));
+  return some.length || kind !== 'habit' ? some : marked;
 }
-// A line that is just a habit's name ticks it. A bare "… done" that fits nothing stays a to-do.
+// A line that is just a habit (its name, its emoji or its word) ticks it. A bare "… done" that fits nothing stays a to-do.
 function quickSort(i) {
   if (i.kind === 'todo' && i.date <= todayStr()) {
-    const hit = quickFind(i, 'habit', i.text)[0];
-    if (hit && quickWords(hit.name).length === quickWords(i.text).length) return {...i, kind:'done', verb:'done', what:'habit'};
+    const want = quickWords(i.text), marks = quickMarks(i.text), hits = quickFind(i, 'habit', i.text);
+    const is = want.length ? !!hits[0] && [hits[0].w].concat(hits[0].alias).some(w => quickExact(hits[0], want, w)) : marks.length > 0 && marks.every(m => hits.some(p => p.mark === m));
+    if (is) return {...i, kind:'done', verb:'done', what:'habit'};
   }
   if (i.kind === 'done' && i.soft && !quickFind(i, i.what, i.text).length) return {...i, kind:'todo', text:i.raw, time:''};
   return i;
@@ -7396,7 +7491,8 @@ function quickTick(i, id, notes) {
     notes.push(rows.length ? `Ticked ${rows.length}: ${rows.map(p => p.name).join(', ')}` : 'Nothing open to tick');
     return;
   }
-  i.text.split(',').map(x => x.trim()).filter(Boolean).forEach((said, n) => {
+  // several emoji in a row are several habits
+  i.text.split(',').map(x => x.trim()).filter(Boolean).flatMap(x => !quickWords(x).length && quickMarks(x).length ? quickMarks(x) : [x]).forEach((said, n) => {
     let hits = quickFind(i, only, said);
     if (!hits.length && i.what && i.what !== 'habit') hits = quickFind(i, '', i.what + ' ' + said);   // "done grocery shopping" is a title, not a list
     const open = hits.filter(p => !p.done);
@@ -7466,8 +7562,12 @@ function widgetData(money) {
   const today = todayStr(), from = addDays(today, -parseDate(today).getUTCDay()), month = today.slice(0, 7), cur = curCode();
   const probe = document.body.appendChild(document.createElement('i'));
   const hex = e => { probe.className = entryColourClass(e); return getComputedStyle(probe).getPropertyValue('--ec').trim() || '#648BA7'; };
+  const shown = shownOccurrences(from, addDays(from, 41));
+  const chip = o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)});
   const data = {
-    events: shownOccurrences(from, addDays(from, 41)).filter(o => !completionApplicable(o.entry)).map(o => ({from:o.date, to:o.end, time:o.entry.startTime || '', allDay:!o.entry.startTime, title:o.entry.title, hex:hex(o.entry)})),
+    events: shown.filter(o => !completionApplicable(o.entry)).map(chip),
+    // Open tick items for the extra large calendar: every date of a repeat, on its due day only
+    marks: shown.filter(o => completionApplicable(o.entry) && alertsMe(o.entry) && !isOccDone(o)).map(o => ({...chip(o), to:o.date, allDay:false})),
     todos: todoOpenOccs().filter(o => alertsMe(o.entry) && o.date <= addDays(today, 14)).sort((a, b) => a.date.localeCompare(b.date))
       .map(o => ({text:o.entry.title, date:o.date, time:o.entry.startTime || '', reminder:!!o.entry.remind})),
     grocery: (state.grocery || []).filter(g => !g.done).map(g => g.text)
@@ -7929,7 +8029,7 @@ function goalScene(pct) {
   const leg = (x, c) => `<path class="${c}" d="M${x} 44v10h4" fill="none" stroke="#5A3A2E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return volume(`<div class="mart wk-scene${p >= 100 ? ' done' : ''}" role="img" aria-label="${Math.round(p)}% of the way">
     <svg class="wk-bg" viewBox="0 0 400 110" preserveAspectRatio="none"><path style="fill:var(--hill1)" d="M0 70Q70 30 150 66T300 54T400 60V110H0Z"/><path style="fill:var(--hill2)" d="M0 86Q100 62 210 84T400 78V110H0Z"/><path style="fill:var(--path)" d="M0 94H400V110H0Z"/></svg>
-    <svg class="wk-cloud a" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><svg class="wk-cloud b" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><i class="wk-dash"></i>
+    <svg class="wk-cloud a" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><svg class="wk-cloud b" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><i class="wk-dash"></i>${['a', 'b'].map(k => `<svg class="wk-pine ${k}" viewBox="-20 -44 40 50">${pineT(0, 0, 40, '#3F8A68')}</svg>`).join('')}
     <svg class="wk-flag" viewBox="0 0 30 44"><path d="M5 43V3" stroke="#5A3A2E" stroke-width="2.5" stroke-linecap="round"/><path class="wk-wave" d="M6 4q8-4 14 0t9 0v13q-4 4-10 0t-13 0z" fill="#E5533D"/></svg>
     <svg class="wk-pal" style="left:calc(4px + (100% - 92px) * ${(p / 100).toFixed(3)})" viewBox="0 0 56 60">
       <ellipse class="wk-shadow" cx="28" cy="56" rx="15" ry="3" fill="#000" opacity=".22"/>${leg(21, 'gleg')}${leg(33, 'gleg b')}
