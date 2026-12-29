@@ -1,6 +1,6 @@
 # J. planner (cal.html) — project plan and record
 
-Last updated: 27 Dec 2026 (round 44; open items are in section 9). **Read section 0 before changing anything.**
+Last updated: 29 Dec 2026 (round 44; open items are in section 9). **Read section 0 before changing anything.**
 Page title: `planner`. Header: a small, light **J.** with a larger bold serif **planner** (lowercase) beneath it. File name: `cal.html`.
 Live address of its worker: `https://cal.jtradeats.workers.dev`
 
@@ -1053,3 +1053,11 @@ Character motion in the month scenes (bob, sway, flap, row, boat), a tick ripple
 - **How:** `widgetData` also sends `marks` (open tick items for this profile, every date of a repeat). `cal-widgets.js` draws them with a ○ under that day's events; they count in `+N`. The Worker passes the field through unchanged.
 - **Bars (29 Dec 2026, asked by the owner):** colour bars sat a few points right of the column edge on some days (Shift entries most), because iOS centred whatever the guessed text width left over. Each title now sits in a column held to the full width by an empty strut.
 - **Month at a glance (29 Dec 2026, asked by the owner):** spending amounts carry no minus sign.
+- 29 Dec 2026, asked by the owner: ticked to-dos stay listed; bats and butterflies fly smoothly without darting; April and June swallows cross the frame; clouds sit whole inside it.
+
+### Alert upload guard (29 Dec 2026)
+
+- Reported: the 9am alerts arrived only after the planner was opened. Cause not confirmed (no access to the live alert tables).
+- Found and fixed in `cal.html`: each upload replaces the unsent alerts of both profiles, and could run before this device had pulled the newest cloud copy. It now checks the cloud revision first, and pulls before uploading if behind.
+- Still open: items waiting from quick log get no alert until the planner is opened. The GitHub Actions timer runs hours apart, so it is not a usable backup.
+
