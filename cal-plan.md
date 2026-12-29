@@ -1059,5 +1059,10 @@ Character motion in the month scenes (bob, sway, flap, row, boat), a tick ripple
 
 - Reported: the 9am alerts arrived only after the planner was opened. Cause not confirmed (no access to the live alert tables).
 - Found and fixed in `cal.html`: each upload replaces the unsent alerts of both profiles, and could run before this device had pulled the newest cloud copy. It now checks the cloud revision first, and pulls before uploading if behind.
-- Still open: items waiting from quick log get no alert until the planner is opened. The GitHub Actions timer runs hours apart, so it is not a usable backup.
+- Quick log items now alert without the planner being opened (next section). The GitHub Actions timer runs hours apart, so it is not a usable backup.
 
+### Quick log: alerts before filing, and House (29 Dec 2026; not run on a phone; **redeploy the Worker**)
+
+- **Alerts:** each alert upload also sends `quick` (the profile's timings for a reminder, to-do and bill). The Worker stores it and sets the alert as soon as the line arrives, keyed as the page will key it. An upload keeps these until the item is filed. Open the planner once after updating, so the timings reach the Worker.
+- **Limit:** an item ticked by a later quick log before the planner is opened still alerts.
+- **House:** a line ending in `house` files a spend under 🏡 House; so do vacuum, mop, broom, detergent, cleaner or cleaning (not dry or dental), IKEA, Bunnings and Mr DIY.

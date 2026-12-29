@@ -11720,10 +11720,17 @@ function saveAlertDefaults() {
   if (!ok) return;
   closeModal(); schedulePushUpload(); toast('Saved as default.');
 }
-function alertListFor(id) {
-  if (id === who) return buildAlertList();
+// When a quick log item would alert, so the Worker can set it before this page has filed it
+function quickAlertRules() {
+  const out = {time:(state.alertPrefs || {}).time || ALERT_TIME, zone:deviceZone()};
+  [['reminder', {type:'task', remind:true}], ['todo', {type:'task'}], ['bill', {type:'bill'}]].forEach(([k, e]) => { out[k] = {at:alLeads({...e, startTime:'10:00'}), day:alLeads({...e, startTime:''})}; });
+  return out;
+}
+function alertBodyFor(id) {
+  const body = () => ({alerts:buildAlertList(), quick:quickAlertRules()});
+  if (id === who) return body();
   const mine = state, me = who;
-  try { state = swapProfile(mine); who = id; return buildAlertList(); }   // synchronous, restored straight after
+  try { state = swapProfile(mine); who = id; return body(); }   // synchronous, restored straight after
   finally { state = mine; who = me; }
 }
 let pushFresh = false, pushStaleTries = 0;   // fresh: this copy was checked against the cloud since it last came to the screen
@@ -11748,7 +11755,7 @@ async function pushUploadAlerts(leaving) {
     if (!kj.publicKey) return;
     pushKeyCache = kj;
     // an older Worker would overwrite J's list
-    const lists = PROFILE_IDS.filter(id => kj.profiles || (id !== 'w' && who !== 'w')).map(id => [pushPath('/drift/push/alerts', id), {alerts:alertListFor(id)}]);
+    const lists = PROFILE_IDS.filter(id => kj.profiles || (id !== 'w' && who !== 'w')).map(id => [pushPath('/drift/push/alerts', id), alertBodyFor(id)]);
     // keepalive lets the request finish after the app is closed; browsers cap it at 64 KB, so fall back to a plain one
     await Promise.all(lists.map(([path, body]) => syncApi(path, {method:'PUT', body, keepalive:!!leaving})
       .catch(() => leaving && syncApi(path, {method:'PUT', body}))));
