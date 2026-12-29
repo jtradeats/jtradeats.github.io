@@ -8,7 +8,8 @@
 //   GET  /drift/push/key            public; {publicKey} for PushManager.subscribe
 //   PUT  /drift/push/subscription   {subscription:{endpoint, keys:{p256dh, auth}}}
 //   POST /drift/push/unsubscribe    {endpoint}
-//   PUT  /drift/push/alerts         {alerts:[{k, at, title, body}]}  replaces this key's unsent alerts
+//   PUT  /drift/push/alerts         {alerts:[{k, at, title, body}], quick}  replaces this key's unsent alerts;
+//                                   quick = timings for quick log items the planner has not filed yet
 //   POST /drift/push/test           sends a test push to this key's devices now
 //   POST /drift/push/tick           bearer CAL_TICK_SECRET; sends due alerts (called by an outside timer)
 // Add ?who=w to the bearer routes for the planner's second profile.
@@ -18,7 +19,10 @@ import { sendPush, pushConfigured, safePushEndpoint } from './cal-push.js';
 export const ALERT_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS drift_push_subs (id TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (id, endpoint))',
   'CREATE TABLE IF NOT EXISTS drift_alerts (id TEXT NOT NULL, k TEXT NOT NULL, at TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (id, k))',
-  'CREATE INDEX IF NOT EXISTS drift_alerts_due ON drift_alerts (sent, at)'
+  'CREATE INDEX IF NOT EXISTS drift_alerts_due ON drift_alerts (sent, at)',
+  'CREATE TABLE IF NOT EXISTS drift_alert_rules (id TEXT PRIMARY KEY, data TEXT NOT NULL)',
+  // Same table as cal-quick.js: replacing the alert list has to know what still waits in the inbox
+  'CREATE TABLE IF NOT EXISTS drift_quick_items (id TEXT, item TEXT, at TEXT, data TEXT, PRIMARY KEY (id, item))'
 ];
 export const MAX_ALERTS = 500;
 export const MAX_SUBS = 5;
@@ -59,6 +63,52 @@ function sameText(a, b) {
 }
 const isoOk = v => typeof v === 'string' && v.length <= 30 && !Number.isNaN(Date.parse(v));
 
+// A wall clock time in a named zone, as UTC milliseconds. null when the zone is missing or unknown.
+function zonedTime(date, time, zone) {
+  if (!zone) return null;
+  let fmt;
+  try { fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return null; }
+  const [y, m, d] = String(date).split('-').map(Number), [h, min] = String(time).split(':').map(Number);
+  const wall = Date.UTC(y, m - 1, d, h, min);
+  const offset = t => { const o = {}; fmt.formatToParts(t).forEach(x => { o[x.type] = x.value; }); return Date.UTC(+o.year, o.month - 1, +o.day, o.hour % 24, +o.minute) - t; };
+  const t = wall - offset(wall - offset(wall));
+  return Number.isNaN(t) ? null : t;
+}
+
+const QUICK_KIND = { reminder: 'Reminder', todo: 'To-do', bill: 'Bill' };
+const capitals = s => String(s).replace(/[^\s(\/-]+/g, w => w === w.toLowerCase() ? w.replace(/^\p{L}/u, c => c.toUpperCase()) : w);   // as the page's titleCase
+
+/** Alerts for quick log items still waiting for the planner to file them. The timings are the ones
+ *  the page last uploaded, and the keys match its own (entry id @ date), so nothing fires twice.
+ *  items: [[inbox item id, parsed line]]. Returns how many alerts were set. */
+export async function quickAlerts(env, id, who, items, now = Date.now()) {
+  if (!dbOf(env)) return 0;
+  await ensureAlertSchema(env);
+  const d = env.DB, aid = id + (who === 'w' ? '.w' : '');
+  const row = await d.prepare('SELECT data FROM drift_alert_rules WHERE id = ?1').bind(aid).first();
+  if (!row) return 0;
+  const rules = JSON.parse(row.data);
+  let n = 0;
+  for (const [item, p] of items) {
+    // A to-do of only emoji is a habit being ticked
+    if (!QUICK_KIND[p.kind] || (p.kind === 'todo' && !/[\p{L}\p{N}]/u.test(p.text))) continue;
+    const leads = ((rules[p.kind] || {})[p.time ? 'at' : 'day'] || []).slice(0, 5);
+    const start = zonedTime(p.date, p.time || rules.time || '09:00', p.tz || rules.zone);
+    if (start === null) continue;
+    const name = p.kind === 'bill' ? p.text : capitals(p.text);
+    for (let i = 0; i < leads.length; i++) {
+      const at = start - Number(leads[i]) * 60000;
+      if (!Number.isFinite(at) || at < now - 3600000) continue;
+      const k = 'q-' + item + '@' + p.date + (i ? '#' + (i + 1) : '');
+      await d.prepare('INSERT OR IGNORE INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0)')
+        .bind(aid, clip(k, 120), new Date(at).toISOString(), QUICK_KIND[p.kind] + ' · Calendar', clip(p.time ? name + ' · ' + p.time : name, 160)).run();
+      n++;
+    }
+  }
+  return n;
+}
+
 export async function alertRoute(req, env, ctx, url) {
   const path = url.pathname;
   if (path === '/drift/push/key') {
@@ -79,9 +129,9 @@ export async function alertRoute(req, env, ctx, url) {
   if (!dbOf(env)) return jsonReply({ error: 'Sync storage is not set up on the server yet.' }, 503);
   const key = bearerKey(req);
   if (!key) return jsonReply({ error: 'Add a valid Drift sync key to continue.' }, 401);
-  let id;
+  let id, base;
   // ?who=w keeps the second profile's alerts and devices apart from the first's, under the same sync key.
-  try { await ensureAlertSchema(env); id = (await syncIdOf(key)) + (url.searchParams.get('who') === 'w' ? '.w' : ''); }
+  try { await ensureAlertSchema(env); base = await syncIdOf(key); id = base + (url.searchParams.get('who') === 'w' ? '.w' : ''); }
   catch (e) { return jsonReply({ error: clip((e && e.message) || e, 180) }, 503); }
   const d = env.DB;
   let body = null;
@@ -122,7 +172,12 @@ export async function alertRoute(req, env, ctx, url) {
         clean.push({ k: clip(a.k, 120), at: new Date(a.at).toISOString(), title: clip(a.title || 'planner', 80), body: clip(a.body, 200) });
       }
       // Replace the unsent ones; rows already sent stay so a re-upload cannot fire the same alert twice.
-      const stmts = [d.prepare('DELETE FROM drift_alerts WHERE id = ?1 AND sent = 0').bind(id)];
+      // Kept: alerts of quick log items the planner has not filed yet, which this list cannot know about.
+      const stmts = [d.prepare("DELETE FROM drift_alerts WHERE id = ?1 AND sent = 0 AND NOT EXISTS (SELECT 1 FROM drift_quick_items q WHERE q.id = ?2 AND instr(drift_alerts.k, 'q-' || q.item || '@') = 1)").bind(id, base)];
+      // One that is in the list has been filed, so the list's time wins.
+      for (const a of clean) if (a.k.startsWith('q-')) stmts.push(d.prepare('DELETE FROM drift_alerts WHERE id = ?1 AND k = ?2 AND sent = 0').bind(id, a.k));
+      const rules = body.quick && typeof body.quick === 'object' ? JSON.stringify(body.quick) : '';
+      if (rules && rules.length <= 2000) stmts.push(d.prepare('INSERT INTO drift_alert_rules (id, data) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET data = excluded.data').bind(id, rules));
       // A sent row whose time has since moved later is armed again; the same or an earlier time stays sent.
       for (const a of clean) stmts.push(d.prepare('INSERT INTO drift_alerts (id, k, at, title, body, sent) VALUES (?1, ?2, ?3, ?4, ?5, 0) ON CONFLICT(id, k) DO UPDATE SET at = excluded.at, title = excluded.title, body = excluded.body, sent = 0 WHERE excluded.at > drift_alerts.at').bind(id, a.k, a.at, a.title, a.body));
       if (typeof d.batch === 'function') await d.batch(stmts); else for (const s of stmts) await s.run();

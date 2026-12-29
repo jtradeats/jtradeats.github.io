@@ -1,10 +1,11 @@
 // Quick log: an iPhone Shortcut posts one line of text; the page files it into the planner.
+import { quickAlerts, armClock } from './cal-alert.js';
 const HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 const reply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers:HEAD});
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
+const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['house',/vacuum|detergent|\bmop\b|broom|ikea|bunnings|mr\.? ?diy|(?<!(dry|teeth|tooth|dental) )clean(er|ing)/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
 // Ending a line with one of these words sets the category.
-const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare'};
+const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare', house:'house'};
 const iso = d => d.toISOString().slice(0, 10);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
@@ -157,7 +158,10 @@ export async function quickRoute(req, env, url, idOf, keyOf) {
     const list = parseQuick(b.text, b.date).filter(p => p.kind === 'grocery' ? p.items.length : p.text).slice(0, 200 - n.n).map(p => Object.assign(p, {who:row.who}));
     if (!list.length) return reply({msg:'Nothing logged: add a description.'}, 400);
     const at = new Date().toISOString();
-    for (const p of list) await d.prepare('INSERT INTO drift_quick_items (id, item, at, data) VALUES (?1, ?2, ?3, ?4)').bind(row.id, crypto.randomUUID(), at, JSON.stringify(p)).run();
+    const added = list.map(p => [crypto.randomUUID(), p]);
+    for (const [item, p] of added) await d.prepare('INSERT INTO drift_quick_items (id, item, at, data) VALUES (?1, ?2, ?3, ?4)').bind(row.id, item, at, JSON.stringify(p)).run();
+    // A failed alert never fails the log: the page sets it again when it files the item.
+    try { if (await quickAlerts(env, row.id, row.who, added)) await armClock(env); } catch (e) {}
     return reply({ok:true, msg:list.map(say).join('\n')});
   }
   const key = keyOf(req);
