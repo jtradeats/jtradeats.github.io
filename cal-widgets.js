@@ -1,5 +1,6 @@
 // J. planner widgets for Scriptable. View only.
 // Widget "Parameter": lists (tabs: to-do, reminders, grocery) | money (tabs: AUD, MYR, USD, bills) | cal | todo | reminders | grocery | spend aud | spend myr | spend usd (outflow aud etc. adds paid bills)
+// Tap the month title on a calendar widget to fetch the latest and redraw it (Scriptable 1.8 or later).
 // cal: medium = this week, large and extra large = the month ahead (4 weeks on large, 5 on extra large). The tall extra large also shows open to-dos, reminders, bills, income and goal actions, marked ○. cal month (or month): large sizes show this calendar month. Reads only the planner's widget link.
 const LINK = '';  // cal > Sync and calendar > Widgets > Make link. Paste it here and run the script once.
 // The link is remembered on the phone, so a widget running another copy, or a newer file, still finds it
@@ -9,12 +10,14 @@ const FEED = Keychain.contains('cal-feed') ? Keychain.get('cal-feed') : '';
 const PAGE = 'shortcuts://run-shortcut?name=Open%20cal';
 let saved = false;  // true when the server couldn't be reached and the phone's copy is shown
 
-// How far the last calendar widget run got, read with Run > diagnose. iOS stops a heavy widget without any error.
-let trail = '', tracing = false;
+// How far the last few calendar widget runs got, read with Run > diagnose. iOS stops a heavy widget without any error.
+// Earlier runs are kept, so a resize (which runs the widget again) doesn't wipe the one that failed
+let trail = '', before = null, tracing = false;
 function mark(step) {
   if (!tracing || !config.runsInWidget) return;
+  if (before === null) before = Keychain.contains('cal-trail') ? Keychain.get('cal-trail').split('\n\n').slice(0, 5).join('\n\n') : '';
   trail += (trail ? '\n' : '') + step;
-  Keychain.set('cal-trail', trail);
+  Keychain.set('cal-trail', before ? `${trail}\n\n${before}` : trail);
 }
 
 const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
@@ -104,6 +107,7 @@ function line(to, P = C) {
 // until: the last day shown, when the view can run into another month
 function header(to, until, P = C) {
   const h = box(to, CW * 7, 14);
+  if (typeof h.setAction === 'function') h.setAction('refresh cal', {id: 'refresh:cal'});
   h.addSpacer();
   const from = until ? sunday : now, last = until || now;
   const name = d => d.toLocaleDateString('en-GB', {month: until ? 'short' : 'long'}).toUpperCase();
@@ -123,15 +127,22 @@ function header(to, until, P = C) {
   line(to, P);
 }
 
-// Width of a title, estimated from its characters
-const measure = str => 7.5 * 1.06 * [...str].reduce((w, c) =>
-  w + (/[fijlrtI.,:;'|! ]/.test(c) ? 0.34 : /[mwMW@]/.test(c) ? 0.85 : /\p{Extended_Pictographic}/u.test(c) ? 1.2 : /[A-Z0-9]/.test(c) ? 0.63 : 0.54), 0);
+// Width of a title, estimated from its characters. Each character is looked up once: testing them again for every
+// title and every cut used memory and time the widget doesn't have
+const widths = new Map();
+const charWidth = c => {
+  let w = widths.get(c);
+  if (w === undefined) widths.set(c, w = /[fijlrtI.,:;'|! ]/.test(c) ? 0.34 : /[mwMW@]/.test(c) ? 0.85 : /\p{Extended_Pictographic}/u.test(c) ? 1.2 : /[A-Z0-9]/.test(c) ? 0.63 : 0.54);
+  return w;
+};
+const measure = str => { let w = 0; for (const c of str) w += charWidth(c); return 7.5 * 1.06 * w; };
 
 // Cut to the width so titles clip like Apple Calendar instead of ending in "…"
 function clip(str, width) {
-  let out = '';
+  let out = '', w = 0;
   for (const c of str) {
-    if (measure(out + c) > width) break;
+    w += charWidth(c);
+    if (7.5 * 1.06 * w > width) break;
     out += c;
   }
   return out.trim();
@@ -486,7 +497,7 @@ function agenda(w, items, family, symbol, label, tone, empty) {
 
 // Pictures for shopping words. Whole words only; plurals work. Add your own words to any line,
 // or start an item with an emoji ("🥝 Kiwi") to choose its picture yourself.
-const EMOJI = [
+const EMOJI_WORDS = [
   // fruit
   ['🍉', 'watermelon'], ['🍈', 'melon|rockmelon|honeydew'], ['🍍', 'pineapple|nanas'], ['🍎', 'apple'], ['🍐', 'pear'], ['🍊', 'orange|mandarin'],
   ['🍋', 'lemon|lime'], ['🍌', 'banana|pisang'], ['🍇', 'grape|raisin'], ['🍓', 'strawberry|strawberrie|raspberry|raspberrie'],
@@ -522,14 +533,16 @@ const EMOJI = [
   ['🧹', 'broom|mop|cleaner|bleach|disinfectant'], ['🗑️', 'bin bag|bin liner|garbage bag|trash bag|rubbish bag'], ['🔋', 'battery|batterie'],
   ['💡', 'bulb|globe'], ['🕯️', 'candle'], ['📦', 'foil|cling wrap|glad wrap|container'], ['🐱', 'cat food|cat litter|litter'],
   ['🐶', 'dog food|dog treat'], ['🍼', 'nappy|nappie|diaper|formula|baby food'], ['💐', 'flower']
-].map(([emoji, words]) => [emoji, new RegExp(`\\b(?:${words.split('|').sort((a, b) => b.length - a.length).join('|')})(?:e?s)?\\b`, 'gi')]);
+];
+let emojiRules;  // built only when a grocery list is drawn, so the calendar doesn't pay for them
+const EMOJI = () => emojiRules || (emojiRules = EMOJI_WORDS.map(([emoji, words]) => [emoji, new RegExp(`\\b(?:${words.split('|').sort((a, b) => b.length - a.length).join('|')})(?:e?s)?\\b`, 'gi')]));
 
 // The word nearest the end wins ("apple juice" is juice); for a tie, the longer one ("peanut butter")
 function picture(name) {
   const own = /^\s*((?:\p{Extended_Pictographic}|\u200D|\uFE0F)+)\s*/u.exec(name);
   if (own) return [own[1], name.slice(own[0].length)];
   let best = '🛒', end = 0, length = 0;
-  for (const [emoji, words] of EMOJI) for (const m of name.matchAll(words)) {
+  for (const [emoji, words] of EMOJI()) for (const m of name.matchAll(words)) {
     const at = m.index + m[0].length;
     if (at > end || (at === end && m[0].length > length)) { best = emoji; end = at; length = m[0].length; }
   }
@@ -880,7 +893,9 @@ if (view === 'calmonth') view = 'cal';
 view = ALIAS[view] || view;
 // A tab was tapped: remember it, then draw the widget again
 const action = (args.widgetAction && args.widgetAction.id) || '';
-if (action) {
+// The calendar's month title: ask the server again, not the phone's copy
+if (action === 'refresh:cal') Keychain.set('cal-tab-switched', '0');
+else if (action) {
   const [key, value] = action.split(':');
   // Tapping the tab that is already open fetches the latest instead
   const same = recall(key, {list: 'todo', currency: 'AUD', bills: 'off'}[key]) === value;
@@ -916,7 +931,7 @@ async function diagnose() {
   } catch (e) { test = `failed: ${e.message}`; }
   const a = new Alert();
   a.title = 'Diagnose';
-  a.message = `Script: ${Script.name()}\nLink ends: ${FEED.slice(-6) || 'none'}\nServer: ${test}\n\nLast calendar widget run:\n${Keychain.contains('cal-trail') ? Keychain.get('cal-trail') : 'none recorded'}`;
+  a.message = `Script: ${Script.name()}\nLink ends: ${FEED.slice(-6) || 'none'}\nServer: ${test}\n\nLast calendar widget runs, newest first:\n${Keychain.contains('cal-trail') ? Keychain.get('cal-trail') : 'none recorded'}`;
   a.addAction('Copy');
   a.addCancelAction('Close');
   if (await a.present() === 0) Pasteboard.copy(a.message);
