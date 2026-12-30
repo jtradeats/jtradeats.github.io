@@ -2244,6 +2244,7 @@ html dialog#modal.zoomed.zoomed>.modal-card{height:100%;max-height:100%}
 /* ---------- computers: the same floating glass as the phone ---------- */
 html:not(.mobile) .topbar>.pillnav{position:fixed;left:0;right:0;bottom:16px;margin:0 auto;width:calc(100% - 24px);max-width:440px;padding:5px;z-index:75;background:linear-gradient(165deg,var(--glass-lo),transparent 42%,transparent 70%,var(--glass-lo)),var(--glass-tint);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);border:.5px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),var(--glass-shadow)}
 html:not(.mobile) .topbar>.pillnav .pill{min-height:44px;padding:7px 12px}
+html:not(.mobile) .pill.on .pl{display:inline}   /* computers: the selected tab also shows its name */
 html:not(.mobile) body{padding-bottom:92px}
 html:not(.mobile) .topbaracts{grid-column:3;justify-self:end}
 html:not(.mobile) .toasts{bottom:88px}
