@@ -115,7 +115,7 @@ h3{font-size:var(--fmd);font-weight:600;line-height:1.25}
 .yearpill{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px;border:.5px solid var(--bdm);border-radius:999px;background:var(--s2);margin-right:6px}
 .yearpill button{width:24px;height:24px;border:none;background:none;border-radius:50%;color:var(--t3);font-size:var(--fmd);line-height:1;padding:0}
 @media (hover:hover){.yearpill button:hover{color:var(--t);background:var(--s3)}}
-.yearpill b{font-family:var(--serif);font-size:var(--fmd);font-weight:700;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+.yearpill #yearLabel{width:auto;border-radius:999px;padding:0 3px;color:var(--t);font-family:var(--serif);font-size:var(--fmd);font-weight:700;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 .topicon{height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;background:none;border:none;padding:0;color:var(--t2);flex-shrink:0;position:relative;border-radius:50%}
 @media (hover:hover){.topicon:hover{color:var(--t);background:var(--s3)}}
 .topicon svg{width:16px;height:16px;display:block;flex-shrink:0}
@@ -651,6 +651,9 @@ dialog.fullscreen[open]{display:flex;flex-direction:column}
 .toasts{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147482000;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 24px));pointer-events:none}
 .toast{pointer-events:auto;background:var(--elev);color:var(--t);border:.5px solid var(--bdm);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:var(--fsm);line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:toastIn .22s ease both}
 .toast.err{background:var(--coral-hl);color:var(--coral-tx);border-color:var(--coral)}
+/* over an open dialog: top of the screen, clear of the keyboard */
+html body .toasts[popover]{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 10px) 0 auto 0;margin:0 auto;height:fit-content;border:0;padding:0;background:none;color:inherit;overflow:visible}
+.toasts[popover] .toast.err{background:linear-gradient(var(--coral-hl),var(--coral-hl)),var(--elev);box-shadow:0 8px 24px -8px rgba(0,0,0,.5)}
 .toast.rem{background:var(--gold-hl);color:var(--gold-tx);border-color:var(--gold)}
 .toast button{border:.5px solid currentColor;background:none;color:inherit;border-radius:6px;width:30px;height:26px;padding:0;display:grid;place-items:center;flex:none}
 .toast button svg{width:14px;height:14px}
@@ -1467,6 +1470,9 @@ html.mobile .mday .mdots{margin-top:4px}
 .nwsplit .nwdep>button:first-child{min-height:32px;padding-left:12px}
 .nwnav{display:flex;align-items:center;justify-content:center;gap:var(--sp2);margin-top:var(--sp2)}
 .nwdots{display:flex;flex-wrap:wrap;justify-content:center}
+.nwnav.tot{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;min-height:20px}
+.nwnav.tot .nwdots{grid-column:2}
+.nwtotal{grid-column:3;justify-self:end;white-space:nowrap;font-size:var(--fxs);color:var(--t2);font-variant-numeric:tabular-nums}
 .nwdots button{width:16px;height:20px;min-height:0;min-width:0;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer}
 .nwdots button::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--t3);opacity:.35}
 .nwdots button.on::before{background:var(--t);opacity:1}
@@ -1526,6 +1532,15 @@ html.mobile .ghead .scard b{font-size:var(--fsm)}
 .lrow[data-swipe] .swp-in{align-items:center}
 .gtpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gtpl .btn{justify-content:center}.gtpl .btn[class*="c-"]{background:var(--ebg);color:var(--etx);border-color:transparent}
 .gramp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gramp label{display:flex;flex-direction:column;gap:3px}.gramp .input{width:100%;min-width:0}
+.gauto{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.gauto[hidden]{display:none!important}
+.gfill{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-left:auto}
+.gfill select{min-width:0}
+.gfill .btn{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:999px}
+.gfill .btn i{width:11px;height:11px;flex:none;border-radius:50%;border:1.5px solid currentColor}
+.gfill .btn[aria-pressed="true"] i{background:var(--jade);border-color:var(--jade);box-shadow:inset 0 0 0 2px var(--elev)}
+.gsum{display:block;text-align:right;margin-top:6px;font-size:var(--fsm);color:var(--t2);font-variant-numeric:tabular-nums}
+.gsum[hidden]{display:none}.gsum.off{color:var(--coral-tx)}
 .gchk{display:flex!important;gap:8px;align-items:center;text-transform:none!important;letter-spacing:0!important}
 .jx-ask{margin:auto;width:min(320px,calc(100vw - 32px));padding:20px;background:var(--elev);color:inherit;border:.5px solid var(--bdm);border-radius:var(--radl)}
 /* every confirmation box: same air around the question, two equal buttons */
@@ -2227,14 +2242,12 @@ html dialog#modal.zoomed.zoomed>.modal-card{height:100%;max-height:100%}
 @keyframes jhop{0%,44%{transform:none;animation-timing-function:ease-in-out}53%{transform:scale(1.14,.84);animation-timing-function:cubic-bezier(.2,.7,.4,1)}67%{transform:translateY(-18px) scale(.93,1.09);animation-timing-function:cubic-bezier(.6,0,.8,.4)}80%{transform:scale(1.12,.88);animation-timing-function:ease-out}89%{transform:scale(.97,1.03)}100%{transform:none}}
 
 /* ---------- computers: the same floating glass as the phone ---------- */
-html:not(.mobile) .topwrap{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
-html:not(.mobile) .topwrap::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(165deg,var(--glass-lo),transparent 45%),color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);box-shadow:inset 0 -1px 0 var(--glass-edge),0 10px 26px -20px rgba(0,0,0,.6)}
-html:not(.mobile) .topbar>.pillnav{position:fixed;left:0;right:0;bottom:16px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);padding:6px;z-index:75;background:linear-gradient(165deg,var(--glass-lo),transparent 42%,transparent 70%,var(--glass-lo)),var(--glass-tint);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);border:.5px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),var(--glass-shadow)}
-html:not(.mobile) .topbar>.pillnav .pill{min-height:44px;flex:0 0 auto}
+html:not(.mobile) .topbar>.pillnav{position:fixed;left:0;right:0;bottom:16px;margin:0 auto;width:calc(100% - 24px);max-width:440px;padding:5px;z-index:75;background:linear-gradient(165deg,var(--glass-lo),transparent 42%,transparent 70%,var(--glass-lo)),var(--glass-tint);-webkit-backdrop-filter:var(--glass-fx);backdrop-filter:var(--glass-fx);border:.5px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),var(--glass-shadow)}
+html:not(.mobile) .topbar>.pillnav .pill{min-height:44px;padding:7px 12px}
 html:not(.mobile) body{padding-bottom:92px}
 html:not(.mobile) .topbaracts{grid-column:3;justify-self:end}
 html:not(.mobile) .toasts{bottom:88px}
-@media (prefers-reduced-transparency:reduce){html:not(.mobile) .topbar>.pillnav,html:not(.mobile) .topwrap::before{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){html:not(.mobile) .topbar>.pillnav{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 .wave,.ear,.graze,.gallop,.bfly,.bsit{animation-timing-function:linear!important}
 .bfly{animation-name:bfly;animation-duration:1.9s}.bsit{animation-name:bsit;animation-duration:5s}
@@ -2352,18 +2365,17 @@ html[data-theme="dark"] body .topbar>.pillnav>.glider.pn{background:rgba(255,255
 .fwt{opacity:0}.j.sflap{animation:sflap .55s ease-in-out infinite}@keyframes sflap{50%{transform:scaleY(.68) skewX(-10deg)}}@media (prefers-reduced-motion:reduce){.j.sflap{animation:none}}
 .j.fsway{animation:fsway 4s ease-in-out infinite alternate}@keyframes fsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.j.fsway{animation:none}}
-/* ---------- phones: see-through header. Page scrolls under it, softly blurred; buttons are unchanged ---------- */
-html.mobile .topwrap,html.mobile.scrolled .topwrap{background:none;border-bottom:0;box-shadow:none}
-html.mobile body::before{display:none}
-html.mobile .topwrap::before{content:"";position:absolute;top:0;left:0;right:0;bottom:-14px;z-index:-1;pointer-events:none;
+/* ---------- phones and desktop: see-through header. Page scrolls under it, softly blurred; buttons are unchanged ---------- */
+html .topwrap,html.scrolled .topwrap{background:none;border-bottom:0;box-shadow:none}
+html body::before{display:none}
+html .topwrap::before{content:"";position:absolute;top:0;left:0;right:0;bottom:-14px;z-index:-1;pointer-events:none;
   background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));
   -webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);
   -webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  html.mobile .topwrap::before{bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+  html .topwrap::before{bottom:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
 }
 /* computers: only the selected tab shows its name beside the icon */
-html:not(.mobile) .pill.on .pl{display:inline}
 /* menu bar: more see-through */
 html:not([data-theme="dark"]) body .topbar>.pillnav{border:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 45%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(3px) saturate(180%);backdrop-filter:blur(3px) saturate(180%);
   box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 0 12px rgba(255,255,255,.22),0 0 0 .5px rgba(25,55,45,.25),0 14px 30px -12px rgba(20,40,35,.4)}
@@ -2383,6 +2395,8 @@ html[data-theme="dark"] body .topbar>.pillnav{background:linear-gradient(180deg,
 .emobar{display:flex;justify-content:space-between;overflow-x:auto}
 .emodrop button{height:38px;min-width:34px;border:0;background:none;border-radius:8px;font-size:24px;line-height:1;color:var(--t);cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .emodrop button:hover,.emodrop button:focus-visible,.emodrop [aria-pressed="true"]{background:var(--s3)}
+.mebody .mesecs{flex-wrap:nowrap;justify-content:space-between;gap:4px}
+.mebody .mesecs .btn{flex:0 1 38px;min-width:0;width:38px;aspect-ratio:1;height:auto;padding:0;border-radius:50%;display:grid;place-items:center}
 .mebody .mesecs .btn svg,.mebody [data-action="me-del"] svg{width:17px;height:17px}
 </style>
 </head>
@@ -2393,7 +2407,7 @@ html[data-theme="dark"] body .topbar>.pillnav{background:linear-gradient(180deg,
     <div class="wordsub">planner</div>
     <nav class="pillnav" id="pillnav" role="tablist" aria-label="planner views"></nav>
     <div class="topbaracts">
-      <div class="yearpill" role="group" aria-label="year"><button type="button" data-action="year-prev" aria-label="previous year" data-tt="previous year">‹</button><b id="yearLabel" class="num"></b><button type="button" data-action="year-next" aria-label="next year" data-tt="next year">›</button></div>
+      <div class="yearpill" role="group" aria-label="year"><button type="button" data-action="year-prev" aria-label="previous year" data-tt="previous year">‹</button><button type="button" id="yearLabel" class="num" data-action="year-now" aria-describedby="yearNowHint" data-tt="this year"></button><span id="yearNowHint" class="sr-only">back to this year</span><button type="button" data-action="year-next" aria-label="next year" data-tt="next year">›</button></div>
       <div class="morewrap">
         <button class="topicon" type="button" id="moreBtn" data-action="more-toggle" aria-label="more" aria-haspopup="menu" aria-expanded="false" data-tt="more">⋯</button>
         <div class="moremenu" id="moreMenu" role="menu" hidden>
@@ -2962,7 +2976,8 @@ function nwCard(c,list,joint,g,head){
   const total=nwSum(list,g),slides=[];
   const fd=c.k==='fd',dates=fd?[...new Set(list.map(r=>r.x.due||''))].map(d=>list.filter(r=>(r.x.due||'')===d)):[];
   const base=fd&&list.every(r=>r.x.color===list[0].x.color)&&list[0].x.color||c.c;
-  const shell=inner=>`<section class="card nwcard${folded('n-'+c.k)}" data-fold="n-${c.k}">${head(total.miss&&total.miss===list.length?'—':money(total.t,g))}<div class="cb">${inner}</div></section>`;
+  const sum=total.miss&&total.miss===list.length?'—':money(total.t,g);
+  const shell=inner=>`<section class="card nwcard${folded('n-'+c.k)}" data-fold="n-${c.k}">${head()}<div class="cb">${inner}</div></section>`;
   const groups=fd?dates:list.map(r=>[r]);
   if(groups.length>1){
     const parts=groups.map((rs,i)=>{const r=rs[0],a=nwVal(r),sum=nwSum(rs,g),own2=fd?nwOwn(rs,c,base):'',col=fd?(own2?cssVar(own2):nwTint(base,i)):nwShade(r.x,c,i,list);
@@ -2974,13 +2989,13 @@ function nwCard(c,list,joint,g,head){
   }
   if(fd)dates.forEach(rs=>slides.push(nwDue(rs,joint,g,nwOwn(rs,c,base)||base)));
   else list.forEach(r=>slides.push(nwSlide(r,c,joint,g)));
-  const nav=nwNav(c.k,slides.length);
+  const nav=nwNav(c.k,slides.length,sum);
   return shell(`<div class="nwtrack" data-car="${esc(c.k)}">${slides.join('')}</div>${nav}`);
 }
 // Dots under a swipe card (net worth groups, habit calendars).
-function nwNav(k,n){
-  if(n<2)return'';
-  return `<div class="nwnav"><span class="nwdots">${Array.from({length:n},(_,i)=>`<button type="button" data-action="nw-go" data-v="${esc(k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span></div>`;
+function nwNav(k,n,sum){
+  const dots=n<2?'':`<span class="nwdots">${Array.from({length:n},(_,i)=>`<button type="button" data-action="nw-go" data-v="${esc(k)}" data-i="${i}" aria-label="Slide ${i+1} of ${n}"></button>`).join('')}</span>`;
+  return dots||sum?`<div class="nwnav${sum?' tot':''}">${dots}${sum?`<span class="nwtotal">${sum}</span>`:''}</div>`:'';
 }
 const nwStepOf=t=>t.children.length>1?t.children[1].offsetLeft-t.children[0].offsetLeft:0;
 function nwDots(t){
@@ -3048,7 +3063,7 @@ function renderNetworth(){
   }
   const inCat=c=>rows.filter(r=>r.x.cat===c.k);
   const catTile=c=>`<span class="catic" style="--ebg:color-mix(in srgb,${cssVar(c.c)} 18%,transparent)" aria-hidden="true">${NW_ICON[c.k]||`<i class="nwdot" style="background:${cssVar(c.c)}"></i>`}</span>`;
-  const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,sum=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><span class="stamp">${sum}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
+  const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,()=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
   // Sections with nothing in them take one small chip each instead of a whole empty card.
   const empty=cats.filter(c=>!inCat(c).length).map(c=>`<span class="nwchip"><button type="button" data-action="nw-cat" data-v="${c.k}" aria-label="Edit ${esc(c.n)}">${catTile(c)}<span>${esc(c.n)}</span></button><button type="button" data-action="nw-add" data-v="${c.k}" aria-label="Add to ${esc(c.n)}">${icon('plus')}</button></span>`).join('');
   $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
@@ -3616,8 +3631,9 @@ function toast(message, opts) {
   if (/ Undo is available\.$/.test(message) && !(opts && opts.actionLabel)) { message = message.replace(/ Undo is available\.$/, ''); opts = Object.assign({}, opts, {actionLabel:'undo', action:undo}); }
   // plain "added / saved" confirmations are left out: the screen already shows the change
   if (!(arguments[1] && (arguments[1].error || arguments[1].actionLabel)) && /^[^.]{0,40}\b(added|saved)( for \w+ \d+)?\.( Tick it off on any day\.)?$/.test(message)) return;
-  const wrap = $('#toasts');
+  const wrap = toastBox;
   if (!wrap) return;
+  placeToasts(true);
   const o = opts || {};
   const el = document.createElement('div');
   el.className = 'toast' + (o.error ? ' err' : '') + (o.rem ? ' rem' : '');
@@ -3638,6 +3654,25 @@ function toast(message, opts) {
   setTimeout(() => toastOut(el), ms);
   const live = $('#live');
   if (live) live.textContent = message;
+}
+
+/* A dialog opened as a modal covers everything else on the page, whatever its z-index. So the message box moves into the
+   top dialog (as a popover, to sit above it at the top of the screen) and moves back out when the dialog closes. */
+const toastBox = document.getElementById('toasts');
+function placeToasts(raise) {
+  if (!toastBox) return;
+  const open = document.querySelectorAll('dialog[open]'), host = open[open.length - 1] || document.body;
+  const up = () => { try { return toastBox.matches(':popover-open'); } catch (e) { return false; } };
+  if (toastBox.parentNode === host && (host === document.body || (!raise && up()))) return;
+  if (up()) toastBox.hidePopover();
+  if (toastBox.parentNode !== host) host.appendChild(toastBox);
+  if (host === document.body) toastBox.removeAttribute('popover');
+  else if (toastBox.showPopover) { toastBox.setAttribute('popover', 'manual'); toastBox.showPopover(); }
+}
+function watchDialogs() {
+  const seen = new MutationObserver(() => { if (toastBox && (toastBox.childElementCount || toastBox.parentNode !== document.body)) placeToasts(); });
+  seen.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+  seen.observe($('#modal'), {childList:true});   // a sheet redrawn in place must not take the messages with it
 }
 
 /* Stored entries are limited to values the app knows how to draw. */
@@ -3697,12 +3732,14 @@ function grad(stops, o) {
 }
 const fillG = (stops, o) => { const g = grad(stops, o); return {def:g.def, url:g.url}; };
 const circ = (x, y, r, fill, extra) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill}" ${extra || ''}/>`;
-const shape = (d, fill, extra) => `<path d="${d}" fill="${fill}" ${extra || ''}/>`;
+const shape = (d, fill, extra) => `<path d="${/V240H-300Z$/.test(d) ? d.replace(/^M-300 (\d+)/, 'M-1200 $1H-300').replace(/V240H-300Z$/, 'H1600V240H-1200Z') : d}" fill="${fill}" ${extra || ''}/>`;
 const line = (d, col, w, extra) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra || ''}/>`;
 // A soft round glow.
 function halo(x, y, r, col, op) { const g = grad([`${col}/${op}`, `${col}/${op * .35}`, `${col}/0`], {radial:true}); return g.def + circ(x, y, r, g.url); }
 // Rolling ground: a smooth edge through the points, filled down past the bottom of the picture.
 function land(pts, fill, extra) {
+  if (pts[0][0] <= -260) pts = [[-1200, pts[0][1]], ...pts];
+  if (pts[pts.length - 1][0] >= 660) pts = [...pts, [1600, pts[pts.length - 1][1]]];
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
@@ -3710,8 +3747,9 @@ function land(pts, fill, extra) {
   }
   return shape(`${d}V240H${pts[0][0]}Z`, fill, extra);
 }
-const water = (y, fill) => `<rect x="-400" y="${y}" width="1200" height="${240 - y}" fill="${fill}"/>`;
+const water = (y, fill) => `<rect x="-1200" y="${y}" width="2800" height="${240 - y}" fill="${fill}"/>`;
 function glints(seed, n, x0, x1, y0, y1, col, op) {
+  if (x0 <= -300) { x0 = -800; x1 = 1200; n = Math.round(n * 2); }
   const r = rng(seed); let d = '';
   for (let i = 0; i < n; i++) { const w = 6 + r() * 20; d += `M${f1(x0 + r() * (x1 - x0))} ${f1(y0 + r() * (y1 - y0))}h${f1(w)}`; }
   return line(d, col, 1, `stroke-opacity="${op}"`);
@@ -3770,7 +3808,7 @@ const MONTH_SCENES = [
     const smoke = [0, 1, 2].map(i => sprite('a-smoke', 112, 92, 14, 14, circ(0, 0, 6, '#D8E6FF', 'opacity=".55"'), beat(4.5, i * 1.5))).join('');
     return {sky:'linear-gradient(180deg,#070E2E,#122A54 55%,#35688A)',
       back:stars(101, 90, 95),
-      live:sprite('a-aurora', 190, 42, 680, 100, aur(g1, '#9DFFD0')) + sprite('a-aurora b', 240, 56, 680, 90, aur(g2, '#CBB8FF')) + twinkles([[46, 22], [352, 18], [300, 46]]),
+      live:sprite('a-aurora', 200, 42, 1600, 100, `<g transform="scale(2.35,1)">${aur(g1, '#9DFFD0')}</g>`) + sprite('a-aurora b', 200, 56, 1600, 90, `<g transform="scale(2.35,1)">${aur(g2, '#CBB8FF')}</g>`) + twinkles([[46, 22], [352, 18], [300, 46]]),
       front:sn.def + shape('M-300 140L-200 92L-150 122L-80 78L-10 128L62 66L134 132L196 84L262 130L330 58L404 126L470 90L540 132L620 80L720 140V240H-300Z', '#27436F')
         + shape('M38 90L62 66L88 92Q76 86 70 94Q62 84 54 93Q48 86 38 90ZM304 85L330 58L358 84Q346 78 340 88Q332 76 324 86Q316 78 304 85ZM-102 96L-80 78L-58 96Q-70 92 -76 100Q-86 90 -102 96ZM596 100L620 80L646 100Q632 94 626 104Q614 94 596 100Z', '#E4EFFF')
         + land([[-300, 130], [-80, 118], [60, 128], [160, 114], [270, 126], [360, 112], [480, 128], [720, 116]], '#1B3359')
@@ -3788,7 +3826,7 @@ const MONTH_SCENES = [
   } },
   { name:'lanterns, plum blossom and new year fireworks', scene() {
     const burst = (col, n, R) => { let d = '', dots = ''; for (let i = 0; i < n; i++) { const a = i * 6.283 / n, c = Math.cos(a), s = Math.sin(a); d += `M${f1(c * R * .35)} ${f1(s * R * .35)}L${f1(c * R * .82)} ${f1(s * R * .82)}`; dots += circ(c * R, s * R, 1.6, col); } return line(d, col, 1.4) + dots + circ(0, 0, 2.5, '#FFF6D8'); };
-    const fire = [[128, 44, 44, '#FFD166', 0], [222, 38, 38, '#FF8FBE', 1.1], [262, 78, 30, '#8FDcff', 2.2], [178, 70, 26, '#C9A2FF', 2.8]].map(([x, y, R, c, off]) => sprite('a-still', x, y, R * 2.8 + 8, R * 2.8 + 8, firework(R, c), `--fd:-${off}s`));
+    const fire = [[58, 52, 30, '#FFD166', 0], [172, 40, 40, '#FF8FBE', .57], [262, 66, 28, '#8FDCFF', 1.14], [112, 34, 36, '#C9A2FF', 1.7], [226, 30, 32, '#FFD166', 2.27], [146, 74, 24, '#FF8FBE', 2.84]].map(([x, y, R, c, off]) => sprite('a-still', x, y, R * 2.8 + 8, R * 2.8 + 8, firework(R, c), `--fd:-${off}s`));
     const lantern = (x, len, size, off) => {
       const h = len + 34 * size;
       return sprite('a-swing', x, h / 2 - 8, 46 * size, h, `<g transform="translate(0,${-h / 2})">` + line(`M0 -10V${len - 13 * size}`, '#F4C35A', 1)
@@ -3797,28 +3835,58 @@ const MONTH_SCENES = [
     };
     const branch = line('M430 6C380 14 362 40 322 40S284 62 268 60M372 24C356 8 338 12 326 4M340 40C338 54 352 62 350 74M302 47C296 34 282 36 276 28', '#3A0B12', 3)
       + [[268, 60, 7], [287, 55, 5], [302, 45, 6.500], [276, 28, 6], [290, 36, 4], [322, 40, 7], [326, 6, 6], [342, 12, 4.500], [350, 73, 6.500], [342, 55, 5], [368, 28, 7], [389, 14, 5.500], [412, 9, 6.500], [356, 33, 4]].map(([x, y, r]) => flower(x, y, r, '#FF8FA8')).join('');
-    // Two temple buildings in front, shadow houses behind.
-    const eave = (x, y, w, h) => shape(`M${x - w / 2 - 10} ${y - 5}Q${x - w / 2 + 4} ${y + 1} ${x - w * .3} ${y - h}H${x + w * .3}Q${x + w / 2 - 4} ${y + 1} ${x + w / 2 + 10} ${y - 5}Q${x + w / 2} ${y + 5} ${x + w / 2 - 8} ${y + 4}H${x - w / 2 + 8}Q${x - w / 2} ${y + 5} ${x - w / 2 - 10} ${y - 5}Z`, '#3A0814')
-      + [-.24, -.16, -.08, 0, .08, .16, .24].map(k => line(`M${x + k * w} ${y - h + 1.500}L${f1(x + k * w * 1.550)} ${y + 2}`, '#80222F', 1.100)).join('')
-      + line(`M${x - w / 2 - 10} ${y - 5}Q${x - w / 2} ${y + 5} ${x - w / 2 + 8} ${y + 4}H${x + w / 2 - 8}Q${x + w / 2} ${y + 5} ${x + w / 2 + 10} ${y - 5}`, '#E9A93F', 1) + line(`M${x - w * .3 - 3} ${y - h}H${x + w * .3 + 3}`, '#F4C35A', 2) + circ(x - w * .3 - 3, y - h - 1, 1.600, '#F4C35A') + circ(x + w * .3 + 3, y - h - 1, 1.600, '#F4C35A');
-    const lit = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="#FFC861"/>` + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`, '#8A2A1C', .9);
-    const tier = (x, y0, y1, w, bays) => { const bw = w / bays; return `<rect x="${x - w / 2}" y="${y0}" width="${w}" height="${y1 - y0}" fill="#571020"/>`
-      + Array.from({length:bays}, (_, i) => lit(f1(x - w / 2 + i * bw + bw * .27), y0 + 4, f1(bw * .46), y1 - y0 - 8)).join('')
-      + Array.from({length:bays + 1}, (_, i) => `<rect x="${f1(x - w / 2 + i * bw - 1.600)}" y="${y0}" width="3.200" height="${y1 - y0}" fill="#B52A28"/>`).join('')
-      + line(`M${x - w / 2 - 4} ${y1 - 3}h${w + 8}`, '#E9A93F', 1) + line(Array.from({length:bays * 3 + 1}, (_, i) => `M${f1(x - w / 2 + i * w / bays / 3)} ${y1 - 3}v3`).join(''), '#E9A93F', .6); };
-    const base = (x, y, w) => shape(`M${x - w / 2} ${y}h${w}l4 5h${-w - 8}ZM${x - w / 2 - 6} ${y + 5}h${w + 12}l4 6h${-w - 20}Z`, '#6E2832') + line(`M${x - w / 2} ${y}h${w}M${x - w / 2 - 6} ${y + 5}h${w + 12}`, '#C0605A', .8) + shape(`M${x - 9} ${y}h18l5 11h-28Z`, '#8A3A3E');
-    const pagoda = base(82, 148, 66) + tier(82, 129, 148, 54, 3) + eave(82, 129, 76, 13) + tier(82, 103, 116, 40, 3) + eave(82, 103, 60, 12) + tier(82, 79, 91, 28, 2) + eave(82, 79, 46, 13)
-      + line('M82 66V48', '#F4C35A', 2) + circ(82, 61, 3.200, '#F4C35A') + circ(82, 54, 2.400, '#F4C35A') + circ(82, 48, 1.600, '#F4C35A');
-    const hall = base(282, 147, 120) + tier(282, 129, 147, 112, 7) + shape('M274 147v-11a8 8 0 0 1 16 0v11Z', '#FFD98A') + line('M282 128v19', '#8A2A1C', 1.200) + eave(282, 129, 130, 15) + tier(282, 103, 114, 72, 5) + eave(282, 103, 90, 17)
-      + line('M262 86q-2-7 6-8M302 86q2-7-6-8', '#F4C35A', 2);
+    // Temple buildings, built up in layers: stone base, columns and lattice windows, bracket band, tiled roof.
+    const roofT = (cx, y, w, h) => {
+      const r = w * .52, L = cx - w, R = cx + w, T = y - h;
+      const eave = `M${f1(L)} ${f1(y - 6)}Q${f1(cx - w * .82)} ${f1(y + 1)} ${f1(cx - w * .6)} ${y}H${f1(cx + w * .6)}Q${f1(cx + w * .82)} ${f1(y + 1)} ${f1(R)} ${f1(y - 6)}`;
+      let ribs = '', ends = '';
+      const n = Math.max(3, Math.round(w / 7));
+      for (let i = -n; i <= n; i++) { const k = i / n;
+        ribs += `M${f1(cx + k * r * .95)} ${f1(T + 1.5)}Q${f1(cx + k * r * 1.05)} ${f1(y - h * .3)} ${f1(cx + k * w * .76)} ${f1(y - 1.6)}`;
+        ends += circ(cx + k * w * .76, y - .2, 1.05, '#F4C35A'); }
+      return shape(`${eave}Q${f1(cx + r * 1.12)} ${f1(y - h * .28)} ${f1(cx + r)} ${f1(T)}H${f1(cx - r)}Q${f1(cx - r * 1.12)} ${f1(y - h * .28)} ${f1(L)} ${f1(y - 6)}Z`, '#1F5560')
+        + line(ribs, '#4C8C8E', 1.1) + line(eave, '#F4C35A', 1.3) + ends
+        + line(`M${f1(cx - r - 1)} ${f1(T)}H${f1(cx + r + 1)}`, '#F4C35A', 2.6)
+        + line(`M${f1(cx - r)} ${f1(T)}q-4 0 -4 -5M${f1(cx + r)} ${f1(T)}q4 0 4 -5`, '#F4C35A', 2);
+    };
+    const bracket = (cx, y, w) => { let s = `<rect x="${f1(cx - w)}" y="${f1(y)}" width="${f1(w * 2)}" height="4.200" fill="#16705F"/>`;
+      for (let x = cx - w + 2; x <= cx + w - 4; x += 6) s += `<rect x="${f1(x)}" y="${f1(y + .9)}" width="2.600" height="2.400" fill="#FFD980"/>`; return s; };
+    const lattice = (x, y, w, h) => `<rect x="${f1(x - 1)}" y="${f1(y - 1)}" width="${f1(w + 2)}" height="${f1(h + 2)}" fill="#5A0F16"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#FFC861"/>`
+      + line(`M${f1(x + w / 2)} ${f1(y)}v${f1(h)}M${f1(x)} ${f1(y + h / 2)}h${f1(w)}M${f1(x)} ${f1(y)}l${f1(w / 2)} ${f1(h / 2)}l${f1(w / 2)} ${f1(-h / 2)}M${f1(x)} ${f1(y + h)}l${f1(w / 2)} ${f1(-h / 2)}l${f1(w / 2)} ${f1(h / 2)}`, '#8A2A1E', .7);
+    const door = (cx, y, w, h) => `<rect x="${f1(cx - w / 2 - 1.5)}" y="${f1(y - 1.5)}" width="${f1(w + 3)}" height="${f1(h + 1.5)}" fill="#F4C35A"/><rect x="${f1(cx - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#6E121B"/>`
+      + line(`M${cx} ${y}v${h}`, '#2C050E', 1) + [-1, 1].map(d => circ(cx + d * 2.6, y + h * .55, 1.1, '#FFD166') + circ(cx + d * w * .28, y + 3, .8, '#F4C35A') + circ(cx + d * w * .28, y + 7, .8, '#F4C35A')).join('');
+    // one storey: red wall, columns between bays, a window or door in each bay
+    const storey = (cx, y0, y1, hw, bays, doorAt) => {
+      const bw = hw * 2 / bays; let s = `<rect x="${cx - hw}" y="${y0}" width="${hw * 2}" height="${y1 - y0}" fill="#A11F2A"/>`;
+      for (let i = 0; i < bays; i++) { const mx = cx - hw + bw * (i + .5);
+        s += i === doorAt ? door(mx, y0 + 6, bw * .66, y1 - y0 - 6) : lattice(mx - bw * .29, y0 + 6.5, bw * .58, Math.max(5, (y1 - y0) * .46)); }
+      for (let i = 0; i <= bays; i++) { const x = cx - hw + bw * i; s += `<rect x="${f1(x - 1.6)}" y="${y0}" width="3.200" height="${y1 - y0}" fill="#E0533A"/><rect x="${f1(x - 2.4)}" y="${y1 - 2.5}" width="4.800" height="2.500" fill="#D9C3A5"/>`; }
+      return s + bracket(cx, y0, hw + 3);
+    };
+    const balcony = (cx, y, hw) => { let d = `M${cx - hw} ${y - 5}H${cx + hw}`; for (let x = cx - hw; x <= cx + hw + .1; x += hw / 4) d += `M${f1(x)} ${y - 5.5}V${y}`; return line(d, '#F4C35A', 1); };
+    const plinth = (cx, y, hw) => `<rect x="${cx - hw}" y="${y}" width="${hw * 2}" height="5" fill="#C7AD92"/><rect x="${cx - hw - 6}" y="${y + 5}" width="${hw * 2 + 12}" height="24" fill="#8F7466"/>`
+      + line(`M${cx - hw} ${y + .8}H${cx + hw}`, '#FFE9C9', 1.2) + shape(`M${cx - 9} ${y}h18l5 12h-28Z`, '#E3CBAE') + line(`M${cx - 10} ${y + 3}h20M${cx - 11.5} ${y + 6.5}h23M${cx - 13} ${y + 10}h26`, '#8F7466', .8);
+    const pagoda = plinth(82, 146, 34) + storey(82, 127, 146, 27, 3, 1) + roofT(82, 127, 46, 13) + storey(82, 101, 114, 20, 3, -1) + balcony(82, 114, 22) + roofT(82, 101, 37, 12)
+      + storey(82, 78, 89, 14, 2, -1) + balcony(82, 89, 16) + roofT(82, 78, 29, 15) + line('M82 63V48', '#F4C35A', 1.8) + circ(82, 59, 3.4, '#F4C35A') + circ(82, 53, 2.4, '#F4C35A') + circ(82, 48, 1.8, '#FFE7A8');
+    const hall = plinth(284, 146, 58) + storey(284, 125, 146, 52, 5, 2) + roofT(284, 125, 70, 19) + storey(284, 93, 106, 30, 3, -1) + roofT(284, 93, 48, 17)
+      + shape('M284 68l4 6l-4 5l-4-5Z', '#F4C35A');
+    // a festival archway (paifang) between the two: open, so the sky shows through it
+    const post = (x, top) => `<rect x="${x - 2.6}" y="${top}" width="5.200" height="${152 - top}" fill="#D9432F"/><rect x="${x - 4.5}" y="148" width="9" height="12" fill="#C7AD92"/>` + line(`M${x - 4.5} 148.500h9`, '#FFE9C9', 1);
+    const beam = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="4" fill="#A11F2A"/><rect x="${x}" y="${y + 6}" width="${w}" height="3" fill="#16705F"/>` + line(`M${x} ${y + 4.5}h${w}`, '#F4C35A', 1);
+    const hangs = (x, y) => line(`M${x} ${y}v5`, '#F4C35A', .8) + `<ellipse cx="${x}" cy="${y + 9.5}" rx="5" ry="4.600" fill="#E5352F"/>` + line(`M${x} ${y + 5}v9M${x} ${y + 14}v5`, '#F4C35A', 1);
+    const arch = post(136, 126) + post(210, 126) + beam(133, 126, 24) + beam(189, 126, 24) + post(155, 112) + post(191, 112) + beam(150, 113, 46)
+      + `<rect x="164" y="111.500" width="18" height="11" rx="1.500" fill="#F4C35A"/><rect x="166" y="113.500" width="14" height="7" fill="#7A1C24"/>` + circ(173, 117, 2, '#F4C35A')
+      + roofT(142, 126, 17, 9) + roofT(204, 126, 17, 9) + roofT(173, 112, 31, 14) + circ(173, 95.5, 2.2, '#F4C35A') + hangs(173, 123) + hangs(145.5, 135) + hangs(200.5, 135);
+    const house = ([x, y, w]) => storey(x, y, y + 16, Math.round(w * .36), 3, 1) + roofT(x, y, Math.round(w * .56), 13) + `<rect x="${x - w * .42}" y="${y + 16}" width="${w * .84}" height="24" fill="#8F7466"/>`;
     const far = (x, y, w) => shape(`M${x - w} ${y - 3}Q${x - w * .5} ${y} ${x - w * .5} ${y - 9}H${x + w * .5}Q${x + w * .5} ${y} ${x + w} ${y - 3}L${x + w * .7} ${y + 2}H${x + w * .62}V${y + 30}H${x - w * .62}V${y + 2}H${x - w * .7}Z`, '#6E1824')
       + `<rect x="${x - 7}" y="${y + 8}" width="4" height="5" fill="#E89A4A"/><rect x="${x + 3}" y="${y + 8}" width="4" height="5" fill="#E89A4A"/>`;
     return {sky:'linear-gradient(180deg,#330613,#8A1327 55%,#E5592F)',
       back:halo(200, 150, 170, '#FFC65C', .38) + stars(102, 40, 80, '#FFE3A1'),
       live:fire.join(''),
       front:land([[-300, 128], [-160, 112], [-40, 134], [70, 122], [190, 140], [320, 118], [450, 136], [580, 116], [720, 134]], '#57101C')
-        + [[10, 132, 24], [376, 128, 24], [-110, 126, 24], [490, 126, 24], [-190, 134, 30], [-58, 138, 22], [436, 136, 30], [545, 132, 22]].map(a => far(...a)).join('')
-        + pagoda + hall + land([[-300, 156], [0, 152], [150, 158], [300, 153], [500, 157], [720, 152]], '#1E030A') + branch,
+        + [[10, 132, 24], [376, 128, 24], [-110, 126, 24], [490, 126, 24]].map(a => far(...a)).join('')
+        + [[-190, 136, 60], [-70, 142, 46], [436, 140, 58], [545, 134, 44]].map(h => fit(h[0], Math.round(h[2] * .7), house(h))).join('')
+        + arch + pagoda + hall + land([[-300, 160], [0, 158], [150, 160], [300, 159], [500, 160], [720, 157]], '#2A0710') + branch,
       over:lantern(24, 46, 1, 0) + lantern(56, 22, .78, 1.1) + lantern(176, 14, .6, 2.3) + lantern(372, 62, .86, .6),
       fall:weather(12, 14, 'petal', {dur:8, dx:30, dy:60, turn:300, cols:['#FF9DB4', '#FFC1D0']})};
   } },
@@ -3871,13 +3939,15 @@ const MONTH_SCENES = [
         : k === 'poppy' ? ring(5, 3.800, 4.400, 3.200, c) + circ(0, 0, 2.100, '#4A2038') : k === 'tulip' ? shape('M-6-6l3 4l3-6l3 6l3-4q2 13-6 13t-6-13Z', c)
         : k === 'lavender' ? [0, 1, 2, 3, 4, 5].map(i => circ(i % 2 ? 1.800 : -1.800, 8 - i * 3.200, 2.300 - i * .15, i % 3 ? '#8E6FD8' : '#B596F0')).join('') : [[0, -4], [-4.500, -1], [4.500, -1], [-2.500, 3], [2.800, 3], [0, 0]].map(([x, y]) => ring(4, 1.900, 1.900, 1.600, c).replace(/cx="([-\d.]+)" cy="([-\d.]+)"/g, (m, a, b) => `cx="${f1(+a + x)}" cy="${f1(+b + y)}"`).replace(/ transform="[^"]*"/g, '') + circ(x, y, .9, '#FFF3B0')).join('');
       const cols = {daisy:['#FFFFFF', '#FFB3D1', '#FF9F6B'], tulip:['#FF5E78', '#FFB02E', '#B388FF', '#FF8BC2'], poppy:['#F0473E', '#FF7FB0', '#FF8A2A'], bunch:['#6FA8FF', '#FFFFFF', '#FF86B6', '#C79BFF'], sun:[''], lavender:['']};
-      const row = (n, y, spread, h, sc) => Array.from({length:n}, (_, i) => { const x = f1(-30 + (i + r() * .8) * 460 / n), by = f1(y + r() * spread), hh = f1(h * (.6 + r() * .8)), k = kinds[(i * 5 + Math.floor(r() * 2) + n) % 6], c = cols[k][Math.floor(r() * cols[k].length)], z = f1(sc * (.8 + r() * .45));
+      const row = (n, y, spread, h, sc, x0 = -30, W = 460) => Array.from({length:n}, (_, i) => { const x = f1(x0 + (i + r() * .8) * W / n), by = f1(y + r() * spread), hh = f1(h * (.6 + r() * .8)), k = kinds[(i * 5 + Math.floor(r() * 2) + n) % 6], c = cols[k][Math.floor(r() * cols[k].length)], z = f1(sc * (.8 + r() * .45));
         return jt('fsway', x, by, line(`M${x} ${by}q${f1(r() * 8 - 4)} ${f1(-hh / 2)} 0 ${-hh}`, '#2E8048', 1.500 * sc) + shape(`M${x} ${by - 3}q-10-3-12-13q11 0 12 13ZM${x} ${by - 6}q9-2 12-12q-11-1-12 12Z`, '#45A35B') + `<g transform="translate(${x},${f1(by - hh)}) scale(${z})">${head(k, c)}</g>`
           // .perch marks where butterflies and bees can land.
           + (sc >= .8 ? `<circle class="perch" cx="${x}" cy="${f1(by - hh - 2)}" r="1" fill="none"/>` : ''), f1(r() * 4)); }).join('');
       const bush = (x, y, s, c, dot) => [[0, 0, 17], [-18, 6, 13], [18, 5, 14], [-8, -8, 11], [10, -7, 12]].map(([dx, dy, rr]) => circ(x + dx * s, y + dy * s, rr * s, c)).join('') + Array.from({length:14}, () => circ(f1(x + (r() - .5) * 46 * s), f1(y + (r() - .6) * 26 * s), 1.600, dot)).join('');
       return [[-160, 112], [-40, 116], [34, 118], [96, 122], [152, 120], [236, 124], [352, 118], [402, 114], [520, 116]].map(([x, y], i) => bush(x, y, .8 + (i % 3) * .2, ['#3F8F5C', '#57A868', '#2F7A55'][i % 3], ['#FF9EC4', '#FFFFFF', '#FFD166'][i % 3])).join('')
-        + row(30, 134, 8, 10, .55) + row(20, 150, 6, 20, .85) + row(14, 164, 6, 27, 1.150); };
+        + row(30, 134, 8, 10, .55) + row(20, 150, 6, 20, .85) + row(14, 164, 6, 27, 1.150)
+        + [-270, 430].map(x => [[-220, 1], [-95, .9], [485, 1], [610, .9]].filter(a => (a[0] < 0) === (x < 0)).map(([bx, z]) => bush(bx, 116, z, '#3F8F5C', '#FFFFFF')).join('') + row(16, 134, 8, 10, .55, x, 240) + row(11, 150, 6, 20, .85, x, 240) + row(8, 164, 6, 27, 1.150, x, 240)).join('')
+        + [-510, 670].map(x => row(16, 134, 8, 10, .55, x, 240) + row(11, 150, 6, 20, .85, x, 240) + row(8, 164, 6, 27, 1.150, x, 240)).join(''); };
     return {sky:'linear-gradient(180deg,#5FBDEF,#B7E9FA 55%,#FFF1C0)',
       back:halo(342, 34, 62, '#FFF6B0', 1) + circ(342, 34, 17, '#FFE66D'),
       live:sprite('a-cloud', 196, 24, 80, 36, cloud('#FFFFFF', .95), beat(30, 0)) + sprite('a-cloud', 396, 70, 60, 28, `<g transform="scale(.8)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 12)) + sprite('a-float', 66, 46, 46, 70, balloon, beat(6, 0)),
@@ -3891,7 +3961,7 @@ const MONTH_SCENES = [
   { name:'a dragon boat race between the green peaks', scene() {
     const river = fillG(['#3BAFA0', '#11596A']);
     const peak = (x, w, h, col) => shape(`M${x - w} 118C${x - w * .55} 112 ${x - w * .5} ${118 - h} ${x} ${118 - h}S${x + w * .55} 112 ${x + w} 118Z`, col);
-    const wave = (col, op) => { let d = 'M-560 0'; for (let x = -560; x < 560; x += 40) d += 'q10 -6 20 0t20 0'; return line(d, col, 2, `stroke-opacity="${op}"`); };
+    const wave = (col, op) => { let d = 'M-800 0'; for (let x = -800; x < 800; x += 40) d += 'q10 -6 20 0t20 0'; return line(d, col, 2, `stroke-opacity="${op}"`); };
     const seats = [-62, -34, -6, 22, 50];
     const rowers = seats.map((x, i) => jt('lean', x, 6, `<g transform="translate(${x},0)">` + shape('M-8 7Q-9 -10 0 -11Q10 -11 9 7Z', i % 2 ? '#1F4E8C' : '#F6F1E4') + line('M-5 2Q0 5 7 2', '#E5352F', 2) + shape('M-2 -13h5v4h-5Z', '#E0A882') + circ(1, -18, 6.5, '#F1C19A') + shape('M-6 -19Q-5 -27 2 -26Q9 -26 8 -20Q2 -23 -6 -19Z', '#2B1D1C') + line('M-5.5 -21Q1 -23.5 7.5 -21', '#E5352F', 2.2) + circ(3.5, -18.5, 1.1, '#2B1D1C') + circ(3.5, -15.5, 1.3, '#EF9A8B') + '</g>', 1.5 - i * .09)).join('');
     const paddles = seats.map((x, i) => jt('stroke', x + 3, -5, line(`M${x + 3} -5L${x + 16} 24`, '#8A5A2B', 2.6) + line(`M${x} -6Q${x + 5} 3 ${x + 8} 6`, '#F1C19A', 3) + circ(x + 8, 6, 2.2, '#F1C19A') + shape(`M${x + 14} 20Q${x + 24} 22 ${x + 23} 33Q${x + 17} 39 ${x + 13} 31Z`, '#C98B45'), 1.5 - i * .09)).join('');
@@ -3904,12 +3974,12 @@ const MONTH_SCENES = [
     return {sky:'linear-gradient(180deg,#F0855B,#F9C36A 45%,#FDEDC6)',
       back:(() => { const far = fillG(['#8FB8AC', '#EFD9AE']), near = fillG(['#4F9480', '#2C6B66']);
         return far.def + near.def + halo(298, 56, 80, '#FFF6CF', 1) + circ(298, 56, 26, '#FFF4C9')
-          + [[-210,90,66],[-90,80,48],[30,76,86],[130,80,54],[240,70,40],[372,82,78],[490,90,56],[600,80,70]].map(([x,w,h]) => peak(x, w, h, far.url)).join('')
+          + [[-210,90,66],[-90,80,48],[30,76,86],[130,80,54],[240,70,40],[372,82,78],[490,90,56],[600,80,70],[-470,90,58],[-340,100,72],[710,90,62],[830,100,76],[950,80,50]].map(([x,w,h]) => peak(x, w, h, far.url)).join('')
           + [[-170,96,36],[-10,90,48],[80,70,26],[340,76,32],[420,66,52],[540,90,34]].map(([x,w,h]) => peak(x, w, h, near.url)).join(''); })(),
       front:river.def + water(114, river.url) + glints(106, 40, -300, 700, 118, 158, '#FFE9B0', .55),
-      over:sprite('a-slide', 200, 124, 1120, 12, wave('#BFF0E2', .7), `--tx:${artU(40)};${beat(2.6, 0)}`)
+      over:sprite('a-slide', 200, 124, 1600, 12, wave('#BFF0E2', .7), `--tx:${artU(40)};${beat(2.6, 0)}`)
         + sprite('a-boat', 194, 118, 270, 100, flag + rowers + drum + tail + hull + jt('nod', 100, -4, head) + paddles, beat(3, 0))
-        + sprite('a-slide', 200, 147, 1120, 12, wave('#E3FFF6', .85), `--tx:${artU(40)};${beat(1.8, 0)}`)
+        + sprite('a-slide', 200, 147, 1600, 12, wave('#E3FFF6', .85), `--tx:${artU(40)};${beat(1.8, 0)}`)
         + sprite('a-bob', 14, 144, 44, 46, zong(0, 6, 1), beat(3.2, 1)) + sprite('a-bob', 40, 151, 30, 30, zong(0, 4, .65), beat(3.6, 2)),
       fall:weather(16, 9, 'leafb', {dur:7, dx:44, dy:40, turn:240, cols:['#3E8E4E', '#6CB96A']})};
   } },
@@ -3929,12 +3999,12 @@ const MONTH_SCENES = [
       front:shape('M-260 96Q-230 78 -196 96ZM12 96Q44 74 70 88Q84 82 100 96ZM520 96Q560 72 600 96Z', '#3F8F7A') + sea.def + water(94, sea.url) + glints(107, 60, -300, 700, 98, 138, '#FFFFFF', .6)
         + line('M270 99h30M276 106h20M280 114h12', '#FFF3A8', 1.8, 'stroke-opacity=".8"')
         + sand.def + land([[-300, 126], [-120, 120], [40, 128], [150, 138], [250, 150], [330, 130], [420, 122], [560, 132], [720, 120]], sand.url)
-        + line('M-300 124Q-200 116 -120 118Q-30 120 40 126T150 136T250 148Q290 140 330 128T420 120T560 130T720 118', '#FFFFFF', 3, 'stroke-opacity=".9"')
-        + line('M352 148C366 118 352 96 356 68', '#9A6A38', 8) + line('M351 134h9M354 120h9M354 106h9M351 92h9M351 80h9', '#7A4F28', 1.6)
+        + line('M-1200 124H-300Q-200 116 -120 118Q-30 120 40 126T150 136T250 148Q290 140 330 128T420 120T560 130T720 118H1600', '#FFFFFF', 3, 'stroke-opacity=".9"')
+        + palmTrunk(356)
         + brolly + `<g transform="translate(196,152)">${star}</g>` + shape('M310 156Q300 120 312 104Q324 120 318 156Z', '#2D9CDB') + line('M312 110V150', '#FFF6E6', 2)
         + [[30, 150], [62, 156], [232, 156], [388, 152], [-40, 146], [470, 148]].map(([x, y]) => circ(x, y, 2, '#FFF6E6') + circ(x + 8, y + 3, 1.3, '#D99A55')).join(''),
       over:actor(268, 141, 44, 34, `<g transform="translate(268,141) scale(.74)">${sandCastle()}</g>`) + actor(140, 126, 30, 60, jt('hop', 140, 153, ball)) + sprite('a-sail', 196, 102, 48, 54, boat, beat(9, 0)) + sprite('a-sail', 20, 100, 28, 32, `<g transform="scale(.55)">${boat}</g>`, beat(11, 4))
-        + sprite('a-sway', 357, 66, 110, 80, crown, beat(4.5, 0))
+        + sprite('a-sway', 356, 72, 110, 80, `<g transform="translate(0,-72)">${palmCrown(0)}</g>`, beat(4.5, 0))
         + sprite('a-across gpath', 140, 50, 36, 26, gull, `--tx:${artU(330)};${beat(22, 6)}`) + sprite('a-across', 180, 34, 20, 14, `<g transform="scale(.62)">${gull2}</g>`, `--tx:${artU(330)};${beat(22, 4.5)}`)};
   } },
   { name:'shooting stars over a campfire', scene() {
@@ -3997,7 +4067,7 @@ const MONTH_SCENES = [
     const pestle = swing(jt('punswing', 235.500, 69, shape('M233.400 55H237.600L238.400 78Q238.400 83 235.500 83T232.600 78Z', J, rim) + circ(235.500, 54, 4.400, HJ, rim)));
     // one group opacity, so the moon shows through evenly; pale rims keep arms, body and mortar apart
     const inMoon = jg(jid, 218, 74, 40) + jg(hid, 17.600, -10.800, 35.300) + '<g transform="translate(220,91) scale(.74) translate(-214,-91)" opacity=".82">' + lean(swing(farArm)) + lean(jbody + jhead) + bowl + lean(pestle) + front + lean(swing(nearArm + paw(65.5) + paw(73))) + '</g>';
-    const elixir = [0, 1, 2].map(i => sprite('a-smoke', 232 + i * 5, 79, 8, 12, circ(0, 0, 1.8 - i * .2, '#FFFFFF') + circ(0, 0, 3.4, '#FFD166', 'opacity=".4"'), beat(4.5, i * 1.5))).join('');
+    const elixir = [0, 1, 2].map(i => sprite('a-smoke', 198 + i * 5, 79, 8, 12, circ(0, 0, 1.8 - i * .2, '#FFFFFF') + circ(0, 0, 3.4, '#FFD166', 'opacity=".4"'), beat(4.5, i * 1.5))).join('');
     // ---- the feast ----
     const cake = (x, y, r) => { const ry = r * .42, hh = r * .55, n = 12;
       const edge = (cy) => { let d = `M${f1(x + r)} ${f1(cy)}`; for (let i = 1; i <= n; i++) { const a = i / n * 6.283, m = (i - .5) / n * 6.283; d += `Q${f1(x + Math.cos(m) * r * 1.14)} ${f1(cy + Math.sin(m) * ry * 1.2)} ${f1(x + Math.cos(a) * r)} ${f1(cy + Math.sin(a) * ry)}`; } return d + 'Z'; };
@@ -4038,14 +4108,14 @@ const MONTH_SCENES = [
     const starLamp = shape(star, '#FFC93C') + line(star, '#E5662F', .9) + circ(0, 0, 3, '#E5402F') + line('M-2 9v5M2 9v5', '#E5402F', 1);
     const redLamp = '<ellipse rx="8" ry="8.500" fill="#E5402F"/>' + line('M0-8.500V8.500M-4.500-7Q-8 0-4.500 7M4.500-7Q8 0 4.500 7', '#FF9A55', .9) + '<rect x="-4.500" y="-10.500" width="9" height="3" rx="1" fill="#F4C35A"/><rect x="-4.500" y="7.500" width="9" height="3" rx="1" fill="#F4C35A"/>' + line('M-2 10.500v5M0 10.500v6M2 10.500v5', '#F4C35A', .9);
     return {sky:'linear-gradient(180deg,#0B1A45,#1D3E72 58%,#4C7C9C)',
-      back:stars(109, 80, 95) + halo(222, 62, 112, '#FFE7A6', .6) + moon.def + circ(222, 62, 47, moon.url),
-      live:sprite('a-cloud', 208, 95, 104, 24, swirl(.95), beat(34, 0)) + actor(222, 62, 100, 100, inMoon) + elixir + lamps,
+      back:stars(109, 80, 95) + halo(188, 62, 112, '#FFE7A6', .6) + moon.def + circ(188, 62, 47, moon.url),
+      live:sprite('a-cloud', 174, 95, 104, 24, swirl(.95), beat(34, 0)) + sprite('a-still', 188, 62, 100, 100, `<g transform="translate(-222,-62)">${inMoon}</g>`) + elixir + lamps,
       front:shape('M-300 122L-200 96L-120 114L-40 92L30 112L96 94L150 116L190 108L262 120L330 92L396 112L470 88L560 112L640 96L720 116V240H-300Z', '#23487A')
-        + lake.def + water(116, lake.url) + glints(110, 34, -300, 700, 120, 144, '#BFE0F0', .4) + line('M198 121h48M206 128h32M213 135h18M234 135h10', '#FFE39A', 2.2, 'stroke-opacity=".85"')
+        + lake.def + water(116, lake.url) + glints(110, 34, -300, 700, 120, 144, '#BFE0F0', .4) + line('M164 121h48M172 128h32M179 135h18M200 135h10', '#FFE39A', 2.2, 'stroke-opacity=".85"')
         + land([[-300, 122], [-60, 116], [20, 122], [70, 124], [112, 132], [150, 150]], '#132B52')
         + land([[-300, 140], [-80, 136], [60, 146], [160, 143], [250, 150], [340, 140], [480, 144], [720, 136]], '#173A4F')
         + land([[-300, 152], [0, 154], [180, 152], [300, 156], [480, 152], [720, 154]], '#0F2A3C') + branch,
-      over:actor(124, 124, 150, 76, child(84, '#D9473F', '#FFD98A', '#2B1C2E', false, hang(starLamp, 0)) + child(134, '#F0A132', '#8E2F2A', '#2B1C2E', true, hang(redLamp, 1.3)))
+      over:actor(74, 124, 150, 76, child(34, '#D9473F', '#FFD98A', '#2B1C2E', false, hang(starLamp, 0)) + child(84, '#F0A132', '#8E2F2A', '#2B1C2E', true, hang(redLamp, 1.3)))
         + actor(330, 123, 156, 76, `<g transform="translate(312,151) scale(.92) translate(-330,-151)">${table}</g>` + jt('bunny', 258, 152, rabbit(258, 152, .95, 1)) + jt('bunny', 367, 152, rabbit(367, 152, .95, -1), 5)),
       fall:weather(19, 8, 'petal', {dur:11, dx:24, dy:56, turn:240, cols:['#FFC93C', '#FFE48A']})};
   } },
@@ -4090,7 +4160,7 @@ const MONTH_SCENES = [
       for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + r() * .8) / n, hh = h * (.65 + r() * .6), c = cols[Math.floor(r() * cols.length)];
         s += r() < .28 ? shape(`M${f1(x - hh * .24)} ${y}Q${f1(x - hh * .14)} ${f1(y - hh * .6)} ${f1(x)} ${f1(y - hh * 1.15)}Q${f1(x + hh * .14)} ${f1(y - hh * .6)} ${f1(x + hh * .24)} ${y}Z`, c) : crown(x, y, hh, c); }
       return s; };
-    const trees = wood(71, 112, 24, 60, -300, 700, ['#E59A62', '#D9845A', '#EBB06A']) + wood(72, 120, 32, 22, -300, 100, autumn) + wood(73, 120, 32, 24, 256, 700, autumn) + wood(74, 120, 17, 12, 100, 256, autumn);
+    const trees = wood(71, 112, 24, 60, -300, 700, ['#E59A62', '#D9845A', '#EBB06A']) + wood(72, 120, 32, 22, -300, 100, autumn) + wood(73, 120, 32, 24, 256, 700, autumn) + wood(75, 112, 26, 18, -640, -300, autumn) + wood(76, 112, 26, 18, 700, 1040, autumn) + wood(74, 120, 17, 12, 100, 256, autumn);
     const leg = (x, c) => line(`M${x} 5l-1 10v8`, c, 3) + line(`M${x - 1} 23v2`, '#24140F', 3.4);
     const dg = 'deer' + (++_artUid);
     const flat = (d, c) => `<path d="${d}" style="fill:${c || `url(#${dg})`}"/>`;
@@ -4238,39 +4308,115 @@ function osmanthus(seed, x, y, rx, ry, n) {
   }
   return back + line(stalks, '#7A8F45', .55) + front;
 }
+/* Side scenery. Everything sits at a fixed place on one wide painting (x -240 to 640): a phone shows 0 to 400,
+   a wider screen shows more of it, and nothing moves. */
+const box = (x, y, w, h, c, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx || 0}" fill="${c}"/>`;
+// Side buildings show only when the window is wide enough for the whole of them.
+function fit(x, half, inner) { const d = Math.abs(x - 200) + half; return d <= 200 ? inner : `<g class="fit${Math.ceil(d / 8)}">${inner}</g>`; }
+document.head.append(Object.assign(document.createElement('style'), {textContent:Array.from({length:45}, (_, i) => `@container (max-aspect-ratio:${(i + 26) * 10 - 1}/100){.mart .fit${i + 26}{display:none}}`).join('')}));
+function hut(x, g, w, wall, roof) {
+  const h = w * .6, y = g - h;
+  return fit(x, w * .66, box(x - w / 2, y, w, h, wall) + shape(`M${x - w * .66} ${y + 2}L${x} ${y - w * .42}L${x + w * .66} ${y + 2}Z`, roof)
+    + [-.3, .12].map(k => box(x + w * k, y + h * .25, w * .18, h * .34, '#FFD36B', 1)).join('') + box(x - w * .07, g - h * .42, w * .14, h * .42, '#4A2A22', 1));
+}
+function shrine(x, g, tiers, roof) {
+  let s = box(x - 30, g - 5, 60, 6, '#B9A08C'), y = g - 5;
+  for (let i = 0; i < tiers; i++) { const w = 22 - i * 4, h = 17 - i * 2;
+    s += box(x - w, y - h, w * 2, h, '#9E2A2B') + [-.6, 0, .6].map(k => box(x + w * k - 3, y - h + 4, 6, h - 6, '#FFCF70', 1)).join('');
+    y -= h; s += shape(`M${x - w - 13} ${y - 2}Q${x - w} ${y + 3} ${x - w * .5} ${y - 9}H${x + w * .5}Q${x + w} ${y + 3} ${x + w + 13} ${y - 2}Q${x + w} ${y + 7} ${x + w - 4} ${y + 4}H${x - w + 4}Q${x - w} ${y + 7} ${x - w - 13} ${y - 2}Z`, roof); y -= 9; }
+  return fit(x, 36, s + line(`M${x} ${y}v-9`, '#F4C35A', 2) + circ(x, y - 10, 2.4, '#F4C35A'));
+}
+function clumps(xs, g, cols) {
+  return xs.map((x, i) => [[-8, 9], [0, 16], [8, 11]].map(([dx, h], k) => line(`M${x} ${g}Q${x + dx * .4} ${g - h * .5} ${x + dx} ${g - h}`, '#2F7A48', 1.5) + flower(x + dx, g - h, 3.8, cols[(i + k) % cols.length], '#FFD166')).join('')
+    + shape(`M${x} ${g}q-12-2-14-10q11-1 14 10ZM${x} ${g}q12-2 14-9q-11-1-14 9Z`, '#3F9458')).join('');
+}
+// Osmanthus tree: curved trunk with a root flare, rosettes of leaves in three clumps, blossom and two small lanterns.
+function osmTree(seed, x, g, k) {
+  const r = rng(seed), P = (dx, dy) => `${f1(x + dx * k)} ${f1(g + dy * k)}`;
+  const leaf = (px, py, a, c) => `<g transform="translate(${f1(px)},${f1(py)}) rotate(${Math.round(a)}) scale(${f1(k)})"><path d="M0 0C3-6 11-6 15 0C11 6 3 6 0 0Z" fill="${c}"/><path d="M1 0H11" stroke="#A9D9B4" stroke-width=".5" fill="none"/></g>`;
+  const clump = (dx, dy, rx, ry, n) => { const cx = x + dx * k, cy = g + dy * k; let o = `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx * k * .85)}" ry="${f1(ry * k * .85)}" fill="#1E5A40"/>`;
+    for (let i = 0; i < n; i++) { const a = i * 2.4, d = Math.sqrt((i + .5) / n), px = cx + Math.cos(a) * rx * k * d * .8, py = cy + Math.sin(a) * ry * k * d * .8;
+      o += leaf(px, py, Math.atan2(py - cy, px - cx) * 57.3 + r() * 50 - 25, py > cy + 4 * k ? '#24684A' : i % 3 ? '#35885A' : '#62B074'); }
+    for (let i = 0; i < 4 && (i < 2 || rx > 20); i++) { const a = i * 2.5 + 1, d = Math.sqrt((i + .6) / 4); o += osmanthus(seed + i + Math.round(dx), cx + Math.cos(a) * rx * k * d * .85, cy + Math.sin(a) * ry * k * d * .85, 7 * k, 5 * k, 6); }
+    return o; };
+  const lantern = (dx, dy) => line(`M${P(dx, dy)}v${f1(12 * k)}`, '#F4C35A', .9) + `<ellipse cx="${f1(x + dx * k)}" cy="${f1(g + (dy + 18) * k)}" rx="${f1(6 * k)}" ry="${f1(6.5 * k)}" fill="#E5402F"/>` + line(`M${P(dx, dy + 12)}v${f1(12 * k)}M${P(dx - 3, dy + 12)}h${f1(6 * k)}M${P(dx - 3, dy + 24)}h${f1(6 * k)}M${P(dx, dy + 24)}v${f1(6 * k)}`, '#F4C35A', 1.1);
+  return shape(`M${P(-18, 0)}Q${P(-6, -4)} ${P(-7, -22)}Q${P(-13, -48)} ${P(0, -78)}L${P(6, -78)}Q${P(0, -48)} ${P(8, -26)}Q${P(9, -6)} ${P(19, 0)}Z`, '#8A5530')
+    + line(`M${P(-1, -4)}Q${P(-4, -30)} ${P(-3, -60)}`, '#B97C47', 2 * k) + line(`M${P(-7, -38)}Q${P(-16, -42)} ${P(-28, -54)}M${P(3, -34)}Q${P(16, -36)} ${P(31, -55)}`, '#8A5530', 5 * k)
+    + lantern(-20, -46) + lantern(27, -50) + clump(3, -87, 29, 17, 46) + clump(-29, -58, 26, 17, 40) + clump(31, -59, 17, 11, 20);
+}
+function willow(x, g) {
+  const r = rng(x + 900), tones = ['#2F6B3A', '#4F8F4A', '#7DB858'];
+  let s = shape(`M${x - 11} ${g}Q${x - 3} ${g - 8} ${x - 6} ${g - 30}Q${x - 8} ${g - 50} ${x - 1} ${g - 68}H${x + 5}Q${x + 2} ${g - 46} ${x + 7} ${g - 28}Q${x + 6} ${g - 8} ${x + 13} ${g}Z`, '#7A5234')
+    + line(`M${x - 2} ${g - 48}Q${x - 14} ${g - 62} ${x - 22} ${g - 68}M${x + 2} ${g - 52}Q${x + 12} ${g - 68} ${x + 22} ${g - 70}`, '#7A5234', 3.5)
+    + [[0, -80, 24], [-21, -71, 18], [21, -72, 18]].map(([dx, dy, q]) => circ(x + dx, g + dy, q * .8, '#2F6B3A')).join('');
+  for (let i = 0; i < 39; i++) { const layer = Math.floor(i / 13), t = ((i % 13) - 6) / 6 + r() * .14 - .07;
+    const x0 = x + t * 22, y0 = g - 88 + t * t * 14 + r() * 9, x1 = x + t * 46, y1 = g - 36 + r() * 26 - t * t * 8, mx = x + t * 48, my = y0 - 8;
+    s += line(`M${f1(x0)} ${f1(y0)}Q${f1(mx)} ${f1(my)} ${f1(x1)} ${f1(y1)}`, tones[layer], 1);
+    for (let j = 1; j <= 8; j++) { const u = j / 8.5, a = 1 - u, px = a * a * x0 + 2 * a * u * mx + u * u * x1, py = a * a * y0 + 2 * a * u * my + u * u * y1;
+      s += `<ellipse cx="${f1(px + (j % 2 ? 1.6 : -1.6))}" cy="${f1(py + 2)}" rx="1.4" ry="3.8" transform="rotate(${j % 2 ? -28 : 28} ${f1(px)} ${f1(py)})" fill="${tones[layer]}"/>`; } }
+  return s;
+}
+function palmTrunk(x) {
+  return shape(`M${x - 6} 150Q${x + 6} 112 ${x - 2.5} 73H${x + 3}Q${x + 14} 112 ${x + 5} 150Z`, '#9A6B3F') + [140, 130, 120, 110, 100, 90, 82].map(y => line(`M${f1(x - 3 + (y < 130 && y > 90 ? 4 : 1))} ${y}q4 2 7 0`, '#6E4526', 1.3)).join('');
+}
+function palmCrown(x) {
+  const top = [x, 72]; let s = '';
+  [[-44, 16], [-40, -10], [-16, -28], [14, -30], [38, -14], [46, 12], [-24, 28], [26, 28]].forEach(([dx, dy], i) => {
+    const c = i % 2 ? '#2FA866' : '#1F8A54', mx = x + dx * .5, my = 72 + dy - 20, ex = x + dx, ey = 72 + dy;
+    for (let j = 1; j <= 9; j++) { const u = j / 9.5, a = 1 - u, px = a * a * top[0] + 2 * a * u * mx + u * u * ex, py = a * a * top[1] + 2 * a * u * my + u * u * ey, len = 13 * (1 - u * .6), d = Math.sign(dx);
+      s += shape(`M${f1(px - 3)} ${f1(py)}Q${f1(px + d * 4)} ${f1(py + len * .4)} ${f1(px + d * 6)} ${f1(py + len)}Q${f1(px)} ${f1(py + len * .5)} ${f1(px + 3)} ${f1(py)}Z`, c); }
+    s += line(`M${x} 72Q${mx} ${my} ${ex} ${ey}`, c, 2.6); });
+  return s + circ(x - 3, 76, 4.5, '#8A5A2B') + circ(x + 4, 77, 4, '#A06A32');
+}
+const sidePalm = x => palmTrunk(x) + palmCrown(x);
 function flank(m) {
-  const all = [-190, -85, 485, 590], g = (a, f) => a.map(f).join('');
-  const pines = (c, snow) => g(all, (x, i) => pineT(x, 144, 42 + (i % 3) * 14, c, snow) + pineT(x + 26, 148, 30, c, snow));
-  const tree = (x, cols) => line(`M${x} 146Q${x - 4} 112 ${x + 2} 92M${x} 116L${x - 20} 96M${x + 1} 108L${x + 22} 88`, '#4A2F3A', 5) + cluster(x + 900, x, 84, 36, 22, 60, cols, 4, 8);
-  const flowers = cols => g([-230, -200, -170, -120, -95, -40, 440, 470, 520, 545, 600, 630], (x, i) => line(`M${x} 152v${-10 - i % 3 * 4}`, '#3F8757', 1.6) + flower(x, 142 - i % 3 * 4, 4.5, cols[i % cols.length], '#FFD166'));
-  const pink = ['#F6A5C0', '#FBC9D8', '#FFE3EC'], fall = ['#D9462B', '#F08A24', '#F7B733'];
-  const U = n => `min(${(n * .25).toFixed(3)}cqw,${(n * .625).toFixed(3)}cqh)`;
-  const edge = (side, off, y, w, h, inner, cls, st, k = 1) => `<i class="sp edge ${cls || ''}" style="${side < 0 ? 'left' : 'right'}:${U(off - w * k / 2)};bottom:${U(160 - y - h * k / 2)};width:${U(w * k)};height:${U(h * k)};${st || ''}"><svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg></i>`;
-  const at = (x, y, k) => (inner, w, h, cls) => sprite(cls || 'a-still', x, y, w * k, h * k, `<g transform="scale(${k})">${inner}</g>`);
-  const penguin = (x, y, k, i) => at(x, y, k)(`<g transform="translate(0,${i === 1 ? 3 : 0}) scale(${i === 1 ? 1.05 : 1.35})">` + '<path d="M-9 17q4-5 8 0ZM1 17q4-5 8 0Z" fill="#F59E42"/>' + jt('penguin', 0, 15, jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i) + '<g transform="scale(-1,1)">' + jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i + .2) + '</g><ellipse rx="11" ry="15" fill="#3B4E86"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.500, -9, 2, '#FFF') + circ(3.500, -9, 2, '#FFF') + circ(-3.200, -8.800, 1.100, '#101830') + circ(3.200, -8.800, 1.100, '#101830')) + circ(-6, -4, 1.600, '#FFB3BE') + circ(6, -4, 1.600, '#FFB3BE'), i * .7) + '</g>', 42, 50);
-  const birds = c => [-1, 1].map((d, i) => at(272 + i * 40, 30 + i * 16, .6)(birdRig(c, .4 + i), 48, 30, 'a-wander')).join('');
-  const lamps = y => [-1, 1].map((d, i) => edge(d, 30, y + i * 10, 34, 62, line('M0-200V-12', '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing', beat(4, i))).join('');
-  const pumpkin = (side, off, i, cls) => edge(side, off, 141, 40, 36, jt('breathe', 0, 14, pumpkinArt(0, 2, .9 - (i % 3) * .14, true), i * .8), cls);
-  const cabin = (side, off, col, cls) => edge(side, off, 126, 56, 52, shape('M-20-4h40v28h-40Z', col) + shape('M-26-2L0-22L26-2Z', '#F4F8FF') + shape('M-20-2L0-16L20-2Z', col) + '<path d="M-12 5h9v10h-9ZM4 5h9v10H4Z" fill="#FFD166"/>', cls);
-  const owl = at(350, 108, .6)(line('M-28 13Q0 10 28 14M15 12l9-6', '#2A2038', 3.500) + jt('breathe', 0, 12, '<ellipse cy="-1" rx="10" ry="13" fill="#A8744E"/><ellipse cy="4" rx="6.500" ry="8" fill="#F1DDB8"/>' + line('M-9-4Q-11 6-4 11M9-4Q11 6 4 11', '#6A4530', 1) + line('M-3 2l1.500 2l1.500-2l1.500 2l1.500-2M-3 7l1.500 2l1.500-2l1.500 2l1.500-2', '#A87A52', .9)
-    + jt('owlhead', 0, -4, shape('M-9-10l-2-9l8 5h6l8-5l-2 9Q6-1 0-1Q-6-1-9-10Z', '#96643F') + jt('blink', 0, -7, [-4.2, 4.2].map(x => '<ellipse cx="' + x + '" cy="-7" rx="4.400" ry="4.400" fill="#F6E7C8"/>' + circ(x, -7, 3.1, '#FFC93C') + circ(x, -7, 1.6, '#141024') + circ(x + .7, -7.8, .6, '#FFFFFF')).join('')) + shape('M-1.800-4H1.800L0-.8Z', '#F59E42')) + line('M-4 11v3M-1 11v3M1 11v3M4 11v3', '#F59E42', 1.200)), 60, 50);
-  const rabbit = edge(-1, 40, 138, 40, 44, jt('bunny', 0, 9, circ(-13, -3, 4.200, '#FFFFFF') + '<ellipse rx="13" ry="9" fill="#F7F4FF"/><ellipse cx="-5" cy="1" rx="7.500" ry="7" fill="#FFFFFF"/><ellipse cx="-3" cy="8" rx="8" ry="2.200" fill="#E4DEF6"/><ellipse cx="9" cy="7.500" rx="3.500" ry="2" fill="#FFFFFF"/><circle cx="10" cy="-8" r="7" fill="#F7F4FF"/>' + jt('ear', 10, -14, '<ellipse cx="8" cy="-19" rx="3" ry="8" fill="#F7F4FF"/><ellipse cx="14" cy="-18" rx="3" ry="8" fill="#F7F4FF"/>' + line('M8-24v9M14-23l-.5 9', '#F5A9C0', 1.600)) + jt('blink', 12, -9, circ(12, -9, 1.500, '#3B2A48') + circ(12.500, -9.500, .500, '#FFFFFF')) + circ(16.700, -6.500, 1, '#F28FB0') + circ(12, -5.500, 1.600, '#F9C4D6'), 1.4), '', '', .76);
-  const green = ['#5DAE6A', '#7CC47F', '#9AD48F'];
-  return [
-    () => [pines('#16324F', '#EAF4FF'), '', penguin(158, 133, .6, 0) + penguin(176, 138, .42, 1) + penguin(238, 135, .55, 2)],
-    () => [tree(-190, pink) + tree(590, pink), lamps(76)],
-    () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(585, pink), ''],
-    () => [pines('#3F7F62') + flowers(['#FF8FAB', '#FFE066', '#FFFFFF']), '', birds('#3B4A6A')],
-    () => [tree(-205, green) + tree(605, green) + flowers(['#FF6B8B', '#B58CF0', '#FFB23F']), ''],
-    () => [pines('#2F7A62') + flowers(['#FFF', '#FFD166']), '', birds('#3B4A6A')],
-    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), ''],
-    () => [pines('#0E1636'), '', owl],
-    () => [[-290, -250, -212, -178, -140, -104, -70, -38, -8, 410, 440, 474, 508, 546, 580, 618, 652, 690].map((x, i) => { const y = 132 - [0, 12, 5][i % 3];
-      return line(`M${x} 152V${y}`, '#2C2433', 3) + cluster(70 + i, x, y, 27, 19, 40, ['#1D4745', '#2A5F51'], 5, 9) + (i % 3 === 1 ? osmanthus(80 + i, x, y - 3, 20, 13, 10) : ''); }).join(''), ''],
-    () => ['', ''],
-    () => [[-190, -80, 480, 590].map((x, i) => crown(x, 148, 66, fall[i % 3]) + crown(x + 28, 150, 44, fall[(i + 1) % 3])).join(''), ''],
-    () => [pines('#1C5A50', '#EAF4FF'), cabin(-1, 34, '#2F5D8A', 'wide') + cabin(1, 34, '#3D7A5A', 'wide') + cabin(-1, 100, '#B0413A', 'wider') + cabin(1, 100, '#B0413A', 'wider')]
-  ][m]();
+  const g = (a, f) => a.map(f).join('');
+  const pines = (xs, c, snow) => g(xs, (x, i) => pineT(x, 144, 42 + (i % 3) * 14, c, snow) + pineT(x + 24, 149, 29, c, snow));
+  const tree = (x, cols) => line(`M${x} 148Q${x - 4} 112 ${x + 2} 92M${x} 116L${x - 20} 96M${x + 1} 108L${x + 22} 88`, '#4A2F3A', 5) + cluster(x + 900, x, 84, 36, 22, 60, cols, 4, 8);
+  const at = (x, y, w, h, inner, cls, st) => sprite(cls || 'a-still', x, y, w, h, inner, st);
+  const lamp = (x, y, i) => at(x, y, 34, 62, line(`M0 ${-y - 40}V-12`, '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing' + (Math.abs(x - 200) > 183 ? ' fit' + Math.ceil((Math.abs(x - 200) + 17) / 8) : ''), `transform-origin:50% 0;${beat(4, i)}`);
+  const wide = inner => at(200, 80, 1000, 220, `<g transform="translate(-200,-80)">${inner}</g>`);
+  const pumps = xs => g(xs, (x, i) => (i % 2 ? '' : halo(x, 144, 24, '#FF9B2F', .45)) + pumpkinArt(x, 146 + (i % 3) * 2, .9 - (i % 3) * .14, i % 2 === 0));
+  const palm = x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62');
+  const castle = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})">${sandCastle()}</g>`;
+  const penguin = (x, y, k, i) => at(x, y, 42 * k, 50 * k, `<g transform="scale(${k * (i === 1 ? 1.05 : 1.35)})"><path d="M-9 17q4-5 8 0ZM1 17q4-5 8 0Z" fill="#F59E42"/>` + jt('penguin', 0, 15, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0ZM9-6C15-1 17 7 14 10C11 8 9 3 8 0Z" fill="#3B4E86"/><ellipse rx="11" ry="15" fill="#3B4E86"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.5, -9, 2, '#FFF') + circ(3.5, -9, 2, '#FFF') + circ(-3.2, -8.8, 1.1, '#101830') + circ(3.2, -8.8, 1.1, '#101830')), i * .7) + '</g>');
+  const birds = c => g([-1, 1], (d, i) => at(272 + i * 40, 30 + i * 16, 29, 18, `<g transform="scale(.6)">${birdRig(c, .4 + i)}</g>`, 'a-wander'));
+  const owl = at(350, 108, 36, 30, `<g transform="scale(.6)">` + line('M-28 13Q0 10 28 14', '#2A2038', 3.5) + '<ellipse cy="-1" rx="10" ry="13" fill="#A8744E"/><ellipse cy="4" rx="6.5" ry="8" fill="#F1DDB8"/>' + shape('M-9-10l-2-9l8 5h6l8-5l-2 9Q6-1 0-1Q-6-1-9-10Z', '#96643F') + jt('blink', 0, -7, g([-4.2, 4.2], x => circ(x, -7, 4.4, '#F6E7C8') + circ(x, -7, 3.1, '#FFC93C') + circ(x, -7, 1.6, '#141024'))) + shape('M-1.8-4H1.8L0-.8Z', '#F59E42') + '</g>');
+  const bright = ['#FF8FAB', '#FFE066', '#FFFFFF', '#B58CF0'], pink = ['#F6A5C0', '#FBC9D8', '#FFE3EC'];
+  const M = [
+    () => [pines([-228, -188, -92, -52, 430, 462, 590], '#16324F', '#EAF4FF')
+        + hut(-134, 140, 40, '#5A3430', '#F2F8FF') + halo(-134, 128, 40, '#FFC35C', .4)
+        + shape('M478 144Q478 112 510 112Q542 112 542 144Z', '#F4F9FF') + line('M483 132h54M490 121h40M495 132v12M525 132v12M510 121v11', '#B8CCE6', 1) + shape('M501 144v-7a9 9 0 0 1 18 0v7Z', '#27436F')
+        + line('M552 146h30q6 0 6-7M558 146v-6M576 146v-6M556 140h24', '#A9372C', 2.6), '', penguin(158, 133, .6, 0) + penguin(176, 138, .42, 1) + penguin(238, 135, .55, 2)],
+    () => [tree(-128, pink) + tree(612, pink) + line('M478 154C470 110 478 70 446 34Q440 20 428 6M470 82q18-12 34-10', '#3A0B12', 6)
+        + g([[498, 70], [508, 76], [486, 66], [452, 36], [442, 50], [474, 74]], ([x, y]) => flower(x, y, 6, '#FF8FA8')), '', lamp(-178, 56, 0) + lamp(-46, 34, 1) + lamp(540, 40, 2) + lamp(580, 66, 3)],
+    () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(590, pink) + shrine(-118, 143, 1, '#3B4368') + shrine(528, 143, 3, '#3B4368'), ''],
+    () => [pines([-228, -96, 455, 590], '#3F7F62') + hut(-148, 140, 42, '#F6E7C8', '#C9503F') + line('M482 146Q512 122 542 146M488 141v-14M500 134v-14M512 132v-14M524 134v-14M536 141v-14M486 127Q512 106 538 127', '#8A5A3A', 3)
+        + clumps([-214, -184, -112, -72, -36, 440, 474, 560, 620], 153, bright), '', birds('#3B4A6A')],
+    () => [tree(-205, ['#5DAE6A', '#7CC47F', '#9AD48F']) + tree(605, ['#5DAE6A', '#7CC47F', '#9AD48F']), ''],
+    () => [pines([-236, 612], '#2F7A62'), '', wide(land([[-300, 126], [-200, 120], [-120, 128], [-72, 146], [-50, 176]], '#4E9A63') + land([[446, 176], [466, 146], [520, 128], [600, 120], [720, 128]], '#4E9A63')
+        + willow(-214, 140) + shrine(-138, 136, 2, '#2F5C66') + willow(532, 142) + shrine(590, 138, 1, '#2F5C66') + clumps([-182, -100, -82, 486, 640], 152, bright)
+        + g([[-34, 152], [-12, 146], [428, 150], [452, 156]], ([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="3.5" fill="#3E9457"/>` + (i % 2 ? '' : flower(x, y - 4, 4.5, '#FF9EC4', '#FFE08A')))) + birds('#3B4A6A')],
+    () => [sidePalm(-175) + sidePalm(565) + fit(-18, 20, castle(-18, 141, .74)) + fit(516, 18, castle(516, 143, .6))
+        + fit(-96, 46, g([[-126, '#FF7A6B'], [-96, '#4FB6D9'], [-66, '#FFC94D']], ([x, c]) => box(x - 12, 112, 24, 26, c) + line(`M${x - 6} 112v26M${x + 6} 112v26`, '#FFF6E6', 4) + shape(`M${x - 15} 113L${x} 99L${x + 15} 113Z`, '#FFF6E6') + box(x - 4, 124, 8, 14, '#5B4632')))
+        + shape('M456 144H492L482 155H446Z', '#FF6B8A') + line('M465 144l-10 11M476 144l-10 11', '#FFF6E6', 2.5)
+        + shape('M594 134Q600 118 618 122Q636 112 646 134Z', '#8C94AA') + shape('M608 122L612 76H626L630 122Z', '#FDF6EA') + shape('M610 106h18l1 9h-20ZM611 86h16l1 8h-18Z', '#D9534A') + box(613, 66, 12, 10, '#FFD166') + shape('M610 66l9-10l9 10Z', '#D9534A'), ''],
+    () => [pines([-228, -188, -72, 410, 560, 596], '#0E1636') + halo(-132, 138, 40, '#FFB55C', .5) + shape('M-162 148L-132 112L-102 148Z', '#3E86AC') + shape('M-132 112L-102 148H-118Z', '#2C6282') + shape('M-132 124L-142 148H-122Z', '#FFD38A')
+        + `<ellipse cx="500" cy="152" rx="56" ry="8" fill="#27336E"/>` + glints(120, 6, 452, 530, 147, 156, '#9DB4FF', .7) + shape('M474 146Q502 158 532 144Q504 150 474 146Z', '#B8492C'), '', owl],
+    () => [shrine(-112, 140, 1, '#3A2A68') + g([[-190, 1], [-46, .76], [452, .8], [582, 1]], ([x, k], i) => osmTree(200 + i * 7, x, 153, k)), ''],
+    () => [hut(-132, 140, 38, '#3B2150', '#1C0D30') + hut(488, 138, 34, '#3B2150', '#1C0D30') + line('M-214 150C-210 120-224 100-208 76M-213 110l-20-16M-211 98l22-22M620 150C616 122 628 104 614 84M618 116l20-14M616 104l-20-18', '#1B0C2E', 4.5)
+        + g([[540, 140, -6], [560, 144, 5], [580, 139, -3]], ([x, y, t]) => shape(`M${x - 7} ${y}V${y - 13}a7 7 0 0 1 14 0V${y}Z`, '#4C3A63', `transform="rotate(${t} ${x} ${y})"`) + line(`M${x - 3.5} ${y - 12}h7M${x} ${y - 16}v9`, '#2C1446', 1.4, `transform="rotate(${t} ${x} ${y})"`)) + pumps([-190, -166, 510, 600, 636]), ''],
+    () => [g([-190, -80, 480, 590], (x, i) => crown(x, 148, 66, ['#D9462B', '#F08A24', '#F7B733'][i % 3]) + crown(x + 28, 150, 44, ['#D9462B', '#F08A24', '#F7B733'][(i + 1) % 3]))
+        + shape('M-142 146Q-116 158-88 145Q-114 150-142 146Z', '#7A4A2E') + line('M-118 146l-10-14', '#5A3A24', 2), ''],
+    () => [pines([-236, -96, 446, 616], '#1C5A50', '#EAF4FF') + hut(-199, 144, 40, '#2F5D8A', '#F4F8FF') + hut(-133, 140, 32, '#B0413A', '#F4F8FF') + hut(533, 140, 32, '#B0413A', '#F4F8FF') + hut(597, 144, 40, '#3D7A5A', '#F4F8FF')
+        + g([-164, -40, 440, 566], x => line(`M${x} 150v-28`, '#24304F', 2) + halo(x, 118, 16, '#FFD36B', .7) + circ(x, 119, 3.5, '#FFF1B8')), '']
+  ];
+  const out = [-300, -390, -490, 700, 790, 890];
+  const OUT = [() => pines(out, '#16324F', '#EAF4FF'), () => g(out, x => tree(x, pink)), () => g(out, x => tree(x, pink)), () => pines(out, '#3F7F62') + clumps([-340, 745], 153, bright),
+    () => g([-330, 730], x => tree(x, ['#5DAE6A', '#7CC47F', '#9AD48F'])), () => pines(out, '#2F7A62'), () => g([-278, -470, 680, 870], sidePalm) + castle(-400, 143, .6),
+    () => pines(out, '#0E1636'), () => g([-310, -440, 718, 850], (x, i) => osmTree(300 + i * 7, x, 153, .9)), () => pumps([-296, -372, -455, 706, 790, 880]),
+    () => '', () => pines(out, '#1C5A50', '#EAF4FF') + hut(-345, 142, 34, '#2F5D8A', '#F4F8FF') + hut(745, 142, 34, '#B0413A', '#F4F8FF')];
+  const [a, , c] = M[m](); return [OUT[m]().replace(/class="fit\d+"/g, '') + a, '', c || ''];
 }
 function monthArt(m) {
   const d = MONTH_SCENES[((m % 12) + 12) % 12], p = d.scene();
@@ -8018,7 +8164,7 @@ function goalStats(g) {
   if (g.measure === 'steps') { const n = g.steps.filter(s => s.done).length; return out(g.steps.length ? n / g.steps.length * 100 : 0, String(n), `of ${g.steps.length} milestones`); }
   if (g.measure === 'often') {
     const n = doneDates(g).length, total = g.target || Math.round(g.perWeek * 52);
-    return out(total ? n / total * 100 : 0, String(n), `of ${total} sessions`);
+    return out(total ? n / total * 100 : 0, String(n), `of ${total} sessions`, hasRamp(g) && total ? {pace:rampNow(g) / total * 100} : {});
   }
   if (g.measure === 'parts') {
     const ps = partStats(g), have = ps.filter(x => x.has).length;
@@ -8033,16 +8179,21 @@ function goalStats(g) {
     const now = logs.length ? logs[logs.length - 1].value : g.start, span = g.target - g.start;
     const inYear = logs.find(l => l.date.startsWith(g.year + '-'));
     const base = span && inYear ? clamp((inYear.value - g.start) / span * 100, 0, 100) : 0;
-    return out(span ? (now - g.start) / span * 100 : 0, fmtNum(now, g.unit), `${fmtNum(g.start, g.unit)} → ${fmtNum(g.target, g.unit)}`, {pace:t > 0 ? base + (100 - base) * t : 0, mark:base});
+    const due = !(t > 0) ? 0 : hasRamp(g) && span ? (rampNow(g, true) - g.start) / span * 100 : base + (100 - base) * t;
+    return out(span ? (now - g.start) / span * 100 : 0, fmtNum(now, g.unit), `${fmtNum(g.start, g.unit)} → ${fmtNum(g.target, g.unit)}`, {pace:due, mark:base});
   }
   const months = monthValues(g), i = refMonth(g.year);
-  if (g.ramp.length) {
-    const goal = g.ramp[11] || g.target;
+  if (g.ramp.length && g.period === 'month') {
+    if (g.limit) {   // a cap that changes month by month
+      const cap = g.ramp[i];
+      return out(cap ? months[i].net / cap * 100 : 0, fmtNum(months[i].net, g.unit), `limit ${fmtNum(cap, g.unit)} ${MONTH_SHORT[i]}`, {over:months[i].net > cap, pace:0});
+    }
+    const goal = g.target || g.ramp[11];
     return out(goal ? months[i].net / goal * 100 : 0, fmtNum(months[i].net, g.unit), `${MONTH_SHORT[i]} · of ${fmtNum(goal, g.unit)} a month`, {pace:goal && t > 0 ? g.ramp[i] / goal * 100 : 0});
   }
   const monthly = g.period === 'month', total = monthly ? months[i].net : months.reduce((a, x) => a + x.net, 0);
   const pct = g.target ? total / g.target * 100 : 0;
-  return out(pct, fmtNum(total, g.unit), `${g.limit ? 'limit' : 'of'} ${fmtNum(g.target, g.unit)} ${monthly ? MONTH_SHORT[i] : 'this year'}`, {over:g.limit && total > g.target, pace:monthly ? 0 : pace});
+  return out(pct, fmtNum(total, g.unit), `${g.limit ? 'limit' : 'of'} ${fmtNum(g.target, g.unit)} ${monthly ? MONTH_SHORT[i] : 'this year'}`, {over:g.limit && total > g.target, pace:monthly ? 0 : hasRamp(g) && g.target ? rampNow(g) / g.target * 100 : pace});
 }
 
 /* ---------- blocks ---------- */
@@ -8050,6 +8201,14 @@ const itemBtn = (kind, id, html) => `<button type="button" class="gitem" data-gx
 const gIcon = (kind, ic, label, cls) => `<button type="button" class="btn btn-sm btn-icon${cls ? ' ' + cls : ''}" data-gx="${kind}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
 const textBtn = (kind, label, id) => `<button type="button" class="btn btn-sm" data-gx="${kind}"${id ? ` data-id="${esc(id)}"` : ''}>${label}</button>`;
 const goalNum = (g, v) => { if (g.timed && g.measure === 'parts') return fmtDur(v); const c = unitCur(g.unit); return c ? money(v, c) : fmtNum(round2(v), g.unit); };
+const hasRamp = g => g.ramp.length === 12 && g.ramp.some(Boolean);
+const runningSum = list => list.reduce((a, v) => a.concat(round2((a[a.length - 1] || 0) + v)), []);
+// Where the monthly targets say the goal should be today. level: each month holds the figure to reach, not an amount to add
+function rampNow(g, level) {
+  const at = yearFrac(g.year) * 12, i = Math.min(11, Math.floor(at)), part = at - i;
+  if (level) { const from = i ? g.ramp[i - 1] : g.start; return from + (g.ramp[i] - from) * part; }
+  return g.ramp.slice(0, i).reduce((a, v) => a + v, 0) + g.ramp[i] * part;
+}
 /* Every goal becomes the same picture: 12 target points, and an actual point for each month that has something in it. */
 function goalSeries(g) {
   const y = g.year, inY = d => d.startsWith(y + '-'), mi = d => Number(d.slice(5, 7)) - 1, thisY = new Date().getFullYear() === y, ref = refMonth(y);
@@ -8063,8 +8222,8 @@ function goalSeries(g) {
     r.latest = r.actual[r.actual.length - 1].v;
   };
   if (g.measure === 'sum') {
-    const m = monthValues(g), ramp = g.ramp.length === 12, monthly = ramp || g.period === 'month';
-    r.targets = ramp ? g.ramp.slice() : (monthly ? months.map(() => g.target) : ramped(g.target));
+    const m = monthValues(g), ramp = g.ramp.length === 12, monthly = g.period === 'month';
+    r.targets = monthly ? (ramp ? g.ramp.slice() : months.map(() => g.target)) : (hasRamp(g) ? runningSum(g.ramp) : ramped(g.target));
     if (monthly) m.forEach((x, i) => { if (x.n) r.actual.push({i, v:x.net, paper:!!x.paper && !x.live}); });
     else if (m.some(x => x.n)) {
       const first = m.findIndex(x => x.n), last = Math.max(thisY ? ref : 0, ...months.filter(i => m[i].n));
@@ -8073,19 +8232,19 @@ function goalSeries(g) {
     r.latest = r.actual.length ? r.actual[r.actual.length - 1].v : 0;
     r.latestLabel = monthly ? 'latest' : 'so far';
     r.endLabel = g.limit ? 'limit' : (ramp ? 'dec' : 'target');
-    r.end = f(monthly ? r.targets[11] : g.target);
-    r.sub = `${g.limit ? 'under ' : ''}${r.end}${monthly ? ' / month' : ''}${!g.limit && (ramp || g.start) ? ' · from ' + f(g.start) : ''}`;
+    r.end = f(monthly ? g.target || r.targets[11] : g.target);
+    r.sub = `${g.limit ? 'under ' : ''}${r.end}${monthly ? ' / month' : ''}${!g.limit && ((ramp && monthly) || g.start) ? ' · from ' + f(g.start) : ''}`;
     r.canSuggest = !g.limit && monthly;
   } else if (g.measure === 'target') {
     const logs = byDate(g.logs.filter(l => !l.part && inY(l.date))), all = byDate(g.logs.filter(l => !l.part));
-    r.targets = months.map(i => g.start + (g.target - g.start) * (i + 1) / 12);
+    r.targets = hasRamp(g) ? g.ramp.slice() : months.map(i => g.start + (g.target - g.start) * (i + 1) / 12);
     months.forEach(i => { const x = logs.filter(l => mi(l.date) === i).pop(); if (x) r.actual.push({i, v:x.value}); });
     r.zero = false; r.latestLabel = 'latest'; r.latest = all.length ? all[all.length - 1].value : g.start;
     r.end = f(g.target); r.sub = `${r.end} · from ${f(g.start)}`;
   } else if (g.measure === 'often') {
     const total = g.target || Math.round(g.perWeek * 52);
     r.fmt = v => String(Math.round(v)); r.axis = v => String(Math.round(v));
-    r.targets = ramped(total); running(doneDates(g));
+    r.targets = hasRamp(g) ? runningSum(g.ramp) : ramped(total); running(doneDates(g));
     r.end = String(total); r.sub = `${total} sessions${g.perWeek ? ` · ${g.perWeek} a week` : ''}`;
   } else if (g.measure === 'steps') {
     const n = g.steps.length;
@@ -8188,7 +8347,7 @@ function tapDay(g, date) {
 
 /* ---------- shapes: each kind of goal has its own picture and cards, chosen from how the goal is set up, never from its name ---------- */
 function goalShape(g) {
-  if (g.measure === 'sum') return g.limit ? 'limit' : (g.ramp.length || g.period === 'month') ? 'income' : unitCur(g.unit) ? 'save' : 'count';
+  if (g.measure === 'sum') return g.limit ? 'limit' : g.period === 'month' ? 'income' : unitCur(g.unit) ? 'save' : 'count';
   if (g.measure === 'target') return unitCur(g.unit) && g.target > g.start ? 'climb' : 'scale';
   if (g.measure === 'parts') return g.timed ? 'race' : 'ready';
   return g.measure === 'often' ? 'habit' : 'path';
@@ -8203,6 +8362,7 @@ function goalIcon(g) {
 }
 const STATION_ICON = [[/transition/i, '🔄'], [/run/i, '🏃'], [/ski/i, '⛷️'], [/push/i, '🛷'], [/pull/i, '🪢'], [/burpee/i, '🤸'], [/row/i, '🚣'], [/farmer|carry/i, '🧳'], [/lunge/i, '🦵'], [/wall/i, '🏐']];
 const stationIcon = p => (STATION_ICON.find(x => x[0].test(p.name)) || [0, '🎯'])[1];
+const goalLabel = g => g.name || g.emoji || '';
 const goalMoney = g => !!unitCur(g.unit) || /\$|RM/.test(g.unit);
 const gFig = (g, v) => goalMoney(g) ? fig(v) : v;
 const noZeros = t => String(t).replace(/\.00(?=[km]?$)/, '').replace(/\.0(?=[km]$)/, '');   // 301.00k reads as 301k
@@ -8337,7 +8497,7 @@ const gAdd = (kind, label) => gIcon(kind, 'plus', label, 'btn-primary');
 function trendCardHTML(g) {
   const s = goalSeries(g);
   if (!s.actual.length && !s.targets.some(Boolean)) return '';
-  return gHead('trend', 'g-main', 'progress', '', '') + `<div class="cb">${seriesChartSVG({year:g.year, targets:s.targets, actual:s.actual, zero:s.zero, axis:s.axis, tip:s.fmt, label:`Target and actual for ${g.name}, ${g.year}`})}
+  return gHead('trend', 'g-main', 'progress', '', '') + `<div class="cb">${seriesChartSVG({year:g.year, targets:s.targets, actual:s.actual, zero:s.zero, axis:s.axis, tip:s.fmt, label:`Target and actual for ${goalLabel(g)}, ${g.year}`})}
     <div class="chartlg"><span><i></i>target</span><span><i class="a"></i>actual</span>${s.actual.some(a => a.paper) ? '<span>◻ paper</span>' : ''}</div></div></section>`;
 }
 // Newest first. A reading shows how far it moved since the one before it.
@@ -8400,7 +8560,7 @@ function goalView(g) {
   if (shape === 'income' || shape === 'limit') {
     const m = monthValues(g), i = refMonth(g.year), limit = shape === 'limit';
     const targets = g.ramp.length === 12 ? g.ramp : Array(12).fill(g.period === 'month' ? g.target : g.target / 12);
-    const monthly = g.ramp.length === 12 || g.period === 'month', aim = monthly ? (g.ramp[11] || g.target) : g.target, total = round2(m.reduce((a, x) => a + x.net, 0));
+    const monthly = g.period === 'month', aim = !monthly ? g.target : limit && g.ramp.length === 12 ? g.ramp[i] : (g.target || g.ramp[11]), total = round2(m.reduce((a, x) => a + x.net, 0));
     const now = monthly ? m[i].net : total;
     v.big = (now < 0 ? '−' : '') + N(Math.abs(now));
     v.of = `of ${N(aim)}${monthly ? ' a month' : ''}`;
@@ -8441,14 +8601,14 @@ function goalView(g) {
     v.chips = [paceChip(s, c), timeChip(c)];
     v.visual = g.target > 0 ? blocksHTML(10, total / step, i => gBare(g, step * (i + 1))) : '';
     v.stats = [[N(gap), 'to go'], [c.state === 'over' ? '—' : N(gap / monthsLeft), 'a month needed'], [String(g.logs.filter(l => !l.part && l.value > 0).length), 'top-ups']];
-    v.main = entriesCardHTML(g, 'money in') + trendCardHTML(g);
+    v.main = (hasRamp(g) ? monthsCardHTML(g) : '') + entriesCardHTML(g, 'money in') + trendCardHTML(g);
   } else if (shape === 'count') {
     const total = round2(monthValues(g).reduce((a, x) => a + x.net, 0)), n = Math.max(1, Math.min(24, Math.round(g.target) || 10));
     v.big = String(total); v.of = g.target ? `of ${g.target}${g.unit ? ' ' + esc(g.unit) : ''}` : esc(g.unit);
     v.chips = [paceChip(s, c), timeChip(c)];
     v.visual = blocksHTML(n, g.target > n ? total / g.target * n : total);
     v.stats = [[String(Math.max(0, round2(g.target - total))), 'to go'], [c.state === 'over' ? '—' : String(round2(Math.max(0, g.target - total) / monthsLeft)), 'a month needed'], third(String(round2(monthValues(g)[refMonth(g.year)].net)), 'this month')];
-    v.main = entriesCardHTML(g, 'finished') + trendCardHTML(g);
+    v.main = (hasRamp(g) ? monthsCardHTML(g) : '') + entriesCardHTML(g, 'finished') + trendCardHTML(g);
   } else if (shape === 'race' || shape === 'ready') {
     const ps = partStats(g), have = ps.filter(x => x.has).length;
     v.visual = laneHTML(g, ps);
@@ -8485,6 +8645,12 @@ function goalView(g) {
     v.visual = stepperHTML(byDate(g.steps)); v.add = 'step';
     v.stats = [[String(g.steps.length - n), 'to go'], [String(doneDates(g).length), 'sessions'], third(`${Math.round(s.pct)}%`, 'done')];
     v.main = milestonesCardHTML(g);
+  }
+  if (hasRamp(g)) {   // with monthly targets set, this month's figure takes the place of the plain average
+    const i = c.state === 'soon' ? 0 : refMonth(g.year), mon = MONTH_SHORT[i];
+    if (shape === 'save' || shape === 'climb' || shape === 'scale') v.stats[1] = [N(g.ramp[i]), `${mon} target`];
+    else if (shape === 'count') v.stats[1] = [String(g.ramp[i]), `${mon} target`];
+    else if (shape === 'habit') v.stats[1] = [`${doneDates(g).filter(d => d.startsWith(`${g.year}-${String(i + 1).padStart(2, '0')}`)).length} / ${g.ramp[i]}`, `${mon} sessions`];
   }
   return v;
 }
@@ -8580,7 +8746,7 @@ function legacyHTML(g) {   // J's original goal keeps its original data, year ti
 /* ----- the goals at a glance: one ring each, tap to open ----- */
 const goalAddTile = () => `<button type="button" class="rtile gtile gadd" data-gx="new" aria-label="Add goal" data-tt="add goal">${ringHTML(0, 'var(--t2)', icon('plus'))}</button>`;
 function goalTilesHTML(list, sel) {
-  const tiles = list.map(g => { const x = goalGlance(g); return `<button type="button" class="rtile gtile ${colourClass(g.tone, 'gold')}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}" aria-pressed="${g.id === sel.id}" aria-label="${esc(g.name)}, ${esc(x.text)}">${ringHTML(x.pct, 'var(--ec)', `<b>${goalIcon(g)}</b>`)}</button>`; }).join('');
+  const tiles = list.map(g => { const x = goalGlance(g); return `<button type="button" class="rtile gtile ${colourClass(g.tone, 'gold')}${g.id === sel.id ? ' on' : ''}" data-gx="pick" data-id="${esc(g.id)}" aria-pressed="${g.id === sel.id}" aria-label="${esc(goalLabel(g))}, ${esc(x.text)}">${ringHTML(x.pct, 'var(--ec)', `<b>${goalIcon(g)}</b>`)}</button>`; }).join('');
   return `<section class="card g-all"><div class="rgrid gtiles">${tiles}${goalAddTile()}</div></section>`;
 }
 const openBefore = () => normalizeGoals(state.goals).filter(g => g.year === state.year - 1 && !g.gone && !g.closed && !g.id.startsWith('old-'));
@@ -8642,18 +8808,70 @@ function gSheet(title, body, ctx, canDelete) {
 }
 function shapeGoalForm(f) {
   const m = f.elements.measure; if (!m) return;
-  const v = m.value, ramp = v === 'sum' && f.elements.useRamp.checked;
+  const v = m.value, numbered = v === 'sum' || v === 'target' || v === 'often', ramp = numbered && f.elements.useRamp.checked;
   const el = f.elements, fill = fillOf({fill:el.fill.value, feed:el.feed && el.feed.checked ? 'journal' : '', area:el.area.value.trim(), measure:v, limit:el.limit.checked, unit:el.unit.value.trim(), action:el.action.value.trim()});
-  const show = {unit:v === 'sum' || v === 'target', start:v === 'target', target:(v === 'sum' && !ramp) || v === 'target' || v === 'often', period:v === 'sum' && !ramp, limit:v === 'sum' && !ramp,
-    useRamp:v === 'sum', ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often', watchTypes:fill === 'workout'};
+  const show = {unit:v === 'sum' || v === 'target', start:v === 'target', target:numbered, period:v === 'sum', limit:v === 'sum',
+    useRamp:numbered, ramp, feed:v === 'sum' && who === 'j', live:v === 'sum' && who === 'j' && !!f.elements.feed && f.elements.feed.checked && !!f.querySelector('[name=acct]'), parts:v === 'parts', timed:v === 'parts', review:v === 'often', watchTypes:fill === 'workout'};
   Object.keys(show).forEach(k => { const el = f.querySelector(`[data-f="${k}"]`); if (el) el.hidden = !show[k]; });
+  rampTotal(f);
 }
+/* ----- monthly targets: typed by hand, or filled from the one target ----- */
+const RAMP_WAYS = [['even', 'Equally'], ['up', 'Staggered increasingly'], ['down', 'Staggered decreasingly']];
+// split: the months add up to the target (a yearly amount). level: each month is the figure to reach. rate: each month stands alone
+const rampKind = f => f.elements.measure.value === 'target' ? 'level' : f.elements.measure.value === 'sum' && f.elements.period.value === 'month' ? 'rate' : 'split';
+function rampPlan({kind, how, total, start, last, whole}) {
+  const n = kind === 'rate' ? 12 : last + 1;
+  if (kind === 'rate') return Array.from({length:12}, (_, i) => how === 'even' ? total : cut(total * (how === 'up' ? i + 1 : 12 - i) / 12));
+  const weight = i => how === 'up' ? i + 1 : how === 'down' ? n - i : 1, all = Array.from({length:n}, (_, i) => weight(i)).reduce((a, b) => a + b, 0);
+  let done = 0, before = 0;
+  return Array.from({length:12}, (_, i) => {
+    if (i >= n) return kind === 'level' ? total : 0;
+    done += weight(i);
+    if (kind === 'level') return i === n - 1 ? total : cut(start + (total - start) * done / all);
+    const upTo = i === n - 1 ? total : cut(total * done / all), own = round2(upTo - before);   // the rounding never loses any
+    before = upTo; return own;
+  });
+  function cut(x) {   // whole numbers where the figures are big enough (or are counts), finer where they are small
+    const span = Math.abs(total - (kind === 'level' ? start : 0)), places = whole || span >= 24 ? 0 : kind === 'level' ? 1 : 2;
+    return Number(x.toFixed(places));
+  }
+}
+function autoFillRamp(f, quiet) {
+  if (!f) return;
+  const el = f.elements, kind = rampKind(f), often = el.measure.value === 'often';
+  const total = el.target.value !== '' ? Number(el.target.value) : often ? Math.round(Number(el.perWeek.value) * 52) : NaN;
+  const miss = !Number.isFinite(total) || (total === 0 && kind !== 'level') ? 'target' : kind === 'level' && el.start.value === '' ? 'start' : '';
+  if (miss) { if (!quiet) { toast(miss === 'start' ? 'Enter a start first.' : 'Enter a target first.', {error:true}); el[miss].focus(); } return; }
+  if (el.target.value === '') el.target.value = total;
+  const due = el.deadline.value, last = due.startsWith(el.year.value + '-') ? Number(due.slice(5, 7)) - 1 : 11;   // done by the deadline, when there is one
+  const whole = often || (kind !== 'level' && !unitCur(el.unit.value.trim()) && Number.isInteger(total));
+  rampPlan({kind, how:el.rampHow.value, total, start:Number(el.start.value) || 0, last, whole}).forEach((x, i) => { el['r' + i].value = x; });
+  el.useRamp.checked = true; f.dataset.filled = '1';
+  shapeGoalForm(f);
+}
+// Under a yearly split: what the months add up to, against the target
+function rampTotal(f) {
+  const out = f.querySelector('.gsum'), btn = f.querySelector('[data-gx="autofill"]'); if (!out || !btn) return;
+  btn.setAttribute('aria-pressed', String(!!f.dataset.filled && f.elements.useRamp.checked));
+  const sum = round2(Array.from({length:12}, (_, i) => Number(f.elements['r' + i].value) || 0).reduce((a, b) => a + b, 0)), target = Number(f.elements.target.value) || 0;
+  out.hidden = rampKind(f) !== 'split' || !sum;
+  out.textContent = target ? `${fmtNum(sum)} / ${fmtNum(target)}` : fmtNum(sum);
+  out.classList.toggle('off', !!target && Math.abs(sum - target) > 0.005);
+}
+document.addEventListener('input', ev => {
+  const t = ev.target, f = t.form; if (!f || f.getAttribute('id') !== 'gForm' || !/^r\d+$/.test(t.name)) return;
+  delete f.dataset.filled;   // typed by hand: left alone from here on
+  const kind = rampKind(f), all = Array.from({length:12}, (_, i) => Number(f.elements['r' + i].value) || 0);
+  if (kind === 'rate') f.elements.target.value = Math.max(...all) || '';   // the highest month is the monthly goal
+  else if (kind === 'level' && t.name === 'r11' && t.value !== '') f.elements.target.value = t.value;
+  rampTotal(f);
+});
 const gBlocks = (on, keys) => `<div class="field full"><label>Show on this page</label><div class="gblocks">${(keys || Object.keys(BLOCKS)).map(b => `<label><input type="checkbox" name="blk" value="${b}"${on.includes(b) ? ' checked' : ''}> ${BLOCKS[b]}</label>`).join('')}</div></div>`;
 const partLines = (parts, timed) => parts.map(p => [p.name, timed ? fmtDur(p.target) : p.target, timed ? '' : p.unit].filter((x, i) => i < 2 || x).join(' | ')).join('\n');
 const acctBoxes = (list, on) => list.map(a => `<label><input type="checkbox" name="acct" value="${esc(a)}"${on.includes(a) ? ' checked' : ''}> ${esc(a)}</label>`).join('');
 function goalSelectHTML(e) {
   const list = normalizeGoals(state.goals).filter(g => !g.gone && !g.id.startsWith('old-') && (g.year === state.year || g.id === e.goalId));
-  return list.length ? `<div class="field full"><label for="entryGoalId">Goal</label><select class="input" id="entryGoalId" name="goalId"><option value="">None</option>${list.map(g => `<option value="${esc(g.id)}"${g.id === e.goalId ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>` : '';
+  return list.length ? `<div class="field full"><label for="entryGoalId">Goal</label><select class="input" id="entryGoalId" name="goalId"><option value="">None</option>${list.map(g => `<option value="${esc(g.id)}"${g.id === e.goalId ? ' selected' : ''}>${esc(goalLabel(g))}</option>`).join('')}</select></div>` : '';
 }
 function goalYears(sel) {
   const n = new Date().getFullYear();
@@ -8668,8 +8886,10 @@ function openGoalSheet(g, preset) {
     + gField('Area', 'area', v.area, 'text', 'maxlength="24" list="gAreas"') + `<datalist id="gAreas">${areas.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>`
     + gTone(v.tone) + gPick('Progress by', 'measure', v.measure, Object.keys(MEASURES).map(k => [k, MEASURES[k]]))
     + gField('Unit', 'unit', v.unit, 'text', 'placeholder="US$, RM, kg"') + gField('Start', 'start', v.start, 'number', 'step="any" data-signed') + gField('Target', 'target', v.target || '', 'number', 'step="any"')
-    + gCheck('useRamp', 'Monthly targets', v.ramp.length) + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp[i] || ''}"></label>`).join('')}</div></div>`
     + gPick('Target is per', 'period', v.period, [['year', 'year'], ['month', 'month']]) + gCheck('limit', 'Stay under', v.limit)
+    + `<div class="field full gauto" data-f="useRamp"><label class="gchk"><input type="checkbox" name="useRamp"${v.ramp.length ? ' checked' : ''}> Monthly targets</label>
+      <div class="gfill"><select class="input" name="rampHow" aria-label="how to split the target">${RAMP_WAYS.map(w => `<option value="${w[0]}">${w[1]}</option>`).join('')}</select><button type="button" class="btn btn-sm" data-gx="autofill" aria-pressed="false"><i aria-hidden="true"></i>auto-fill monthly targets</button></div></div>`
+    + `<div class="field full" data-f="ramp"><div class="gramp">${MONTH_SHORT.map((m, i) => `<label>${m}<input class="input" name="r${i}" type="number" step="any" value="${v.ramp.some(Boolean) ? v.ramp[i] : ''}"></label>`).join('')}</div><output class="gsum"></output></div>`
     + (who === 'j' ? gCheck('feed', 'Pull profit from trade journal', v.feed === 'journal') + `<div class="field full" data-f="live"><label>Live accounts</label><div class="gblocks">${acctBoxes(accounts, v.live)}</div></div>` : '')
     + gPick('A day fills when', 'fill', v.fill || (v.watch ? 'workout' : ''), [['', 'Automatic']].concat(Object.keys(FILLS).map(k => [k, FILLS[k][0]]))) + gField('Workouts to count', 'watchTypes', v.watchTypes, 'text', 'maxlength="200" placeholder="All, or Running, Rowing"')
     + gCheck('timed', 'Target is a time', v.timed) + `<div class="field full" data-f="parts"><label>Parts: name | target | unit</label><textarea class="input" name="parts" rows="10">${esc(partLines(v.parts, v.timed))}</textarea></div>`
@@ -8697,9 +8917,9 @@ function copyGoal(src, mode) {
   if (src.measure === 'parts') partStats(src).forEach(x => { if (x.has) seed(x.now, x.p.id); });
   if (mode === 'carry') {
     if (src.measure === 'target') seed(last);
-    if (src.measure === 'sum' && !src.ramp.length && src.period === 'year' && !src.limit) { const total = monthValues(src).reduce((a, x) => a + x.net, 0); if (total) seed(round2(total)); }
+    if (src.measure === 'sum' && src.period === 'year' && !src.limit) { const total = monthValues(src).reduce((a, x) => a + x.net, 0); if (total) seed(round2(total)); }
   } else {
-    if (src.measure === 'target') { n.start = last; n.target = 0; seed(last); }
+    if (src.measure === 'target') { n.start = last; n.target = 0; n.ramp = []; seed(last); }
     if (src.measure === 'sum' || src.measure === 'often') { n.target = 0; n.ramp = src.ramp.length ? Array(12).fill(0) : []; }
     if (src.measure === 'steps') n.steps = [];
   }
@@ -8713,9 +8933,15 @@ function readGoalForm(d, fd, old) {
     const prev = (old || []).find(p => p.name === name);
     return {id:prev ? prev.id : uid('p'), name:name.slice(0, 60), unit:(unit || '').slice(0, 12), target:t};
   });
-  const ramp = d.measure === 'sum' && d.useRamp ? Array.from({length:12}, (_, i) => num(d['r' + i])) : [];
+  let ramp = ['sum', 'target', 'often'].includes(d.measure) && d.useRamp ? Array.from({length:12}, (_, i) => d['r' + i]) : [];
+  if (d.measure !== 'target') ramp = ramp.map(num);
+  else {   // a figure to reach: an empty month carries the one before it
+    let held = num(d.start);
+    ramp = ramp.some(x => x !== '') ? ramp.map(x => (held = x === '' ? held : num(x))) : [];
+  }
+  const fromRamp = !ramp.length ? 0 : d.measure === 'target' ? ramp[11] : d.measure === 'sum' && d.period === 'month' ? Math.max(...ramp) : round2(ramp.reduce((a, b) => a + b, 0));
   return {name:d.name.trim(), year:Number(d.year) || state.year, area:d.area.trim() || 'Wealth', tone:d.tone, measure:d.measure, unit:d.unit.trim(), start:num(d.start),
-    target:ramp.length ? ramp[11] : num(d.target), period:ramp.length ? 'month' : d.period, limit:!ramp.length && d.measure === 'sum' && !!d.limit, ramp, timed, parts, action:d.action.trim(),
+    target:d.target !== '' && d.target != null ? num(d.target) : fromRamp, period:d.period, limit:d.measure === 'sum' && !!d.limit, ramp, timed, parts, action:d.action.trim(),
     emoji:String(d.emoji || '').trim().slice(0, 16), perWeek:num(d.perWeek), review:d.measure === 'often' ? d.review : '', deadline:d.deadline, feed:d.measure === 'sum' && d.feed ? 'journal' : '', live:fd.getAll('acct'), fill:FILLS[d.fill] ? d.fill : '',
     watch:fillOf({fill:d.fill, feed:d.measure === 'sum' && d.feed ? 'journal' : '', area:d.area.trim(), measure:d.measure, limit:!!d.limit, unit:d.unit.trim(), action:d.action.trim()}) === 'workout', watchTypes:String(d.watchTypes || '').trim(), blocks:fd.getAll('blk')};
 }
@@ -8727,8 +8953,8 @@ document.addEventListener('submit', ev => {
   const f = ev.target; if (f.getAttribute('id') !== 'gForm') return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   const c = f.gctx, fd = new FormData(f), d = Object.fromEntries(fd);
-  const need = c.kind === 'goal' ? d.name : c.kind === 'step' ? d.text : ('value' in d ? d.value : 'ok');
-  if (c.kind !== 'layout' && !String(need).trim()) { toast('Fill in the first field.', {error:true}); return; }
+  const need = c.kind === 'goal' ? d.name.trim() || d.emoji.trim() : c.kind === 'step' ? d.text : ('value' in d ? d.value : 'ok');
+  if (c.kind !== 'layout' && !String(need).trim()) { toast(c.kind === 'goal' ? 'Add a name or an icon.' : 'Fill in the first field.', {error:true}); return; }
   if (commit('Goal', () => {
     let g = state.goals.find(x => x.id === c.gid);
     if (c.kind === 'layout') { g.blocks = fd.getAll('blk'); g.tone = pickedColor(f, 'tone') || g.tone; return; }
@@ -8751,12 +8977,15 @@ document.addEventListener('submit', ev => {
 }, true);
 document.addEventListener('change', ev => {
   const f = ev.target.form;
-  if (f && f.getAttribute('id') === 'gForm') shapeGoalForm(f);
+  if (!f || f.getAttribute('id') !== 'gForm') return;
+  shapeGoalForm(f);
+  if (f.dataset.filled && ['rampHow', 'target', 'start', 'period', 'measure', 'deadline', 'year', 'unit'].includes(ev.target.name) && f.elements.useRamp.checked) autoFillRamp(f, true);
 });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-gx]'); if (!b) return;
   const a = b.dataset.gx, f = document.getElementById('gForm'), id = b.dataset.id, g = goalById(ui.goalId);
-  if (a === 'pick') { ui.goalId = id; renderPlanner(); }
+  if (a === 'pick') { if (g && g.id === id) openGoalSheet(g); else { ui.goalId = id; renderPlanner(); } }   // tapping the open goal again edits it
+  else if (a === 'autofill') autoFillRamp(f);
   else if (a === 'gmonth') { ui.gMonth = Number(b.dataset.m); renderPlanner(); }
   else if (a === 'more') { ui.gAll = ui.gAll === g.id ? '' : g.id; renderPlanner(); }
   else if (a === 'new') openTemplates();
@@ -8771,7 +9000,7 @@ document.addEventListener('click', ev => {
   else if (a === 'unmark') { dropItem(g.id, g.measure === 'often' ? 'logs' : 'marks', id); closeModal(); renderPlanner(); }
   else if (a === 'unwatch') { if (commit('Remove workout', () => { state.goals.forEach(x => ['logs', 'marks'].forEach(k => { if (x[k]) x[k] = x[k].filter(l => l.id !== id); })); })) toast('Workout removed. Undo is available.'); closeModal(); renderPlanner(); }
   else if (a === 'suggest') {
-    const end = g.ramp[11] || g.target;
+    const end = g.target || g.ramp[11];
     if (!(end > 0)) { toast('Set a target first.', {error:true}); return; }
     const run = () => { commit('Suggest targets', () => { const x = state.goals.find(o => o.id === g.id); Object.assign(x, {ramp:suggestTargets({goal:{targetMode:'monthly', target:end, start:g.start}}, currentPlan().busyWeeks, g.year), target:end, period:'month'}); }); renderPlanner(); };
     if (g.ramp.some(Boolean)) confirmDel(run, `Replace the monthly targets with a new ramp to ${goalNum(g, end)}?`, 'Replace'); else run();
@@ -8928,7 +9157,7 @@ document.addEventListener('click', ev => {
 
 function closeModal() {
   const d = $('#modal');
-  if (d && d.open) { ghostOut(d); d.close(); }
+  if (d && d.open) { if (toastBox && d.contains(toastBox)) { if (toastBox.hasAttribute('popover')) { toastBox.removeAttribute('popover'); } document.body.appendChild(toastBox); } ghostOut(d); d.close(); }
 }
 const WORD_ICON = {save:'check', add:'plus', delete:'trash', remove:'trash', edit:'pencil', close:'close'};
 const WORD_BTN = /^(save|add|delete|remove|edit|close)( (theme|budget|plan|goal|routine|habit|note|cost|result|month plan|preview))?$/i;
@@ -8954,7 +9183,7 @@ function formError(form, message) {
   if (!box) { toast(message, {error:true}); return; }
   box.textContent = message;
   box.classList.add('show');
-  box.scrollIntoView({block:'nearest'});
+  box.scrollIntoView({block:'center'});   // 'nearest' can leave it under the sheet's fixed header
   const live = $('#live'); if (live) live.textContent = message;
 }
 
@@ -10500,7 +10729,7 @@ body::before,body::after{display:none!important}
 .shotw{visibility:visible!important;display:block!important;position:static!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;transform:none!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
 .wktasks{contain:none!important}.wktasks .wb{max-height:none!important;overflow:visible!important}
-.nwtrack{display:block!important;overflow:visible!important}.nwnav{display:none!important}.nwslide{animation:none!important}`;
+.nwtrack{display:block!important;overflow:visible!important}.nwdots{display:none!important}.nwslide{animation:none!important}`;
 let shotAll = false;   // true only while drawing for an export (ignores hidden calendars, blocks saving)
 let shot = null;
 const shotCalKey = e => e.source === 'ics-sub' ? e.subId : 'own';
@@ -10667,6 +10896,7 @@ function handleActionClick(ev) {
     case 'set-view': setView(el.dataset.view); break;
     case 'year-prev': setYear(state.year - 1); break;
     case 'year-next': setYear(state.year + 1); break;
+    case 'year-now': setYear(new Date().getFullYear()); break;
     case 'theme-toggle': toggleTheme(); break;
     case 'undo': undo(); break;
     case 'backup': openBackupModal(); break;
@@ -14073,6 +14303,7 @@ function boot(loaded) {
   initPrioDrag();
   new MutationObserver(() => iconifyDialog($('#modal'))).observe($('#modal'), {childList:true, subtree:true});
   bindTooltips();
+  watchDialogs();
   renderAll();
   gateCheck();
   setTimeout(openOnToday, 0);
@@ -14126,6 +14357,10 @@ else init();
 /* slow lift, short hang, fast drop, small rebound */
 @keyframes pswing{0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.35,1)}48%{transform:rotate(-19deg);animation-timing-function:ease-in-out}62%{transform:rotate(-22deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}76%{transform:rotate(1.5deg);animation-timing-function:ease-out}85%{transform:rotate(-2deg);animation-timing-function:ease-in-out}100%{transform:rotate(0deg);animation-timing-function:linear}}@keyframes punswing{0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.35,1)}48%{transform:rotate(19deg);animation-timing-function:ease-in-out}62%{transform:rotate(22deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}76%{transform:rotate(-1.5deg);animation-timing-function:ease-out}85%{transform:rotate(2deg);animation-timing-function:ease-in-out}100%{transform:rotate(0deg);animation-timing-function:linear}}@keyframes plean{0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.35,1)}48%{transform:rotate(-2.5deg);animation-timing-function:ease-in-out}62%{transform:rotate(-3deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}76%{transform:rotate(2deg);animation-timing-function:ease-out}85%{transform:rotate(0.5deg);animation-timing-function:ease-in-out}100%{transform:rotate(0deg);animation-timing-function:linear}}@keyframes pear{0%,100%{transform:rotate(4deg)}30%{transform:rotate(-2deg)}65%{transform:rotate(-6deg)}85%{transform:rotate(8deg)}}
 </style>
+<style id="glass-light">
+html:not([data-theme="dark"]) body .topbar>.pillnav{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(148,176,166,.16) 45%,rgba(148,176,166,.2) 65%,rgba(255,255,255,.5));-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px #fff,inset 0 -7px 12px -6px rgba(30,70,58,.22),inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 1px rgba(30,70,58,.2),0 2px 4px rgba(30,60,50,.12),0 14px 32px rgba(30,60,50,.24)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html:not([data-theme="dark"]) body .topbar>.pillnav{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
 <script id="skill-fixes-js">
 (()=>{const seen=new WeakSet();let userPaused=false,queued=false;
 const set=e=>e.classList.toggle('anim-off',e.dataset.off==='1'||(userPaused&&e.matches('.mart')));
@@ -14163,14 +14398,16 @@ scan()})();
   }
   // where the flowers are, measured from the picture's top left corner
   const perches = (card, r) => [...card.querySelectorAll('.perch')].map(el => { const p = el.getBoundingClientRect(); return {el, x:p.left + p.width / 2 - r.left, y:p.top + p.height / 2 - r.top}; }).filter(p => p.x > 8 && p.x < r.width - 8);
+  // On a computer the calendar page is the limit; on a phone they may wander as before.
+  function pen(r) { if (document.documentElement.classList.contains('mobile')) return null; const p = document.querySelector('.mart.m5')?.closest('.bookpage')?.getBoundingClientRect(); return p ? {x0:p.left - r.left + 22, x1:p.right - r.left - 18, y0:p.top - r.top + 14, y1:p.bottom - r.top - 16} : null; }
   function choose(b, spots, r) {
     const free = spots.filter(p => !bugs.some(o => o !== b && o.to && Math.abs(o.to.x - p.x) < 14 && Math.abs(o.to.y - p.y) < 14));
     const roll = Math.random(), flower = b.bee ? .8 : .5;
     if (free.length && roll < flower) { const p = free[Math.floor(Math.random() * free.length)]; b.to = {x:p.x, y:p.y, land:true}; }
     else {
       // otherwise somewhere in the air: mostly over the picture, now and then out across the page
-      const out = roll > (b.bee ? .93 : .76), left = -r.left + 14, right = innerWidth - r.left - 14;
-      b.to = {x:rnd(out ? left : 10, out ? right : r.width - 10), y:out ? rnd(-50, r.height + 330) : rnd(14, r.height * .7), land:false};
+      const box = pen(r), out = roll > (b.bee ? .93 : .76), left = box ? box.x0 : -r.left + 14, right = box ? box.x1 : innerWidth - r.left - 14;
+      b.to = {x:rnd(out ? left : 10, out ? right : r.width - 10), y:out ? rnd(box ? box.y0 : -50, box ? box.y1 : r.height + 330) : rnd(14, r.height * .7), land:false};
     }
     b.mode = 'fly';
   }
@@ -14189,6 +14426,7 @@ scan()})();
       else { b.phase += dt * b.freq * 6.283; if (b.phase >= b.flap) { b.phase = 0; b.flap = 6.283 * Math.ceil(rnd(.01, 3)); b.glide = rnd(.7, 1.8); } }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
+    const lim = pen(r); if (lim) { b.x = clamp(b.x, lim.x0, lim.x1); b.y = clamp(b.y, lim.y0, lim.y1); }
     if (d < 5) {
       if (b.to.land) { b.mode = 'rest'; b.x = b.to.x; b.y = b.to.y; b.vx = b.vy = 0; b.t = 0; b.until = b.bee ? rnd(.6, 2.2) : rnd(2.2, 6); b.tilt = rnd(-22, 22); }
       else choose(b, spots, r);
@@ -14223,7 +14461,7 @@ scan()})();
     const k = clamp(r.width / 342, 1, 1.3);
     bugs.forEach((b, i) => {
       if (b.fresh || (b.w && Math.abs(b.w - r.width) > 2)) { const p = spots[(i * 3 + 1) % Math.max(1, spots.length)] || {x:r.width / 2, y:r.height / 2};
-        b.x = p.x; b.y = p.y; b.mode = 'rest'; b.to = {x:p.x, y:p.y, land:true}; b.t = 0; b.until = rnd(.2, 2.5); b.fresh = false; b.w = r.width; b.el.style.scale = k; }
+        b.x = p.x; b.y = p.y; b.mode = 'rest'; b.to = {x:p.x, y:p.y, land:true}; b.t = 0; b.until = rnd(.2, 2.5); b.fresh = false; b.w = r.width; b.el.firstElementChild.style.scale = k; }
       if (!paused && !still.matches) step(b, dt, spots, r);
       paint(b, r.left - base.left, r.top - base.top, paused || still.matches ? 0 : now);
     });
