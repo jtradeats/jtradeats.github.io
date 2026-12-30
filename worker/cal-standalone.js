@@ -882,7 +882,9 @@ const reply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['house',/vacuum|detergent|\bmop\b|broom|ikea|bunnings|mr\.? ?diy|(?<!(dry|teeth|tooth|dental) )clean(er|ing)/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
 // Ending a line with one of these words sets the category.
-const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare', house:'house'};
+const SAID = {dining:'eating', groceries:'groceries', transport:'transport', shopping:'shopping', health:'health', fitness:'fitness', travel:'travel', gifts:'gifts', fun:'fun', selfcare:'selfcare', house:'house', transportation:'transport', 'personal care':'selfcare', 'self care':'selfcare'};
+const WORD = '(personal[ -]?care|self[ -]?care|[a-z]+)';
+const saidKey = w => w.toLowerCase().replace(/^(personal|self)[ -]?care$/, 'selfcare');
 const iso = d => d.toISOString().slice(0, 10);
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
@@ -919,7 +921,7 @@ function parseOne(input, stamp) {
     let rest = t.slice(tick[0].length), priced = 0;
     if (verb === 'bought') {   // with a price it is money spent, as before
       const keep = [t, cur];
-      t = rest.replace(/\s+#?([a-z]+)$/i, (s, w) => Object.hasOwn(SAID, w.toLowerCase()) ? '' : s);
+      t = rest.replace(new RegExp('\\s+#?' + WORD + '$', 'i'), (s, w) => Object.hasOwn(SAID, saidKey(w)) ? '' : s);
       priced = money(); [t, cur] = keep;
     }
     if (verb === 'paid' ? !/\d/.test(rest) : !priced) {
@@ -942,37 +944,51 @@ function parseOne(input, stamp) {
   else if (take(/^\s*(spent|paid)\b[:,]?/i)) { kind = 'spend'; paid = true; }
   const base = new Date(today + 'T00:00:00Z'), plus = n => iso(new Date(+base + n * 864e5));
   const M = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
-  let weekday = false, dated = false, d = 0, mo = -1;
-  if (take(/\btoday\b/i)) date = today;
+  const TH = '(?:st|nd|rd|th)?', OF = '\\s+(?:of\\s+)?', monthNo = w => MONTHS.indexOf(w.slice(0, 3).toLowerCase()), full = y => y.length === 2 ? 2000 + +y : +y;
+  const on = src => take(new RegExp('(?:\\bon\\s+)?\\b' + src + '\\b', 'i'));   // "on" goes with the date it introduces
+  let weekday = false, dated = false, d = 0, mo = -1, yr = 0;
+  // A date with its year is read first, so it wins over words like "today" or "Friday".
+  if ((m = on('([0-3]?\\d)\\s*([/.-])\\s*(0?[1-9]|1[0-2])\\s*\\2\\s*(20\\d\\d)'))) { d = +m[1]; mo = +m[3] - 1; yr = +m[4]; }
+  else if ((m = on('(20\\d\\d)([/.-])(0?[1-9]|1[0-2])\\2([0-3]?\\d)'))) { yr = +m[1]; mo = +m[3] - 1; d = +m[4]; }
+  else if ((m = on('([0-3]?\\d)/(0?[1-9]|1[0-2])(?:/(\\d\\d)|\\s+(20[2-4]\\d))'))) { d = +m[1]; mo = +m[2] - 1; yr = full(m[3] || m[4]); }
+  // 2000 or 2500 after a month name stays an amount
+  else if ((m = on('(\\d{1,2})' + TH + OF + M + ',?\\s+(20[2-4]\\d)'))) { d = +m[1]; mo = monthNo(m[2]); yr = +m[3]; }
+  else if ((m = on(M + '\\s+(\\d{1,2})' + TH + ',?\\s+(20[2-4]\\d)'))) { mo = monthNo(m[1]); d = +m[2]; yr = +m[3]; }
+  // "remind me x 2 Feb 28": a two-figure year, only at the end of a reminder or to-do
+  else if ((kind === 'reminder' || kind === 'todo') && (m = take(new RegExp('(?:\\bon\\s+)?\\b(\\d{1,2})' + TH + OF + M + '\\s+([2-4]\\d)\\s*$', 'i')))) { d = +m[1]; mo = monthNo(m[2]); yr = full(m[3]); }
+  else if (take(/\btoday\b/i)) date = today;
   else if (take(/\byesterday\b/i)) date = plus(-1);
   else if (take(/\b(tomorrow|tmr|tmrw)\b/i)) date = plus(1);
   else if ((m = take(/\b(?:next |last |this )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|mon|tue|tues|wed|thu|thurs|fri)\b/i))) { weekday = true; date = plus((DAYS.indexOf(m[1].slice(0, 3).toLowerCase()) - base.getUTCDay() + 7) % 7 || 7); }
-  else if ((m = take(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+' + M + '\\b', 'i')))) { d = +m[1]; mo = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()); }
-  else if ((m = take(new RegExp('\\b' + M + '\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b', 'i')))) { d = +m[2]; mo = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()); }
-  else if ((m = take(/\b([0-3]?\d)\/(0?[1-9]|1[0-2])\b/))) { d = +m[1]; mo = +m[2] - 1; }
-  if (mo >= 0) { dated = true; date = iso(new Date(Date.UTC(base.getUTCFullYear(), mo, d))); }
+  else if ((m = on('(\\d{1,2})' + TH + OF + M))) { d = +m[1]; mo = monthNo(m[2]); }
+  else if ((m = on(M + '\\s+(\\d{1,2})' + TH))) { d = +m[2]; mo = monthNo(m[1]); }
+  else if ((m = on('([0-3]?\\d)/(0?[1-9]|1[0-2])'))) { d = +m[1]; mo = +m[2] - 1; }
+  if (mo >= 0) { dated = true; date = iso(new Date(Date.UTC(yr || base.getUTCFullYear(), mo, d))); }
+  // "remind me on 2/2 to call": the "to" left at the front goes too.
+  if (dated && kind === 'reminder') t = t.replace(/^\s*to\s+/i, '');
   if ((m = take(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i))) time = String(+m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00');
   else if ((m = take(/\b(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)\b/i))) time = m[1].padStart(2, '0') + ':' + m[2];
   else if ((m = take(/\bat\s+(1[0-2]|[1-9])\s*$/i))) time = String(+m[1] < 8 ? +m[1] + 12 : +m[1]).padStart(2, '0') + ':00';
+  const due = /\b(bill|due)\b/i.test(t);   // noted before tidy drops a trailing "due"
   // "lunch 12 dining": the category word at the end is set aside so the number before it is still the amount.
   let tail = '';
   if (kind === '' || kind === 'spend') {
     t = tidy(t);
-    const x = /^(.*\d(?:\s*(?:rm|myr|sgd|usd|aud|ringgit|dollars?|bucks))?)\s+#?([a-z]+)$/i.exec(t);
-    if (x && Object.hasOwn(SAID, x[2].toLowerCase())) { t = x[1]; tail = x[2]; }
+    const x = new RegExp('^(.*\\d(?:\\s*(?:rm|myr|sgd|usd|aud|ringgit|dollars?|bucks))?)\\s+#?' + WORD + '$', 'i').exec(t);
+    if (x && Object.hasOwn(SAID, saidKey(x[2]))) { t = x[1]; tail = x[2]; }
   }
   if (kind === '' || kind === 'bill' || kind === 'spend') { t = tidy(t); amount = money(); }   // tidy drops a left-over "due" or "on"
   if (tail) t += ' ' + tail;
-  if (!kind) kind = !amount ? 'todo' : /\b(bill|due)\b/i.test(t) ? 'bill' : 'spend';
+  if (!kind) kind = !amount ? 'todo' : due ? 'bill' : 'spend';
   if (kind === 'todo' && time) kind = 'reminder';
   // Money already spent is never in the future; other dates are never in the past.
-  if (kind === 'spend' && date > today) date = weekday ? iso(new Date(Date.parse(date) - 7 * 864e5)) : dated ? iso(new Date(Date.UTC(base.getUTCFullYear() - 1, mo, d))) : date;
-  else if (kind !== 'spend' && dated && date < today) date = iso(new Date(Date.UTC(base.getUTCFullYear() + 1, mo, d)));
+  if (kind === 'spend' && date > today && !yr) date = weekday ? iso(new Date(Date.parse(date) - 7 * 864e5)) : dated ? iso(new Date(Date.UTC(base.getUTCFullYear() - 1, mo, d))) : date;
+  else if (kind !== 'spend' && dated && !yr && date < today) date = iso(new Date(Date.UTC(base.getUTCFullYear() + 1, mo, d)));
   let text = tidy(t);
   if (kind === 'spend') text = tidy(text.replace(/^(on|for)\b/i, ''));
-  const word = kind === 'spend' && /^(.+?)\s+#?([a-z]+)$/i.exec(text), said = !!word && Object.hasOwn(SAID, word[2].toLowerCase());
+  const word = kind === 'spend' && new RegExp('^(.+?)\\s+#?' + WORD + '$', 'i').exec(text), said = !!word && Object.hasOwn(SAID, saidKey(word[2]));
   if (said) text = tidy(word[1]);
-  const cat = said ? SAID[word[2].toLowerCase()] : (CATS.find(c => c[1].test(text.toLowerCase())) || ['other'])[0];
+  const cat = said ? SAID[saidKey(word[2])] : (CATS.find(c => c[1].test(text.toLowerCase())) || ['other'])[0];
   return {kind, text, date, time, amount, cur, cat, said, tz:zone};
 }
 
@@ -989,7 +1005,9 @@ function parseAll(line, stamp) {
 const KEY = /^(remind me(?: to)?|reminder|to[- ]?do|task|bill|spent|paid|grocery|groceries|buy|bought|done|did|completed|finished|ticked off|ticked|tick off|checked off|check off|habits?)\b[:,]?\s*/i;
 const DAY = /^(today|tomorrow|tmr|tmrw|yesterday|(?:next |this )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b/i;
 function parseQuick(input, stamp) {
-  const line = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 2000);
+  const line = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 2000)
+    // "Feb 2, 2027" is one date, not two items.
+    .replace(/\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*),\s*(?=20[2-4]\d\b)/gi, '$1 ');
   const parts = line.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
   const groups = [];
   parts.forEach(p => {
@@ -1005,7 +1023,7 @@ function parseQuick(input, stamp) {
     const pre = g.key ? g.key + ' ' : '';
     if (/^(grocery|groceries|buy|bought|done|did|completed|finished|tick|check|habit)/i.test(g.key) || (/^paid$/i.test(g.key) && !/\d/.test(g.items.join()))) return [parseOne(pre + g.items.join(', '), stamp)];
     // A day said first ("remind me tomorrow to …") covers every item without its own.
-    const lead = DAY.exec(g.items[0].trim()), dayless = x => !new RegExp(DAY.source.slice(1), 'i').test(x) && !/\b\d{1,2}(\/\d{1,2}|(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.test(x);
+    const lead = DAY.exec(g.items[0].trim()), dayless = x => !new RegExp(DAY.source.slice(1), 'i').test(x) && !/\b(\d{1,2}\s*[\/.-]\s*\d{1,2}\s*[\/.-]\s*20\d\d|20\d\d[\/.-]\d{1,2}[\/.-]\d{1,2})\b/.test(x) && !/\b\d{1,2}(\/\d{1,2}|(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.test(x);
     const out = g.items.map((x, n) => parseOne(pre + x + (n && lead && dayless(x) ? ' ' + lead[1] : ''), stamp));
     // Money mixed with plain words ("lunch with Ann, Ben 40") is one line, as before.
     const paid = out.filter(o => o.kind === 'spend').length;
