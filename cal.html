@@ -1853,7 +1853,7 @@ html:not(.mobile) .mart{height:200px}
 /* resting places for a still sky (a saved picture, or motion turned down); the drift animation overrides them */
 .dsky .dcl.a{transform:translateX(8%)}.dsky .dcl.b{transform:translateX(66%)}.dsky .dcl.c{transform:translateX(42%)}.dsky .dbirds{transform:translateX(34%)}
 @keyframes dfloat{from{transform:translateX(-30%)}to{transform:translateX(110%)}}
-.dsky .dbirds{left:0;top:58px;width:100%;opacity:var(--bird);animation:dfloat 44s linear -17s infinite}
+.dsky .dbirds{left:0;top:58px;width:100%;opacity:.9;animation:dfloat 44s linear -17s infinite}
 .dbirds svg{fill:none;stroke:var(--land);stroke-width:1.4;stroke-linecap:round;transform-origin:50% 50%;animation:dflap 1.1s ease-in-out infinite}
 @keyframes dflap{50%{transform:scaleY(.45) translateY(3px)}}
 .dsky .dsea{left:0;top:124px;width:100%;height:52px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
@@ -2304,6 +2304,52 @@ html:not(.mobile) .toasts{bottom:88px}
 .mart .a-bat~.a-bat .j.bwing.fast{animation-name:batflap;animation-duration:1.5s}.mart .a-bat~.a-bat~.a-bat .j.bwing.fast{animation-duration:1.15s}
 .m5 .sp .bfly{animation-duration:1.5s}.m5 .sp~.sp .bfly{animation-duration:2s}.m5 .sp~.sp~.sp .bfly{animation-duration:1.75s}
 
+/* liquid glass, running mascot, fireworks */
+.topbar>.pillnav,html.mobile .topbar>.pillnav,html:not(.mobile) .topbar>.pillnav{background:linear-gradient(160deg,color-mix(in srgb,#fff 34%,transparent),transparent 42%,color-mix(in srgb,#fff 12%,transparent)),color-mix(in srgb,var(--surface) 38%,transparent);-webkit-backdrop-filter:blur(18px) saturate(200%) brightness(1.04);backdrop-filter:blur(18px) saturate(200%) brightness(1.04);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(255,255,255,.25),0 10px 30px rgba(20,30,25,.18)}
+.pillnav [aria-selected="true"]{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.18)}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 20px rgba(30,30,20,.06)}
+html[data-theme="dark"] .topbar>.pillnav{border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.45)}
+@media (prefers-reduced-transparency:reduce){html .topbar>.pillnav{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.wk-conf{position:absolute;right:30px;bottom:40px;width:5px;height:8px;border-radius:1px;opacity:0}
+.fwb path{stroke-dasharray:100 200}.fwr{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.fwb path{opacity:0;animation:fwshot 3.4s linear infinite;animation-delay:var(--fd)}
+.fwb{animation:fwfall 3.4s ease-in infinite;animation-delay:var(--fd)}
+.fwt{animation:fwtip 3.4s linear infinite;animation-delay:var(--fd)}
+.fwr{stroke-dasharray:18 200;animation:fwrise 3.4s linear infinite;animation-delay:var(--fd)}
+.fwh{animation:fwglow 3.4s linear infinite;animation-delay:var(--fd)}
+.wk-scene.done .wk-pal{animation:wkfinish 3.6s linear infinite}
+.wk-scene.done .wk-conf{animation:wkconf 3.6s ease-out infinite}
+.wk-scene.done .tp{animation:snap 3.6s ease-out infinite}}
+@keyframes fwrise{0%{stroke-dashoffset:18;opacity:1;animation-timing-function:cubic-bezier(.2,.6,.4,1)}14%{stroke-dashoffset:-82;opacity:1}17%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes fwshot{0%,13.9%{stroke-dashoffset:100;opacity:0}14%{stroke-dashoffset:100;opacity:1;animation-timing-function:cubic-bezier(.05,.8,.2,1)}30%{stroke-dashoffset:0;opacity:1;animation-timing-function:ease-in}48%,100%{stroke-dashoffset:-78;opacity:0}}
+@keyframes fwfall{0%,26%{transform:translateY(0)}50%,100%{transform:translateY(8px)}}
+@keyframes fwtip{0%,24%{opacity:0}29%{opacity:1}35%{opacity:.2}40%{opacity:1}50%,100%{opacity:0}}
+@keyframes fwglow{0%,13%{opacity:0;transform:scale(.2)}17%{opacity:1;transform:scale(1.2)}34%,100%{opacity:0;transform:scale(1)}}
+@keyframes wkfinish{0%{transform:translateX(-190px);opacity:0}5%{opacity:1}74%{opacity:1}80%,100%{transform:translateX(60px);opacity:0}}
+@keyframes wkconf{0%,57%{transform:none;opacity:0}60%{opacity:1}82%{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:1}100%{transform:translate(var(--x),10px) rotate(420deg);opacity:0}}
+
+/* ---------- Liquid Glass, on the bottom menu bar only ---------- */
+html body .topbar>.pillnav{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.26));border:0;-webkit-backdrop-filter:blur(5px) saturate(200%) brightness(1.08);backdrop-filter:blur(5px) saturate(200%) brightness(1.08);
+  box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 0 16px rgba(255,255,255,.5),0 0 0 .5px rgba(25,55,45,.25),0 14px 30px -12px rgba(20,40,35,.45)}
+html body .topbar>.pillnav>.glider.pn,html body .topbar>.pillnav:not(.gl) [aria-selected="true"]{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.2) 55%,rgba(255,255,255,.45)),rgba(79,166,140,.14);border:0;
+  box-shadow:inset 1px 1px 1px -.3px #fff,inset -1px -1px 1px -.3px #fff,inset 0 0 8px rgba(255,255,255,.6),0 0 0 .5px rgba(25,55,45,.22),0 4px 12px -5px rgba(20,40,35,.4)}
+html body .topbar>.pillnav [aria-selected="true"]{color:var(--jade)!important}
+html body .topbar>.pillnav.gl [aria-selected="true"]{box-shadow:none}
+html[data-theme="dark"] body .topbar>.pillnav{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(20,30,28,.34) 45%,rgba(20,30,28,.34) 65%,rgba(255,255,255,.08));box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.6),0 14px 30px -12px rgba(0,0,0,.7)}
+html[data-theme="dark"] body .topbar>.pillnav>.glider.pn{background:rgba(255,255,255,.15);box-shadow:inset 1px 1px 1px -.3px rgba(255,255,255,.6),inset -1px -1px 1px -.3px rgba(255,255,255,.4),0 4px 12px -5px rgba(0,0,0,.6)}
+@media (prefers-reduced-transparency:reduce){html body .topbar>.pillnav{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.fwh{transform-box:fill-box;transform-origin:center}
+.wk-scene .wk-tape{right:34px;bottom:6px;width:24px;height:34px;overflow:visible}.wk-tape path{fill:none}.wk-tape .tp.a{transform-origin:3px 14px}.wk-tape .tp.b{transform-origin:22px 6px}
+.wk-pal .rj{transform-box:view-box}.wk-pal .th{transform-origin:27px 42px}.wk-pal .sh{transform-origin:27px 49px}.wk-pal .ar{transform-origin:25px 37px}.wk-pal .bd{transform-origin:28px 42px;transform:rotate(6deg)}
+@media (prefers-reduced-motion:no-preference){.wk-pal .th{animation:rthigh .52s linear infinite}.wk-pal .sh{animation:rshin .52s linear infinite}.wk-pal .th.b,.wk-pal .sh.b{animation-delay:-.26s}.wk-pal .ar{animation:rarm .26s ease-in-out infinite alternate}.wk-pal .bd{animation:rbob .26s ease-in-out infinite alternate}}
+@keyframes rthigh{0%,100%{transform:rotate(-40deg)}25%{transform:rotate(0deg)}50%{transform:rotate(40deg)}75%{transform:rotate(-18deg)}}
+@keyframes rshin{0%,100%{transform:rotate(12deg)}25%{transform:rotate(20deg)}50%{transform:rotate(42deg)}75%{transform:rotate(95deg)}}
+@keyframes rarm{from{transform:rotate(-30deg)}to{transform:rotate(35deg)}}
+@keyframes rbob{from{transform:translateY(0) rotate(6deg)}to{transform:translateY(-.7px) rotate(6deg)}}
+@keyframes snap{0%,57%{transform:none;opacity:1}68%{opacity:1}80%,100%{transform:rotate(80deg);opacity:0}}
+.wk-tape .tp.b{animation-name:snapb!important}@keyframes snapb{0%,57%{transform:none;opacity:1}68%{opacity:1}80%,100%{transform:rotate(-80deg);opacity:0}}
+.fwt{opacity:0}.j.sflap{animation:sflap .55s ease-in-out infinite}@keyframes sflap{50%{transform:scaleY(.68) skewX(-10deg)}}@media (prefers-reduced-motion:reduce){.j.sflap{animation:none}}
 </style>
 </head>
 <body>
@@ -3672,9 +3718,11 @@ function flower(x, y, r, col, eye) {
 const jt = (cls, x, y, inner, d) => `<g class="j ${cls}" style="transform-origin:${x}px ${y}px;animation-delay:-${d || 0}s">${inner}</g>`;
 const actor = (x, y, w, h, inner) => sprite('a-still', x, y, w, h, `<g transform="translate(${-x} ${-y})">${inner}</g>`);
 const birdRig = (col, d) => { const wing = (o, k) => `<g opacity="${o}">` + jt('bwing', 1, -1, '<path d="M-4 0C-5-6-10-11-17-13C-9-16 1-10 5-1Z"/>', +d + k) + '</g>';
-  return `<g style="fill:${col}">` + jt('bbody', 0, 0, wing(.55, .07) + '<path d="M-9 0C-5-3 2-3.500 6-3C8-6 12-5.500 12.500-2.500L16-1L12 0C9 3 3 4-2 3C-5 2.500-7 1.500-9 1L-15 3L-13 0L-15-2Z"/><circle cx="9.500" cy="-2.800" r=".8" style="fill:#14101C"/>' + wing(1, 0), d) + '</g>'; };
+  return `<g style="fill:${col}">` + jt('bbody', 0, 0, wing(.88, .07) + '<path d="M-9 0C-5-3 2-3.500 6-3C8-6 12-5.500 12.500-2.500L16-1L12 0C9 3 3 4-2 3C-5 2.500-7 1.500-9 1L-15 3L-13 0L-15-2Z"/><circle cx="9.500" cy="-2.800" r=".8" style="fill:#14101C"/>' + wing(1, 0), d) + '</g>'; };
 const butterfly = (c, c2, d, cls) => { const w = jt(cls || 'bfly', 0, 0, `<path d="M1-2C4-14 18-15 17-6C16 1 7 1 1 0Z" fill="${c}"/><path d="M1 0C8 0 14 5 11 10C8 14 2 8 1 2Z" fill="${c2}"/><circle cx="11" cy="-7" r="2.200" fill="#FFF" opacity=".85"/>`, d);
   return `${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="1.500" ry="7" fill="#43283A"/><path d="M0-6Q-2-11-5-12M0-6Q2-11 5-12" fill="none" stroke="#43283A" stroke-width="1"/>`; };
+const sidefly = (c, c2, d) => { const wing = (col, t) => `<g transform="${t}">` + jt('sflap', 0, 0, `<path d="M0 0C-13-5-18-20-9-21C-3-20 0-9 0 0Z" fill="${c2}"/><path d="M0 0C-4-20 8-30 14-23C18-15 9-3 0 0Z" fill="${col}"/><circle cx="8" cy="-14" r="1.800" fill="#FFF" opacity=".85"/>`, d) + '</g>';
+  return `<g transform="scale(1.25)">` + wing(c2, "translate(3,-1) scale(.85)") + wing(c, "translate(0,0)") + '<ellipse cy="1" rx="7.500" ry="1.800" fill="#43283A"/><circle cx="8" cy="0" r="2.200" fill="#43283A"/><path d="M9-1Q10-7 14-8M9-1Q13-5 16-4" fill="none" stroke="#43283A" stroke-width=".9"/>'+ "</g>"; };
 const batRig = () => { const w = jt('bwing fast', 0, 0, '<path d="M0 -2Q-8 -12 -22 -7Q-16 -4 -17 3Q-12 -2 -9 4Q-5 -1 0 4Z"/>'); return `<g fill="#160A26">${w}<g transform="scale(-1,1)">${w}</g><ellipse rx="3.500" ry="6"/><path d="M-3 -4L-3 -10L0 -6L3 -10L3 -4Z"/><circle cx="-1.500" cy="-3" r="1" fill="#FFD166"/><circle cx="1.500" cy="-3" r="1" fill="#FFD166"/></g>`; };
 const cloud = (col, op) => `<g opacity="${op}">` + shape('M-32 10C-36 2-27-4-20-2C-20-12-6-18 2-10C7-16 20-13 20-3C28-6 36 2 32 10Q30 13 24 13H-25Q-30 13-32 10Z', col) + '</g>';
 const mapleLeaf = '<svg viewBox="-10 -10 20 20"><path d="M0-9L2-4L6-6L5-1L9 0L5 3L6 6L1 5L0 9L-1 5L-6 6L-5 3L-9 0L-5-1L-6-6L-2-4Z"/></svg>';
@@ -3706,7 +3754,7 @@ const MONTH_SCENES = [
   } },
   { name:'lanterns, plum blossom and new year fireworks', scene() {
     const burst = (col, n, R) => { let d = '', dots = ''; for (let i = 0; i < n; i++) { const a = i * 6.283 / n, c = Math.cos(a), s = Math.sin(a); d += `M${f1(c * R * .35)} ${f1(s * R * .35)}L${f1(c * R * .82)} ${f1(s * R * .82)}`; dots += circ(c * R, s * R, 1.6, col); } return line(d, col, 1.4) + dots + circ(0, 0, 2.5, '#FFF6D8'); };
-    const fire = [[128, 42, 36, '#FFD166', 0], [208, 34, 30, '#FF9EC4', 1.3], [238, 80, 24, '#9BE7FF', 2.5], [176, 68, 20, '#FFF1B0', 3.6]].map(([x, y, R, c, off]) => sprite('a-burst', x, y, R * 2 + 14, R * 2 + 14, firework(R, c), beat(5.2, off)));
+    const fire = [[128, 44, 44, '#FFD166', 0], [222, 38, 38, '#FF8FBE', 1.1], [262, 78, 30, '#8FDcff', 2.2], [178, 70, 26, '#C9A2FF', 2.8]].map(([x, y, R, c, off]) => sprite('a-still', x, y, R * 2.8 + 8, R * 2.8 + 8, firework(R, c), `--fd:-${off}s`));
     const lantern = (x, len, size, off) => {
       const h = len + 34 * size;
       return sprite('a-swing', x, h / 2 - 8, 46 * size, h, `<g transform="translate(0,${-h / 2})">` + line(`M0 -10V${len - 13 * size}`, '#F4C35A', 1)
@@ -3715,16 +3763,58 @@ const MONTH_SCENES = [
     };
     const branch = line('M430 6C380 14 362 40 322 40S284 62 268 60M372 24C356 8 338 12 326 4M340 40C338 54 352 62 350 74M302 47C296 34 282 36 276 28', '#3A0B12', 3)
       + [[268, 60, 7], [287, 55, 5], [302, 45, 6.500], [276, 28, 6], [290, 36, 4], [322, 40, 7], [326, 6, 6], [342, 12, 4.500], [350, 73, 6.500], [342, 55, 5], [368, 28, 7], [389, 14, 5.500], [412, 9, 6.500], [356, 33, 4]].map(([x, y, r]) => flower(x, y, r, '#FF8FA8')).join('');
-    const eave = (x, y, w, h) => shape(`M${x - w / 2 - 10} ${y - 3}Q${x - w / 2 + 4} ${y + 2} ${x - w * .3} ${y - h}H${x + w * .3}Q${x + w / 2 - 4} ${y + 2} ${x + w / 2 + 10} ${y - 3}Q${x + w / 2 + 2} ${y + 5} ${x + w / 2 - 8} ${y + 4}H${x - w / 2 + 8}Q${x - w / 2 - 2} ${y + 5} ${x - w / 2 - 10} ${y - 3}Z`, '#2C050E') + line(`M${x - w * .3} ${y - h}H${x + w * .3}`, '#F4C35A', 1.4);
-    const lit = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFC861"/>`;
-    const pagoda = `<rect x="62" y="96" width="40" height="60" fill="#2C050E"/>` + [[82, 100, 54, 10], [82, 120, 68, 11], [82, 142, 84, 12]].map(a => eave(...a)).join('') + eave(82, 84, 36, 12) + line('M82 72v-12', '#F4C35A', 2) + circ(82, 60, 2.6, '#F4C35A') + lit(72, 106, 6, 8) + lit(86, 106, 6, 8) + lit(72, 127, 6, 9) + lit(86, 127, 6, 9);
-    const hall = `<rect x="226" y="130" width="112" height="40" fill="#2C050E"/>` + eave(282, 132, 136, 18) + eave(282, 115, 82, 12) + `<rect x="260" y="112" width="44" height="8" fill="#2C050E"/>` + [236, 252, 268, 290, 306, 322].map(x => lit(x, 140, 7, 12)).join('');
+    // Temple buildings, built up in layers: stone base, columns and lattice windows, bracket band, tiled roof.
+    const roofT = (cx, y, w, h) => {
+      const r = w * .52, L = cx - w, R = cx + w, T = y - h;
+      const eave = `M${f1(L)} ${f1(y - 6)}Q${f1(cx - w * .82)} ${f1(y + 1)} ${f1(cx - w * .6)} ${y}H${f1(cx + w * .6)}Q${f1(cx + w * .82)} ${f1(y + 1)} ${f1(R)} ${f1(y - 6)}`;
+      let ribs = '', ends = '';
+      const n = Math.max(3, Math.round(w / 7));
+      for (let i = -n; i <= n; i++) { const k = i / n;
+        ribs += `M${f1(cx + k * r * .95)} ${f1(T + 1.5)}Q${f1(cx + k * r * 1.05)} ${f1(y - h * .3)} ${f1(cx + k * w * .76)} ${f1(y - 1.6)}`;
+        ends += circ(cx + k * w * .76, y - .2, 1.05, '#F4C35A'); }
+      return shape(`${eave}Q${f1(cx + r * 1.12)} ${f1(y - h * .28)} ${f1(cx + r)} ${f1(T)}H${f1(cx - r)}Q${f1(cx - r * 1.12)} ${f1(y - h * .28)} ${f1(L)} ${f1(y - 6)}Z`, '#1F5560')
+        + line(ribs, '#4C8C8E', 1.1) + line(eave, '#F4C35A', 1.3) + ends
+        + line(`M${f1(cx - r - 1)} ${f1(T)}H${f1(cx + r + 1)}`, '#F4C35A', 2.6)
+        + line(`M${f1(cx - r)} ${f1(T)}q-4 0 -4 -5M${f1(cx + r)} ${f1(T)}q4 0 4 -5`, '#F4C35A', 2);
+    };
+    const bracket = (cx, y, w) => { let s = `<rect x="${f1(cx - w)}" y="${f1(y)}" width="${f1(w * 2)}" height="4.200" fill="#16705F"/>`;
+      for (let x = cx - w + 2; x <= cx + w - 4; x += 6) s += `<rect x="${f1(x)}" y="${f1(y + .9)}" width="2.600" height="2.400" fill="#FFD980"/>`; return s; };
+    const lattice = (x, y, w, h) => `<rect x="${f1(x - 1)}" y="${f1(y - 1)}" width="${f1(w + 2)}" height="${f1(h + 2)}" fill="#5A0F16"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#FFC861"/>`
+      + line(`M${f1(x + w / 2)} ${f1(y)}v${f1(h)}M${f1(x)} ${f1(y + h / 2)}h${f1(w)}M${f1(x)} ${f1(y)}l${f1(w / 2)} ${f1(h / 2)}l${f1(w / 2)} ${f1(-h / 2)}M${f1(x)} ${f1(y + h)}l${f1(w / 2)} ${f1(-h / 2)}l${f1(w / 2)} ${f1(h / 2)}`, '#8A2A1E', .7);
+    const door = (cx, y, w, h) => `<rect x="${f1(cx - w / 2 - 1.5)}" y="${f1(y - 1.5)}" width="${f1(w + 3)}" height="${f1(h + 1.5)}" fill="#F4C35A"/><rect x="${f1(cx - w / 2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#6E121B"/>`
+      + line(`M${cx} ${y}v${h}`, '#2C050E', 1) + [-1, 1].map(d => circ(cx + d * 2.6, y + h * .55, 1.1, '#FFD166') + circ(cx + d * w * .28, y + 3, .8, '#F4C35A') + circ(cx + d * w * .28, y + 7, .8, '#F4C35A')).join('');
+    // one storey: red wall, columns between bays, a window or door in each bay
+    const storey = (cx, y0, y1, hw, bays, doorAt) => {
+      const bw = hw * 2 / bays; let s = `<rect x="${cx - hw}" y="${y0}" width="${hw * 2}" height="${y1 - y0}" fill="#A11F2A"/>`;
+      for (let i = 0; i < bays; i++) { const mx = cx - hw + bw * (i + .5);
+        s += i === doorAt ? door(mx, y0 + 6, bw * .66, y1 - y0 - 6) : lattice(mx - bw * .29, y0 + 6.5, bw * .58, Math.max(5, (y1 - y0) * .46)); }
+      for (let i = 0; i <= bays; i++) { const x = cx - hw + bw * i; s += `<rect x="${f1(x - 1.6)}" y="${y0}" width="3.200" height="${y1 - y0}" fill="#E0533A"/><rect x="${f1(x - 2.4)}" y="${y1 - 2.5}" width="4.800" height="2.500" fill="#D9C3A5"/>`; }
+      return s + bracket(cx, y0, hw + 3);
+    };
+    const balcony = (cx, y, hw) => { let d = `M${cx - hw} ${y - 5}H${cx + hw}`; for (let x = cx - hw; x <= cx + hw + .1; x += hw / 4) d += `M${f1(x)} ${y - 5.5}V${y}`; return line(d, '#F4C35A', 1); };
+    const plinth = (cx, y, hw) => `<rect x="${cx - hw}" y="${y}" width="${hw * 2}" height="5" fill="#C7AD92"/><rect x="${cx - hw - 6}" y="${y + 5}" width="${hw * 2 + 12}" height="24" fill="#8F7466"/>`
+      + line(`M${cx - hw} ${y + .8}H${cx + hw}`, '#FFE9C9', 1.2) + shape(`M${cx - 9} ${y}h18l5 12h-28Z`, '#E3CBAE') + line(`M${cx - 10} ${y + 3}h20M${cx - 11.5} ${y + 6.5}h23M${cx - 13} ${y + 10}h26`, '#8F7466', .8);
+    const pagoda = plinth(82, 146, 34) + storey(82, 127, 146, 27, 3, 1) + roofT(82, 127, 46, 13) + storey(82, 101, 114, 20, 3, -1) + balcony(82, 114, 22) + roofT(82, 101, 37, 12)
+      + storey(82, 78, 89, 14, 2, -1) + balcony(82, 89, 16) + roofT(82, 78, 29, 15) + line('M82 63V48', '#F4C35A', 1.8) + circ(82, 59, 3.4, '#F4C35A') + circ(82, 53, 2.4, '#F4C35A') + circ(82, 48, 1.8, '#FFE7A8');
+    const hall = plinth(284, 146, 58) + storey(284, 125, 146, 52, 5, 2) + roofT(284, 125, 70, 19) + storey(284, 93, 106, 30, 3, -1) + roofT(284, 93, 48, 17)
+      + shape('M284 68l4 6l-4 5l-4-5Z', '#F4C35A');
+    // a festival archway (paifang) between the two: open, so the sky shows through it
+    const post = (x, top) => `<rect x="${x - 2.6}" y="${top}" width="5.200" height="${152 - top}" fill="#D9432F"/><rect x="${x - 4.5}" y="148" width="9" height="12" fill="#C7AD92"/>` + line(`M${x - 4.5} 148.500h9`, '#FFE9C9', 1);
+    const beam = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="4" fill="#A11F2A"/><rect x="${x}" y="${y + 6}" width="${w}" height="3" fill="#16705F"/>` + line(`M${x} ${y + 4.5}h${w}`, '#F4C35A', 1);
+    const hangs = (x, y) => line(`M${x} ${y}v5`, '#F4C35A', .8) + `<ellipse cx="${x}" cy="${y + 9.5}" rx="5" ry="4.600" fill="#E5352F"/>` + line(`M${x} ${y + 5}v9M${x} ${y + 14}v5`, '#F4C35A', 1);
+    const arch = post(136, 126) + post(210, 126) + beam(133, 126, 24) + beam(189, 126, 24) + post(155, 112) + post(191, 112) + beam(150, 113, 46)
+      + `<rect x="164" y="111.500" width="18" height="11" rx="1.500" fill="#F4C35A"/><rect x="166" y="113.500" width="14" height="7" fill="#7A1C24"/>` + circ(173, 117, 2, '#F4C35A')
+      + roofT(142, 126, 17, 9) + roofT(204, 126, 17, 9) + roofT(173, 112, 31, 14) + circ(173, 95.5, 2.2, '#F4C35A') + hangs(173, 123) + hangs(145.5, 135) + hangs(200.5, 135);
+    const house = ([x, y, w]) => storey(x, y, y + 16, Math.round(w * .36), 3, 1) + roofT(x, y, Math.round(w * .56), 13) + `<rect x="${x - w * .42}" y="${y + 16}" width="${w * .84}" height="24" fill="#8F7466"/>`;
+    const far = (x, y, w) => shape(`M${x - w} ${y - 3}Q${x - w * .5} ${y} ${x - w * .5} ${y - 9}H${x + w * .5}Q${x + w * .5} ${y} ${x + w} ${y - 3}L${x + w * .7} ${y + 2}H${x + w * .62}V${y + 30}H${x - w * .62}V${y + 2}H${x - w * .7}Z`, '#6E1824')
+      + `<rect x="${x - 7}" y="${y + 8}" width="4" height="5" fill="#E89A4A"/><rect x="${x + 3}" y="${y + 8}" width="4" height="5" fill="#E89A4A"/>`;
     return {sky:'linear-gradient(180deg,#330613,#8A1327 55%,#E5592F)',
       back:halo(200, 150, 170, '#FFC65C', .38) + stars(102, 40, 80, '#FFE3A1'),
-      live:fire,
+      live:fire.join(''),
       front:land([[-300, 128], [-160, 112], [-40, 134], [70, 122], [190, 140], [320, 118], [450, 136], [580, 116], [720, 134]], '#57101C')
-        + [[-190, 140, 60], [-60, 146, 44], [430, 144, 58], [540, 138, 40]].map(([x, y, w]) => `<rect x="${x - w / 3}" y="${y}" width="${w * .66}" height="40" fill="#2C050E"/>` + eave(x, y + 2, w, 13)).join('')
-        + pagoda + hall + land([[-300, 156], [0, 152], [150, 158], [300, 153], [500, 157], [720, 152]], '#1E030A') + branch,
+        + [[10, 132, 24], [376, 128, 24], [-110, 126, 24], [490, 126, 24]].map(a => far(...a)).join('')
+        + [[-190, 136, 60], [-70, 142, 46], [436, 140, 58], [545, 134, 44]].map(house).join('')
+        + arch + pagoda + hall + land([[-300, 160], [0, 158], [150, 160], [300, 159], [500, 160], [720, 157]], '#2A0710') + branch,
       over:lantern(24, 46, 1, 0) + lantern(56, 22, .78, 1.1) + lantern(176, 14, .6, 2.3) + lantern(372, 62, .86, .6),
       fall:weather(12, 14, 'petal', {dur:8, dx:30, dy:60, turn:300, cols:['#FF9DB4', '#FFC1D0']})};
   } },
@@ -3771,43 +3861,69 @@ const MONTH_SCENES = [
   { name:'a flower meadow with butterflies, a windmill and a balloon', scene() {
     const blade = [0, 90, 180, 270].map(a => `<g transform="rotate(${a})">` + line('M0 0V-40', '#7A5234', 2.2) + `<rect x="1.500" y="-39" width="9" height="28" fill="#FFF8EA" stroke="#B98A5C" stroke-width="1"/>` + line('M1.500 -30h9M1.500 -21h9', '#B98A5C', .8) + '</g>').join('') + circ(0, 0, 4, '#E4553F');
     const balloon = shape('M-20 -8Q-20 -30 0 -30Q20 -30 20 -8Q20 4 6 18H-6Q-20 4 -20 -8Z', '#FF7A5C') + shape('M-8 -29Q-15 -8 -4 18H4Q15 -8 8 -29Q0 -31 -8 -29Z', '#FFF2D6') + shape('M-2 -30Q-5 -8 -1 18H1Q5 -8 2 -30Z', '#FFB03A') + line('M-6 18L-4 26M6 18L4 26', '#7A5234', .8) + `<rect x="-6" y="26" width="12" height="9" rx="2" fill="#9A6B45"/>`;
-    const fly = (x, y, c, d, off, s) => sprite('a-wander', x, y, 40 * s, 32 * s, `<g transform="scale(${s})">${butterfly(c, mixC(c.length === 7 ? c : '#F59E42', '#FFF4DC', .45), off)}</g>`, beat(12, off * 4));
-    const tulips = (seed, x0, x1, y, h, n) => { const r = rng(seed); let s = ''; const cols = ['#FF5E78', '#FFB02E', '#B388FF', '#FF8BC2', '#FF7A45'];
-      for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), hh = h * (.65 + r() * .5), c = cols[Math.floor(r() * cols.length)];
-        s += line(`M${f1(x)} ${y}q${f1(r() * 6 - 3)} ${f1(-hh / 2)} 0 ${f1(-hh)}`, '#2F8A4C', 1.6) + line(`M${f1(x)} ${y - 2}q-7 -6 -6 -14`, '#43A35C', 2.4) + shape(`M${f1(x - 5.500)} ${f1(y - hh - 7)}l3 4l2.500 -5l2.500 5l3 -4q2 13 -5.500 12.500q-7.500 .5 -5.500 -12.500Z`, c); }
-      return s; };
-    const daisies = (seed, n) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) s += flower(-300 + r() * 1000, 128 + r() * 32, 2 + r() * 1.8, i % 3 ? '#FFFFFF' : '#FFC1DA', '#FFC531'); return s; };
+    // Seven kinds of flower in three depths. The ones marked .perch are where butterflies and bees can land.
+    const perch = (x, y) => `<circle class="perch" cx="${f1(x)}" cy="${f1(y)}" r="1" fill="none"/>`;
+    const stem = (x, y, hh, bend) => line(`M${f1(x)} ${f1(y)}q${f1(bend)} ${f1(-hh / 2)} 0 ${f1(-hh)}`, '#2F8A4C', 1.5) + shape(`M${f1(x)} ${f1(y - hh * .25)}q-9 -2 -10 -11q9 0 10 11ZM${f1(x)} ${f1(y - hh * .4)}q9 -2 9 -10q-8 1 -9 10Z`, '#43A35C');
+    const petals = (x, y, n, rx, ry, col, turn) => Array.from({length:n}, (_, i) => `<ellipse cx="${f1(x)}" cy="${f1(y - ry)}" rx="${rx}" ry="${ry}" transform="rotate(${f1(i * 360 / n + (turn || 0))} ${f1(x)} ${f1(y)})" fill="${col}"/>`).join('');
+    const KIND = {
+      sunflower: (x, y, k) => petals(x, y, 14, 2.2 * k, 5.6 * k, '#FFB400') + petals(x, y, 10, 1.6 * k, 4 * k, '#FFD84A', 18) + circ(x, y, 4.2 * k, '#6B3A1E') + circ(x - 1, y - 1, 2.2 * k, '#8E5328'),
+      daisy: (x, y, k, c) => petals(x, y, 11, 1.4 * k, 4.2 * k, c || '#FFFFFF') + circ(x, y, 2.4 * k, '#FFC531'),
+      cosmos: (x, y, k, c) => petals(x, y, 8, 2.8 * k, 4.6 * k, c || '#F472B6') + circ(x, y, 2 * k, '#FFE066') + circ(x, y, .9 * k, '#B45309'),
+      poppy: (x, y, k) => shape(`M${f1(x)} ${f1(y + 4 * k)}C${f1(x - 12 * k)} ${f1(y + 1)} ${f1(x - 8 * k)} ${f1(y - 9 * k)} ${f1(x - 2 * k)} ${f1(y - 4 * k)}C${f1(x)} ${f1(y - 9 * k)} ${f1(x + 12 * k)} ${f1(y - 8 * k)} ${f1(x + 7 * k)} ${f1(y + 1)}Q${f1(x + 4 * k)} ${f1(y + 5 * k)} ${f1(x)} ${f1(y + 4 * k)}Z`, '#E8432F') + circ(x, y, 2.1 * k, '#2B1B2E'),
+      tulip: (x, y, k, c) => shape(`M${f1(x - 5.5 * k)} ${f1(y - 6 * k)}l${3 * k} ${4 * k}l${2.5 * k} ${-5.5 * k}l${2.5 * k} ${5.5 * k}l${3 * k} ${-4 * k}q${1.5 * k} ${12.5 * k} ${-5.5 * k} ${12 * k}q${-7 * k} ${.5 * k} ${-5.5 * k} ${-12 * k}Z`, c || '#FF5E78'),
+      rose: (x, y, k, c) => circ(x, y, 5.2 * k, c || '#E8486B') + line(`M${f1(x - 3.5 * k)} ${f1(y)}q${f1(k)} ${f1(-4.5 * k)} ${f1(5.5 * k)} ${f1(-2.5 * k)}q${f1(3 * k)} ${f1(3 * k)} ${f1(-k)} ${f1(5 * k)}q${f1(-4 * k)} ${f1(k)} ${f1(-3.5 * k)} ${f1(-2.5 * k)}q${f1(k)} ${f1(-2.5 * k)} ${f1(3 * k)} ${f1(-k)}`, '#FFFFFF', .8 * k, 'stroke-opacity=".75"'),
+      bells: (x, y, k, c) => line(`M${f1(x)} ${f1(y + 10 * k)}q${f1(-k)} ${f1(-14 * k)} ${f1(6 * k)} ${f1(-13 * k)}`, '#2F8A4C', 1.2) + [[-2, 4], [2, -1], [6, -2], [-3, 10]].map(([dx, dy]) => shape(`M${f1(x + dx * k - 2.8 * k)} ${f1(y + dy * k + 3 * k)}q${f1(.4 * k)} ${f1(-6 * k)} ${f1(2.8 * k)} ${f1(-6 * k)}t${f1(2.8 * k)} ${f1(6 * k)}q${f1(-2.8 * k)} ${f1(-1.6 * k)} ${f1(-5.6 * k)} 0Z`, c || '#5B8DEF')).join(''),
+      lavender: (x, y, k) => Array.from({length:11}, (_, i) => `<ellipse cx="${f1(x + (i % 2 ? 1.7 : -1.7) * k * (i < 8 ? 1 : .5))}" cy="${f1(y + 9 * k - i * 1.9 * k)}" rx="${f1(1.7 * k)}" ry="${f1(2.2 * k)}" fill="${i % 3 ? '#8B6FE0' : '#B79CF2'}"/>`).join(''),
+      hydrangea: (x, y, k, c) => [[-5, 1], [0, -4], [5, 1], [-2, 4], [3, 5], [0, 1]].map(([dx, dy], i) => flower(x + dx * k, y + dy * k, 3.3 * k, i % 2 ? (c || '#7EA8FF') : '#B9CEFF', '#FFF4C2')).join('')
+    };
+    // [kind, x, head height y, size, colour, can be landed on]
+    const bed = [
+      ['lavender', 6, 126, 1.1], ['lavender', 14, 131, 1], ['sunflower', 34, 112, 1.25, 0, 1], ['hydrangea', 62, 138, 1.1, 0, 1], ['cosmos', 82, 118, 1.1, '#F472B6', 1], ['poppy', 100, 134, 1, 0, 1],
+      ['daisy', 116, 146, 1.1, '#FFFFFF', 1], ['lavender', 132, 130, .95], ['lavender', 139, 134, .9], ['cosmos', 154, 128, .9, '#FFFFFF', 1], ['tulip', 170, 140, 1, '#FFB02E'], ['sunflower', 188, 122, .95, 0, 1],
+      ['daisy', 204, 144, 1, '#FFC1DA', 1], ['poppy', 220, 130, .9, 0, 1], ['tulip', 236, 142, 1.05, '#B388FF', 1], ['hydrangea', 256, 140, 1, '#C58BF0', 1], ['cosmos', 276, 124, 1, '#FF9A5C', 1],
+      ['daisy', 292, 146, 1.2, '#FFFFFF', 1], ['lavender', 318, 132, 1], ['tulip', 334, 140, 1, '#FF5E78', 1], ['sunflower', 356, 114, 1.15, 0, 1], ['cosmos', 376, 134, 1.05, '#F472B6', 1], ['poppy', 394, 144, 1, 0, 1]
+    ];
+    const bloom = ([k, x, y, z, c, land_]) => stem(x, 172, 172 - y, (x % 7) - 3) + KIND[k](x, y, z, c || undefined) + (land_ ? perch(x, y - 2) : '');
+    // the field behind: smaller, softer blooms climbing the slopes, then a fuller middle row
+    const field = (seed, n, y0, y1, k0, k1) => { const r = rng(seed), names = ['daisy', 'cosmos', 'tulip', 'lavender', 'rose', 'bells', 'poppy', 'sunflower'], cols = ['#FF8BC2', '#FFFFFF', '#FF7A45', '#B388FF', '#FFC93C', '#E8486B'], step_ = 1020 / n; const all = [];
+      for (let i = 0; i < n; i++) all.push([names[Math.floor(r() * names.length)], -300 + i * step_ + r() * step_, y0 + r() * (y1 - y0), k0 + r() * (k1 - k0), cols[Math.floor(r() * cols.length)]]);
+      return all.sort((a, b) => a[2] - b[2]).map(([kind, x, y, k, c]) => stem(x, y + 16, 16, r() * 4 - 2) + KIND[kind](x, y, k, ['sunflower', 'lavender', 'poppy'].includes(kind) ? undefined : c)).join(''); };
+    const specks = (seed, n, y0, y1) => { const r = rng(seed), cols = ['#FFFFFF', '#FFD84A', '#FF9DC0', '#C9A8FF', '#FF9A5C']; let out = ''; for (let i = 0; i < n; i++) out += circ(-300 + r() * 1020, y0 + r() * (y1 - y0), .9 + r() * 1.3, cols[i % cols.length]); return out; };
+    const sides = (() => { const r = rng(207), names = Object.keys(KIND), cols = ['#FF8BC2', '#FFFFFF', '#FF7A45', '#B388FF']; let out = '';
+      for (let x = -300; x < 720; x += 17) { if (x > -8 && x < 410) continue; out += bloom([names[Math.floor(r() * names.length)], x + r() * 6, 118 + r() * 28, .85 + r() * .4, cols[Math.floor(r() * 4)]]); }
+      return out; })();
+    const blades = (seed, n, y, h, col) => { const r = rng(seed); let d = ''; for (let i = 0; i < n; i++) { const x = -300 + r() * 1020; d += `M${f1(x)} ${y}q${f1(r() * 4 - 2)} ${f1(-h * .6)} ${f1(r() * 10 - 5)} ${f1(-h * (.5 + r() * .7))}`; } return line(d, col, 1.6); };
+    const daisies = (seed, n) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) s += flower(-300 + r() * 1000, 150 + r() * 12, 1.8 + r() * 1.6, i % 3 ? '#FFFFFF' : '#FFC1DA', '#FFC531'); return s; };
     return {sky:'linear-gradient(180deg,#5FBDEF,#B7E9FA 55%,#FFF1C0)',
       back:halo(342, 34, 62, '#FFF6B0', 1) + circ(342, 34, 17, '#FFE66D'),
       live:sprite('a-cloud', 196, 24, 80, 36, cloud('#FFFFFF', .95), beat(30, 0)) + sprite('a-cloud', 396, 70, 60, 28, `<g transform="scale(.8)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 12)) + sprite('a-float', 66, 46, 46, 70, balloon, beat(6, 0)),
       front:land([[-300, 108], [-160, 90], [-30, 114], [100, 96], [210, 118], [300, 90], [420, 112], [560, 94], [720, 110]], '#A7D98C')
         + shape('M291 116L297 66H311L317 116Z', '#FFF4E0') + shape('M294 67L304 53L314 67Z', '#C9503F') + `<rect x="300" y="98" width="8" height="14" rx="4" fill="#7A5234"/>` + circ(304, 84, 3.4, '#7A5234')
+        + specks(61, 150, 112, 132)
         + land([[-300, 124], [-100, 112], [60, 128], [180, 114], [300, 120], [420, 110], [560, 126], [720, 114]], '#7DC873')
-        + land([[-300, 140], [-60, 132], [90, 144], [220, 134], [340, 146], [480, 134], [720, 144]], '#57B062') + daisies(105, 90),
-      over:sprite('a-turn', 304, 68, 84, 84, blade, beat(14, 0))
-        + sprite('a-sway', 40, 134, 90, 56, tulips(41, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4, 0)}`)
-        + sprite('a-sway', 214, 143, 110, 44, tulips(42, -50, 50, 20, 22, 13), `transform-origin:50% 100%;${beat(4.6, 1.5)}`)
-        + sprite('a-sway', 362, 134, 90, 56, tulips(43, -40, 40, 26, 30, 12), `transform-origin:50% 100%;${beat(4.2, 2.4)}`)
-        + fly(136, 66, '#FF6FA5', 9, 0, .75) + fly(244, 92, '#FFA826', 11, 3, .55) + fly(176, 108, '#8C6CFF', 8, 5, .75) + fly(372, 92, '#FF5E5E', 10, 1.5, .55),
-      fall:weather(15, 10, 'glim', {dur:6, dx:20, dy:-30})};
+        + specks(62, 130, 122, 140) + field(63, 62, 118, 132, .5, .7)
+        + land([[-300, 140], [-60, 132], [90, 144], [220, 134], [340, 146], [480, 134], [720, 144]], '#57B062') + blades(31, 120, 160, 20, '#3E9A55')
+        + field(64, 78, 130, 146, .65, .9) + sides + bed.map(bloom).join('') + blades(32, 150, 170, 22, '#4BAA5E') + field(65, 66, 150, 158, .55, .8) + daisies(105, 90),
+      over:sprite('a-turn', 304, 68, 84, 84, blade, beat(14, 0))};
   } },
   { name:'a dragon boat race between the green peaks', scene() {
     const river = fillG(['#3BAFA0', '#11596A']);
     const peak = (x, w, h, col) => shape(`M${x - w} 118C${x - w * .55} 112 ${x - w * .5} ${118 - h} ${x} ${118 - h}S${x + w * .55} 112 ${x + w} 118Z`, col);
     const wave = (col, op) => { let d = 'M-560 0'; for (let x = -560; x < 560; x += 40) d += 'q10 -6 20 0t20 0'; return line(d, col, 2, `stroke-opacity="${op}"`); };
-    const rowers = [-62, -34, -6, 22, 50].map((x, i) => jt('lean', x, 6, `<g transform="translate(${x},0)">` + shape('M-7 6Q-8 -11 0 -11Q9 -11 8 6Z', i % 2 ? '#1F4E8C' : '#F6F1E4') + circ(1, -17, 6, '#F1C19A') + shape('M-5.500 -19Q1 -27 7.500 -19Z', '#2B1D1C') + line('M-5.500 -19H7.500', '#E5352F', 2.4) + '</g>', 1.5 - i * .09)).join('');
-    const paddles = [-62, -34, -6, 22, 50].map((x, i) => jt('stroke', x + 3, -5, line(`M${x + 3} -5L${x + 16} 24`, '#8A5A2B', 3) + `<ellipse cx="${x + 18}" cy="28" rx="4" ry="8" transform="rotate(-24 ${x + 18} 28)" fill="#C98B45"/>`, 1.5 - i * .09)).join('');
-    const hull = shape('M-104 -2Q-86 10 -60 8H70Q92 8 104 -6Q104 20 74 27H-70Q-98 22 -104 -2Z', '#D9382E') + line('M-92 12Q0 20 92 10', '#F6C445', 3) + line('M-76 20h6M-58 21h6M-40 21h6M-22 21h6M-4 21h6M14 21h6M32 21h6M50 21h6M68 20h6', '#F6C445', 4.5);
+    const seats = [-62, -34, -6, 22, 50];
+    const rowers = seats.map((x, i) => jt('lean', x, 6, `<g transform="translate(${x},0)">` + shape('M-8 7Q-9 -10 0 -11Q10 -11 9 7Z', i % 2 ? '#1F4E8C' : '#F6F1E4') + line('M-5 2Q0 5 7 2', '#E5352F', 2) + shape('M-2 -13h5v4h-5Z', '#E0A882') + circ(1, -18, 6.5, '#F1C19A') + shape('M-6 -19Q-5 -27 2 -26Q9 -26 8 -20Q2 -23 -6 -19Z', '#2B1D1C') + line('M-5.5 -21Q1 -23.5 7.5 -21', '#E5352F', 2.2) + circ(3.5, -18.5, 1.1, '#2B1D1C') + circ(3.5, -15.5, 1.3, '#EF9A8B') + '</g>', 1.5 - i * .09)).join('');
+    const paddles = seats.map((x, i) => jt('stroke', x + 3, -5, line(`M${x + 3} -5L${x + 16} 24`, '#8A5A2B', 2.6) + line(`M${x} -6Q${x + 5} 3 ${x + 8} 6`, '#F1C19A', 3) + circ(x + 8, 6, 2.2, '#F1C19A') + shape(`M${x + 14} 20Q${x + 24} 22 ${x + 23} 33Q${x + 17} 39 ${x + 13} 31Z`, '#C98B45'), 1.5 - i * .09)).join('');
+    const hull = shape('M-104 -2Q-86 10 -60 8H70Q92 8 104 -6Q104 20 74 27H-70Q-98 22 -104 -2Z', '#D9382E') + line('M-92 12Q0 20 92 10', '#F6C445', 3) + line('M-84 3' + 'q7 8 14 0'.repeat(12), '#F28A5B', 1.2) + line('M-96 2Q-60 11 0 11T98 0', '#FFE3A0', 1.4) + line('M-76 20h6M-58 21h6M-40 21h6M-22 21h6M-4 21h6M14 21h6M32 21h6M50 21h6M68 20h6', '#F6C445', 4.5);
     const tail = shape('M-102 0Q-124 -6 -120 -30Q-112 -18 -106 -22Q-108 -10 -94 2Z', '#2E9E5B') + line('M-118 -28q-10 -6 -6 -16M-112 -20q-2 -12 8 -16', '#F6C445', 2.6);
-    const head = `<g transform="translate(100,-12)">` + shape('M-6 10Q-10 -12 6 -22Q20 -28 34 -18L22 -13L36 -8Q32 4 16 2Q6 4 8 14Z', '#2E9E5B') + shape('M-6 -6Q-24 -10 -22 -24Q-14 -18 -8 -20Q-16 -30 -6 -40Q-4 -28 6 -26L0 -10Z', '#E5352F') + line('M6 -22q-2 -14 10 -18M14 -22q4 -10 14 -10', '#F6C445', 2.8) + circ(14, -15, 4, '#FFFFFF') + circ(15.500, -15, 2, '#1B1B2F') + shape('M22 -13L36 -8L24 -6Z', '#FF6B5E') + line('M34 -18q10 0 9 -9M30 0q10 6 16 0', '#F6C445', 1.6) + '</g>';
-    const drum = `<g transform="translate(78,0)">` + `<ellipse cy="-1" rx="9" ry="10" fill="#B3261E" stroke="#F6C445" stroke-width="2"/>` + circ(-13, -18, 5.5, '#F1C19A') + shape('M-19 4Q-20 -13 -12 -13Q-5 -13 -6 4Z', '#E5352F') + jt('beat', -10, -8, line('M-10 -8L0 -18M-12 -6L1 -9', '#F1C19A', 2.6)) + '</g>';
+    const head = `<g transform="translate(100,-12)">` + shape('M-4 -8Q-24 -6 -24 -24Q-17 -17 -11 -20Q-22 -30 -12 -40Q-9 -29 0 -30Q-2 -40 8 -42Q5 -32 10 -27Z', '#E5352F') + shape('M-8 12C-14 -4 -8 -24 9 -27C22 -30 27 -22 36 -21Q44 -21 42 -14Q40 -10 32 -11L16 -9Q24 -3 37 -5Q35 5 22 6Q10 6 9 14Z', '#2E9E5B') + shape('M-3 12C-7 0 -2 -8 8 -9Q5 2 9 14Z', '#F6D77A') + shape('M16 -9L32 -11Q40 -10 41 -8L37 -5Q24 -3 16 -9Z', '#8E1F24') + shape('M20 -9.6l2.5 4 2.5 -4.4 3 4 2.5 -4.6 3 3.6 2 -3.8Z', '#FFFFFF') + line('M5 -26C2 -36 8 -42 18 -43M10 -35q-6 -3 -8 -9', '#F6C445', 3) + line('M7 -20Q14 -26 21 -20', '#1C6B3D', 2.6) + circ(14, -16, 4.6, '#FFFFFF') + circ(15.5, -16, 2.6, '#1B1B2F') + circ(16.4, -17, .9, '#FFFFFF') + circ(37, -17, 1.6, '#14573A') + line('M38 -13C50 -12 46 -28 56 -24M34 -9C44 2 52 -6 56 2', '#F6C445', 1.4) + line('M0 -6q5 4 0 8M6 -5q5 4 1 8M-4 2q5 3 1 7', '#1C6B3D', 1) + '</g>';
+    const drum = `<g transform="translate(78,0)">` + `<ellipse cy="-1" rx="9" ry="10" fill="#B3261E" stroke="#F6C445" stroke-width="2"/>` + circ(-13, -18, 5.5, '#F1C19A') + circ(-10.8, -18.5, .95, '#2B1D1C') + circ(-11, -15.8, 1.2, '#EF9A8B') + shape('M-19-19Q-18-26-12-25Q-6-25-7-19Q-13-23-19-19Z', '#2B1D1C') + line('M-18.500-21Q-13-23.500-7.500-21', '#E5352F', 2) + shape('M-19 4Q-20 -13 -12 -13Q-5 -13 -6 4Z', '#E5352F') + jt('beat', -10, -8, line('M-10 -8L0 -18M-12 -6L1 -9', '#F1C19A', 2.6)) + '</g>';
     const flag = line('M-88 2V-44', '#5B3A24', 2) + jt('flag', -88, -36, shape('M-88 -44L-62 -37L-88 -28Z', '#F6C445') + shape('M-88 -40L-72 -36L-88 -32Z', '#E5352F'));
-    const zong = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">` + shape('M0 -18L18 10Q0 18 -18 10Z', '#3E8E4E') + shape('M0 -18L4 14L-18 10Z', '#56A862') + line('M-11 -1Q0 6 11 -1M0 -18q-8 -6 -5 -12', '#F4E3B0', 1.6) + '</g>';
+    const zong = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">` + shape('M-3 -15Q0 -20 3 -15L17 7Q20 13 12 14Q0 17 -12 14Q-20 13 -17 7Z', '#3E8E4E') + shape('M-3 -15Q0 -19 2 -16Q6 0 3 15Q-4 16 -12 14Q-20 13 -17 7Z', '#62B36B') + line('M-10 6Q-5 -4 -1 -13M11 8Q8 -2 3 -11', '#2C6E3B', .8) + line('M-11 -1Q0 6 11 -1M0 -18q-8 -6 -5 -12', '#F4E3B0', 1.6) + '</g>';
     return {sky:'linear-gradient(180deg,#F0855B,#F9C36A 45%,#FDEDC6)',
-      back:halo(298, 56, 80, '#FFF6CF', 1) + circ(298, 56, 26, '#FFF4C9')
-        + peak(-210, 60, 70, '#9DBFA9') + peak(-120, 56, 52, '#9DBFA9') + peak(30, 48, 92, '#9DBFA9') + peak(118, 56, 62, '#9DBFA9') + peak(232, 42, 46, '#9DBFA9') + peak(372, 52, 84, '#9DBFA9') + peak(470, 60, 60, '#9DBFA9') + peak(580, 56, 78, '#9DBFA9')
-        + `<rect x="-400" y="92" width="1200" height="12" fill="#FDEDC6" opacity=".55"/>`
-        + peak(-160, 50, 40, '#5E9C83') + peak(-20, 52, 56, '#5E9C83') + peak(64, 40, 34, '#5E9C83') + peak(346, 44, 40, '#5E9C83') + peak(410, 40, 58, '#5E9C83') + peak(520, 52, 36, '#5E9C83'),
+      back:(() => { const far = fillG(['#8FB8AC', '#EFD9AE']), near = fillG(['#4F9480', '#2C6B66']);
+        return far.def + near.def + halo(298, 56, 80, '#FFF6CF', 1) + circ(298, 56, 26, '#FFF4C9')
+          + [[-210,90,66],[-90,80,48],[30,76,86],[130,80,54],[240,70,40],[372,82,78],[490,90,56],[600,80,70]].map(([x,w,h]) => peak(x, w, h, far.url)).join('')
+          + [[-170,96,36],[-10,90,48],[80,70,26],[340,76,32],[420,66,52],[540,90,34]].map(([x,w,h]) => peak(x, w, h, near.url)).join(''); })(),
       front:river.def + water(114, river.url) + glints(106, 40, -300, 700, 118, 158, '#FFE9B0', .55),
       over:sprite('a-slide', 200, 124, 1120, 12, wave('#BFF0E2', .7), `--tx:${artU(40)};${beat(2.6, 0)}`)
         + sprite('a-boat', 194, 118, 270, 100, flag + rowers + drum + tail + hull + jt('nod', 100, -4, head) + paddles, beat(3, 0))
@@ -3817,7 +3933,7 @@ const MONTH_SCENES = [
   } },
   { name:'a summer beach with sails and palms', scene() {
     const sea = fillG(['#1FB5C4', '#0C6E99']), sand = fillG(['#FBE3A9', '#E9BC72']);
-    const rays = (() => { let s = ''; for (let i = 0; i < 12; i++) s += `<path d="M0 0L-4.500 -44L4.500 -44Z" transform="rotate(${i * 30})" fill="#FFF3A8" opacity=".32"/>`; return s; })();
+    const sunG = grad(['#FFFDEB', '#FFE680', '#FFBE4D'], {radial:true});
     const boat = jt('billow', 0, 2, shape('M-1 -34V2H-18Q-12 -20 -1 -34Z', '#FFFFFF') + shape('M2 -28Q16 -12 18 2H2Z', '#FF6B5E')) + line('M0 -36V4', '#5B4632', 1.4) + shape('M-22 4H22L15 12H-15Z', '#1F3F66');
     const gull = birdRig('#FFFFFF', .2), gull2 = birdRig('#FFFFFF', .9);
     const frond = (dx, dy, s) => shape(`M0 0Q${dx * .5} ${dy - 18 * s} ${dx} ${dy}Q${dx * .55} ${dy - 6 * s} 0 6Z`, s > .9 ? '#1F8A54' : '#2FA866');
@@ -3827,7 +3943,7 @@ const MONTH_SCENES = [
     const ball = `<g transform="translate(140,143)">` + circ(0, 0, 10, '#FFFFFF') + shape('M0 0L-9 -4A10 10 0 0 1 3 -9.500Z', '#FF5C5C') + shape('M0 0L10 0A10 10 0 0 1 4 9Z', '#2D9CDB') + shape('M0 0L-4 9A10 10 0 0 1 -10 1Z', '#FFC531') + circ(0, 0, 2.4, '#FFFFFF') + '</g>';
     return {sky:'linear-gradient(180deg,#1877CC,#62C0EE 52%,#CDF1F5)',
       back:halo(284, 40, 74, '#FFF6B0', .9),
-      live:sprite('a-turn', 284, 40, 92, 92, rays, beat(40, 0)) + sprite('a-still', 284, 40, 40, 40, circ(0, 0, 18, '#FFE45C')) + sprite('a-cloud', 106, 34, 80, 36, cloud('#FFFFFF', .95), beat(28, 0)) + sprite('a-cloud', 208, 62, 60, 28, `<g transform="scale(.75)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 8)),
+      live:sprite('a-pulse', 284, 40, 96, 96, halo(0, 0, 46, '#FFE9A0', .8), beat(6, 0)) + sprite('a-still', 284, 40, 44, 44, sunG.def + halo(0, 0, 27, '#FFF3B0', .9) + circ(0, 0, 18, sunG.url)) + sprite('a-cloud', 106, 34, 80, 36, cloud('#FFFFFF', .95), beat(28, 0)) + sprite('a-cloud', 208, 62, 60, 28, `<g transform="scale(.75)">${cloud('#FFFFFF', .85)}</g>`, beat(36, 8)),
       front:shape('M-260 96Q-230 78 -196 96ZM12 96Q44 74 70 88Q84 82 100 96ZM520 96Q560 72 600 96Z', '#3F8F7A') + sea.def + water(94, sea.url) + glints(107, 60, -300, 700, 98, 138, '#FFFFFF', .6)
         + line('M270 99h30M276 106h20M280 114h12', '#FFF3A8', 1.8, 'stroke-opacity=".8"')
         + sand.def + land([[-300, 126], [-120, 120], [40, 128], [150, 138], [250, 150], [330, 130], [420, 122], [560, 132], [720, 120]], sand.url)
@@ -3835,7 +3951,7 @@ const MONTH_SCENES = [
         + line('M352 148C366 118 352 96 356 68', '#9A6A38', 8) + line('M351 134h9M354 120h9M354 106h9M351 92h9M351 80h9', '#7A4F28', 1.6)
         + brolly + `<g transform="translate(196,152)">${star}</g>` + shape('M310 156Q300 120 312 104Q324 120 318 156Z', '#2D9CDB') + line('M312 110V150', '#FFF6E6', 2)
         + [[30, 150], [62, 156], [232, 156], [388, 152], [-40, 146], [470, 148]].map(([x, y]) => circ(x, y, 2, '#FFF6E6') + circ(x + 8, y + 3, 1.3, '#D99A55')).join(''),
-      over:actor(140, 126, 30, 60, jt('hop', 140, 153, ball)) + sprite('a-sail', 196, 102, 48, 54, boat, beat(9, 0)) + sprite('a-sail', 20, 100, 28, 32, `<g transform="scale(.55)">${boat}</g>`, beat(11, 4))
+      over:actor(268, 141, 44, 34, `<g transform="translate(268,141) scale(.74)">${sandCastle()}</g>`) + actor(140, 126, 30, 60, jt('hop', 140, 153, ball)) + sprite('a-sail', 196, 102, 48, 54, boat, beat(9, 0)) + sprite('a-sail', 20, 100, 28, 32, `<g transform="scale(.55)">${boat}</g>`, beat(11, 4))
         + sprite('a-sway', 357, 66, 110, 80, crown, beat(4.5, 0))
         + sprite('a-across gpath', 140, 50, 36, 26, gull, `--tx:${artU(330)};${beat(22, 6)}`) + sprite('a-across', 180, 34, 20, 14, `<g transform="scale(.62)">${gull2}</g>`, `--tx:${artU(330)};${beat(22, 4.5)}`)};
   } },
@@ -3860,38 +3976,100 @@ const MONTH_SCENES = [
         + sprite('a-rise', 174, 122, 6, 6, circ(0, 0, 1.6, '#FFC466'), beat(2.4, 0)) + sprite('a-rise', 164, 124, 6, 6, circ(0, 0, 1.2, '#FF9A3C'), beat(2.9, 1.2)),
       fall:weather(18, 8, 'glim', {dur:5, dx:26, dy:-18})};
   } },
-  { name:'the mid-autumn moon, jade rabbits and sky lanterns', scene() {
-    const lake = fillG(['#3A2F6A', '#141238']), moon = grad(['#FFF8D6', '#FFE9A0', '#F9CE6C'], {radial:true, at:[0, .65, 1]});
-    const lamp = '';
-    const lamps = [[34, 100, 1, 0, 11], [70, 66, .7, 4, 13], [132, 92, .85, 7, 12], [164, 52, .55, 2, 15], [206, 108, .65, 9, 12], [348, 70, .9, 5, 11], [384, 98, .65, 1, 13], [316, 112, .5, 8, 14]].map(([x, y, s, off, d]) => sprite('a-lamp', x, y, 24 * s, 28 * s, `<g transform="scale(${s})">${halo(0, 0, 14, '#FFB45C', .55)}${lamp}</g>`, beat(d, off))).join('');
-    const rabbit = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s * face},${s})">` + `<ellipse cx="0" cy="0" rx="12" ry="10" fill="#FBF7FF"/>` + circ(-11, 3, 3.6, '#FBF7FF') + circ(8, -10, 7.5, '#FBF7FF') + jt('ear', 7, -15, `<ellipse cx="4" cy="-23" rx="2.8" ry="9" transform="rotate(-12 4 -23)" fill="#FBF7FF"/><ellipse cx="11" cy="-22" rx="2.800" ry="9" transform="rotate(10 11 -22)" fill="#FBF7FF"/>` + line('M4 -28l1 10M11 -27l-1 9', '#F5A9C0', 1.6)) + circ(11, -11, 1.5, '#3A2F6A') + circ(11.500, -11.500, .5, '#FFFFFF') + circ(15.300, -8.500, 1, '#F28FB0') + '<ellipse cx="-3" cy="9" rx="7" ry="2.200" fill="#E4DEF6"/><ellipse cx="8" cy="8.500" rx="3" ry="2" fill="#FFFFFF"/></g>';
-    const onMoon = `<g fill="#D89A4E" opacity=".62"><ellipse cx="255" cy="70" rx="11" ry="9"/><circle cx="265" cy="59" r="6.5"/><ellipse cx="262" cy="47" rx="2.4" ry="8.5" transform="rotate(-18 262 47)"/><ellipse cx="269" cy="48" rx="2.400" ry="8.500" transform="rotate(8 269 48)"/><circle cx="245" cy="72" r="3.400"/><path d="M276 66h14l-2.500 14h-9Z"/></g>` + line('M270 50L284 72', '#D89A4E', 3, 'stroke-opacity=".62"');
-    const roof = (y, w, h) => shape(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}Q${w} ${y + 3} ${w - 7} ${y + 3}H${7 - w}Q${-w} ${y + 3} ${-w - 8} ${y - 5}Z`, '#4B3288') + line(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}`, '#F4C35A', 1.6);
-    const red = x => jt('tassel', x, -28, line(`M${x} -30v6`, '#F4C35A', .8) + `<ellipse cx="${x}" cy="-19" rx="4.500" ry="5.500" fill="#E5402F"/>` + line(`M${x} -13.500v5`, '#F4C35A', 1), x / 40);
-    const pav = `<g transform="translate(92,126)">` + shape('M-38 6H38L42 12H-42Z', '#8C86B8') + shape('M-32 0H32V6H-32Z', '#A7A1CE') + `<rect x="-22" y="-30" width="44" height="30" fill="#FFB45A" opacity=".55"/>`
+  { name:'the mid-autumn moon, osmanthus, lanterns and a rabbits\u2019 tea party', scene() {
+    const lake = fillG(['#2F5C86', '#122447']), moon = grad(['#FFFBE6', '#FFE9A0', '#F5C45C'], {radial:true, at:[0, .68, 1]});
+    const lamp = shape('M-8-10Q0-15 8-10L6 10H-6Z', '#FF8A3D') + '<ellipse cy="3" rx="4.500" ry="6" fill="#FFD98A"/>' + line('M-6 10H6', '#9A4A2A', 1.600) + line('M-3-12Q0 0-2 10M3-12Q0 0 2 10', '#C8592A', .6);
+    const lamps = [[30, 54, .95, 0, 11], [56, 26, .55, 4, 13], [120, 70, .75, 7, 12], [148, 30, .5, 2, 15], [96, 98, .45, 9, 12], [300, 84, .8, 5, 11], [372, 74, .65, 1, 13], [180, 96, .4, 8, 14]].map(([x, y, s, off, d]) => sprite('a-lamp', x, y, 24 * s, 28 * s, `<g transform="scale(${s})">${halo(0, 0, 14, '#FFB45C', .55)}${lamp}</g>`, beat(d, off))).join('');
+    const swirl = (op) => `<g opacity="${op}">` + shape('M-44 6Q-34-2-22 2Q-20-10-6-9Q6-9 8 0Q18-6 28 0Q38 0 44 6Q20 10 0 8Q-22 11-44 6Z', '#FFF1D2') + line('M-6-1q-6-4-9 1q0 5 5 3M20 3q-4-4-7 0q0 3 3 2', '#E8B96A', 1.1) + '</g>';
+    const leaf = (x, y, a, k) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${k})">` + shape('M0 0C5-7 16-8 25 0C16 8 5 7 0 0Z', '#2F7A52') + shape('M0 0C5-7 16-8 25 0Z', '#47976A') + line('M1 0H21M7 0l4-3.500M12 0l4-3M8 0l4 3.500M14 0l3 2.500', '#A9D9B4', .55) + '</g>';
+    const osm = (seed, x, y, rx, ry, n) => osmanthus(seed, x, y, rx, ry, n);
+    const branch = line('M424 4C392 10 372 26 340 26S312 36 300 44M380 16C368 34 376 48 366 60M352 26C344 12 328 10 320 4', '#4A2E2A', 3.4)
+      + [[398, 12, 140, 1.2], [396, 14, 30, 1.1], [380, 20, -130, 1.1], [368, 34, 160, 1], [372, 48, 20, 1], [366, 60, 110, 1.1], [350, 26, 95, 1.1], [340, 28, -110, 1], [320, 34, 140, 1], [304, 42, 190, 1], [302, 44, 70, .9], [332, 8, -160, .9], [322, 4, 40, .9], [384, 8, -60, 1]].map(a => leaf(...a)).join('')
+      + [[386, 22, 12, 8, 18], [358, 22, 10, 7, 14], [368, 58, 9, 8, 14], [318, 40, 11, 6, 14], [300, 46, 7, 5, 8], [322, 6, 8, 5, 9], [404, 4, 10, 6, 10]].map((a, i) => osm(61 + i, a[0], a[1], a[2], a[3], Math.round(a[4] * .8))).join('');
+    // Rabbits in profile: a long soft body, a clear head and muzzle, one bright eye. Origin is the ground, facing right.
+    const EDGE = 'stroke="#BDB6D8" stroke-width=".7"';
+    const ears = jt('ear', 8, -29, shape('M5-29C-2-34-7-45-3-47C2-49 9-38 11-31Z', '#EDE9F8', EDGE) + shape('M6-32C1-36-3-43-2-44.500C1-45.500 6-38 8.500-32.500Z', '#F4B9C9')
+      + shape('M9-31C7-40 9-50 13.500-49.500C18-48.500 17-38 14-29Z', '#FDFBFF', EDGE) + shape('M10.500-33C10-39 11-46 13-46C15.500-45.500 14.500-38 12.800-32Z', '#F7C3D1'));
+    const head = ears + shape('M0-24C0-31 6-34 11-32.500C14.500-31.500 16-28.500 18.500-26C21-23.500 20-19.500 16-18C12-16 5-15.500 2-18C.5-19.500 0-21.500 0-24Z', '#FDFBFF', EDGE)
+      + circ(11.500, -25.500, 1.700, '#3B2436') + circ(12.100, -26.100, .6, '#FFFFFF') + shape('M18-24.200q2.400-.4 2.200 1.200q-1 1.800-2.400 1Z', '#E98BA2') + line('M17 -19.800l5 .2M16.500 -18.500l4.500 1.600', '#BDB6D8', .45);
+    const bunny = circ(-13.500, -8, 4.600, '#FFFFFF') + shape('M-13-3C-16-14-7-22 2-20.500C10-19 13-12 11.500-5L11-1H-9C-12-1-13-1.500-13-3Z', '#F7F4FF', EDGE)
+      + line('M-8-3C-10-11 0-15.500 4.500-8.500', '#C9C3E0', .9) + shape('M-10 0C-10-4-2-4.500 3-3C5-2.200 5 0 3 0Z', '#FFFFFF', EDGE) + shape('M6 0C5-3 8-5 11-4C14-3 14 0 12 0Z', '#FFFFFF', EDGE) + head;
+    const rabbit = (x, y, s, face) => `<g transform="translate(${x},${y}) scale(${s * face},${s})">${bunny}</g>`;
+    // the rabbit in the moon, upright, pounding with a long pestle
+    const moonBunny = circ(196, 80, 4.800, '#FFFFFF')
+      + shape('M199 86C194 76 199 66 208 62C215 60 221 64 220 71C219 77 216 79 217 86Z', '#F7F4FF', EDGE) + line('M201 85C198 75 208 70 213 78', '#C9C3E0', .9)
+      + shape('M197 88C197 83 209 83 214 86C216 88 214 89 212 89H199Z', '#FFFFFF', EDGE)
+      + `<g transform="translate(204,83) scale(1.02)">${head.replace(/class="j ear"/, 'class="j"')}</g>`;
+    const mortar = shape('M229 71H253C253 80 249 85 246 86L248 90H234L236 86C232 84 229 80 229 71Z', '#9A6238') + '<ellipse cx="241" cy="71" rx="12" ry="3.200" fill="#C68A52"/><ellipse cx="241" cy="71.300" rx="9" ry="2" fill="#6E4226"/>' + line('M232 77q9 3 18 0', '#F4C35A', 1.2);
+    const pestle = `<g class="j pound">` + line('M240 47V69', '#B97F48', 3.600) + shape('M236 66h8l1 5q-5 2-10 0Z', '#9A6238') + circ(240, 47, 2.800, '#9A6238')
+      + line('M214 75Q227 76 239 66', '#F7F4FF', 4.600) + circ(240, 65.500, 3, '#FFFFFF', EDGE) + '</g>';
+    const inMoon = moonBunny + mortar + pestle;
+    // ---- the feast ----
+    const cake = (x, y, r) => { const ry = r * .42, hh = r * .55, n = 12;
+      const edge = (cy) => { let d = `M${f1(x + r)} ${f1(cy)}`; for (let i = 1; i <= n; i++) { const a = i / n * 6.283, m = (i - .5) / n * 6.283; d += `Q${f1(x + Math.cos(m) * r * 1.14)} ${f1(cy + Math.sin(m) * ry * 1.2)} ${f1(x + Math.cos(a) * r)} ${f1(cy + Math.sin(a) * ry)}`; } return d + 'Z'; };
+      let flutes = ''; for (let i = -3; i <= 3; i++) flutes += `M${f1(x + i * r * .27)} ${f1(y + ry * Math.cos(i * .42))}v${f1(hh)}`;
+      return shape(edge(y + hh), '#A85F25') + `<rect x="${f1(x - r)}" y="${f1(y)}" width="${f1(r * 2)}" height="${f1(hh)}" fill="#C57A2E"/>` + line(flutes, '#8A4A1C', .6) + shape(edge(y), '#E9A84C')
+        + `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * .68)}" ry="${f1(ry * .66)}" fill="none" stroke="#B4702C" stroke-width=".7"/>`
+        + [0, 1, 2, 3, 4, 5].map(i => { const a = i * 1.047; return `<ellipse cx="${f1(x + Math.cos(a) * r * .34)}" cy="${f1(y + Math.sin(a) * ry * .34)}" rx="${f1(r * .17)}" ry="${f1(ry * .17)}" fill="#FFD58A" stroke="#B4702C" stroke-width=".4"/>`; }).join('') + circ(x, y, r * .08, '#B4702C'); };
+    // a cut mooncake: golden crust, lotus paste, salted yolk
+    const half = (x, y) => shape(`M${x - 8} ${y - 6}Q${x} ${y - 10} ${x + 8} ${y - 6}V${y}Q${x} ${y + 2} ${x - 8} ${y}Z`, '#C57A2E') + shape(`M${x - 6.5} ${y - 5.5}Q${x} ${y - 8} ${x + 6.5} ${y - 5.5}V${y - 1}Q${x} ${y + .5} ${x - 6.5} ${y - 1}Z`, '#F0D29A') + circ(x, y - 3.6, 2.9, '#FF9A1F') + circ(x - .8, y - 4.4, .9, '#FFD27A');
+    const BLUE = '#2F62B8', CHINA = 'stroke="#8FA8D8" stroke-width=".6"';
+    const teapot = shape('M311 130Q300 129 298 119L301.500 118Q304 125 312 125Z', '#F4F7FF', CHINA) + line('M336 122q10-1 8 8q-2 6-10 6', '#E6ECFA', 3.200)
+      + shape('M311 124C311 117 318 115 324 115S337 117 337 124C340 133 334 141 324 141S308 133 311 124Z', '#F4F7FF', CHINA) + line('M310.500 126q13.500 4 27 0M311.500 136q12.500 4 25 0', BLUE, 1.300)
+      + flower(324, 132, 3.6, BLUE, '#FFD166') + circ(316, 132, 1.1, BLUE) + circ(332, 132, 1.1, BLUE) + shape('M316 116q8-6 16 0Z', '#F4F7FF', CHINA) + line('M316 116h16', BLUE, 1.200) + circ(324, 111.500, 2.200, BLUE);
+    const cup = (x, y) => shape(`M${x - 5} ${y - 6}H${x + 5}Q${x + 4} ${y + 1} ${x} ${y + 1}T${x - 5} ${y - 6}Z`, '#F4F7FF', CHINA) + `<ellipse cx="${x}" cy="${y - 6}" rx="5" ry="1.500" fill="#C98A2E"/>` + line(`M${x - 4.2} ${y - 3.5}q4.200 1.500 8.400 0`, BLUE, .9);
+    const pomelo = circ(356, 131, 9.500, '#C9D64A') + circ(352.500, 127.500, 2.600, '#EAF29A', 'opacity=".7"') + line('M356 121.500v-3', '#6B4A2A', 1.400) + shape('M356 120q6-7 12-3q-5 6-12 3Z', '#3E8E5A');
+    const table = '<ellipse cx="330" cy="156" rx="52" ry="4" fill="#000000" opacity=".22"/>' + line('M294 145Q290 150 291 156M366 145Q370 150 369 156M308 148v7M352 148v7', '#6E3024', 3.600) + shape('M288 141H372L368 149Q330 154 292 149Z', '#8E3F2C') + '<ellipse cx="330" cy="141" rx="43" ry="6.500" fill="#B9583A"/>' + line('M297 148q33 4 66 0', '#F4C35A', .9)
+      + teapot + pomelo + cup(297.500, 142) + cup(309, 144.500) + '<ellipse cx="344" cy="142.500" rx="19" ry="4.200" fill="#F4F7FF" stroke="#2F62B8" stroke-width=".8"/>' + cake(336.500, 136, 7.5) + cake(352.500, 136, 7.5) + cake(344.500, 129.500, 7.5) + half(327, 146);
+    const steam = [0, 1].map(i => sprite('a-smoke', 296, 112, 10, 14, line('M0 6q-3-3 0-6t0-6', '#FFF6E6', 1.4, 'stroke-opacity=".6"'), beat(4, i * 2))).join('');
+    // two children out with their lanterns, drawn like the December Santa: a side view, button nose, bright eye, rosy cheek
+    const star = 'M0-10L2.700-3.300L10-2.900L4.500 1.800L6.200 9L0 4.900L-6.200 9L-4.500 1.800L-10-2.900L-2.700-3.300Z';
+    const child = (x, coat, trim, hair, girl, held) => `<g transform="translate(${x},151) scale(1.12)">` + '<ellipse cy="1" rx="11" ry="2" fill="#000000" opacity=".22"/>'
+      + line('M-3-9L-4-2M3-9L4-2', '#38335E', 4) + '<ellipse cx="-3" cy="-1" rx="3.600" ry="2" fill="#5A2A2A"/><ellipse cx="5.500" cy="-1" rx="3.600" ry="2" fill="#5A2A2A"/>'
+      + shape('M-5-23Q0-25.500 5-23L9-8Q0-4.500-9-8Z', coat) + line('M-4-22.500Q1-19.500 5-22.500M1-21Q2.500-14 2-7', trim, 1.200) + circ(3, -17, .9, trim) + circ(3, -12.500, .9, trim)
+      + (girl ? circ(-5.500, -40, 3.800, hair) + line('M-7-37.500q2 1.500 4.500-.5', '#E5484D', 1.600) : '')
+      + circ(0, -31, 8.600, '#F6C9A4') + circ(8.400, -29.600, 2.200, '#EFAE8C') + circ(4.600, -32.600, 1.200, '#2A1A1A') + circ(5, -33, .4, '#FFFFFF') + circ(3.800, -28, 2, '#EF9A8B')
+      + shape('M-7-26C-12-31-9-41 1-40.500C8-40 10.500-36 9.500-33.500C6-36 2-36 0-34.500C-1-32-1-29-3-27.500Z', hair) + circ(-1.500, -29.500, 1.800, '#EFAE8C')
+      + (girl ? circ(3, -40, 3.600, hair) + line('M1-37.800q2.500 1 4.500-.8', '#E5484D', 1.600) : '')
+      + line('M2-19Q7-16 13-21', coat, 4.200) + circ(13.800, -21.500, 2.200, '#F6C9A4') + line('M13-20L23-32', '#8A5A2B', 1.300) + held + '</g>';
+    const hang = (inner, d) => jt('tassel', 23, -32, line('M23-32v7', '#F4C35A', .8) + `<g transform="translate(23,-15)">${halo(0, 0, 18, '#FFC861', .6)}${inner}</g>`, d);
+    const starLamp = shape(star, '#FFC93C') + line(star, '#E5662F', .9) + circ(0, 0, 3, '#E5402F') + line('M-2 9v5M2 9v5', '#E5402F', 1);
+    const redLamp = '<ellipse rx="8" ry="8.500" fill="#E5402F"/>' + line('M0-8.500V8.500M-4.500-7Q-8 0-4.500 7M4.500-7Q8 0 4.500 7', '#FF9A55', .9) + '<rect x="-4.500" y="-10.500" width="9" height="3" rx="1" fill="#F4C35A"/><rect x="-4.500" y="7.500" width="9" height="3" rx="1" fill="#F4C35A"/>' + line('M-2 10.500v5M0 10.500v6M2 10.500v5', '#F4C35A', .9);
+    const roof = (y, w, h) => shape(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}Q${w} ${y + 3} ${w - 7} ${y + 3}H${7 - w}Q${-w} ${y + 3} ${-w - 8} ${y - 5}Z`, '#3E2F7A') + line(`M${-w - 8} ${y - 5}Q${-w * .45} ${y - 3} 0 ${y - h}Q${w * .45} ${y - 3} ${w + 8} ${y - 5}`, '#F4C35A', 1.6);
+    const pav = `<g transform="translate(62,118) scale(.8)">` + shape('M-38 6H38L42 12H-42Z', '#8C86B8') + shape('M-32 0H32V6H-32Z', '#A7A1CE') + `<rect x="-22" y="-30" width="44" height="30" fill="#FFB45A" opacity=".55"/>`
       + halo(0, -16, 30, '#FFC56B', .7) + line('M-23 -30V0M-9 -30V0M9 -30V0M23 -30V0', '#C4453C', 3.400) + line('M-23 -9H23M-16 -9V0M0 -9V0M16 -9V0', '#C4453C', 1.400)
-      + roof(-33, 34, 18) + shape('M-13 -60H13V-46H-13Z', '#C4453C') + shape('M-7 -57h5v8h-5ZM2 -57h5v8H2Z', '#FFD166') + roof(-60, 18, 16) + circ(0, -79, 2.800, '#F4C35A') + line('M0 -76v-7', '#F4C35A', 1.200) + red(-33) + red(33) + '</g>';
-    return {sky:'linear-gradient(180deg,#0E1340,#2D2B69 55%,#82537F)',
-      back:stars(109, 70, 90) + halo(262, 58, 116, '#FFE7A6', .55) + moon.def + circ(262, 58, 46, moon.url) + circ(240, 40, 8, '#F3CC70', 'opacity=".35"') + circ(286, 76, 11, '#F3CC70', 'opacity=".3"') + circ(280, 34, 4.5, '#F3CC70', 'opacity=".35"') + onMoon,
-      live:sprite('a-cloud', 214, 88, 110, 36, line('M-50 8H30C46 8 46 -10 32 -10C22 -10 22 2 30 2M-34 8C-34 -6 -12 -8 -10 2C-8 -14 20 -14 18 0', '#C9A2C9', 3.4, 'stroke-opacity=".85"'), beat(22, 0)) + sprite('a-cloud', 316, 28, 80, 28, line('M36 6H-20C-34 6 -34 -10 -22 -10C-14 -10 -14 0 -20 0M22 6C22 -8 2 -8 2 3', '#A98FC4', 2.8, 'stroke-opacity=".8"'), beat(29, 8)) + lamps,
-      front:shape('M-300 118L-200 92L-120 112L-40 88L40 116L120 100L190 120L330 104L420 90L500 114L620 92L720 118V240H-300Z', '#2A245C')
-        + lake.def + water(118, lake.url) + glints(110, 30, -300, 700, 122, 158, '#B9A6E8', .4) + line('M238 123h48M246 130h32M240 137h20M268 137h14M250 145h26M258 153h12', '#FFE39A', 2.2, 'stroke-opacity=".85"')
-        + land([[-300, 126], [-80, 118], [30, 134], [94, 132], [150, 148], [180, 170]], '#1A1540') + pav
-        + land([[286, 172], [316, 140], [352, 124], [410, 132], [520, 116], [720, 130]], '#1A1540') 
-        + line('M430 -6C394 12 376 8 352 26M392 12C386 26 394 34 390 46', '#3D2A30', 2.6) + cluster(61, 368, 20, 26, 10, 22, ['#4E7A58', '#3C6249'], 3, 6) + cluster(62, 360, 26, 26, 11, 26, ['#FFC54D', '#FFE08A'], 1.2, 2.4) + cluster(63, 391, 40, 8, 10, 10, ['#FFC54D', '#FFE08A'], 1.2, 2.4),
-      over:actor(352, 92, 90, 80, jt('bunny', 340, 130, rabbit(340, 120, 1, -1)) + jt('bunny', 368, 130, rabbit(368, 122, .72, -1), 6)) + ''};
+      + roof(-33, 34, 18) + shape('M-13 -60H13V-46H-13Z', '#C4453C') + shape('M-7 -57h5v8h-5ZM2 -57h5v8H2Z', '#FFD166') + roof(-60, 18, 16) + circ(0, -79, 2.800, '#F4C35A') + line('M0 -76v-7', '#F4C35A', 1.200) + '</g>';
+    return {sky:'linear-gradient(180deg,#0B1A45,#1D3E72 58%,#4C7C9C)',
+      back:stars(109, 80, 95) + halo(222, 62, 112, '#FFE7A6', .6) + moon.def + circ(222, 62, 47, moon.url),
+      live:sprite('a-cloud', 208, 95, 104, 24, swirl(.95), beat(34, 0)) + actor(222, 62, 100, 100, inMoon) + sprite('a-cloud', 270, 34, 72, 20, `<g transform="scale(.7)">${swirl(.6)}</g>`, beat(40, 14)) + lamps,
+      front:shape('M-300 122L-200 96L-120 114L-40 92L30 112L96 94L150 116L190 108L262 120L330 92L396 112L470 88L560 112L640 96L720 116V240H-300Z', '#23487A')
+        + lake.def + water(116, lake.url) + glints(110, 34, -300, 700, 120, 144, '#BFE0F0', .4) + line('M198 121h48M206 128h32M213 135h18M234 135h10', '#FFE39A', 2.2, 'stroke-opacity=".85"')
+        + land([[-300, 122], [-60, 116], [20, 122], [70, 124], [112, 132], [150, 150]], '#132B52') + pav
+        + land([[-300, 140], [-80, 136], [60, 146], [160, 143], [250, 150], [340, 140], [480, 144], [720, 136]], '#173A4F')
+        + land([[-300, 152], [0, 154], [180, 152], [300, 156], [480, 152], [720, 154]], '#0F2A3C') + branch,
+      over:actor(158, 125, 140, 74, child(118, '#D9473F', '#FFD98A', '#2B1C2E', false, hang(starLamp, 0)) + child(164, '#F0A132', '#8E2F2A', '#2B1C2E', true, hang(redLamp, 1.3)))
+        + actor(330, 123, 156, 76, `<g transform="translate(323,151) scale(.92) translate(-330,-151)">${table}</g>` + jt('bunny', 263, 152, rabbit(263, 152, .95, 1)) + jt('bunny', 381, 152, rabbit(381, 152, .95, -1), 5)) + steam,
+      fall:weather(19, 8, 'petal', {dur:11, dx:24, dy:56, turn:240, cols:['#FFC93C', '#FFE48A']})};
   } },
   { name:'a pumpkin patch below the haunted house', scene() {
     const bat = batRig();
     const ghost = shape('M-11-3Q-21-3-20 7Q-15 4-11 7ZM11-3Q21-3 20 7Q15 4 11 7Z', '#E7DFFA') + '<ellipse cx="-8" cy="0" rx="2.500" ry="1.700" fill="#F6A5C0"/><ellipse cx="8" cy="0" rx="2.500" ry="1.700" fill="#F6A5C0"/>' + shape('M-13 16V-4Q-13 -18 0 -18Q13 -18 13 -4V16Q9 11 6.500 16Q3 11 0 16Q-3 11 -6.500 16Q-9 11 -13 16Z', '#F6F1FF', 'opacity=".92"') + jt('blink', 0, -4, `<ellipse cx="-4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cx="4.500" cy="-6" rx="2.200" ry="3.200" fill="#2A1544"/><ellipse cy="2" rx="2.400" ry="2.800" fill="#2A1544"/>`);
     const pumpkin = pumpkinArt;
     const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}" fill="#FFD54A"/>`;
-    const house0 = shape('M252 122V66H262V52L272 34L282 52V66H300L318 46L336 66H342V44L350 28L358 44V122Z', '#1B0C2E') + shape('M248 68L272 30L286 54L282 56L272 40L254 70ZM296 68L318 42L340 68L336 70L318 50L300 70ZM339 46L350 24L362 46L358 48L350 34L343 48Z', '#2C1446') + line('M350 24v-9M272 30v-8', '#2C1446', 2) + halo(305, 92, 60, '#FFB53A', .4) + win(268, 54, 9, 13) + win(262, 78, 9, 14) + win(281, 78, 9, 14) + win(311, 64, 13, 13) + win(330, 82, 8, 13) + win(346, 52, 8, 12) + win(299, 98, 15, 24) + line('M272 54v13M266.500 78v14M285.500 78v14M317.500 64v13M311 70.500h13', '#1B0C2E', 1.1);
-    const frame = (x, y, w, h) => `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" rx="${w / 2}" fill="none" stroke="#7A58A8" stroke-width="1"/>` + line(`M${x - 2} ${y + h + 2}h${w + 4}`, '#8F6CC0', 1.6) + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h * .55}h${w}`, '#3A1F52', .8);
-    const house = house0 + line('M255 64H283M260 57H279M265 50H276M301 66H336M307 59H330M313 52H324M344 44H357M346 38H354', '#5B3B84', .9) + line('M248 68L272 30L286 54M296 68L318 42L340 68M339 46L350 24L362 46', '#8A66BE', .8)
-      + line('M254 100H356M254 108H356M254 116H356', '#2F1A4C', .8) + `<rect x="286" y="38" width="7" height="18" fill="#2C1446"/>` + line('M284.500 38h10', '#7A58A8', 1.6)
-      + frame(268, 54, 9, 13) + frame(262, 78, 9, 14) + frame(281, 78, 9, 14) + frame(311, 64, 13, 13) + line('M297 122V104a9 9 0 0 1 18 0v18', '#8F6CC0', 1.6) + line('M293 122h26M290 125h32', '#6A4C92', 2.200)
-      + line('M350 15v-6M346 11h9l-3-3m3 3l-3 3', '#C9A6F0', .9);
+    const face = fillG(['#4A2B70', '#1D0E33']), side = fillG(['#1C0D30', '#0F071D']), roofL = fillG(['#7C57AE', '#33195A']), roofR = fillG(['#2B1446', '#160A28']), turret = fillG(['#5A3886', '#2E1850', '#120820'], {h:true});
+    const block = (x, w, t, pk) => { const m = x + w / 2, e = x + w;
+      return shape(`M${e} 122L${e + 13} 115V${t - 8}L${e} ${t}Z`, side.url) + shape(`M${x} 122V${t}L${m} ${pk}L${e} ${t}V122Z`, face.url) + shape(`M${m} ${pk}l13 -8L${e + 18} ${t - 7}L${e + 5} ${t + 2}Z`, roofR.url)
+        + shape(`M${x - 5} ${t + 3}L${m} ${pk - 3}L${e + 5} ${t + 2}L${e + 1} ${t + 7}L${m} ${pk + 5}L${x - 1} ${t + 8}Z`, roofL.url) + shape(`M${x} ${t + 7}L${m} ${pk + 5}L${e} ${t + 6}L${e} ${t + 11}L${m} ${pk + 10}L${x} ${t + 12}Z`, '#0C0518', 'opacity=".5"')
+        + line(`M${x - 5} ${t + 3}L${m} ${pk - 3}`, '#C3A2EC', 1) + line(`M${x + 1} 121V${t + 10}`, '#8A66BE', .8); };
+    const pane = (x, y, w, h) => `<rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 4}" rx="${w / 2 + 2}" fill="#10061F"/>` + win(x, y, w, h) + `<rect x="${x}" y="${y}" width="${w * .28}" height="${h}" rx="1" fill="#C9621C" opacity=".55"/>` + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h * .55}h${w}`, '#3A1F52', .9) + line(`M${x - 3} ${y + h + 2.5}h${w + 6}`, '#9B77C8', 1.8);
+    const tower = x => `<rect x="${x}" y="58" width="24" height="66" fill="${turret.url}"/><rect x="${x + 16}" y="58" width="8" height="66" fill="#000" opacity=".22"/>` + shape(`M${x - 5} 60L${x + 12} 24L${x + 29} 60Z`, roofL.url) + shape(`M${x + 12} 24L${x + 29} 60H${x + 12}Z`, roofR.url)
+      + line(`M${x + 12} 24v-9M${x - 5} 60h34`, '#C3A2EC', 1.200) + circ(x + 12, 14, 1.8, '#C3A2EC') + pane(x + 7, 68, 10, 15) + pane(x + 7, 94, 10, 15);
+    const house = face.def + side.def + roofL.def + roofR.def + turret.def + halo(308, 94, 62, '#FFB53A', .4)
+      + `<rect x="325" y="40" width="8" height="22" fill="#2B1446"/><rect x="323" y="37" width="12" height="4" fill="#6A4C92"/><rect x="278" y="66" width="60" height="58" fill="${face.url}"/>`
+      + shape('M270 69L308 34L346 69Z', roofL.url) + shape('M308 34L346 69H308Z', roofR.url) + line('M270 69L308 34L346 69M278 72h60', '#C3A2EC', 1.200)
+      + circ(308, 56, 7.500, '#10061F') + circ(308, 56, 5.500, '#FFD54A') + line('M302.500 56h11M308 50.500v11', '#4C2F72', 1)
+      + tower(258) + tower(334) + pane(284, 78, 10, 14) + pane(322, 78, 10, 14) + pane(300, 100, 16, 24) + line('M308 100v24', '#4C2F72', 1.200)
+      + shape('M292 99L308 89L324 99Z', roofL.url) + shape('M294 123h28l5 3h-38ZM289 126h38l5 4h-48Z', '#4C2F72');
     const tree = line('M44 150C50 118 40 96 48 66M46 100C30 90 26 72 10 66M24 78l-2 -14M46 82C62 72 62 56 78 48M66 62l14 2M48 66C42 52 48 44 40 30M45 46l12 -12M14 68l-14 2', '#1B0C2E', 4.5) + line('M44 152C50 126 42 112 45 96', '#1B0C2E', 10);
     const grave = (x, y, t) => shape(`M${x - 8} ${y}V${y - 14}a8 8 0 0 1 16 0V${y}Z`, '#4C3A63', `transform="rotate(${t} ${x} ${y})"`) + line(`M${x - 4} ${y - 14}h8M${x} ${y - 18}v9`, '#2C1446', 1.4, `transform="rotate(${t} ${x} ${y})"`);
     return {sky:'linear-gradient(180deg,#180A33,#4A1C5E 50%,#EA6F2C)',
@@ -3941,7 +4119,12 @@ const MONTH_SCENES = [
   { name:'Christmas night, with the sleigh flying past the moon', scene() {
     const snow = fillG(['#FFFFFF', '#B6CBEB']);
     const reindeer = (x, lead) => `<g transform="translate(${x},0)" fill="#6B4330">` + `<g class="j rbob" style="animation-delay:${x / 90}s">` + shape('M-7-2l-5-3l3 6Z', '#F4E4CC') + `<ellipse rx="8" ry="4.200"/><path d="M5 -2L10 -11L14 -9L9 2Z"/><ellipse cx="13.500" cy="-11" rx="4" ry="2.800"/>` + jt('gallop', -4, 2, line('M-5 2L-10 9M-2 3L-4 11', '#5A372A', 2.200), -x / 200) + jt('gallop alt', 5, 2, line('M5 2L11 8M7 1L13 4', '#5A372A', 2.200), -x / 200) + line('M11 -13q-2 -6 2 -9M12 -18l-4 -2M14 -13q3 -5 7 -5', '#C9975F', 1.3) + shape('M-6 2Q0 6 6 1Q0 3-6 2Z', '#E3C19A') + shape('M10-13l-5-3l2 5Z', '#6B4330') + circ(14.500, -12, .9, '#140C0A') + line('M6-6L11-1', '#D63A32', 1.800) + circ(10.500, 0, 1.500, '#F4C35A') + (lead ? halo(17.500, -11, 7, '#FF4D4D', .7) : '') + circ(17.500, -11, lead ? 2 : 1.100, lead ? '#FF4D4D' : '#120C10') + '</g></g>';
-    const sleigh = line('M-62 2Q-20 -6 58 0', '#F4C35A', 1) + `<g transform="translate(-52,0)">` + shape('M-18 -8Q-20 8 -4 8H12Q20 6 18 -4Q10 2 2 -2V-8Z', '#D63A32') + line('M-20 13H14Q24 12 22 4M-10 8v5M8 8v5', '#F4C35A', 1.8) + circ(-12, -13, 6.500, '#8A5A2B') + circ(4, -12, 5.500, '#D63A32') + circ(5, -20, 4, '#F6C9A4') + shape('M0 -22Q4 -32 -3 -30Q8 -30 9 -22Z', '#D63A32') + circ(-3.500, -30, 1.8, '#FFF') + shape('M2 -18q4 6 8 0Z', '#FFF') + jt('wave', 8, -13, line('M8 -13l8 -10', '#D63A32', 2.8) + circ(16, -23, 1.8, '#F6C9A4')) + '</g>' + reindeer(-10) + reindeer(22) + reindeer(52, true);
+    const sleigh = line('M-62 2Q-20 -6 58 0', '#F4C35A', 1) + `<g transform="translate(-52,0)">` + shape('M-18 -8Q-20 8 -4 8H12Q20 6 18 -4Q10 2 2 -2V-8Z', '#D63A32') + line('M-20 13H14Q24 12 22 4M-10 8v5M8 8v5', '#F4C35A', 1.8) + circ(-11, -13, 7, '#8A5A2B') + line('M-14-18q3 2 6 0', '#F4C35A', 1.200)
+      + shape('M-6-7C-7-17-1-20 4-19C10-17 12-12 11-7Z', '#D63A32') + line('M-4-10H11', '#3A1F24', 2) + line('M-6-7H11', '#FFFFFF', 2)
+      + circ(1, -22, 3.200, '#FFFFFF') + circ(5, -23.500, 5.500, '#F6C9A4') + circ(10.600, -22.600, 2, '#EFAE8C') + circ(7.500, -24.500, .9, '#2A1A1A') + line('M6-26.500q2-1 3.500 0', '#FFFFFF', 1) + circ(7, -21.800, 1.300, '#EF9A8B')
+      + shape('M2-22C0-15 3-10 8-11Q9-13 12-13Q14-15 12-18Q14-19 11-21Q9-19 7-20Q4-19 2-22Z', '#FFFFFF') + line('M8-19.500q2.500 1.500 4.500-.5', '#D9D4E4', 1)
+      + shape('M11-27C10-35 1-35-4-30L-9-24L-3-25L0-27Z', '#D63A32') + line('M0-27.500H11', '#FFFFFF', 2.800) + circ(-8.500, -23.500, 2.400, '#FFFFFF')
+      + line('M3-14Q9-10 15-12', '#B52F2C', 4) + circ(16, -12, 2.300, '#3E8A5A') + line('M17-12Q24-8 32-4', '#F4C35A', .9) + '</g>' + reindeer(-10) + reindeer(22) + reindeer(52, true);
     const sparkle = [[-92, 2, 2], [-106, -3, 1.4], [-118, 4, 1.1], [-130, 0, .8]].map(([x, y, r]) => circ(x, y, r, '#FFE9A0')).join('');
     const house = (x, y, w, h, col) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>` + shape(`M${x - 6} ${y + 2}L${x + w / 2} ${y - w * .42}L${x + w + 6} ${y + 2}Z`, '#F4F8FF') + shape(`M${x} ${y + 2}L${x + w / 2} ${y - w * .42 + 7}L${x + w} ${y + 2}Z`, col)
       + halo(x + w / 2, y + h * .5, w * .8, '#FFC35C', .42) + `<g fill="#FFD36B"><rect x="${x + w * .16}" y="${y + 7}" width="${w * .24}" height="9" rx="1"/><rect x="${x + w * .6}" y="${y + 7}" width="${w * .24}" height="9" rx="1"/></g>`;
@@ -3951,7 +4134,7 @@ const MONTH_SCENES = [
     const gift = (x, y, w, h, c, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.500" fill="${c}"/>` + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h * .4}h${w}`, r, 2.4) + line(`M${x + w / 2} ${y}q-7 -8 -6 -1q1 2 6 1q7 -8 6 -1q-1 2 -6 1`, r, 1.8);
     return {sky:'linear-gradient(180deg,#09173B,#1B3A6E 58%,#628BBD)',
       back:stars(113, 90, 90) + halo(322, 36, 62, '#FFF4CE', .7) + circ(322, 36, 22, '#FFF2C4') + circ(314, 30, 4, '#F1DE9C', 'opacity=".6"') + circ(330, 44, 6, '#F1DE9C', 'opacity=".55"'),
-      live:sprite('a-sleigh', 208, 32, 270, 52, sparkle + sleigh, `--tx:${artU(520)};${beat(18, 9)}`),
+      live:sprite('a-sleigh', 208, 41, 270, 78, sparkle + sleigh, `--tx:${artU(520)};${beat(18, 9)}`),
       front:land([[-300, 112], [-150, 96], [-20, 118], [90, 100], [200, 116], [310, 96], [420, 116], [560, 98], [720, 112]], '#8FAAD4')
         + [[-4, 112, 26], [118, 110, 32], [134, 114, 22], [272, 110, 30], [288, 114, 22], [404, 112, 30], [-110, 110, 34], [500, 110, 32]].map(([x, y, h]) => pineT(x, y, h, '#2A5A66', '#E5F0FF')).join('')
         + land([[-300, 134], [-90, 126], [60, 136], [200, 128], [330, 136], [460, 126], [720, 136]], '#D3E2F7')
@@ -4033,10 +4216,19 @@ function pumpkinArt(x, y, s, face) {
     + (face ? '<path d="M-10-3l5-4l2 6ZM10-3l-5-4l-2 6ZM-9 4Q0 13 9 4L5 6L3 4L0 8L-3 4L-5 6Z" style="fill:#FFE27A"/>' : '') + '</g>';
 }
 function firework(R, c) {
-  const ring = (n, a0, a1, w, col, droop, turn) => Array.from({length:n}, (_, i) => { const a = (i + turn) / n * 6.283, x = Math.cos(a), y = Math.sin(a), X = f1(a1 * x), Y = f1(a1 * y + droop);
-    return `<path d="M${f1(a0 * x)} ${f1(a0 * y)}Q${f1((a0 + a1) * .55 * x)} ${f1((a0 + a1) * .55 * y - droop * .4)} ${X} ${Y}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${X}" cy="${Y}" r="${f1(w * 1.1)}" style="fill:#FFF8E0"/>`; }).join('');
-  return halo(0, 0, R * .8, c, .55) + ring(30, R * .6, R, .6, c, R * .12, 0) + jt('fwspin', 0, 0, ring(18, R * .32, R * .7, .9, '#FFE9A8', R * .05, .5))
-    + jt('fwspin rev', 0, 0, ring(12, R * .08, R * .34, 1.1, '#FFFFFF', 0, .25)) + jt('twink', 0, 0, ring(15, R * .8, R * .83, .5, '#FFFFFF', R * .06, .5)) + circ(0, 0, 2, '#FFFFFF');
+  const rays = (n, r, w, col, turn, tips) => Array.from({length:n}, (_, i) => { const a = (i + turn) / n * 6.283, k = r * (.78 + (i * 7 % 5) * .055), x = Math.cos(a) * k, y = Math.sin(a) * k;
+    return `<path pathLength="100" d="M0 0Q${f1(x * .75)} ${f1(y * .75 - r * .07)} ${f1(x)} ${f1(y + r * .2)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` + (tips ? `<circle class="fwt" cx="${f1(x * 1.04)}" cy="${f1(y * 1.04 + r * .24)}" r="1.300" fill="#FFF6D0"/>` : ''); }).join('');
+  return `<path class="fwr" pathLength="100" d="M0 ${f1(R * 1.3)}Q3 ${f1(R * .6)} 0 0" fill="none" stroke="#FFE9A8" stroke-width="1.800" stroke-linecap="round"/><g class="fwh">${halo(0, 0, R, c, .75)}</g>`
+    + `<g class="fwb">${rays(34, R, 1.3, c, 0, true)}${rays(26, R * .7, 1.5, '#FFE9A8', .5)}${rays(16, R * .42, 1.8, '#FFFFFF', .25)}</g>`;
+}
+const sandCastle = () => shape('M-27 21Q-24 14-18 15H18Q24 14 27 21Z', '#E6C27E') + shape('M-20 17V-2h3v-4h3v4h3v-4h3v4h2V17ZM6 17V-2h3v-4h3v4h3v-4h3v4h2V17Z', '#E9C884')
+    + shape('M-8 17V-10h3v-4h3v4h4v-4h3v4h3V17Z', '#F2D595') + shape('M-4 17V9a4 4 0 0 1 8 0v8Z', '#9C7440') + shape('M-16 4h4v5h-4ZM12 4h4v5h-4ZM-2-5h4v5h-4Z', '#9C7440') + line('M0-14v-7', '#8A5A2B', 1.2) + jt('flag', 0, -18, shape('M0-21l10 3l-10 3Z', '#E5533D'));
+// Sweet osmanthus: tiny four-petal florets crowded into clusters.
+function osmanthus(seed, x, y, rx, ry, n) {
+  const r = rng(seed), cols = ['#FFB21F', '#FFC93C', '#FFE07A', '#FFF1BE']; let s = '';
+  for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()), px = x + Math.cos(a) * rx * d, py = y + Math.sin(a) * ry * d, k = 1.25 + r() * .55, c = cols[Math.floor(r() * 4)], t = Math.round(r() * 90);
+    s += `<g transform="translate(${f1(px)},${f1(py)}) rotate(${t})" fill="${c}">` + [0, 90, 180, 270].map(q => `<ellipse cy="${f1(-k)}" rx="${f1(k * .62)}" ry="${f1(k)}" transform="rotate(${q})"/>`).join('') + `<circle r="${f1(k * .4)}" fill="#D9731A"/></g>`; }
+  return s;
 }
 function flank(m) {
   const all = [-190, -85, 485, 590], g = (a, f) => a.map(f).join('');
@@ -4048,12 +4240,9 @@ function flank(m) {
   const edge = (side, off, y, w, h, inner, cls, st, k = 1) => `<i class="sp edge ${cls || ''}" style="${side < 0 ? 'left' : 'right'}:${U(off - w * k / 2)};bottom:${U(160 - y - h * k / 2)};width:${U(w * k)};height:${U(h * k)};${st || ''}"><svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}">${inner}</svg></i>`;
   const penguin = (side, off, i) => edge(side, off, 128 + 22 * (1 - [.62, .46, .54][i]), 42, 50, `<g transform="translate(0,${i === 1 ? 3 : 0}) scale(${i === 1 ? 1.05 : 1.35})">` + '<path d="M-9 17q4-5 8 0ZM1 17q4-5 8 0Z" fill="#F59E42"/>' + jt('penguin', 0, 15, jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i) + '<g transform="scale(-1,1)">' + jt('flipper', -9, -4, '<path d="M-9-6C-15-1-17 7-14 10C-11 8-9 3-8 0Z" fill="#3B4E86"/>', i + .2) + '</g><ellipse rx="11" ry="15" fill="#3B4E86"/><ellipse cy="3" rx="7" ry="11" fill="#F7FBFF"/><path d="M-3-7h6l-3 4Z" fill="#F59E42"/>' + jt('blink', 0, -10, circ(-3.500, -9, 2, '#FFF') + circ(3.500, -9, 2, '#FFF') + circ(-3.200, -8.800, 1.100, '#101830') + circ(3.200, -8.800, 1.100, '#101830')) + circ(-6, -4, 1.600, '#FFB3BE') + circ(6, -4, 1.600, '#FFB3BE'), i * .7) + '</g>', '', '', [.62, .46, .54][i]);
   const birds = c => [-1, 1].map((d, i) => edge(d, 48, 40 + i * 14, 48, 30, birdRig(c, .4 + i), 'a-wander', beat(14, i * 5))).join('');
-  const fly = (side, off, y, c, o, cls) => edge(side, off, y, 40, 32, `<g transform="scale(${cls ? (side < 0 ? .75 : .55) : side < 0 ? .55 : .75})">${butterfly(c, mixC(c, '#FFF4DC', .45), o, cls)}</g>`, cls ? '' : 'a-wander', cls ? '' : beat(12, o * 4));
   const lamps = y => [-1, 1].map((d, i) => edge(d, 30, y + i * 10, 34, 62, line('M0-200V-12', '#F4C35A', 1) + '<ellipse rx="13" ry="12" fill="#E5352F"/>' + jt('tassel', 0, 12, line('M0 12v14M-3 14v9M3 14v9', '#F4C35A', 1.3), i * .3), 'a-swing', beat(4, i))).join('');
   const pumpkin = (side, off, i, cls) => edge(side, off, 141, 40, 36, jt('breathe', 0, 14, pumpkinArt(0, 2, .9 - (i % 3) * .14, true), i * .8), cls);
   const cabin = (side, off, col, cls) => edge(side, off, 126, 56, 52, shape('M-20-4h40v28h-40Z', col) + shape('M-26-2L0-22L26-2Z', '#F4F8FF') + shape('M-20-2L0-16L20-2Z', col) + '<path d="M-12 5h9v10h-9ZM4 5h9v10H4Z" fill="#FFD166"/>', cls);
-  const castle = side => edge(side, 40, 132, 56, 42, shape('M-27 21Q-24 14-18 15H18Q24 14 27 21Z', '#E6C27E') + shape('M-20 17V-2h3v-4h3v4h3v-4h3v4h2V17ZM6 17V-2h3v-4h3v4h3v-4h3v4h2V17Z', '#E9C884')
-    + shape('M-8 17V-10h3v-4h3v4h4v-4h3v4h3V17Z', '#F2D595') + shape('M-4 17V9a4 4 0 0 1 8 0v8Z', '#9C7440') + shape('M-16 4h4v5h-4ZM12 4h4v5h-4ZM-2-5h4v5h-4Z', '#9C7440') + line('M0-14v-7', '#8A5A2B', 1.2) + jt('flag', 0, -18, shape('M0-21l10 3l-10 3Z', '#E5533D')));
   const owl = edge(1, 40, 101, 60, 50, line('M-28 13Q0 10 28 14M15 12l9-6', '#2A2038', 3.500) + jt('breathe', 0, 12, '<ellipse cy="-1" rx="10" ry="13" fill="#A8744E"/><ellipse cy="4" rx="6.500" ry="8" fill="#F1DDB8"/>' + line('M-9-4Q-11 6-4 11M9-4Q11 6 4 11', '#6A4530', 1) + line('M-3 2l1.500 2l1.500-2l1.500 2l1.500-2M-3 7l1.500 2l1.500-2l1.500 2l1.500-2', '#A87A52', .9)
     + jt('owlhead', 0, -4, shape('M-9-10l-2-9l8 5h6l8-5l-2 9Q6-1 0-1Q-6-1-9-10Z', '#96643F') + jt('blink', 0, -7, [-4.2, 4.2].map(x => '<ellipse cx="' + x + '" cy="-7" rx="4.400" ry="4.400" fill="#F6E7C8"/>' + circ(x, -7, 3.1, '#FFC93C') + circ(x, -7, 1.6, '#141024') + circ(x + .7, -7.8, .6, '#FFFFFF')).join('')) + shape('M-1.800-4H1.800L0-.8Z', '#F59E42')) + line('M-4 11v3M-1 11v3M1 11v3M4 11v3', '#F59E42', 1.200)), '', '', .5);
   const rabbit = edge(-1, 40, 138, 40, 44, jt('bunny', 0, 9, circ(-13, -3, 4.200, '#FFFFFF') + '<ellipse rx="13" ry="9" fill="#F7F4FF"/><ellipse cx="-5" cy="1" rx="7.500" ry="7" fill="#FFFFFF"/><ellipse cx="-3" cy="8" rx="8" ry="2.200" fill="#E4DEF6"/><ellipse cx="9" cy="7.500" rx="3.500" ry="2" fill="#FFFFFF"/><circle cx="10" cy="-8" r="7" fill="#F7F4FF"/>' + jt('ear', 10, -14, '<ellipse cx="8" cy="-19" rx="3" ry="8" fill="#F7F4FF"/><ellipse cx="14" cy="-18" rx="3" ry="8" fill="#F7F4FF"/>' + line('M8-24v9M14-23l-.5 9', '#F5A9C0', 1.600)) + jt('blink', 12, -9, circ(12, -9, 1.500, '#3B2A48') + circ(12.500, -9.500, .500, '#FFFFFF')) + circ(16.700, -6.500, 1, '#F28FB0') + circ(12, -5.500, 1.600, '#F9C4D6'), 1.4), '', '', .76);
@@ -4063,11 +4252,11 @@ function flank(m) {
     () => [tree(-190, pink) + tree(590, pink), lamps(76)],
     () => [tree(-175, pink) + tree(-60, pink) + tree(465, pink) + tree(585, pink), ''],
     () => [pines('#3F7F62') + flowers(['#FF8FAB', '#FFE066', '#FFFFFF']), birds('#3B4A6A')],
-    () => [tree(-205, green) + tree(605, green) + flowers(['#FF6B8B', '#B58CF0', '#FFB23F']), fly(-1, 30, 128, '#F59E42', 1, 'bsit') + fly(1, 30, 130, '#6C9BE8', 2.3, 'bsit') + fly(-1, 70, 70, '#F59E42', .7) + fly(1, 70, 62, '#6C9BE8', 2.1)],
+    () => [tree(-205, green) + tree(605, green) + flowers(['#FF6B8B', '#B58CF0', '#FFB23F']), ''],
     () => [pines('#2F7A62') + flowers(['#FFF', '#FFD166']), birds('#3B4A6A')],
-    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), castle(-1) + castle(1)],
+    () => [[-175, 565].map(x => line(`M${x} 148Q${x + 9} 110 ${x} 74`, '#9A6B3F', 6) + shape(`M${x} 74q-30-14-40 8q20-12 40-4q-14-28-36-22q24 0 36 18q4-30 32-26q-22 6-30 26q24-16 40 4q-22-10-42-4Z`, '#2F9A62')).join(''), edge(-1, 40, 141, 56, 42, sandCastle(), '', '', .74)],
     () => [pines('#0E1636'), owl],
-    () => [pines('#1D1A48'), rabbit],
+    () => [[-200, -110, 478, 570].map((x, i) => line(`M${x} 152Q${x + 5} 120 ${x} 100`, '#3D2A30', 4) + cluster(70 + i, x, 96, 30, 24, 46, ['#2F6B55', '#3F8266'], 5, 9) + osmanthus(80 + i, x, 94, 28, 22, 26)).join(''), ''],
     () => ['', ''],
     () => [[-190, -80, 480, 590].map((x, i) => crown(x, 148, 66, fall[i % 3]) + crown(x + 28, 150, 44, fall[(i + 1) % 3])).join(''), ''],
     () => [pines('#1C5A50', '#EAF4FF'), cabin(-1, 34, '#2F5D8A', 'wide') + cabin(1, 34, '#3D7A5A', 'wide') + cabin(-1, 100, '#B0413A', 'wider') + cabin(1, 100, '#B0413A', 'wider')]
@@ -8051,24 +8240,38 @@ function stepperHTML(steps) {
 
 /* ----- the summary card ----- */
 // A painted strip: the walker stands as far along the path as the goal has come.
+// A checkered cloth pinned to the pole: the pinned edge never moves, the wave grows towards the free end.
+function goalFlag() {
+  const pt = (i, y, ph) => { const u = i / 8; return `${6 + i * 3} ${(y + 3 * u * Math.sin(u * 6.9 - ph)).toFixed(2)}`; };
+  const cell = (i, y, w, h, ph) => `M${pt(i, y, ph)}${Array.from({length:w}, (_, k) => 'L' + pt(i + k + 1, y, ph)).join('')}${Array.from({length:w + 1}, (_, k) => 'L' + pt(i + w - k, y + h, ph)).join('')}Z`;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cloth = (make, attrs) => { const f = Array.from({length:9}, (_, k) => make(k * Math.PI / 4)); return `<path d="${f[0]}" ${attrs}>${still ? '' : `<animate attributeName="d" dur="1.1s" repeatCount="indefinite" values="${f.join(';')}"/>`}</path>`; };
+  const dark = ph => [0, 1, 2, 3].flatMap(c => [0, 1, 2].filter(r => (c + r) % 2 === 0).map(r => cell(c * 2, 4 + r * 6, 2, 6, ph))).join('');
+  return `<svg class="wk-flag" viewBox="0 0 34 44" style="overflow:visible"><path d="M5 43V3" stroke="#5A3A2E" stroke-width="2.5" stroke-linecap="round"/>${cloth(ph => cell(0, 4, 8, 18, ph), 'fill="#fff" stroke="#22232B" stroke-width="1"')}${cloth(dark, 'fill="#22232B"')}<circle cx="5" cy="3" r="2" fill="#F4C35A"/></svg>`;
+}
+// The same egg man, with shading, bigger eyes and knees that bend as he runs.
+function goalRunner(p) {
+  const leg = c => `<g class="rj th ${c}"><path d="M27 42V49" stroke="#5A3A2E" stroke-width="3.8" stroke-linecap="round"/><g class="rj sh ${c}"><path d="M27 49V54" stroke="#5A3A2E" stroke-width="3.4" stroke-linecap="round"/><path d="M24.500 53h4.500q4 0 4 3.500h-8.500z" fill="#E5533D"/></g></g>`;
+  const eye = x => `<ellipse cx="${x}" cy="24" rx="3" ry="3.800" fill="#3A261F"/><circle cx="${x + 1}" cy="22.500" r="1.300" fill="#fff"/>`;
+  return `<svg class="wk-pal" style="left:calc(4px + (100% - 92px) * ${(p / 100).toFixed(3)})" viewBox="0 0 56 60"><ellipse cx="28" cy="57" rx="13" ry="2.500" fill="#000" opacity=".2"/>${leg('b')}${leg('a')}
+    <g class="rj bd"><path d="M17 34Q8 30 2 36q8 1 15 3z" fill="#E5533D"/><path d="M28 13Q26 4 17 4q2 8 11 9q2-9 12-10q-1 9-12 10" fill="#6FAE6A"/>
+      <path d="M28 10C39 10 45 22 45 31C45 41 38 45 28 45C18 45 11 41 11 31C11 22 17 10 28 10Z" fill="#FFF0D2" stroke="#5A3A2E" stroke-width="1.600"/><path d="M13 35Q20 45 30 44Q41 43 44 33Q43 45 28 45Q15 45 13 35Z" fill="#F2CFA0"/>
+      <g class="wk-eyes">${eye(29)}${eye(39)}</g><ellipse cx="24" cy="30" rx="3" ry="2" fill="#FF9E9E"/><ellipse cx="42" cy="30" rx="2.400" ry="2" fill="#FF9E9E"/><path d="M31.500 30q2.500 3.500 5 0" fill="#B5524A" stroke="#3A261F" stroke-width="1"/>
+      <path d="M13 36q15 7 31 0" fill="none" stroke="#E5533D" stroke-width="4.500" stroke-linecap="round"/><g class="rj ar"><path d="M25 37L23 42L30 43" fill="none" stroke="#5A3A2E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>`;
+}
+// The finishing tape, shown at 100%: it snaps as he reaches it.
+function goalTape() {
+  const half = (c, d) => `<g class="tp ${c}"><path d="${d}" stroke="#fff" stroke-width="4"/><path d="${d}" stroke="#E5533D" stroke-width="4" stroke-dasharray="3 3"/></g>`;
+  return `<svg class="wk-tape" viewBox="0 0 24 34"><path d="M3 33V13" stroke="#5A3A2E" stroke-width="2.500" stroke-linecap="round"/>${half('a', 'M3 14L12.500 10')}${half('b', 'M22 6L12.500 10')}</svg>`;
+}
 function goalScene(pct) {
   const p = clamp(pct || 0, 0, 100);
   const leg = (x, c) => `<path class="${c}" d="M${x} 44v10h4" fill="none" stroke="#5A3A2E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return volume(`<div class="mart wk-scene${p >= 100 ? ' done' : ''}" role="img" aria-label="${Math.round(p)}% of the way">
     <svg class="wk-bg" viewBox="0 0 400 110" preserveAspectRatio="none"><path style="fill:var(--hill1)" d="M0 70Q70 30 150 66T300 54T400 60V110H0Z"/><path style="fill:var(--hill2)" d="M0 86Q100 62 210 84T400 78V110H0Z"/><path style="fill:var(--path)" d="M0 94H400V110H0Z"/></svg>
     <svg class="wk-cloud a" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><svg class="wk-cloud b" viewBox="-34 -22 68 32"><path d="M-30 8a10 10 0 0 1 8-15a15 15 0 0 1 26-6a12 12 0 0 1 19 6a9 9 0 0 1 7 15Z" fill="#fff"/></svg><i class="wk-dash"></i>${['a', 'b'].map(k => `<svg class="wk-pine ${k}" viewBox="-20 -44 40 50">${pineT(0, 0, 40, '#3F8A68')}</svg>`).join('')}
-    <svg class="wk-flag" viewBox="0 0 30 44"><path d="M5 43V3" stroke="#5A3A2E" stroke-width="2.5" stroke-linecap="round"/><path class="wk-wave" d="M6 4q8-4 14 0t9 0v13q-4 4-10 0t-13 0z" fill="#E5533D"/></svg>
-    <svg class="wk-pal" style="left:calc(4px + (100% - 92px) * ${(p / 100).toFixed(3)})" viewBox="0 0 56 60">
-      <ellipse class="wk-shadow" cx="28" cy="56" rx="15" ry="3" fill="#000" opacity=".22"/>${leg(21, 'gleg')}${leg(33, 'gleg b')}
-      <g class="wk-body"><path class="wk-scarf" d="M17 33Q7 32 2 38q8 0 15 2z" fill="#E5533D"/>
-        <path class="wk-sprout" d="M28 13Q26 4 17 4q2 8 11 9q2-9 12-10q-1 9-12 10" fill="#6FAE6A"/>
-        <ellipse cx="28" cy="30" rx="16" ry="17" fill="#FFF0D2" stroke="#5A3A2E" stroke-width="2"/>
-        <g class="wk-eyes" fill="#3A261F"><circle cx="29" cy="26" r="2.4"/><circle cx="39" cy="26" r="2.4"/></g>
-        <circle cx="25" cy="31" r="2.6" fill="#FF9E9E"/><circle cx="41" cy="31" r="2.6" fill="#FF9E9E"/>
-        <path d="M31 31q3 3 6 0" fill="none" stroke="#3A261F" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M14 34q14 8 29 0" fill="none" stroke="#E5533D" stroke-width="4.5" stroke-linecap="round"/>
-        <path class="wk-arm" d="M24 38q2 7 8 7" fill="none" stroke="#5A3A2E" stroke-width="3" stroke-linecap="round"/></g>
-    </svg></div>`);
+    ${goalFlag()}
+    ${goalRunner(p)}${p >= 100 ? goalTape() : ''}${p >= 100 ? Array.from({length:14}, (_, i) => `<i class="wk-conf" style="--x:${Math.round(Math.cos(i * .45 + 3.1) * 46)}px;--y:${-14 - i * 17 % 34}px;background:hsl(${i * 67} 85% 60%)"></i>`).join('') : ''}</div>`);
 }
 function goalHeroHTML(g, v) {
   const wave = `<svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6${'q12.5 -7 25 0t25 0'.repeat(8)}V12H0Z"/></svg>`;
@@ -13798,6 +14001,8 @@ else init();
 .pbarrow::before{inset:-13px -10px}
 /* Paintings rest when off screen or tapped */
 .anim-off,.anim-off *,.anim-off *::before,.anim-off *::after{animation-play-state:paused!important}
+.mart.m9 .pt.petal{width:4px;height:4px}
+.mart .j.pound{animation:pound 1.3s cubic-bezier(.5,0,.8,.4) infinite}@keyframes pound{0%,100%{transform:translateY(1.5px)}45%{transform:translateY(-6px)}}
 </style>
 <script id="skill-fixes-js">
 (()=>{const seen=new WeakSet();let userPaused=false,queued=false;
@@ -13807,6 +14012,102 @@ const scan=()=>{queued=false;document.querySelectorAll('.mart,.dsky').forEach(e=
 new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan)}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const m=e.target.closest('.mart');if(!m||e.target.closest('button,a,input,[data-action]'))return;userPaused=!userPaused;document.querySelectorAll('.mart').forEach(set)});
 scan()})();
+</script>
+<script id="meadow-critters">
+/* May: butterflies and bees that live in the meadow picture and wander out over the page.
+   They ride in one layer above the content (below the bars), never take a tap, and follow the picture when it scrolls. */
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const INK = '#43283A';
+  const butterflySVG = (c, c2) => {
+    const wing = `<path d="M1-3C4-13 15-18 20-13C23-7 15-1 1 0Z" fill="${c}" stroke="${INK}" stroke-width="1.300" stroke-linejoin="round"/><path d="M1 0C10-1 17 4 14.500 10C12 16 4 13 1 3Z" fill="${c2}" stroke="${INK}" stroke-width="1.100" stroke-linejoin="round"/>`
+      + `<path d="M2-2L16-12M3-1L17-7M2 1L12 8M2 2L6 10" fill="none" stroke="${INK}" stroke-width=".55" stroke-opacity=".55"/><circle cx="17.500" cy="-11.500" r="1" fill="#FFF"/><circle cx="18" cy="-7.800" r=".8" fill="#FFF"/><circle cx="12.500" cy="9.500" r=".8" fill="#FFF"/>`;
+    return `<svg viewBox="-23 -18 46 36"><g class="wl">${wing}</g><g class="wr">${wing}</g><ellipse cy="1" rx="1.600" ry="7.500" fill="${INK}"/><circle cy="-6.500" r="2" fill="${INK}"/><path d="M-.5-8Q-2-13-6-14M.5-8Q2-13 6-14" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/></svg>`;
+  };
+  const beeSVG = `<svg viewBox="-14 -13 28 26"><g class="wl"><ellipse cx="-2" cy="-8" rx="3.600" ry="6" fill="#EAF6FF" fill-opacity=".85" stroke="#7E9CB8" stroke-width=".6"/></g><path d="M-8 0L-12 1L-8 2.500Z" fill="${INK}"/><ellipse cx="-1" cy="1" rx="8" ry="5.800" fill="#FFC92E"/><path d="M-4.500-4.200Q-6.500 1-4.500 6.200M0-4.800Q-2 1 0 6.800" fill="none" stroke="${INK}" stroke-width="2.200"/><circle cx="7.500" cy="0" r="4.200" fill="${INK}"/><circle cx="9" cy="-1" r="1.100" fill="#FFF"/><path d="M8.500-3.500Q9-8 12-9" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/><g class="wr"><ellipse cx="2" cy="-8" rx="3.400" ry="6.500" fill="#FFFFFF" fill-opacity=".8" stroke="#7E9CB8" stroke-width=".6"/></g></svg>`;
+  // [width in px on a phone, wing colour, lower wing colour]
+  const KINDS = [[34, '#F5891F', '#FFC15A'], [27, '#4F8EF0', '#9CC4FF'], [21, '#F2589E', '#FFA9CD'], [16, '#FFD02E', '#FFEB8A'], [13, '#FFFFFF', '#EDE6FF']];
+  const BEES = [17, 14, 12];
+  let layer, bugs = [], raf = 0, last = 0;
+
+  function make() {
+    layer = document.createElement('div'); layer.id = 'critters'; layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none';
+    const one = (bee, size, html) => { const el = document.createElement('i');
+      el.style.cssText = `position:absolute;left:0;top:0;display:block;width:${size}px;height:${size * (bee ? .93 : .78)}px;margin:${-size * .39}px 0 0 ${-size / 2}px;will-change:transform;filter:drop-shadow(0 2px 2px rgba(20,30,40,.22))`;
+      el.innerHTML = html; el.firstChild.style.cssText = 'width:100%;height:100%;overflow:visible'; layer.append(el);
+      return {bee, size, el, wl:el.querySelector('.wl'), wr:el.querySelector('.wr'), x:0, y:0, vx:0, vy:0, mode:'fly', t:0, until:0, glide:0, phase:rnd(0, 6), freq:bee ? 0 : rnd(4.2, 6.5) + (34 - size) * .06, perch:null, to:null, tilt:rnd(-18, 18), fresh:true}; };
+    bugs = [...KINDS.map(([s, c, c2]) => one(false, s, butterflySVG(c, c2))), ...BEES.map(s => one(true, s, beeSVG))];
+    document.body.append(layer);
+  }
+  // where the flowers are, measured from the picture's top left corner
+  const perches = (card, r) => [...card.querySelectorAll('.perch')].map(el => { const p = el.getBoundingClientRect(); return {el, x:p.left + p.width / 2 - r.left, y:p.top + p.height / 2 - r.top}; }).filter(p => p.x > 8 && p.x < r.width - 8);
+  function choose(b, spots, r) {
+    const free = spots.filter(p => !bugs.some(o => o !== b && o.to && Math.abs(o.to.x - p.x) < 14 && Math.abs(o.to.y - p.y) < 14));
+    const roll = Math.random(), flower = b.bee ? .8 : .5;
+    if (free.length && roll < flower) { const p = free[Math.floor(Math.random() * free.length)]; b.to = {x:p.x, y:p.y, land:true}; }
+    else {
+      // otherwise somewhere in the air: mostly over the picture, now and then out across the page
+      const out = roll > (b.bee ? .93 : .76), left = -r.left + 14, right = innerWidth - r.left - 14;
+      b.to = {x:rnd(out ? left : 10, out ? right : r.width - 10), y:out ? rnd(-50, r.height + 330) : rnd(14, r.height * .7), land:false};
+    }
+    b.mode = 'fly';
+  }
+  function step(b, dt, spots, r) {
+    b.t += dt;
+    if (b.mode === 'rest') { if (b.t > b.until) { choose(b, spots, r); b.vx = rnd(-25, 25); b.vy = b.bee ? -30 : -45; } return; }
+    const dx = b.to.x - b.x, dy = b.to.y - b.y, d = Math.hypot(dx, dy) || 1, near = Math.min(1, d / 40);
+    const top = b.bee ? 105 : 42 + b.size * .5, speed = b.to.land ? Math.max(14, top * near) : top;
+    const pull = b.bee ? 5 : 1.8, jit = (b.bee ? 260 : 330) * (b.to.land ? near : 1);
+    b.vx += (dx / d * speed - b.vx) * pull * dt + rnd(-jit, jit) * dt;
+    b.vy += (dy / d * speed - b.vy) * pull * dt + rnd(-jit, jit) * dt;
+    if (!b.bee) {                       // bursts of wingbeats, then a short glide that loses a little height
+      if (b.glide > 0) { b.glide -= dt; b.vy += 34 * dt; }
+      else { b.phase += dt * b.freq * 6.283; if (d > 45 && Math.random() < dt * .7) b.glide = rnd(.18, .45); }
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (d < 5) {
+      if (b.to.land) { b.mode = 'rest'; b.x = b.to.x; b.y = b.to.y; b.vx = b.vy = 0; b.t = 0; b.until = b.bee ? rnd(.6, 2.2) : rnd(2.2, 6); b.tilt = rnd(-22, 22); }
+      else choose(b, spots, r);
+    } else if (b.t > 14) { b.t = 0; choose(b, spots, r); }
+  }
+  function paint(b, ox, oy, now) {
+    let open = 1, lift = 0, turn = b.tilt;
+    if (b.bee) {
+      const beat = b.mode === 'rest' ? Math.sin(now * 9 + b.size) * 8 : ((now * 60 | 0) % 2 ? -32 : 20);
+      b.wl.setAttribute('transform', `rotate(${beat} -1 -3)`); b.wr.setAttribute('transform', `rotate(${beat * .8} 1 -3)`);
+      const face = b.vx < -4 ? -1 : b.vx > 4 ? 1 : (b.face || 1); b.face = face;
+      lift = Math.sin(now * 11 + b.size) * (b.mode === 'rest' ? 1.2 : 2);
+      b.el.style.transform = `translate3d(${(ox + b.x).toFixed(1)}px,${(oy + b.y - 5 + lift).toFixed(1)}px,0) rotate(${clamp(b.vy * .2 * face, -22, 22).toFixed(1)}deg) scaleX(${face})`;
+      return;
+    }
+    if (b.mode === 'rest') open = Math.sin(b.t * .9 + b.size) > .25 ? 1 : .42 + .58 * Math.abs(Math.cos(b.t * 1.6));
+    else if (b.glide > 0) { open = .92; turn = clamp(b.vx * .7, -38, 38); }
+    else { open = .4 + .6 * (.5 + .5 * Math.cos(b.phase)); lift = Math.sin(b.phase) * b.size * .13; turn = clamp(b.vx * .7, -38, 38); }
+    b.wl.setAttribute('transform', `scale(${-open.toFixed(3)},1)`); b.wr.setAttribute('transform', `scale(${open.toFixed(3)},1)`);
+    b.el.style.transform = `translate3d(${(ox + b.x).toFixed(1)}px,${(oy + b.y + lift).toFixed(1)}px,0) rotate(${turn.toFixed(1)}deg)`;
+  }
+  const seen = () => [...document.querySelectorAll('.mart.m5')].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 40 && r.top < innerHeight - 40; });
+  function frame(ms) {
+    const card = !document.querySelector('dialog[open]') && !document.hidden && seen();
+    if (!card) { raf = 0; if (layer) layer.style.display = 'none'; return; }
+    if (!layer) make();
+    layer.style.display = '';
+    const r = card.getBoundingClientRect(), base = layer.getBoundingClientRect(), spots = perches(card, r), dt = Math.min(.05, (ms - last) / 1000 || .016), now = ms / 1000;
+    last = ms;
+    const paused = document.documentElement.classList.contains('calm') || (card.classList.contains('anim-off') && card.dataset.off !== '1');
+    const k = clamp(r.width / 342, 1, 1.3);
+    bugs.forEach((b, i) => {
+      if (b.fresh || (b.w && Math.abs(b.w - r.width) > 2)) { const p = spots[(i * 3 + 1) % Math.max(1, spots.length)] || {x:r.width / 2, y:r.height / 2};
+        b.x = p.x; b.y = p.y; b.mode = 'rest'; b.to = {x:p.x, y:p.y, land:true}; b.t = 0; b.until = rnd(.2, 2.5); b.fresh = false; b.w = r.width; b.el.style.scale = k; }
+      if (!paused && !still.matches) step(b, dt, spots, r);
+      paint(b, r.left - base.left, r.top - base.top, paused || still.matches ? 0 : now);
+    });
+    raf = requestAnimationFrame(frame);
+  }
+  const wake = () => { if (!raf && !document.hidden && seen()) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  setInterval(wake, 400); addEventListener('scroll', wake, {passive:true});
+})();
 </script>
 </body>
 </html>
