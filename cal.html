@@ -2396,9 +2396,30 @@ html[data-theme="dark"] body .topbar>.pillnav{background:linear-gradient(180deg,
 .emobar{display:flex;justify-content:space-between;overflow-x:auto}
 .emodrop button{height:38px;min-width:34px;border:0;background:none;border-radius:8px;font-size:24px;line-height:1;color:var(--t);cursor:pointer;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .emodrop button:hover,.emodrop button:focus-visible,.emodrop [aria-pressed="true"]{background:var(--s3)}
+.mebody .mesecs .btn svg,.mebody [data-action="me-del"] svg{width:17px;height:17px}
+.mebody section{margin-top:14px}
+.mebody .metabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;margin-top:6px;border-radius:999px;background:var(--s3)}
+.metabs button{height:34px;border:0;border-radius:999px;background:none;color:var(--t2);font:inherit;font-weight:600;cursor:pointer}
+.metabs button[aria-selected="true"]{background:var(--t);color:var(--bg)}
+@media (max-width:480px){.mebody .mepick{gap:12px}.mebody .mepick .ava.lg{width:56px;height:56px}}
+.mebody .mehead{font-size:var(--f2xs);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin:0 4px 6px}
+.mebody .mecard{border:.5px solid var(--bd);border-radius:var(--radl);background:var(--s2)}
+.mebody .mecard>.merow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;margin:0;padding:8px 12px}
+.mebody .mecard>.merow+.merow,.mebody .mecard>.mesecs+.merow{border-top:.5px solid var(--bd)}
+.mebody .mecard>.merow.stack{flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+.mebody .stack .button-row{justify-content:flex-start;flex-wrap:wrap}
+.mebody .mecard>.merow>.input,.mebody .mecard>.merow>.button-row>select{width:min(200px,55%)}
+.mebody .mewho{display:flex;align-items:center;gap:10px;font-weight:600}
+.mebody .mewho svg{width:18px;height:18px}
+.mebody .mecard>.mesecs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0;padding:0 12px 12px}
+.mebody .mesecs .btn{width:100%;height:38px;padding:0}
+.mebody .mecard>.emodrop{margin:0 8px 8px}
+.mebody .menote{font-size:var(--fxs);color:var(--t2);margin:8px 4px 0}
 .mebody .mesecs{flex-wrap:nowrap;justify-content:space-between;gap:4px}
 .mebody .mesecs .btn{flex:0 1 38px;min-width:0;width:38px;aspect-ratio:1;height:auto;padding:0;border-radius:50%;display:grid;place-items:center}
 .mebody .mesecs .btn svg,.mebody [data-action="me-del"] svg{width:17px;height:17px}
+.mebody .mejoint{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.mebody .mejoint .btn.on{background:var(--t);border-color:var(--t);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -2867,14 +2888,16 @@ function normalizeNw(raw){
 }
 const nwRead=k=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return{};}};
 let nwFx=nwRead('cal_fx'), nwPx=nwRead('cal_px'), nwBusy=0;
-const nwJoint=()=>ui.nwJoint===true;
+function jointState(id) { const x = state.profiles[id]; return !x || x.gone ? 'out' : id === 'j' ? 'in' : x.joint || (id === 'w' ? 'in' : 'out'); }
+function nwOf(id) { return id === who ? state.nw : jointState(id) === 'in' ? sliceAt(id).nw : undefined; }
+const nwJoint=()=>ui.nwJoint===true && jointState(who)==='in';
 const nwGrand=()=>readLocal('cal_nwcur')||'MYR';
 function nwYahoo(s){const m=/^(KLSE|MYX)\s*:\s*(\w+)$/i.exec(s);return m?m[2].toUpperCase()+'.KL':s.replace(/^(US|NYSE|NASDAQ)\s*:\s*/i,'').trim().toUpperCase();}
 const nwSym=x=>x.cat==='coin'?x.sym+'-USD':x.cat==='stock'?nwYahoo(x.sym):'';
 function nwRows(joint){
   if(!joint)return ((state.nw||{}).items||[]).map(x=>({x,pct:100,src:'me'}));
   const j=state.nwj||{}, out=(j.items||[]).map(x=>({x,pct:100,src:'joint'}));
-  (j.pulls||[]).forEach(p=>{const [o,id]=p.id.split('|');const x=(((o===who?state.nw:partner().nw)||{}).items||[]).find(i=>i.id===id);if(x)out.push({x,pct:p.pct,src:o});});
+  (j.pulls||[]).forEach(p=>{const [o,id]=p.id.split('|');const x=((nwOf(o)||{}).items||[]).find(i=>i.id===id);if(x)out.push({x,pct:p.pct,src:o});});
   return out;
 }
 function nwVal(r){
@@ -2906,7 +2929,7 @@ function nwFire(){
 function nwCats(joint){
   const own=((joint?state.nwj:state.nw)||{}).cats||{}, all={};
   NW_CATS.forEach(([k,n],i)=>all[k]={k,n,c:NW_DEF[k],o:i});
-  (joint?[partner().nw,state.nw,state.nwj]:[state.nw]).forEach(v=>Object.entries((v||{}).cats||{}).forEach(([k,c])=>{if(k[0]==='x'&&!NW_DEF[k])all[k]={k,...c};}));
+  (joint?[...liveIds().map(nwOf),state.nwj]:[state.nw]).forEach(v=>Object.entries((v||{}).cats||{}).forEach(([k,c])=>{if(k[0]==='x'&&!NW_DEF[k])all[k]={k,...c};}));
   Object.entries(own).forEach(([k,c])=>{if(all[k])all[k]={k,n:c.n||all[k].n,c:c.c||all[k].c,o:c.o,off:c.off,ex:c.ex};});
   return Object.values(all).sort((a,b)=>a.o-b.o);
 }
@@ -2943,7 +2966,7 @@ function nwDue(rs,joint,g,base){
   const key=r=>r.x.rate?String(r.x.rate):'#x'+r.x.id,keys=[...new Set(rs.map(key))],rateOne=keys.length===1&&rs[0].x.rate;
   if(rateOne)chips.push(`<span>${fig(rs[0].x.rate)}% a year</span>`);
   const rows=keys.map(k=>{const gs=rs.filter(r=>key(r)===k),r=gs[0],x=r.x,sz=gs.length,s=nwVal(r);
-    const gv=sz>1?nwSum(gs,x.cur):null,sub=[!rateOne&&x.rate?fig(x.rate)+'% a year':'',sz>1?sz+' deposits':'',joint&&r.src!=='joint'?r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
+    const gv=sz>1?nwSum(gs,x.cur):null,sub=[!rateOne&&x.rate?fig(x.rate)+'% a year':'',sz>1?sz+' deposits':'',joint&&r.src!=='joint'?esc(profName(r.src))+(r.pct<100?' '+r.pct+'%':''):''].filter(Boolean).join(' · ');
     const val=gv?(gs.every(o=>nwVal(o).cur===x.cur)&&!gv.miss?money(gv.t,x.cur):'—'):(s.v==null?'—':money(s.v,s.cur));
     const unpull=o=>joint&&o.src!=='joint'&&o.src!==who?`<button type="button" class="btn btn-sm btn-icon" data-action="nw-unpull" data-v="${esc(o.x.id)}" data-src="${o.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:'';
     if(sz>1){// Many deposits at one rate: the row opens, so every deposit can be reached.
@@ -2967,7 +2990,7 @@ function nwSlide(r,cat,joint,g){
       if(q&&!q.never)chips.push(chip(`+${money(x.extra,x.cur)} a month: clear ${q.when}, saves ${money(p.interest-q.interest,x.cur)}`));}
     if(x.orig>x.amount)bar=`<span class="nwbar"><i style="width:${Math.round((1-x.amount/x.orig)*100)}%;background:${col}"></i></span>`;
   }
-  if(joint&&r.src!=='joint')chips.push(chip(r.src.toUpperCase()+(r.pct<100?' '+r.pct+'%':'')));
+  if(joint&&r.src!=='joint')chips.push(chip(esc(profName(r.src))+(r.pct<100?' '+r.pct+'%':'')));
   const conv=a.v==null||a.cur===g?null:nwConv(a.v,a.cur,g);
   return `<div class="nwslide"><div class="nwtile" style="--nc:${col}"><button type="button" class="nwhit" data-action="nw-edit" data-v="${esc(x.id)}" data-src="${r.src}"><span class="nwt-h"><span class="nwname">${esc(name)}</span><em>${esc(a.cur)}</em></span><span class="nwt-f"><b>${a.v==null?'—':money(a.v,a.cur)}</b>${conv==null?'':`<small>≈ ${money(conv,g)}</small>`}</span>${chips.length?`<span class="nwt-m">${chips.join('')}</span>`:''}${bar}</button>${joint&&r.src!=='joint'&&r.src!==who?`<button type="button" class="btn btn-sm btn-icon nwunpull" data-action="nw-unpull" data-v="${esc(x.id)}" data-src="${r.src}" aria-label="Remove from joint" data-tt="remove from joint">${icon('trash')}</button>`:''}</div></div>`;
 }
@@ -3067,7 +3090,7 @@ function renderNetworth(){
   const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,()=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
   // Sections with nothing in them take one small chip each instead of a whole empty card.
   const empty=cats.filter(c=>!inCat(c).length).map(c=>`<span class="nwchip"><button type="button" data-action="nw-cat" data-v="${c.k}" aria-label="Edit ${esc(c.n)}">${catTile(c)}<span>${esc(c.n)}</span></button><button type="button" data-action="nw-add" data-v="${c.k}" aria-label="Add to ${esc(c.n)}">${icon('plus')}</button></span>`).join('');
-  $('#view-networth').innerHTML=`<div class="walletbar">${grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint')}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
+  $('#view-networth').innerHTML=`<div class="walletbar">${jointState(who)==='in'?grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint'):''}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
   +hero+(alloc||fire||free?`<div class="nwtop${alloc&&(fire||free)?'':' one'}">${alloc}${fire||free?`<div class="nwtiles">${fire}${free}</div>`:''}</div>`:'')
   +(cards?`<div class="nwgrid">${cards}</div>`:'')+(empty?`<div class="nwadd">${empty}</div>`:'')
   +`<div class="nwfoot">${joint?iconBtn('nw-pull','copy','pull from mine'):''}${iconBtn('nw-cats','sparkle','sections')}${iconBtn('nw-refresh','undo','refresh prices')}</div>`;
@@ -3082,10 +3105,10 @@ function nwModal(title,id,data,fields,del){
 // Foreign currency can be anything the rate feed prices, not only the wallet's currencies.
 const nwCurOptions=sel=>[...new Set(Object.keys(nwFx.rates||{}).concat('USD',walletCurrencies(),sel))].sort().map(c=>`<option value="${c}"${c===sel?' selected':''}>${c} ${esc(curName(c))}</option>`).join('');
 function nwItemModal(cat,id,src){
-  const own=src==='joint'?(state.nwj||{}):src===who?state.nw:src==='me'?state.nw:partner().nw;
+  const own=src==='joint'?(state.nwj||{}):src===who||src==='me'?state.nw:nwOf(src)||{items:[]};
   const same={};((own||{}).items||[]).forEach(i=>{if(i.cat===cat)same[i.cur]=(same[i.cur]||0)+1;});
   const x=((own||{}).items||[]).find(i=>i.id===id)||{cat,cur:Object.keys(same).sort((a,b)=>same[b]-same[a])[0]||(cat==='xfx'?['USD','AUD'].find(c=>c!==nwGrand()):curCode()),fire:cat!=='property'};
-  if(src&&src!=='me'&&src!=='joint'&&src!==who)return toast('Only '+src.toUpperCase()+' can edit this.');
+  if(src&&src!=='me'&&src!=='joint'&&src!==who)return toast('Only '+profName(src)+' can edit this.');
   const k=x.cat, curSel=`<div class="field"><label for="nw_cur">Currency</label><select class="input" id="nw_cur" name="cur">${(k==='xfx'?nwCurOptions:curOptionsHTML)(x.cur)}</select></div>`;
   let h=k==='xfx'?'':nwField('name','Name',x.name,'text');
   if(k==='stock')h+=nwField('sym','Code (KLSE: 5280 or AAPL)',x.sym,'text')+nwField('qty','Quantity',x.qty)+nwField('price','Own price (optional)',x.price)+curSel;
@@ -3585,7 +3608,7 @@ function updateUndoButton() {
 function commit(label, mutateFn, opts) {
   const before = deepCopy(state);
   pushUndo(label, before);
-  try { mutateFn(); stampOwner(before); }
+  try { mutateFn(); stampOwner(before); mirrorShares(before); }
   catch (err) {
     state = before;
     undoStack.pop();
@@ -5000,7 +5023,119 @@ function isExtra(id) { return id !== 'j' && id !== 'w'; }
 function allIds() { return Object.keys(state.profiles); }
 function liveIds() { return allIds().filter(id => !state.profiles[id].gone); }
 function partner() { return isExtra(who) ? {} : state.w || {}; }
-function keepMore(t, s) {   // an older page saves without extra profiles: keep them
+/* ---------- private / shared pages ----------
+   Each profile keeps its own copy. While a share is on, one side's edits are applied to the other's copy;
+   turning it off just stops that, so both keep the last shared version. */
+const SHARE_PAGES = {planner:['years', 'results', 'goals', 'yearly'], habits:['habits', 'habitLog', 'routines', 'routineLog'], vision:['vision'], todo:[], money:[]};
+function normalizeShares(raw) { return (Array.isArray(raw) ? raw : []).filter(x => x && x.id && SHARE_PAGES[x.page] && ['pending', 'on', 'off'].includes(x.status)).map(x => ({id:String(x.id), page:x.page, from:String(x.from), to:String(x.to), status:x.status, ...(x.ask ? {ask:String(x.ask), snap:Array.isArray(x.snap) ? x.snap : []} : {})})); }
+function shareOf(page, id) { return (state.shares || []).find(x => x.page === page && x.status !== 'off' && (x.from === id || x.to === id) && [x.from, x.to].every(p => state.profiles[p] && !state.profiles[p].gone)); }
+function sliceAt(id) {   // where a profile's own data sits in the copy on screen
+  if (id === who) return state;
+  if (id === 'w') return state.w;
+  const k = id === 'j' ? who : id;
+  if (k === 'w') return state.w;
+  state.more = state.more || {};
+  return state.more[k] || (state.more[k] = blankSlice(state.year));
+}
+function mirrorShares(before) {
+  Object.keys(SHARE_PAGES).forEach(page => {
+    const sh = shareOf(page, who); if (!sh || sh.status !== 'on') return;
+    const other = sliceAt(sh.from === who ? sh.to : sh.from);
+    SHARE_PAGES[page].forEach(k => { if (!jsonEq(before[k], state[k])) other[k] = mergeValue(k, before[k], state[k], other[k], true, true); });
+  });
+}
+/* first join: union of both, the owner's value winning a real clash, look-alikes folded into one */
+function joinVals(a, b, map) {
+  if (a === undefined || a === null || a === '' || a === 0 || a === false) return b === undefined ? a : deepCopy(b);
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b)) return deepCopy(a);
+    if (!a.concat(b).every(x => x && x.id)) return deepCopy(a.length ? a : b);
+    const key = x => { if (x.src) return 's|' + x.src; const n = String(x.name || x.text || '').trim().toLowerCase(); return n ? 'n|' + n + '|' + (x.year || '') + '|' + (x.kind || '') + '|' + !!x.gone : x.date ? 'd|' + x.date + '|' + x.value + '|' + x.note : x.id; };
+    const out = deepCopy(a), used = new Set();
+    b.forEach(y => {
+      let i = out.findIndex((x, n) => !used.has(n) && x.id === y.id);
+      if (i < 0) i = out.findIndex((x, n) => !used.has(n) && n < a.length && key(x) === key(y));
+      if (i < 0) { out.push(deepCopy(y)); return; }
+      used.add(i); if (out[i].id !== y.id) map[y.id] = out[i].id;
+      out[i] = Object.assign(joinVals(out[i], y, map), {id:out[i].id});
+    });
+    return out;
+  }
+  if (isPlainObj(a) && isPlainObj(b)) { const o = {}; new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { o[k] = joinVals(a[k], b[k], map); }); return o; }
+  return deepCopy(a);
+}
+function remapIds(v, m) {
+  if (typeof v === 'string') return m[v] || v;
+  if (Array.isArray(v)) return v.map(x => remapIds(x, m));
+  if (!isPlainObj(v)) return v;
+  const o = {}; Object.keys(v).forEach(k => { o[m[k] || k] = remapIds(v[k], m); }); return o;
+}
+function joinShare(sh) {
+  const a = sliceAt(sh.from), b = sliceAt(sh.to), keys = SHARE_PAGES[sh.page], pick = x => { const o = {}; keys.forEach(k => { if (x[k] !== undefined) o[k] = x[k]; }); return o; };
+  const map = {}; joinVals(pick(a), pick(b), map);   // first pass finds the look-alikes
+  const out = joinVals(pick(a), remapIds(pick(b), map), {});
+  keys.forEach(k => { if (out[k] !== undefined) { a[k] = deepCopy(out[k]); b[k] = deepCopy(out[k]); } });
+  (state.entries || []).forEach(e => { if (map[e.goalId]) e.goalId = map[e.goalId]; });
+}
+function copyFor(t, id) { const c = Object.assign(deepCopy(t), {id:t.id + '~' + id, by:id}); delete c.to; delete c.both; return c; }
+function foldTwins(x) {   // the same spend logged by both is shared by both
+  const sig = t => JSON.stringify([t.date, t.kind, t.amount, t.cat, t.note]), mine = state.txns.filter(t => (t.by || 'j') === x.from && !t.both);
+  state.txns = state.txns.filter(t => { if ((t.by || 'j') !== x.to || t.both) return true; const i = mine.findIndex(m => sig(m) === sig(t)); if (i < 0) return true; mine.splice(i, 1)[0].both = [x.from, x.to]; return false; });
+}
+function unshareMoney(x, keepAll) {
+  const other = x.from === who ? x.to : x.from;
+  const mine = state.txns.filter(t => !t.both && (t.by || 'j') === who), theirs = state.txns.filter(t => !t.both && (t.by || 'j') === other), extra = [];
+  state.txns.forEach(t => { if (t.both) { extra.push(copyFor(t, t.both.find(i => i !== (t.by || 'j')))); delete t.both; } });
+  if (keepAll) theirs.forEach(t => extra.push(copyFor(t, who)));
+  state.txns = state.txns.concat(extra);
+  x.ask = other; x.snap = deepCopy(mine);
+}
+function jointRow() {
+  const btn = (id, label, on, tip) => `<button type="button" class="btn btn-sm${on ? ' on' : ''}" data-joint="${id}" aria-pressed="${on}" title="${tip}" aria-label="${tip}">${label}</button>`;
+  const mine = jointState(who);
+  const body = who === 'j' ? liveIds().filter(i => i !== 'j').map(i => { const v = jointState(i), n = esc(profName(i)); return btn(i, n + (v === 'ask' ? ' …' : ''), v !== 'out', v === 'out' ? 'Invite ' + n : v === 'ask' ? 'Cancel invite to ' + n : 'Remove ' + n); }).join('')
+    : mine === 'out' ? '<small>Not added</small>' : btn(who, mine === 'ask' ? 'Join' : 'Leave', mine === 'ask', mine === 'ask' ? 'Join joint money' : 'Leave joint money');
+  return `<div class="merow"><span class="mewho">${icon((NAV.find(n => n.view === 'networth') || {}).icon)}joint money</span><div class="button-row mejoint">${body}</div></div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-joint]'); if (!b) return;
+  const id = b.dataset.joint, v = jointState(id);
+  if (who !== 'j' && id !== who) return;
+  const next = who === 'j' ? (v === 'out' ? 'ask' : 'out') : v === 'ask' ? 'in' : 'out';
+  if (commit('Joint money', () => { state.profiles[id].joint = next; })) refreshMeModal();
+});
+function sharingHTML() {
+  return `<section><div class="mecard">${Object.keys(SHARE_PAGES).map(page => {
+    const ask = page === 'money' && (state.shares || []).find(x => x.page === page && x.ask === who);
+    const sh = shareOf(page, who) || ask, o = sh && esc(profName(sh.from === who ? sh.to : sh.from)), name = (NAV.find(n => n.view === page) || {}).label || page;
+    const b = (act, label) => `<button type="button" class="btn btn-sm" data-share="${act}" data-id="${sh.id}">${label}</button>`;
+    const body = ask ? `<small>Keep ${o}'s spending?</small>${b('keep', 'Yes')}${b('drop', 'Only mine')}`
+      : !sh ? `<select class="input" data-sharewith="${page}" aria-label="share ${name}"><option value="">Private</option>${liveIds().filter(i => i !== who && !shareOf(page, i) && !state.profiles[i].off.includes(page)).map(i => `<option value="${i}">Ask ${esc(profName(i))} to share</option>`).join('')}</select>`
+      : sh.status === 'on' ? `<small>Shared with ${o}</small>${page === 'money' ? b('all', 'Private, keep all') + b('off', 'Keep mine') : b('off', 'Make private')}`
+      : sh.from === who ? `<small>Waiting for ${o}</small>${b('off', 'Cancel')}` : `<small>${o} wants to share</small>${b('on', 'Accept')}${b('off', 'Decline')}`;
+    return `<div class="merow"><span class="mewho">${icon((NAV.find(n => n.view === page) || {}).icon)}${name}</span><div class="button-row">${body}</div></div>`;
+  }).join('')}${jointRow()}</div><p class="menote">Sharing needs you both to agree.</p></section>`;
+}
+document.addEventListener('change', ev => {
+  const page = ev.target.dataset && ev.target.dataset.sharewith, to = ev.target.value;
+  if (!page || !to || shareOf(page, who)) return;
+  if (commit('Share', () => { state.shares = (state.shares || []).concat({id:uid('s'), page, from:who, to, status:'pending'}); })) refreshMeModal();
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-share]'); if (!b) return;
+  const sh = (state.shares || []).find(x => x.id === b.dataset.id), act = b.dataset.share, on = act === 'on';
+  if (!sh || (sh.from !== who && sh.to !== who) || (on && (sh.to !== who || sh.status !== 'pending'))) return;
+  if (on && sh.page === 'vision' && JSON.stringify(canon(state)).length + JSON.stringify([sliceAt(sh.from).vision, sliceAt(sh.to).vision]).length > 4e6) { toast('Not enough room to share these boards. Remove some pictures first.', {error:true}); return; }
+  if (commit('Share', () => {
+    const x = state.shares.find(y => y.id === sh.id);
+    if (act === 'keep' || act === 'drop') { if (x.ask !== who) return; if (act === 'keep') state.txns = state.txns.concat(x.snap.map(t => copyFor(t, who))); delete x.ask; delete x.snap; }
+    else { if (x.page === 'money' && x.status === 'on') unshareMoney(x, act === 'all'); x.status = on ? 'on' : 'off'; if (on) joinShare(x); }
+    Object.assign(state, asView(canon(state)));
+    if (on && x.page === 'money') foldTwins(x);
+  })) refreshMeModal();
+});
+function keepMore(t, s) {
+  if (t && !t.shares && s && s.shares) t.shares = deepCopy(s.shares);   // an older page saves without extra profiles: keep them
   if (!t || t.more || !s || !s.more) return t;
   t.more = deepCopy(s.more); t.profiles = Object.assign(deepCopy(s.profiles), t.profiles);
   OWNED_LISTS.forEach(k => { const m = new Map((s[k] || []).map(x => [x.id, x.by])); (t[k] || []).forEach(x => { const b = x && m.get(x.id); if (b && isExtra(b) && !x.by) x.by = b; }); });
@@ -5019,8 +5154,29 @@ function swapProfile(st) {
   if (x) out.more = Object.assign({}, st.more, {[who]:slice}); else out.w = slice;
   return out;
 }
-function canon(st) { return who !== 'j' ? swapProfile(st) : st; }       // screen copy -> stored copy
-function asView(st) { return who !== 'j' ? swapProfile(st) : st; }      // stored copy -> screen copy
+/* to-dos and wallet belong to whoever logged them: others' are set aside on screen, never dropped */
+function partnerIn(st, page, id) {
+  const x = (st.shares || []).find(y => y.page === page && y.status === 'on' && (y.from === id || y.to === id));
+  const o = x && (x.from === id ? x.to : x.from);
+  return o && st.profiles[o] && !st.profiles[o].gone ? o : null;
+}
+function hideOthers(st) {
+  if (!st) return st;
+  const out = Object.assign({}, st, {held:{}});
+  [['entries', 'todo', x => x.type === 'task'], ['txns', 'money', () => true]].forEach(([k, page, test]) => {
+    const p = partnerIn(st, page, who), mine = x => !test(x) || (x.both || []).includes(who) || (x.by || 'j') === who || (x.by || 'j') === p;
+    out.held[k] = (st[k] || []).filter(x => !mine(x)); out[k] = (st[k] || []).filter(mine);
+  });
+  return out;
+}
+function unhide(st) {
+  if (!st || !st.held) return st;
+  const out = Object.assign({}, st);
+  Object.keys(st.held).forEach(k => { out[k] = (out[k] || []).concat(st.held[k]); });
+  delete out.held; return out;
+}
+function canon(st) { const x = unhide(st); return who !== 'j' ? swapProfile(x) : x; }       // screen copy -> stored copy
+function asView(st) { return hideOthers(who !== 'j' ? swapProfile(st) : st); }             // stored copy -> screen copy
 function sliceOf(st) { const o = {}; PERSONAL_KEYS.forEach(k => { o[k] = st[k]; }); return o; }
 function blankSlice(year) { return {years:{[String(year)]:defaultPlan(year)}, results:{}, expenses:[], vision:{}, habits:[], habitLog:{}, routines:[], routineLog:{}, goals:[], yearly:[], prio:{}, alertPrefs:{}, nw:normalizeNw(), heads:{}}; }
 function normalizeProfiles(raw) {
@@ -5030,6 +5186,7 @@ function normalizeProfiles(raw) {
     out[id] = {
       pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.pic || '') && r.pic.length < 60000 ? r.pic : '',
       gone: r.gone === true,
+      ...(['ask', 'in', 'out'].includes(r.joint) ? {joint:r.joint} : {}),
       title: String(r.title || '').slice(0, 30),
       name: String(r.name || '').trim().slice(0, 24),
       pin: /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(r.pin || '') ? r.pin : '',
@@ -5059,8 +5216,9 @@ function ownerOf(item) {
 }
 function isMine(item) { return ownerOf(item) === who; }
 const forWhom = item => (item && item.to) || ownerOf(item);   // assigned profile, else whoever added it
-function whoMark(item) { const o = forWhom(item); return o === who ? '' : `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${item.to ? 'for' : 'added by'} ${esc(profName(o))}">${markHTML(o)}</i>`; }
-const ownMark = item => { const o = forWhom(item); return `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${esc(profName(o))}">${markHTML(o)}</i>`; };
+function noMark(item) { const page = item.type === 'task' ? 'todo' : (state.txns || []).includes(item) ? 'money' : null; return !!item.both || (!!page && !partnerIn(state, page, who)); }
+function whoMark(item) { if (noMark(item)) return ''; const o = forWhom(item); return o === who ? '' : `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${item.to ? 'for' : 'added by'} ${esc(profName(o))}">${markHTML(o)}</i>`; }
+const ownMark = item => { if (noMark(item)) return ''; const o = forWhom(item); return `<i class="who ${o}${isEm(o) ? ' em' : ''}" title="${esc(profName(o))}">${markHTML(o)}</i>`; };
 const GUEST = '<svg class="guest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/></svg>';
 const profName = id => (state.profiles[id] || {}).name || (id === 'j' ? 'Guest' : 'Guest ' + (allIds().indexOf(id) + 1));
 const markOf = id => (state.profiles[id] || {}).mark || profName(id);
@@ -5087,6 +5245,7 @@ function paintProfiles() {
 }
 function asMark(item) {
   if (isSubEntry(item)) return '';
+  if (noMark(item)) return '';
   return `<i class="who ${item.to || 'none'}${item.to && isEm(item.to) ? ' em' : ''}" role="button" tabindex="0" data-assign="${esc(item.id)}" aria-label="assign">${item.to ? markHTML(item.to) : '+'}</i>`;
 }
 // Assigned: that profile only. Unassigned: both. A subscribed calendar stays with whoever subscribed.
@@ -5153,9 +5312,14 @@ function normalizeState(raw) {
   out.nw = normalizeNw(raw.nw);
   out.nwj = normalizeNw(raw.nwj);
   out.w = raw.w && typeof raw.w === 'object' ? sliceOf(normalizeState(Object.assign({}, raw.w, {year, entries:[], currency:baseCur, w:null}))) : blankSlice(year);
+  out.shares = normalizeShares(raw.shares);
   out.more = {};
   Object.keys(raw.more || {}).filter(id => isExtra(id) && idOk(id)).forEach(id => { out.more[id] = sliceOf(normalizeState(Object.assign({}, raw.more[id], {year, entries:[], currency:baseCur, w:null, more:null}))); });
   out.profiles = normalizeProfiles(raw.profiles);
+  [['todo', out.entries], ['money', out.txns]].forEach(([page, list]) => {
+    const w = out.profiles.w || {};
+    if (!out.shares.some(x => x.id === 'seed-' + page) && (w.name || w.pin || (list || []).some(x => x.by === 'w'))) out.shares.push({id:'seed-' + page, page, from:'j', to:'w', status:'on'});
+  });
   return out;
 }
 
@@ -6358,7 +6522,7 @@ function normalizeTxns(raw, baseCur) {
     let id = typeof t.id === 'string' && t.id.trim() ? t.id.trim().slice(0, 90) : uid('t');
     if (used.has(id)) id = uid('t');
     used.add(id);
-    out.push({id, date:t.date, kind:t.kind === 'in' ? 'in' : 'out', amount:round2(Math.abs(clamp(finiteOr(t.amount, 0), 0, 1e9))), cur:validCur(t.cur) || baseCur || detectCurrency(), cat:CAT_KEYS.indexOf(t.cat) >= 0 ? t.cat : 'other', note:strOr(t.note, '', 120).trim(), ...(idOk(t.by) ? {by:t.by} : {})});
+    out.push({id, date:t.date, kind:t.kind === 'in' ? 'in' : 'out', amount:round2(Math.abs(clamp(finiteOr(t.amount, 0), 0, 1e9))), cur:validCur(t.cur) || baseCur || detectCurrency(), cat:CAT_KEYS.indexOf(t.cat) >= 0 ? t.cat : 'other', note:strOr(t.note, '', 120).trim(), ...(idOk(t.by) ? {by:t.by} : {}), ...(Array.isArray(t.both) ? {both:t.both.map(String)} : {})});
   });
   return out;
 }
@@ -9332,7 +9496,7 @@ function openEntryFormModal(id, defaults) {
         <div class="field repeat-only end-date"><label for="entryUntil">End date</label><input class="input" id="entryUntil" name="until" type="date" value="${until}"${freq === 'none' || endMode !== 'date' ? ' disabled' : ''}></div>
         <div class="full tiny muted repeat-only" id="repeatHelp">Daily, weekly, monthly, quarterly and half-yearly repeats step from the start date (bi-annual means every 6 months). “After” stops after a set number of times; “On a date” stops on that date. “Never” repeats into future years.</div>
       </div>
-      ${editing && isSubEntry(editing) ? '' : `<div class="field full"><span class="label">Assign to</span><input type="hidden" name="to" value="${e.to || ''}"><div class="button-row">${liveIds().map(id => `<button type="button" class="btn btn-sm${e.to === id ? ' on' : ''}" data-to="${id}" aria-pressed="${e.to === id}">${markHTML(id)}</button>`).join('')}</div></div>`}
+      ${(editing && isSubEntry(editing)) || (e.type === 'task' && !partnerIn(state, 'todo', who)) ? '' : `<div class="field full"><span class="label">Assign to</span><input type="hidden" name="to" value="${e.to || ''}"><div class="button-row">${liveIds().map(id => `<button type="button" class="btn btn-sm${e.to === id ? ' on' : ''}" data-to="${id}" aria-pressed="${e.to === id}">${markHTML(id)}</button>`).join('')}</div></div>`}
       <div class="ds-bar">
       ${goalSelectHTML(e)}
       <label class="checkline"><input type="checkbox" id="entryGoal" name="goalAction"${e.goalAction ? ' checked' : ''}><span><b>Goal action <span class="sym-goal">◆</span></b></span></label>
@@ -11944,7 +12108,7 @@ async function readBase(rev) {
 }
 async function pushSnapshot(baseRev) {
   const packedRev = syncLocalRev;
-  const sent = deepCopy(canon(stripSubs(state)));
+  const sent = deepCopy(stripSubs(canon(state)));
   const packed = await packPlanner(sent);   // subscribed events are refetched on each device
   const feedIcs = buildICS(state, true);
   const res = await syncApi('/drift/sync', {
@@ -13696,20 +13860,27 @@ function profileColourHTML(c) {
   const none = `<label class="colour-opt colour-none" title="None"><input type="radio" name="tint" value="none"${c === 'none' ? ' checked' : ''} aria-label="None"><span aria-hidden="true"></span></label>`;
   return colourPickerHTML(c || (who === 'w' ? '#fc6c85' : 'jade'), 'tint').replace('aria-label="Colour">', 'aria-label="Colour">' + none);
 }
+let meTab = 'me';
+function meTabsHTML(id) {
+  const self = id === who;
+  return `<div class="mesecs">${NAV.map(n => { const on = state.profiles[id].off.indexOf(n.view) < 0; return `<button type="button" class="btn btn-sm${on ? ' on' : ''}" data-action="${self ? 'me-section' : 'me-section-w'}" data-id="${id}" data-view="${n.view}" aria-pressed="${on}" aria-label="${n.label}" title="${n.label}">${icon(n.icon)}</button>`; }).join('')}</div>`;
+}
 function meBodyHTML() {
-  const p = prof(), home = homeView();
+  const p = prof(), home = homeView(), master = who === 'j';
+  const invites = (state.shares || []).some(x => x.status === 'pending' && x.to === who);
+  const card = (title, inner) => `<section>${title ? `<h4 class="mehead">${title}</h4>` : ''}<div class="mecard">${inner}</div></section>`;
+  let pane;
+  if (meTab === 'people') pane = sharingHTML() + (master ? card('', `<div class="merow"><span class="mewho">${avaHTML(who)}My tabs</span></div>${meTabsHTML(who)}`
+    + liveIds().filter(id => id !== 'j').map(id => `<div class="merow"><span class="mewho">${avaHTML(id)}${esc(profName(id))}</span><div class="button-row">${state.profiles[id].pin ? `<input class="input delpin" data-id="${id}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="their PIN" aria-label="PIN of ${esc(profName(id))}">` : ''}<button type="button" class="btn btn-sm btn-danger" data-action="me-del" data-id="${id}" aria-label="Delete ${esc(profName(id))}" title="Delete ${esc(profName(id))}">${icon('trash')}</button></div></div>${meTabsHTML(id)}`).join('')) : '');
+  else pane = card('', `<div class="merow"><span>Name</span><input class="input" id="meName" maxlength="24" placeholder="Guest" aria-label="profile name" value="${esc(p.name || '')}"></div><div class="merow stack"><span>Shown as</span><div class="button-row">${['', '🍣', '🍙', '★', '🌸'].map(m => `<button type="button" class="btn btn-sm${!p.icon && (p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || GUEST}</button>`).join('')}${p.icon ? `<button type="button" class="btn btn-sm on" aria-label="your icon"><img src="${p.icon}" alt=""></button>` : ''}<button type="button" class="btn btn-sm btn-icon" data-action="me-icon" aria-label="upload your own icon" data-tt="upload your own icon">${icon('upload')}</button><input type="file" id="iconFile" accept="image/*" hidden><input class="input" id="meMark" maxlength="32" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div><div class="merow stack"><span>Colour</span><div class="button-row">${profileColourHTML(p.color)}</div></div><div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div><div class="merow"><span>Planner title</span><input class="input" id="meTitle" maxlength="30" placeholder="JUJUWUWU" aria-label="planner title" value="${esc(p.title || '')}"></div><div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div><div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>`);
+  const tabs = [['me', 'Me'], ['people', 'People' + (invites ? ' •' : '')]];
   return `<div class="modal-body mebody">
     ${pickHTML('data-action="me-switch" data-who', who)}
-    <div class="merow"><span>Planner title</span><input class="input" id="meTitle" maxlength="30" placeholder="JUJUWUWU" aria-label="planner title" value="${esc(p.title || '')}"></div>
-    <div class="merow"><span>Name</span><input class="input" id="meName" maxlength="24" placeholder="Guest" aria-label="profile name" value="${esc(p.name || '')}"></div>
-    <div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div>
-    <div class="merow"><span>Shown as</span><div class="button-row">${['', '🍣', '🍙', '★', '🌸'].map(m => `<button type="button" class="btn btn-sm${!p.icon && (p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || GUEST}</button>`).join('')}${p.icon ? `<button type="button" class="btn btn-sm on" aria-label="your icon"><img src="${p.icon}" alt=""></button>` : ''}<button type="button" class="btn btn-sm btn-icon" data-action="me-icon" aria-label="upload your own icon" data-tt="upload your own icon">${icon('upload')}</button><input type="file" id="iconFile" accept="image/*" hidden><input class="input" id="meMark" maxlength="32" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div>
-    <div class="merow"><span>Colour</span><div class="button-row">${profileColourHTML(p.color)}</div></div>
-    <div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>
-    <div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div>
-    ${who === 'j' ? `<div><div class="merow"><span>Sections</span></div><div class="mesecs">${NAV.map(n => `<button type="button" class="btn btn-sm${sectionOn(n.view) ? ' on' : ''}" data-action="me-section" data-view="${n.view}" aria-pressed="${sectionOn(n.view)}" aria-label="${n.label}" title="${n.label}">${icon(n.icon)}</button>`).join('')}</div></div>${liveIds().filter(id => id !== 'j').map(id => `<div><div class="merow"><span>${esc(profName(id))}:</span><div class="button-row">${state.profiles[id].pin ? `<input class="input delpin" data-id="${id}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="their PIN" aria-label="PIN of ${esc(profName(id))}">` : ''}<button type="button" class="btn btn-sm btn-danger" data-action="me-del" data-id="${id}" aria-label="Delete ${esc(profName(id))}" title="Delete ${esc(profName(id))}">${icon('trash')}</button></div></div><div class="mesecs">${NAV.map(n => { const on = state.profiles[id].off.indexOf(n.view) < 0; return `<button type="button" class="btn btn-sm${on ? ' on' : ''}" data-action="me-section-w" data-id="${id}" data-view="${n.view}" aria-pressed="${on}" aria-label="${n.label}" title="${n.label}">${icon(n.icon)}</button>`; }).join('')}</div></div>`).join('')}` : ''}
+    <div class="metabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-metab="${t[0]}" aria-selected="${meTab === t[0]}">${t[1]}</button>`).join('')}</div>
+    ${pane}
   </div>`;
 }
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-metab]'); if (b) { meTab = b.dataset.metab; refreshMeModal(); } });
 function openMeModal() { openModal(modalShell({title:'Profile', body:meBodyHTML()})); }
 function refreshMeModal() { const d = $('#modal'); if (d && d.open && d.querySelector('.mebody')) openMeModal(); }
 function setProfile(fields) {
