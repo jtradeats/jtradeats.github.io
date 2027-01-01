@@ -1,5 +1,5 @@
 // Widget feed: the page publishes a small readable summary; a Scriptable widget reads it with a read-only link.
-const WIDGET_HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, PUT, OPTIONS','Cache-Control':'no-store'};
+const WIDGET_HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Cal-Proof','Access-Control-Allow-Methods':'GET, POST, PUT, OPTIONS','Cache-Control':'no-store'};
 const widgetReply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers:WIDGET_HEAD});
 const widgetTable = d => d.prepare('CREATE TABLE IF NOT EXISTS drift_widget (id TEXT, who TEXT, token TEXT, money INTEGER, data TEXT, PRIMARY KEY (id, who))').run();
 

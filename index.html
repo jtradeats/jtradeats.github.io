@@ -455,6 +455,39 @@ html.mobile .formsave .btn{width:100%;padding:12px}
 .fsheet-opt input{width:20px;height:20px;accent-color:var(--tablr);flex-shrink:0}
 .fsheet-opt span:nth-of-type(1){flex:1}
 .fsheet-count{color:var(--t3);font-size:var(--fsm)}
+/* design upgrade */
+:root{--hi:.95;--lo:.45;--edge:rgba(30,30,40,.14)}:root[data-theme="dark"]{--hi:.26;--lo:.08;--edge:rgba(255,255,255,.13)}
+body{font-variant-numeric:tabular-nums}html{overflow-x:clip}:focus-visible{outline:2px solid var(--tabdash);outline-offset:2px}
+.btn,.topicon,.themetoggle,.tab,.pbtn,.filterbtn{border-radius:99px}.btn:active,.topicon:active,.themetoggle:active{transform:scale(.94)}
+.scard,.bpanel,.panel,.setupcard,.mcard,.twrap,.tcard,.fcard{background:var(--surface);border:.5px solid var(--bd);border-radius:12px}
+.filterdd,.drivemenu,.fsheet,.mover .fcard,.eq-tip{background:linear-gradient(165deg,rgba(255,255,255,calc(var(--lo)*.5)),transparent 42%,transparent 70%,rgba(255,255,255,calc(var(--lo)*.4))),color-mix(in srgb,var(--surface) 66%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);border:.5px solid var(--edge)!important;border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--hi)),0 14px 34px -14px rgba(0,0,0,.5)!important}
+.mover{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+.expmeta{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px 16px;margin-top:0!important;padding-bottom:12px;border-bottom:.5px solid var(--bd);color:var(--t)}
+.expmeta strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ghead{position:sticky;top:0;z-index:40;padding-top:8px;margin-bottom:1.25rem}.ghead::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.ghead .topbar{margin:0;padding-bottom:6px}.ghead .brand{margin:0}.ghead h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-size:22px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;margin:0}
+.ghead .iconsep,.ghead .tabsep{display:none}.ghead .topbaracts,.ghead .topicons{gap:4px}
+.ghead .topicon,.ghead .themetoggle{min-width:36px;height:36px}.ghead .topicon.ok{background:none;border:0}
+.ghead [data-tt]::after{bottom:auto;top:calc(100% + 7px)}
+.ghead .tabs{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);margin:0 auto;width:max-content;max-width:calc(100% - 24px);gap:2px;padding:5px;border-radius:99px;z-index:75;transform-origin:50% 100%;transition:scale .35s,opacity .2s;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(140,140,160,.14) 45%,rgba(140,140,160,.18) 65%,rgba(255,255,255,.5));-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px #fff,inset 0 -7px 12px -6px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.14),0 14px 32px rgba(0,0,0,.22)}
+:root[data-theme="dark"] .ghead .tabs{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(30,30,36,.12) 45%,rgba(30,30,36,.12) 65%,rgba(255,255,255,.05));-webkit-backdrop-filter:blur(5px) saturate(200%) brightness(1.08);backdrop-filter:blur(5px) saturate(200%) brightness(1.08);box-shadow:inset 1px 1px 0 rgba(255,255,255,.26),inset -1px -1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(255,255,255,.13),0 16px 36px -10px rgba(0,0,0,.75)}
+.ghead .tab{display:flex;align-items:center;justify-content:center;gap:7px;min-width:64px;min-height:44px;border:0}.tab svg{width:18px;height:18px}.tab .pl{display:none}html:not(.mobile) .tab.on .pl{display:inline}
+html.dockmin .ghead .tabs{scale:.84;opacity:.9}html:has(input:focus,textarea:focus) .ghead .tabs{opacity:0;pointer-events:none}
+#app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.logfilterbar.sticky-search,.lbar.sticky-search{top:var(--headh,0px);background:none;border:0;box-shadow:none}.sticky-search::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html:has(.fsheet) .ghead .tabs{opacity:0;pointer-events:none}
+html.mobile .formsave{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.fsheet{left:12px;right:12px;bottom:auto;top:50%;translate:0 -50%;max-width:620px;margin:auto}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.ghead::before,.ghead .tabs,.filterdd,.drivemenu,.fsheet,.mover .fcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.pbmodes{position:relative}.gl-host>.tab,.gl-host>.pbtn{position:relative;z-index:1}.ghead .tabs{touch-action:none}
+.gl-host>.tab.on,.gl-host>.pbtn.on{background:none!important;border-color:transparent!important;box-shadow:none!important}
+.glider{position:absolute;pointer-events:none;border-radius:99px;border:.5px solid;transition:left .42s cubic-bezier(.3,1.3,.5,1),width .42s cubic-bezier(.3,1.3,.5,1),background-color .3s,border-color .3s}
+.g-dashboard{background:var(--tabdashbg);border-color:var(--tabdashbd)}.g-log,.g-reflection{background:var(--tablrbg);border-color:var(--tablrbd)}.g-pb{background:var(--pbselbg);border-color:var(--pbselbd)}
+.pop{transform-origin:50% 0;animation:pop .24s cubic-bezier(.3,1.3,.5,1) backwards}@keyframes pop{from{opacity:0;scale:.9}}
+.enter,.unfold{animation:unfold .25s ease backwards}@keyframes unfold{from{opacity:0;translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.pop,.enter,.unfold{animation:none}}
+.filterdd,.drivemenu,.fsheet,.mover .fcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -719,11 +752,6 @@ function periodRange(){
     return{start:s,end:e,label:`${customFrom} to ${customTo}`};
   }
   return null;
-}
-function periodBoundsForChart(){
-  const r=periodRange();
-  if(!r)return null;
-  return{startT:dateToTime(ymd(r.start)),endT:dateToTime(ymd(r.end))};
 }
 function isCurrentPeriod(){
   if(periodMode==="week")return ymd(startOfWeek(periodAnchor))===ymd(startOfWeek(new Date()));
@@ -1135,27 +1163,10 @@ function niceAxis(dataMin,dataMax,targetTicks){
 // one-slot-per-day spacing.
 let eqSvgInstanceCounter=0;
 const EQ_MONTH_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-// Adaptive x-axis: only 3 format zones exist (day/month/quarter), decided by
-// the length of the VIEWED PERIOD (the whole displayed week / month /
-// custom range / all-time span) — not by where the real trades happen to
-// land inside it.
-//
-// DESIGN: the axis and the curve's own horizontal positioning both use the
-// same reference span — the viewed period, when one exists (Week/Month/
-// Custom each have a fixed start–end from the period picker), falling back
-// to the first–last real trade only for "All" (which has no natural
-// bounding period of its own). Anchoring everything to the viewed period
-// rather than to wherever the real trades landed is what makes a week
-// always draw as a full week, a month's ticks always reach the month's
-// actual end, and a custom range's ticks always include its own edges.
-//
-// Every tick's natural-unit index (day / month / quarter) is counted
-// relative to the period's OWN start, not a fixed global epoch. That's what
-// keeps a thinned-down grid anchored to the period's edges instead of
-// landing on whichever dates happen to align with some unrelated absolute
-// reference — e.g. a 5-month custom range that can't fit every month's
-// label still keeps its first and last month and drops alternating months
-// in between, rather than sliding onto two arbitrary interior months.
+// X-axis: positions come from the trading-day index (see buildTradingDayTicks),
+// so the viewed period only decides which trades are included. The calendar
+// span between the first and last trading day picks the label format
+// (day / month / quarter).
 const AXIS_RULES={dayFormatMaxDays:90,monthFormatMaxDays:365,labelMarginPx:10};
 // Tick label font sizes — x-axis kept a touch smaller/thinner than the
 // y-axis on purpose so more date labels (e.g. every weekday in a week
@@ -1170,28 +1181,8 @@ function fmtAxisDate(s){if(!s)return"";const p=s.split("-");if(p.length!==3)retu
 function fmtAxisMonth(s){if(!s)return"";const p=s.split("-");if(p.length!==3)return s;return `${EQ_MONTH_ABBR[parseInt(p[1],10)-1]} ${p[0].slice(2)}`;}
 function fmtAxisQuarter(s){if(!s)return"";const p=s.split("-");if(p.length!==3)return s;const q=Math.floor((parseInt(p[1],10)-1)/3)+1;return `Q${q} ${p[0].slice(2)}`;}
 function dateToTime(s){return new Date(s+"T00:00:00").getTime();}
-function timeToDateStr(t){const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function estLabelWidth(s){return s.length*EQ_XTICK_FONT*0.6;}
 const EQ_DAY_MS=86400000;
-// "Nice" step candidates per zone, in the natural unit for that zone (whole
-// days / whole months / whole quarters). Small and boring on purpose —
-// every one of these produces a clean, standard label.
-const EQ_DAY_STEPS=[1,2,3,5,7,14,21,28,45,60,90];
-const EQ_MONTH_STEPS=[1,2,3,6,12,24,36,60];
-const EQ_QUARTER_STEPS=[1,2,4,8,12,20,40];
-// Anchor-aware margin check. A center-anchored label needs clearance on
-// both sides of x; a "start"-anchored label only grows rightward from x
-// (its left edge IS x), and an "end"-anchored label only grows leftward
-// (its right edge IS x) — used because the period's own boundary ticks are
-// always placed exactly at the plot's true left/right edges, where a
-// center-anchored label would need (impossible) clearance past the edge.
-function eqFitsInMargins(x,label,padL,plotW,anchor){
-  const w=estLabelWidth(label);
-  if(anchor==="start")return x>=padL-0.5 && x+w<=padL+plotW+0.5;
-  if(anchor==="end")return x-w>=padL-0.5 && x<=padL+plotW+0.5;
-  const half=w/2;
-  return x-half>=padL-0.5 && x+half<=padL+plotW+0.5;
-}
 function eqTickExtents(t){
   const w=estLabelWidth(t.label);
   if(t.anchor==="start")return{left:0,right:w};
@@ -1213,72 +1204,35 @@ function eqPairFits(a,b){
   const ea=eqTickExtents(a),eb=eqTickExtents(b);
   return (b.x-a.x)>=ea.right+eb.left+AXIS_RULES.labelMarginPx;
 }
-// Builds the x-axis ticks for a chart spanning [periodStartTime,
-// periodEndTime] (both ms timestamps, both already truncated to their own
-// local midnight — see periodBoundsForChart). The period's own start and
-// end are ALWAYS included, anchored inward so their labels can't spill
-// past the plot.
-//
-// Density is chosen from the interior ticks alone: the finest "nice" step
-// (1/2/3/5/7/14 days, etc.) whose own evenly-spaced ticks don't crowd each
-// other. That choice used to also have to survive the two ticks nearest
-// each edge crowding the boundary labels — one bad neighbor near an edge
-// was enough to throw out the *whole* step and fall back to a much coarser
-// one (e.g. a 30-day month jumping straight from 1 interior tick to 6+
-// just because day 28 sat too close to day 30). Now only the individual
-// interior tick that actually crowds an edge gets dropped; every other
-// evenly-spaced tick at that step is kept, so density degrades gracefully
-// as the chart narrows instead of falling off a cliff.
-function buildAdaptiveDateTicks(periodStartTime,periodEndTime,plotW,padL){
-  const totalSpanMs=Math.max(1,periodEndTime-periodStartTime);
-  function xOf(t){
-    const frac=Math.min(1,Math.max(0,(t-periodStartTime)/totalSpanMs));
-    return padL+frac*plotW;
+// The x-axis is ordinal: one equal slot per trading day (slot 0 is the zero
+// starting point), so days without trades take up no width. Labels are real
+// trading dates and only as many as fit; every point is readable on hover.
+function buildTradingDayTicks(dates,xFor){
+  if(!dates.length)return[];
+  const spanDays=(dateToTime(dates[dates.length-1])-dateToTime(dates[0]))/EQ_DAY_MS;
+  const zone=getAxisFormatZone(spanDays);
+  const fmt=zone==="day"?fmtAxisDate:(zone==="month"?fmtAxisMonth:fmtAxisQuarter);
+  const all=dates.map((d,i)=>({x:xFor(i+1),label:fmt(d),anchor:"middle"}));
+  if(zone==="day"){
+    // as many evenly spaced labels as fit, keeping the first and last trading day
+    for(let m=all.length;m>1;m--){
+      const pick=[];
+      for(let j=0;j<m;j++)pick.push(all[Math.round(j*(all.length-1)/(m-1))]);
+      if(!eqTicksOverlap(pick))return pick;
+    }
+    return[all[all.length-1]];
   }
-  const zone=getAxisFormatZone(totalSpanMs/EQ_DAY_MS);
-  const isDay=zone==="day",isMonth=zone==="month";
-  const fmtFn=isDay?fmtAxisDate:(isMonth?fmtAxisMonth:fmtAxisQuarter);
-  const steps=isDay?EQ_DAY_STEPS:(isMonth?EQ_MONTH_STEPS:EQ_QUARTER_STEPS);
-  const label=t=>fmtFn(timeToDateStr(t));
-
-  // idxToTime/periodEndIdx work in the zone's natural unit, counted from
-  // the period's own start (index 0) — never a fixed global epoch.
-  let idxToTime,periodEndIdx;
-  if(isDay){
-    idxToTime=idx=>periodStartTime+idx*EQ_DAY_MS;
-    periodEndIdx=Math.round(totalSpanMs/EQ_DAY_MS);
-  }else{
-    const startD=new Date(periodStartTime),baseY=startD.getFullYear(),baseM=startD.getMonth();
-    const unit=isMonth?1:3; // months per unit (quarter = 3 months)
-    idxToTime=idx=>new Date(baseY,baseM+idx*unit,1).getTime();
-    const endD=new Date(periodEndTime);
-    periodEndIdx=Math.round(((endD.getFullYear()-baseY)*12+(endD.getMonth()-baseM))/unit);
+  // month / quarter: label the first trading day of each one
+  const firsts=all.filter((t,i)=>i===0||t.label!==all[i-1].label);
+  const kept=[firsts[0]];
+  for(let k=1;k<firsts.length;k++){
+    if(eqPairFits(kept[kept.length-1],firsts[k]))kept.push(firsts[k]);
+    else if(kept.length>1&&eqPairFits(kept[kept.length-2],firsts[k]))kept[kept.length-1]=firsts[k];
   }
-
-  function interiorForStep(step){
-    const out=[];
-    for(let idx=step;idx<periodEndIdx;idx+=step)out.push({x:xOf(idxToTime(idx)),label:label(idxToTime(idx)),anchor:"middle"});
-    return out;
-  }
-  function interiorOverlaps(interior){
-    for(let k=0;k<interior.length-1;k++)if(!eqPairFits(interior[k],interior[k+1]))return true;
-    return false;
-  }
-  let chosenInterior=[];
-  for(const step of steps){
-    const interior=interiorForStep(step);
-    if(!interiorOverlaps(interior)){chosenInterior=interior;break;}
-  }
-
-  const startTick={x:padL,label:label(periodStartTime),anchor:"start"};
-  const endTick=periodEndIdx>0?{x:padL+plotW,label:label(periodEndTime),anchor:"end"}:null;
-  const kept=chosenInterior.slice();
-  if(kept.length&&!eqPairFits(startTick,kept[0]))kept.shift();
-  if(endTick&&kept.length&&!eqPairFits(kept[kept.length-1],endTick))kept.pop();
-  return[startTick,...kept,...(endTick?[endTick]:[])];
+  return kept;
 }
 function equityTooltipDate(s){if(!s)return"Start";const p=s.split("-");if(p.length!==3)return s;return `${p[2]} ${EQ_MONTH_ABBR[parseInt(p[1],10)-1]} ${p[0].slice(2)}`;}
-function buildEquityCurveSVG(points,w,h,tradeCount,periodBounds){
+function buildEquityCurveSVG(points,w,h,tradeCount){
   w=Math.max(60,Math.round(w));h=Math.max(60,Math.round(h));
   const real=points.filter(p=>p.date!==null);
   if(real.length<1){
@@ -1292,31 +1246,8 @@ function buildEquityCurveSVG(points,w,h,tradeCount,periodBounds){
   const padL=Math.max(52,longest*6.6+16),padR=28,padT=14,padB=24;
   const plotW=Math.max(10,w-padL-padR),plotH=Math.max(10,h-padT-padB);
 
-  // Horizontal positioning spans the VIEWED PERIOD (the full week / month /
-  // custom range) rather than just the stretch between the first and last
-  // real trade — so a week with trades only Tue–Thu still draws across the
-  // whole week at the right spot, a lone trade sits at its actual point in
-  // the period instead of collapsing to a dot, and the axis below always
-  // lines up with where the curve actually is. "All" has no natural
-  // period, so it falls back to the real trade span, same as before.
-  const realIdxsForSpan=points.map((p,i)=>p.date?i:null).filter(i=>i!==null);
-  const firstRealTime=dateToTime(points[realIdxsForSpan[0]].date);
-  const lastRealTime=dateToTime(points[realIdxsForSpan[realIdxsForSpan.length-1]].date);
-  let spanStartTime=periodBounds?periodBounds.startT:firstRealTime;
-  let spanEndTime=periodBounds?periodBounds.endT:lastRealTime;
-  if(spanEndTime<=spanStartTime){
-    // No bounding period was available and every trade fell on the same
-    // single day — give the curve a nominal one-day-wide span so a lone
-    // trade still reads as a line from zero rather than collapsing to a dot.
-    spanEndTime=spanStartTime+EQ_DAY_MS;
-  }
-  const totalSpanMs=spanEndTime-spanStartTime;
-  const timeFrac=i=>{
-    const d=points[i].date;
-    const t=d?dateToTime(d):spanStartTime; // synthetic start point sits at the true period start
-    return Math.min(1,Math.max(0,(t-spanStartTime)/totalSpanMs));
-  };
-  const xFor=i=>padL+timeFrac(i)*plotW;
+  // One equal slot per trading day; slot 0 is the zero starting point.
+  const xFor=i=>padL+(i/(points.length-1))*plotW;
   const yFor=v=>padT+plotH-((v-min)/(max-min))*plotH;
   const coords=points.map((p,i)=>[xFor(i),yFor(p.cum)]);
   const yZero=yFor(0);
@@ -1324,10 +1255,8 @@ function buildEquityCurveSVG(points,w,h,tradeCount,periodBounds){
   const lastC=coords[coords.length-1];
   const lastColor=lastVal>=0?"var(--g)":"var(--r)";
 
-  // The underlying points array always has a synthetic {date:null, cum:0}
-  // anchor at index 0, now placed at the true start of the viewed period —
-  // so the line always draws from "flat at zero" at the period's start
-  // through to the last real trade, same as any account's equity curve.
+  // Index 0 of points is a synthetic {date:null, cum:0} anchor, so the line
+  // starts from zero one slot before the first trading day.
   const lineStartIdx=0;
 
   // Runs of same-sign points — split exactly at the interpolated zero
@@ -1425,7 +1354,7 @@ function buildEquityCurveSVG(points,w,h,tradeCount,periodBounds){
     return`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--bd)" stroke-width="${isZero?1:0.75}" stroke-dasharray="${isZero?"none":"3,3"}"/><text x="${padL-10}" y="${(parseFloat(y)+4).toFixed(1)}" text-anchor="end" font-size="${EQ_YTICK_FONT}" font-weight="300" fill="var(--t3)">${cu(v)}</text>`;
   }).join("");
 
-  const adaptiveTicks=buildAdaptiveDateTicks(spanStartTime,spanEndTime,plotW,padL);
+  const adaptiveTicks=buildTradingDayTicks(real.map(p=>p.date),xFor);
   const xTicks=adaptiveTicks.map(t=>{
     return`<text x="${t.x.toFixed(1)}" y="${h-6}" text-anchor="${t.anchor||"middle"}" font-size="${EQ_XTICK_FONT}" font-weight="300" fill="var(--t3)">${t.label}</text>`;
   }).join("");
@@ -1452,12 +1381,18 @@ function buildEquityCurveSVG(points,w,h,tradeCount,periodBounds){
     <circle cx="${lastC[0].toFixed(1)}" cy="${lastC[1].toFixed(1)}" r="3.5" fill="${lastColor}"/>
     <line class="eq-cross" x1="0" y1="${padT}" x2="0" y2="${h-padB}" stroke="var(--t3)" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
     <circle class="eq-dot" cx="0" cy="0" r="4" fill="var(--t)" stroke="var(--bg)" stroke-width="1.5" opacity="0"/>
-    <rect class="eq-hitrect" x="${padL}" y="0" width="${plotW}" height="${h}" fill="transparent" style="cursor:crosshair"/>
+    <rect class="eq-hitrect" x="${padL}" y="0" width="${plotW+padR}" height="${h}" fill="transparent" style="cursor:crosshair"/>
   </svg>
   <div class="eq-tip" style="position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--surface);border:.5px solid var(--bdm);border-radius:6px;padding:5px 9px;font-size:11px;color:var(--t);white-space:nowrap;line-height:1.5;transform:translate(-50%,-135%);z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.18)"></div>
 </div>`;
 }
 // Interactive hover for one equity curve wrap element.
+// A tapped value stays up after the finger lifts; touching elsewhere clears it.
+document.addEventListener("touchstart",e=>{
+  if(e.target.classList&&e.target.classList.contains("eq-hitrect"))return;
+  document.querySelectorAll(".eq-cross,.eq-dot").forEach(el=>el.setAttribute("opacity","0"));
+  document.querySelectorAll(".eq-tip").forEach(el=>{el.style.opacity="0";});
+},{passive:true});
 function initEquityHover(wrap){
   if(!wrap||wrap.dataset.hoverInit)return;
   wrap.dataset.hoverInit="1";
@@ -1490,10 +1425,9 @@ function initEquityHover(wrap){
   }
   function hide(){cross.setAttribute("opacity","0");dot.setAttribute("opacity","0");tip.style.opacity="0";}
   hitrect.addEventListener("mousemove",e=>show(nearestTo(e.clientX)));
-  hitrect.addEventListener("mouseleave",hide);
+  hitrect.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hide();});
   hitrect.addEventListener("touchstart",e=>{if(e.touches[0])show(nearestTo(e.touches[0].clientX));},{passive:true});
   hitrect.addEventListener("touchmove",e=>{if(e.touches[0])show(nearestTo(e.touches[0].clientX));},{passive:true});
-  hitrect.addEventListener("touchend",hide);
 }
 // Sizes the dashboard equity-curve panel to exactly match the stats column's
 // rendered height, then draws the SVG at that exact pixel box. Re-run on
@@ -1510,7 +1444,7 @@ function layoutDashboardChart(){
   panel.style.height=targetH+"px";
   const w=outer.clientWidth,h=outer.clientHeight;
   if(w<20||h<20)return;
-  outer.innerHTML=buildEquityCurveSVG(dashboardEquityPoints,w,h,dashboardTradeCount,periodBoundsForChart());
+  outer.innerHTML=buildEquityCurveSVG(dashboardEquityPoints,w,h,dashboardTradeCount);
   initEquityHover(outer.querySelector(".eq-wrap"));
 }
 let eqResizeTimer=null;
@@ -2084,10 +2018,9 @@ function expSummaryHTML(includeStats){
   }).join("");
 
   const eqPointsJSON=JSON.stringify(equityPoints(en));
-  const eqPeriodBoundsJSON=JSON.stringify(periodBoundsForChart());
   const eqTradeCount=en.length;
 
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Trading Journal Summary — ${periodLabel}</title>
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Trading Journal Summary — ${periodLabel}</title>
 <${""}script>(function(){try{var t=localStorage.getItem("wss_theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();<\/script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -2274,10 +2207,24 @@ details.statsdetails>summary{cursor:pointer;list-style:none;user-select:none}
 details.statsdetails>summary::-webkit-details-marker{display:none}
 details.statsdetails>summary:before{content:"▸ ";color:var(--t3)}
 details.statsdetails[open]>summary:before{content:"▾ "}
+/* Phone only: an opened trade fits the screen, filter menus dock at the bottom, search doesn't trigger iOS zoom. */
+@media(max-width:640px){.twrap{container-type:inline-size}.exppanel{position:sticky;left:0;width:100cqw;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}.filterdd{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-width:none;max-height:60vh;overflow-y:auto}.searchpill input{font-size:16px}}
 @media print{body{background:#fff;color:#111}.scard,.bpanel,.tcard{background:#f5f5f3;border-color:#ddd}}
+:root{--hi:.95;--lo:.45;--edge:rgba(30,30,40,.14)}:root[data-theme="dark"]{--hi:.26;--lo:.08;--edge:rgba(255,255,255,.13)}
+body{font-variant-numeric:tabular-nums}html{overflow-x:clip}:focus-visible{outline:2px solid var(--tabdash);outline-offset:2px}
+.btn,.topicon,.themetoggle,.tab,.pbtn,.filterbtn{border-radius:99px}.btn:active,.topicon:active,.themetoggle:active{transform:scale(.94)}
+.scard,.bpanel,.panel,.setupcard,.mcard,.twrap,.tcard,.fcard{background:var(--surface);border:.5px solid var(--bd);border-radius:12px}
+.filterdd,.drivemenu,.fsheet,.mover .fcard,.eq-tip{background:linear-gradient(165deg,rgba(255,255,255,calc(var(--lo)*.5)),transparent 42%,transparent 70%,rgba(255,255,255,calc(var(--lo)*.4))),color-mix(in srgb,var(--surface) 66%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);border:.5px solid var(--edge)!important;border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--hi)),0 14px 34px -14px rgba(0,0,0,.5)!important}
+.mover{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+.expmeta{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px 16px;margin-top:0!important;padding-bottom:12px;border-bottom:.5px solid var(--bd);color:var(--t)}
+.expmeta strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.xhead{position:sticky;top:0;z-index:40;padding-top:8px}.xhead::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}.xhead h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}.xhead .sub{margin-bottom:10px}
+@media print{.xhead{position:static}.xhead::before{display:none}:root,:root[data-theme="dark"]{--t:#1c1c1a;--t2:#4a4945;--t3:#6b6a64;--bd:#ddd;--surface:#fff}*{box-shadow:none!important}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.xhead::before,.filterdd{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style></head>
 <body><div class="wrap">
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px" class="xhead">
   <div>
     <h1>J. — Trading Journal Summary</h1>
     <p class="sub">${periodLabel} · generated ${genDate}</p>
@@ -2329,7 +2276,6 @@ function expToggleTheme(){
 (function(){var b=document.getElementById("exp-theme-btn");if(b)b.innerHTML=document.documentElement.getAttribute("data-theme")==="dark"?EXP_SUN_SVG:EXP_MOON_SVG;})();
 var EQ_POINTS=${eqPointsJSON};
 var EQ_TRADE_COUNT=${eqTradeCount};
-var EQ_PERIOD_BOUNDS=${eqPeriodBoundsJSON};
 function openLB(src){document.getElementById("lbox-img").src=src;document.getElementById("lbox").classList.add("show");}
 function closeLB(){document.getElementById("lbox").classList.remove("show");document.getElementById("lbox-img").src="";}
 
@@ -2717,20 +2663,8 @@ function fmtAxisDate(s){if(!s)return"";var p=s.split("-");if(p.length!==3)return
 function fmtAxisMonth(s){if(!s)return"";var p=s.split("-");if(p.length!==3)return s;return EQ_MONTH_ABBR[parseInt(p[1],10)-1]+" "+p[0].slice(2);}
 function fmtAxisQuarter(s){if(!s)return"";var p=s.split("-");if(p.length!==3)return s;var q=Math.floor((parseInt(p[1],10)-1)/3)+1;return"Q"+q+" "+p[0].slice(2);}
 function dateToTime(s){return new Date(s+"T00:00:00").getTime();}
-function timeToDateStr(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function estLabelWidth(s){return s.length*EQ_XTICK_FONT*0.6;}
-// "Nice" step candidates per zone, in the natural unit for that zone.
-var EQ_DAY_STEPS=[1,2,3,5,7,14,21,28,45,60,90];
-var EQ_MONTH_STEPS=[1,2,3,6,12,24,36,60];
-var EQ_QUARTER_STEPS=[1,2,4,8,12,20,40];
 var EQ_DAY_MS=86400000;
-function eqFitsInMargins(x,label,padL,plotW,anchor){
-  var w=estLabelWidth(label);
-  if(anchor==="start")return x>=padL-0.5 && x+w<=padL+plotW+0.5;
-  if(anchor==="end")return x-w>=padL-0.5 && x<=padL+plotW+0.5;
-  var half=w/2;
-  return x-half>=padL-0.5 && x+half<=padL+plotW+0.5;
-}
 function eqTickExtents(t){
   var w=estLabelWidth(t.label);
   if(t.anchor==="start")return{left:0,right:w};
@@ -2749,61 +2683,32 @@ function eqPairFits(a,b){
   var ea=eqTickExtents(a),eb=eqTickExtents(b);
   return (b.x-a.x)>=ea.right+eb.left+AXIS_RULES.labelMarginPx;
 }
-// Same root-cause redesign as the dashboard copy of this function: density
-// comes from the interior ticks alone (finest nice step whose own ticks
-// don't crowd each other); only the individual interior tick nearest an
-// edge gets dropped if it crowds that edge's label, instead of throwing
-// out the whole step over one bad neighbor.
-function buildAdaptiveDateTicks(periodStartTime,periodEndTime,plotW,padL){
-  var totalSpanMs=Math.max(1,periodEndTime-periodStartTime);
-  function xOf(t){
-    var frac=Math.min(1,Math.max(0,(t-periodStartTime)/totalSpanMs));
-    return padL+frac*plotW;
-  }
-  var zone=getAxisFormatZone(totalSpanMs/EQ_DAY_MS);
-  var isDay=zone==="day",isMonth=zone==="month";
-  var fmtFn=isDay?fmtAxisDate:(isMonth?fmtAxisMonth:fmtAxisQuarter);
-  var steps=isDay?EQ_DAY_STEPS:(isMonth?EQ_MONTH_STEPS:EQ_QUARTER_STEPS);
-  function label(t){return fmtFn(timeToDateStr(t));}
-
-  var idxToTime,periodEndIdx;
-  if(isDay){
-    idxToTime=function(idx){return periodStartTime+idx*EQ_DAY_MS;};
-    periodEndIdx=Math.round(totalSpanMs/EQ_DAY_MS);
-  }else{
-    var startD=new Date(periodStartTime),baseY=startD.getFullYear(),baseM=startD.getMonth();
-    var unit=isMonth?1:3;
-    idxToTime=function(idx){return new Date(baseY,baseM+idx*unit,1).getTime();};
-    var endD=new Date(periodEndTime);
-    periodEndIdx=Math.round(((endD.getFullYear()-baseY)*12+(endD.getMonth()-baseM))/unit);
-  }
-
-  function interiorForStep(step){
-    var out=[];
-    for(var idx=step;idx<periodEndIdx;idx+=step){
-      var t=idxToTime(idx);
-      out.push({x:xOf(t),label:label(t),anchor:"middle"});
+// The x-axis is ordinal: one equal slot per trading day (slot 0 is the zero
+// starting point), so days without trades take up no width. Labels are real
+// trading dates and only as many as fit; every point is readable on hover.
+function buildTradingDayTicks(dates,xFor){
+  if(!dates.length)return[];
+  var spanDays=(dateToTime(dates[dates.length-1])-dateToTime(dates[0]))/EQ_DAY_MS;
+  var zone=getAxisFormatZone(spanDays);
+  var fmt=zone==="day"?fmtAxisDate:(zone==="month"?fmtAxisMonth:fmtAxisQuarter);
+  var all=dates.map(function(d,i){return{x:xFor(i+1),label:fmt(d),anchor:"middle"};});
+  if(zone==="day"){
+    // as many evenly spaced labels as fit, keeping the first and last trading day
+    for(var m=all.length;m>1;m--){
+      var pick=[];
+      for(var j=0;j<m;j++)pick.push(all[Math.round(j*(all.length-1)/(m-1))]);
+      if(!eqTicksOverlap(pick))return pick;
     }
-    return out;
+    return[all[all.length-1]];
   }
-  function interiorOverlaps(interior){
-    for(var k=0;k<interior.length-1;k++)if(!eqPairFits(interior[k],interior[k+1]))return true;
-    return false;
+  // month / quarter: label the first trading day of each one
+  var firsts=all.filter(function(t,i){return i===0||t.label!==all[i-1].label;});
+  var kept=[firsts[0]];
+  for(var k=1;k<firsts.length;k++){
+    if(eqPairFits(kept[kept.length-1],firsts[k]))kept.push(firsts[k]);
+    else if(kept.length>1&&eqPairFits(kept[kept.length-2],firsts[k]))kept[kept.length-1]=firsts[k];
   }
-  var chosenInterior=[];
-  for(var si=0;si<steps.length;si++){
-    var interior=interiorForStep(steps[si]);
-    if(!interiorOverlaps(interior)){chosenInterior=interior;break;}
-  }
-
-  var startTick={x:padL,label:label(periodStartTime),anchor:"start"};
-  var endTick=periodEndIdx>0?{x:padL+plotW,label:label(periodEndTime),anchor:"end"}:null;
-  var kept=chosenInterior.slice();
-  if(kept.length&&!eqPairFits(startTick,kept[0]))kept.shift();
-  if(endTick&&kept.length&&!eqPairFits(kept[kept.length-1],endTick))kept.pop();
-  var result=[startTick].concat(kept);
-  if(endTick)result.push(endTick);
-  return result;
+  return kept;
 }
 function fmtCur(n){if(n===null||isNaN(n))return"—";var a=Number(Math.abs(n)).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});return n<0?"-$"+a:"$"+a;}
 // Same pixel-matched approach as the live app: viewBox == measured container size,
@@ -2827,7 +2732,7 @@ function niceAxis(dataMin,dataMax,targetTicks){
   ticks.sort(function(a,b){return a-b;});
   return{min:niceLo,max:niceHi,step:step,ticks:ticks};
 }
-function buildEqSVG(points,w,h,tradeCount,periodBounds){
+function buildEqSVG(points,w,h,tradeCount){
   w=Math.max(60,Math.round(w));h=Math.max(60,Math.round(h));
   var real=points.filter(function(p){return p.date!==null;});
   if(real.length<1){
@@ -2839,33 +2744,15 @@ function buildEqSVG(points,w,h,tradeCount,periodBounds){
   var longest=ax.ticks.reduce(function(a,v){return Math.max(a,fmtCur(v).length);},0);
   var padL=Math.max(52,longest*6.6+16),padR=28,padT=14,padB=24;
   var plotW=Math.max(10,w-padL-padR),plotH=Math.max(10,h-padT-padB);
-  // Horizontal positioning spans the VIEWED PERIOD (the full week / month /
-  // custom range) rather than just the stretch between the first and last
-  // real trade — same reasoning as the dashboard copy of this function.
-  var realIdxsForSpan=[];points.forEach(function(p,i){if(p.date)realIdxsForSpan.push(i);});
-  var firstRealTime=dateToTime(points[realIdxsForSpan[0]].date);
-  var lastRealTime=dateToTime(points[realIdxsForSpan[realIdxsForSpan.length-1]].date);
-  var spanStartTime=periodBounds?periodBounds.startT:firstRealTime;
-  var spanEndTime=periodBounds?periodBounds.endT:lastRealTime;
-  if(spanEndTime<=spanStartTime){
-    spanEndTime=spanStartTime+EQ_DAY_MS;
-  }
-  var totalSpanMs=spanEndTime-spanStartTime;
-  function timeFrac(i){
-    var d=points[i].date;
-    var t=d?dateToTime(d):spanStartTime;
-    return Math.min(1,Math.max(0,(t-spanStartTime)/totalSpanMs));
-  }
-  function xFor(i){return padL+timeFrac(i)*plotW;}
+  // One equal slot per trading day; slot 0 is the zero starting point.
+  function xFor(i){return padL+(i/(points.length-1))*plotW;}
   function yFor(v){return padT+plotH-((v-min)/(max-min))*plotH;}
   var coords=points.map(function(p,i){return[xFor(i),yFor(p.cum)];});
   var yZero=yFor(0);
   var lastVal=points[points.length-1].cum;
   var lastC=coords[coords.length-1];
   var lastColor=lastVal>=0?"var(--g)":"var(--r)";
-  // The synthetic {date:null,cum:0} anchor at index 0 now sits at the true
-  // start of the viewed period, so the line always draws from flat-zero at
-  // the period's start through to the last real trade.
+  // The synthetic zero anchor at index 0 is one slot before the first trading day.
   var lineStartIdx=0;
   var runs=[];
   var curRun=[{x:coords[lineStartIdx][0],y:coords[lineStartIdx][1]}];
@@ -2944,7 +2831,7 @@ function buildEqSVG(points,w,h,tradeCount,periodBounds){
     var y=yFor(v).toFixed(1),isZero=v===0;
     return'<line x1="'+padL+'" y1="'+y+'" x2="'+(w-padR)+'" y2="'+y+'" stroke="var(--bd)" stroke-width="'+(isZero?1:0.75)+'" stroke-dasharray="'+(isZero?"none":"3,3")+'"/><text x="'+(padL-10)+'" y="'+(parseFloat(y)+4).toFixed(1)+'" text-anchor="end" font-size="'+EQ_YTICK_FONT+'" font-weight="300" fill="var(--t3)">'+fmtCur(v)+'</text>';
   }).join("");
-  var adaptiveTicks=buildAdaptiveDateTicks(spanStartTime,spanEndTime,plotW,padL);
+  var adaptiveTicks=buildTradingDayTicks(real.map(function(p){return p.date;}),xFor);
   var xTicks=adaptiveTicks.map(function(t){
     return'<text x="'+t.x.toFixed(1)+'" y="'+(h-6)+'" text-anchor="'+(t.anchor||"middle")+'" font-size="'+EQ_XTICK_FONT+'" font-weight="300" fill="var(--t3)">'+t.label+'</text>';
   }).join("");
@@ -2966,11 +2853,17 @@ function buildEqSVG(points,w,h,tradeCount,periodBounds){
     '<circle cx="'+lastC[0].toFixed(1)+'" cy="'+lastC[1].toFixed(1)+'" r="3.5" fill="'+lastColor+'"/>'+
     '<line class="eq-cross" x1="0" y1="'+padT+'" x2="0" y2="'+(h-padB)+'" stroke="var(--t3)" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>'+
     '<circle class="eq-dot" cx="0" cy="0" r="4" fill="var(--t)" stroke="var(--bg)" stroke-width="1.5" opacity="0"/>'+
-    '<rect class="eq-hitrect" x="'+padL+'" y="0" width="'+plotW+'" height="'+h+'" fill="transparent" style="cursor:crosshair"/>'+
+    '<rect class="eq-hitrect" x="'+padL+'" y="0" width="'+(plotW+padR)+'" height="'+h+'" fill="transparent" style="cursor:crosshair"/>'+
   '</svg>'+
   '<div class="eq-tip" style="position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--surface);border:.5px solid var(--bdm);border-radius:6px;padding:5px 9px;font-size:11px;color:var(--t);white-space:nowrap;line-height:1.5;transform:translate(-50%,-135%);z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.18)"></div>'+
   '</div>';
 }
+// A tapped value stays up after the finger lifts; touching elsewhere clears it.
+document.addEventListener("touchstart",function(e){
+  if(e.target.classList&&e.target.classList.contains("eq-hitrect"))return;
+  document.querySelectorAll(".eq-cross,.eq-dot").forEach(function(el){el.setAttribute("opacity","0");});
+  document.querySelectorAll(".eq-tip").forEach(function(el){el.style.opacity="0";});
+},{passive:true});
 function initEquityHover(wrap){
   if(!wrap||wrap.dataset.hoverInit)return;
   wrap.dataset.hoverInit="1";
@@ -2996,10 +2889,9 @@ function initEquityHover(wrap){
   }
   function hide(){cross.setAttribute("opacity","0");dot.setAttribute("opacity","0");tip.style.opacity="0";}
   hitrect.addEventListener("mousemove",function(e){show(nearestTo(e.clientX));});
-  hitrect.addEventListener("mouseleave",hide);
+  hitrect.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")hide();});
   hitrect.addEventListener("touchstart",function(e){if(e.touches[0])show(nearestTo(e.touches[0].clientX));},{passive:true});
   hitrect.addEventListener("touchmove",function(e){if(e.touches[0])show(nearestTo(e.touches[0].clientX));},{passive:true});
-  hitrect.addEventListener("touchend",hide);
 }
 function layoutExpChart(){
   var statCol=document.getElementById("exp-stat-col");
@@ -3011,7 +2903,7 @@ function layoutExpChart(){
   eqCol.style.height=targetH+"px";
   var w=outer.clientWidth,h=outer.clientHeight;
   if(w<20||h<20)return;
-  outer.innerHTML=buildEqSVG(EQ_POINTS,w,h,EQ_TRADE_COUNT,EQ_PERIOD_BOUNDS);
+  outer.innerHTML=buildEqSVG(EQ_POINTS,w,h,EQ_TRADE_COUNT);
   initEquityHover(outer.querySelector(".eq-wrap"));
 }
 layoutExpChart();
@@ -3344,7 +3236,7 @@ function render(){
   const isDark=document.documentElement.getAttribute("data-theme")==="dark";
 
   document.getElementById("app").innerHTML=`<div>
-<div class="topbar">
+<div class="ghead"><div class="topbar">
   <div>
     <p class="brand">J.</p>
     <h1>trading journal<span class="robadge" aria-label="read-only" data-tt="read-only">${ICON_NOEDIT}</span></h1>
@@ -3361,12 +3253,12 @@ function render(){
   </div>
 </div>
 <div class="tabs">
-  <button class="tab tab-log${tab==="log"?" on":""}" onclick="setTab('log')">trade log</button>
+  <button class="tab tab-log${tab==="log"?" on":""}" onclick="setTab('log')" aria-label="trade log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M8 8h4M8 17h7M18.4 3.2a1.9 1.9 0 0 1 2.7 2.7L14 13l-3.5.8.8-3.5z"/></svg><span class="pl">trade log</span></button>
   <span class="tabsep">|</span>
-  <button class="tab tab-dashboard${tab==="dashboard"?" on":""}" onclick="setTab('dashboard')">dashboard</button>
+  <button class="tab tab-dashboard${tab==="dashboard"?" on":""}" onclick="setTab('dashboard')" aria-label="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg><span class="pl">dashboard</span></button>
   <span class="tabsep">|</span>
-  <button class="tab tab-reflection${tab==="reflection"?" on":""}" onclick="setTab('reflection')">reflection</button>
-</div>
+  <button class="tab tab-reflection${tab==="reflection"?" on":""}" onclick="setTab('reflection')" aria-label="reflection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1-1-7.9 5 5 0 0 1 9.3-2.2A4.5 4.5 0 0 1 18 13a4 4 0 0 1-5 2 4 4 0 0 1-6 0zM5.5 19.3a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M3 22h.01"/></svg><span class="pl">reflection</span></button>
+</div></div>
 ${periodBarH(filtered.length,trades.length)}
 ${tab==="log"?logH(en):tab==="dashboard"?dashH(s,en,ec,bc,em):reflectionH()}
 </div>`;
@@ -4233,6 +4125,30 @@ async function loadFromDrive(){
 }
 setFavicon();
 loadFromDrive();
+</script>
+<script>
+let ly=0;addEventListener("scroll",()=>{if(Math.abs(scrollY-ly)<6)return;document.documentElement.classList.toggle("dockmin",scrollY>ly&&scrollY>60&&document.documentElement.classList.contains("mobile"));ly=scrollY;},{passive:true});
+new ResizeObserver(()=>{const h=document.querySelector(".ghead");if(h)document.documentElement.style.setProperty("--headh",h.offsetHeight+"px");}).observe(document.getElementById("app"));
+</script>
+<script>
+(()=>{const POP=".filterdd,.drivemenu,.fsheet",last={};let lastTab=tab,lastOpen=new Set(expandedIds),drag=null;
+const $=s=>document.querySelector(s);
+function glide(host,key){const on=host&&host.querySelector(":scope>.on");if(!on)return;host.classList.add("gl-host");
+let g=host.querySelector(":scope>.glider");if(!g){g=document.createElement("span");g.className="glider";host.prepend(g);}
+const k=[...on.classList].find(c=>c.startsWith("tab-")),now={l:on.offsetLeft,w:on.offsetWidth,t:on.offsetTop,h:on.offsetHeight,c:k?"g-"+k.slice(4):"g-pb"},p=last[key]||now;
+const set=r=>{g.className="glider "+r.c;Object.assign(g.style,{left:r.l+"px",width:r.w+"px",top:r.t+"px",height:r.h+"px"});};
+g.style.transition="none";set(p);g.offsetWidth;g.style.transition="";set(now);last[key]=now;}
+function after(had){glide($(".ghead .tabs"),"tabs");glide($(".pbmodes"),"pb");
+if(!had)document.querySelectorAll(POP).forEach(e=>e.classList.add("pop"));
+if(tab!==lastTab){$("#app>div>div:last-child")?.classList.add("enter");lastTab=tab;}
+expandedIds.forEach(id=>{if(lastOpen.has(id))return;const r=document.getElementById("traderow-"+id);(r&&(r.querySelector(".mdetail")||r.nextElementSibling?.querySelector(".exppanel")))?.classList.add("unfold");});lastOpen=new Set(expandedIds);}
+const base=render;render=function(){const had=!!$(POP);base();after(had);};
+if(typeof renderDriveStatus==="function"){const d=renderDriveStatus;renderDriveStatus=function(){const had=!!$(".drivemenu");d();if(!had)$(".drivemenu")?.classList.add("pop");};}
+addEventListener("resize",()=>after(true));document.fonts.ready.then(()=>after(true));after(true);
+addEventListener("pointerdown",e=>{const h=e.target.closest(".ghead .tabs");if(h)drag={h,x:e.clientX};});
+addEventListener("pointermove",e=>{if(!drag||(!drag.moved&&Math.abs(e.clientX-drag.x)<8))return;drag.moved=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".ghead .tab"),g=drag.h.querySelector(".glider");if(t&&g){drag.t=t;g.style.left=t.offsetLeft+"px";g.style.width=t.offsetWidth+"px";}});
+addEventListener("pointerup",()=>{if(drag?.moved&&drag.t){const g=drag.h.querySelector(".glider");Object.assign(last.tabs,{l:g.offsetLeft,w:g.offsetWidth});drag.t.click();}drag=null;});
+addEventListener("pointercancel",()=>drag=null);})();
 </script>
 </body>
 </html>

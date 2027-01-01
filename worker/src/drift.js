@@ -70,7 +70,7 @@ export const INBOX_MAX = 300;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
-  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-ICS-ETag, X-ICS-Modified, If-None-Match, If-Modified-Since',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Cal-Proof, X-ICS-ETag, X-ICS-Modified, If-None-Match, If-Modified-Since',
   'Access-Control-Expose-Headers': 'ETag, Last-Modified, X-Sync-Rev'
 };
 const JSON_HEADERS = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -254,7 +254,7 @@ async function icsProxy(req, url) {
 }
 
 // Small helpers shared with cal-alert.js (the alerts routes use the same bearer key and hashed id).
-export { syncIdOf, bearerKey, jsonReply, dbOf };
+export { syncIdOf, bearerKey, jsonReply, dbOf, ensureSchema };
 
 export async function driftRoute(req, env, ctx, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });

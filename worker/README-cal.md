@@ -69,6 +69,7 @@ The D1 binding reuses the existing `market-dashboard` database. The Worker creat
 
 - The page encrypts the whole synced copy with a household passphrase (PBKDF2-SHA256, 600,000 rounds, AES-256-GCM). The Worker never gets the passphrase or key.
 - The calendar feed (titles, times, places) and the alert list (titles, times) stay readable on the server.
+- Once encryption is on, the sync key alone opens nothing (`src/cal-gate.js`): every keyed request also needs `X-Cal-Proof`, made from the passphrase key. It switches on the first time an updated page syncs. Token links (calendar, widgets, quick log, workout, backup) are unchanged. Deploy the Worker before the page.
 - A forgotten passphrase cannot be recovered. A device that still opens the planner can export a readable backup.
 - Daily copies start once encryption is on: the first save of a day keeps the copy from before it.
 

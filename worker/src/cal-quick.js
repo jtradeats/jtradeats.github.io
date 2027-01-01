@@ -1,6 +1,6 @@
 // Quick log: an iPhone Shortcut posts one line of text; the page files it into the planner.
 import { quickAlerts, armClock } from './cal-alert.js';
-const HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
+const HEAD = {'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type, X-Cal-Proof','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 const reply = (o, s = 200) => new Response(JSON.stringify(o), {status:s, headers:HEAD});
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'], MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const CATS = [['groceries',/grocer|jaya|lotus|aeon|coles|woolworths|woolies|aldi/],['eating',/lunch|dinner|diner|breakfast|brunch|supper|coffee|cafe|café|restaurant|bistro|kitchen|bakery|pho\b|ramen|pizza|burger|kfc|mcd|boba|kopi|makan|mamak|food|tea\b/],['transport',/grab(?!food)|uber(?!\s*eats)|myki|petrol|parking|toll|lrt|mrt|taxi/],['health',/clinic|pharmacy|chemist|doctor/],['house',/vacuum|detergent|\bmop\b|broom|ikea|bunnings|mr\.? ?diy|(?<!(dry|teeth|tooth|dental) )clean(er|ing)/],['shopping',/shopee|lazada|uniqlo|nike|adidas|jacket|jersey|shirt|shoes/],['fitness',/gym|hyrox|class/],['travel',/flight|hotel/]];
@@ -9,18 +9,21 @@ const SAID = {dining:'eating', groceries:'groceries', transport:'transport', sho
 const WORD = '(personal[ -]?care|self[ -]?care|[a-z]+)';
 const saidKey = w => w.toLowerCase().replace(/^(personal|self)[ -]?care$/, 'selfcare');
 const iso = d => d.toISOString().slice(0, 10);
+// Currency marks as phones write them. A bare "$" is the money of wherever the phone is.
+const SIGNS = {rm:'MYR', 'a$':'AUD', 'au$':'AUD', 's$':'SGD', 'sg$':'SGD', 'us$':'USD', 'nz$':'NZD', 'hk$':'HKD', 'nt$':'TWD', '€':'EUR', '£':'GBP', '¥':'JPY', 'jp¥':'JPY', 'cn¥':'CNY', '฿':'THB', rp:'IDR', '₩':'KRW', '₹':'INR', '₫':'VND'};
+const homeCur = zone => /^Australia\//.test(zone) ? 'AUD' : zone === 'Asia/Singapore' ? 'SGD' : /^America\//.test(zone) ? 'USD' : 'MYR';
 const tidy = s => s.replace(/\s+/g, ' ').replace(/\b(on|at|by|due)\s*$/i, '').replace(/^[\s:,-]+|[\s:,-]+$/g, '');
 
 function parseOne(input, stamp) {
   const [today, zone = ''] = String(stamp).split(' ');
   // Currency follows the phone's time zone unless the line names one.
-  const home = /^Australia\//.test(zone) ? 'AUD' : zone === 'Asia/Singapore' ? 'SGD' : /^America\//.test(zone) ? 'USD' : 'MYR';
+  const home = homeCur(zone);
   let t = String(input).replace(/(\d),(?=\d{3}\b)/g, '$1').trim().slice(0, 2000).replace(/[.!?\s]+$/, ''), kind = '', m, date = today, time = '', amount = 0, cur = home, paid = false;
   const take = re => { const x = t.match(re); if (x) t = t.replace(x[0], ' '); return x; };
   const code = c => /^rm$/i.test(c) ? 'MYR' : c.toUpperCase();
   const money = () => {
-    let x = take(/(?:\b(rm|myr|sgd|usd|aud)|(\$))\s*(\d+(?:\.\d{1,2})?)\b/i);
-    if (x) { if (x[1]) cur = code(x[1]); return +x[3]; }
+    let x = take(/(?:\b(rm|myr|sgd|usd|aud)|((?:(?<![\w'’])(?:au|a|sg|s|us|nz|hk|nt))?\$|(?:(?<![\w'’])(?:jp|cn))?¥|[€£]))\s*(\d+(?:\.\d{1,2})?)\b/i);
+    if (x) { if (x[1]) cur = code(x[1]); else cur = SIGNS[x[2].toLowerCase()] || home; return +x[3]; }
     if ((x = take(/\b(\d+(?:\.\d{1,2})?)\s*(rm|myr|sgd|usd|aud)\b/i))) { cur = code(x[2]); return +x[1]; }
     if ((x = take(/\b(\d+(?:\.\d{1,2})?)\s*(ringgit|dollars?|bucks)\b/i))) { if (/ringgit/i.test(x[2])) cur = 'MYR'; return +x[1]; }
     if ((x = take(/(?:^|\s)(\d+\.\d{2})(?=\s|$)/) || take(/(?:^|\s)([1-9]\d{0,4}(?:\.\d)?)\s*$/))) return +x[1];
@@ -154,6 +157,23 @@ export function parseQuick(input, stamp) {
   });
 }
 
+// A Wallet tap sends merchant and amount as separate fields, so a name is never read as a date or a list.
+// Returns null for a refund, a zero or an amount that cannot be read: nothing is better than a wrong figure.
+export function parseTap(merchant, amount, stamp) {
+  const [date, zone = ''] = String(stamp).split(' ');
+  const raw = String(amount).replace(/\s+/g, '');
+  const num = /\d(?:[\d.,']*\d)?/.exec(raw);
+  if (!num || /[-−(]/.test(raw)) return null;
+  const mark = raw.replace(num[0], '').toLowerCase();
+  const cur = !mark || mark === '$' ? homeCur(zone) : SIGNS[mark] || (/^[a-z]{3}$/.test(mark) ? mark.toUpperCase() : '');
+  const [, whole, cents = '0'] = /^(.*?)(?:[.,](\d{1,2}))?$/.exec(num[0]);
+  const value = Number(whole.replace(/[.,']/g, '') + '.' + cents);
+  if (!cur || !(value > 0)) return null;
+  const text = String(merchant || '').replace(/\s+/g, ' ').trim().slice(0, 160) || 'Card payment';
+  const cat = (CATS.find(c => c[1].test(text.toLowerCase())) || ['other'])[0];
+  return {kind:'spend', text, date, time:'', amount:value, cur, cat, said:false, tz:zone};
+}
+
 const say = p => p.kind === 'grocery' ? 'Grocery: ' + p.items.join(', ')
   : p.all ? 'Sent to tick ' + p.text + '. The planner shows the result.'
   : p.kind === 'done' ? 'Sent to tick: ' + p.text + '. The planner shows the result.'
@@ -170,11 +190,13 @@ export async function quickRoute(req, env, url, idOf, keyOf) {
     const row = await d.prepare('SELECT id, who FROM drift_quick WHERE token = ?1').bind(hook[1]).first();
     if (!row) return reply({msg:'Quick log link not found.'}, 404);
     const b = await req.json().catch(() => ({}));
-    if (!String(b.text || '').trim() || !/^\d{4}-\d\d-\d\d( \S+)?$/.test(b.date)) return reply({msg:'Nothing logged: text or date missing.'}, 400);
+    const tap = b.amount !== undefined;   // from the Wallet automation
+    if (!String((tap ? b.amount : b.text) || '').trim() || !/^\d{4}-\d\d-\d\d( \S+)?$/.test(b.date)) return reply({msg:'Nothing logged: text or date missing.'}, 400);
     const n = await d.prepare('SELECT COUNT(*) AS n FROM drift_quick_items WHERE id = ?1').bind(row.id).first();
     if (n.n >= 200) return reply({msg:'Inbox full. Open the planner first.'}, 429);
-    const list = parseQuick(b.text, b.date).filter(p => p.kind === 'grocery' ? p.items.length : p.text).slice(0, 200 - n.n).map(p => Object.assign(p, {who:row.who}));
-    if (!list.length) return reply({msg:'Nothing logged: add a description.'}, 400);
+    const parsed = tap ? [parseTap(b.merchant, b.amount, b.date)].filter(Boolean) : parseQuick(b.text, b.date);
+    const list = parsed.filter(p => p.kind === 'grocery' ? p.items.length : p.text).slice(0, 200 - n.n).map(p => Object.assign(p, {who:row.who}));
+    if (!list.length) return reply({msg:tap ? 'Nothing logged: “' + String(b.amount).slice(0, 40) + '” is not a spend amount.' : 'Nothing logged: add a description.'}, 400);
     const at = new Date().toISOString();
     const added = list.map(p => [crypto.randomUUID(), p]);
     for (const [item, p] of added) await d.prepare('INSERT INTO drift_quick_items (id, item, at, data) VALUES (?1, ?2, ?3, ?4)').bind(row.id, item, at, JSON.stringify(p)).run();

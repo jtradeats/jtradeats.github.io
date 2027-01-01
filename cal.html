@@ -2130,7 +2130,7 @@ html.theming::view-transition-new(root){animation:spread .6s var(--ease-drawer);
 @supports (animation-timeline:view()){
   html.mobile .nwtrack>.nwslide{animation:depth linear both;animation-timeline:view(inline)}
 }
-@keyframes depth{0%,100%{opacity:.3;scale:.92}50%{opacity:1;scale:1}}
+@keyframes depth{0%,100%{opacity:.3}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){
   .ck.justdone::after,.htile.justdone .ring::after{display:none}
   html.mobile .nwtrack>.nwslide{animation:none}
@@ -2420,6 +2420,51 @@ html[data-theme="dark"] body .topbar>.pillnav{background:linear-gradient(180deg,
 .mebody .mesecs .btn svg,.mebody [data-action="me-del"] svg{width:17px;height:17px}
 .mebody .mejoint{flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .mebody .mejoint .btn.on{background:var(--t);border-color:var(--t);color:var(--bg)}
+.mebody .mecard>.merow>.meshare{width:min(210px,60%);min-width:0;flex:none;text-overflow:ellipsis}
+.meconfirm{width:min(320px,86vw);padding:20px;border:.5px solid var(--bdm);border-radius:var(--radl);background:var(--elev);color:var(--t)}
+.meconfirm::backdrop{background:rgba(0,0,0,.45)}
+.meconfirm h3{margin:0 0 6px;font-size:var(--fmd,17px)}
+.meconfirm p{margin:0 0 16px;color:var(--t2)}
+.meconfirm div{display:flex;gap:8px}
+.meconfirm .btn{flex:1;height:44px}
+.meconfirm .meyes{background:var(--t);border-color:var(--t);color:var(--bg)}
+.mebody .jb{width:34px;height:34px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid transparent;background:none;opacity:.35;cursor:pointer;font-size:18px}
+.mebody .jb .ava{width:28px;height:28px;pointer-events:none}
+.mebody .jb .ava svg{width:16px;height:16px}
+.mebody .jb.none{color:var(--t)}
+.mebody .jb.none>svg{width:22px;height:22px}
+.mebody .jb.in{opacity:1;border-color:var(--t)}
+.mebody .jb.ask,.mebody .jb.req{opacity:.7;border:2px dashed var(--t2)}
+html body .modal-head,html body .modal-card:not(.entry-sheet)>.modal-head,html body .entry-sheet>.modal-head{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(to bottom,var(--surface) 78%,transparent)}
+html body .modal-foot{border-top:0}
+html body .ds-foot,html body .ds-bar{border-top:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(to top,var(--surface) 78%,transparent)}
+.meconfirm .mepicks{display:flex;flex-direction:column;gap:6px;margin:-6px 0 16px;max-height:240px;overflow-y:auto}
+.meconfirm .mepicks label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:.5px solid var(--bdm);border-radius:12px;cursor:pointer}
+.meconfirm .mepicks .ava{width:28px;height:28px}
+.meconfirm .mepicks .ava svg{width:16px;height:16px}
+.meconfirm .meyes:disabled{opacity:.4}
+#syncBox.backup-box{gap:0;padding:0 12px}
+#syncBox .keyhead,#syncBox .srow,#syncBox summary,#syncBox #keyActs{box-sizing:border-box;min-height:58px;margin:0!important;padding:8px 0;row-gap:0}
+#syncBox .keyhead{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0}
+#syncBox .keyhead b,#syncBox .srow h3,#syncBox summary{font-size:var(--fbase);font-weight:600;line-height:1.3}
+#syncBox .srow,#syncBox #keyActs{border:0;border-top:.5px solid var(--bd)}
+#syncBox summary{display:flex;align-items:center;justify-content:space-between;list-style:none;border-top:.5px solid var(--bd);cursor:pointer}
+#syncBox summary::-webkit-details-marker{display:none}
+#syncBox summary::after{content:"";width:8px;height:8px;margin-right:16px;border:solid var(--t2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#syncBox details[open]>summary::after{transform:rotate(225deg)}
+#syncBox details{margin:0!important}
+#syncBox .srow>:empty,#syncBox #lockSection:empty,#syncBox #copiesSection:empty{display:none}
+#syncBox .btn-icon{width:40px;height:40px;min-height:40px;padding:0}
+#syncBox .srow select{height:40px;min-height:40px}
+#syncBox #keyActs{display:flex;align-items:center;gap:8px}
+#syncBox [hidden]{display:none!important}
+/* keep the daily copies picker on the same line as its name */
+#syncBox .srow{flex-wrap:nowrap}
+#syncBox .srow h3{white-space:nowrap}
+#syncBox .srow .copy-row{flex:1 1 0;min-width:0;justify-content:flex-end;margin:0}
+#syncBox .srow .copy-row select{flex:1 1 0;width:100%;min-width:0;max-width:220px}
+.mcalg .h{text-align:center;padding-left:0;padding-right:0}
+.mcalg .d .n{align-self:center}
 </style>
 </head>
 <body>
@@ -2670,6 +2715,7 @@ function iconBtn(action, name, label, attrs, cls) {
 function icon(name, cls) {
   const attrs = `class="${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
   const paths = {
+    ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     moneybag:'<path d="M9.5 6.5 8 2.8c1.4-.6 2.6.3 4 .3s2.6-.9 4-.3l-1.5 3.7"/><path d="M9.5 6.5h5"/><path d="M9.5 6.5C6 9 3.5 12.5 3.5 16c0 3.8 3 5.5 8.5 5.5s8.5-1.7 8.5-5.5c0-3.5-2.5-7-6-9.5"/><path d="M14.2 12.3c-.4-.7-1.200-1.100-2.200-1.100-1.300 0-2.200.7-2.200 1.700 0 2.300 4.400 1.200 4.400 3.500 0 1-.9 1.700-2.200 1.700-1 0-1.800-.4-2.200-1.100M12 9.800v1.400M12 18.100v1.200"/>',
     money:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>',
     wellbeing:'<path d="M12 10.5C7.5 10.5 5 8 5 4c4.5 0 7 2.5 7 6.5zM12 10.5C12 5.5 15 2.3 20.5 2c0 5.3-3.2 8.5-8.5 8.5zM12 10.5V15M2 17h3c1.3-1.3 3-2 5-2h3.5a1.6 1.6 0 0 1 0 3.2H10M14.5 18l4.8-2.6c1.8-.9 3.3 1.2 1.9 2.5L16 22H2"/>',
@@ -2878,8 +2924,8 @@ const NW_DEF={bank:'jade',xfx:'blue',fd:'gold',coin:'lavender',trading:'blue',st
 const NW_COINS=['BTC','ETH','XRP','SOL'];
 function normalizeNw(raw){
   const r=raw||{}, f=r.fire||{};
-  const items=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.id&&(NW_DEF[x.cat]||/^x\w+$/.test(x.cat))).slice(0,500).map(x=>({id:String(x.id).slice(0,90),cat:x.cat,name:strOr(x.name,'',80),cur:validCur(x.cur)||'MYR',amount:clamp(finiteOr(x.amount,0),0,1e12),qty:clamp(finiteOr(x.qty,0),0,1e12),sym:strOr(x.sym,'',20),price:clamp(finiteOr(x.price,0),0,1e12),rate:clamp(finiteOr(x.rate,0),0,100),due:isDateStr(x.due)?x.due:'',fire:!!x.fire,color:validColour(x.color),pay:clamp(finiteOr(x.pay,0),0,1e10),extra:clamp(finiteOr(x.extra,0),0,1e10),orig:clamp(finiteOr(x.orig,0),0,1e12),at:strOr(x.at,'',10)}));
-  const pulls=(Array.isArray(r.pulls)?r.pulls:[]).filter(p=>p&&p.id).map(p=>({id:String(p.id),pct:clamp(finiteOr(p.pct,100),1,100)}));
+  const items=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.id&&(NW_DEF[x.cat]||/^x\w+$/.test(x.cat))).slice(0,500).map(x=>({...(x.group?{group:String(x.group)}:{}),id:String(x.id).slice(0,90),cat:x.cat,name:strOr(x.name,'',80),cur:validCur(x.cur)||'MYR',amount:clamp(finiteOr(x.amount,0),0,1e12),qty:clamp(finiteOr(x.qty,0),0,1e12),sym:strOr(x.sym,'',20),price:clamp(finiteOr(x.price,0),0,1e12),rate:clamp(finiteOr(x.rate,0),0,100),due:isDateStr(x.due)?x.due:'',fire:!!x.fire,color:validColour(x.color),pay:clamp(finiteOr(x.pay,0),0,1e10),extra:clamp(finiteOr(x.extra,0),0,1e10),orig:clamp(finiteOr(x.orig,0),0,1e12),at:strOr(x.at,'',10)}));
+  const pulls=(Array.isArray(r.pulls)?r.pulls:[]).filter(p=>p&&p.id).map(p=>({...(p.group?{group:String(p.group)}:{}),id:String(p.id),pct:clamp(finiteOr(p.pct,100),1,100)}));
   const fire={}; ['spend','age','save','ret','inf','wr'].forEach(k=>{if(Number.isFinite(f[k]))fire[k]=f[k];}); if(validCur(f.cur))fire.cur=f.cur;
   const cats={},hist={};
   Object.entries(r.cats||{}).forEach(([k,c])=>{if(c&&(NW_DEF[k]||/^x\w+$/.test(k)))cats[k]={n:strOr(c.n,'',40),c:validColour(c.c),o:finiteOr(c.o,99),off:!!c.off,ex:!!c.ex};});
@@ -2888,16 +2934,15 @@ function normalizeNw(raw){
 }
 const nwRead=k=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return{};}};
 let nwFx=nwRead('cal_fx'), nwPx=nwRead('cal_px'), nwBusy=0;
-function jointState(id) { const x = state.profiles[id]; return !x || x.gone ? 'out' : id === 'j' ? 'in' : x.joint || (id === 'w' ? 'in' : 'out'); }
 function nwOf(id) { return id === who ? state.nw : jointState(id) === 'in' ? sliceAt(id).nw : undefined; }
-const nwJoint=()=>ui.nwJoint===true && jointState(who)==='in';
+const nwJoint=()=>ui.nwJoint===true && jointState(who)==='in' && pool();
 const nwGrand=()=>readLocal('cal_nwcur')||'MYR';
 function nwYahoo(s){const m=/^(KLSE|MYX)\s*:\s*(\w+)$/i.exec(s);return m?m[2].toUpperCase()+'.KL':s.replace(/^(US|NYSE|NASDAQ)\s*:\s*/i,'').trim().toUpperCase();}
 const nwSym=x=>x.cat==='coin'?x.sym+'-USD':x.cat==='stock'?nwYahoo(x.sym):'';
 function nwRows(joint){
   if(!joint)return ((state.nw||{}).items||[]).map(x=>({x,pct:100,src:'me'}));
-  const j=state.nwj||{}, out=(j.items||[]).map(x=>({x,pct:100,src:'joint'}));
-  (j.pulls||[]).forEach(p=>{const [o,id]=p.id.split('|');const x=((nwOf(o)||{}).items||[]).find(i=>i.id===id);if(x)out.push({x,pct:p.pct,src:o});});
+  const j=state.nwj||{}, mineG=x=>(x.group||'')===jointPot(), out=(j.items||[]).filter(mineG).map(x=>({x,pct:100,src:'joint'}));
+  (j.pulls||[]).filter(mineG).forEach(p=>{const [o,id]=p.id.split('|');const x=((nwOf(o)||{}).items||[]).find(i=>i.id===id);if(x)out.push({x,pct:p.pct,src:o});});
   return out;
 }
 function nwVal(r){
@@ -3090,7 +3135,7 @@ function renderNetworth(){
   const cards=cats.filter(c=>inCat(c).length).map(c=>nwCard(c,inCat(c),joint,g,()=>`<div class="ch">${catTile(c)}<span class="plbl">${esc(c.n)}</span><button type="button" class="sw" role="switch" aria-checked="${!c.ex}" aria-label="Count ${esc(c.n)} in net worth" data-action="nw-ex" data-v="${c.k}"></button>${iconBtn('nw-cat','pencil','edit section',`data-v="${c.k}"`)}${iconBtn('nw-add','plus','add',`data-v="${c.k}"`)}</div>`)).join('');
   // Sections with nothing in them take one small chip each instead of a whole empty card.
   const empty=cats.filter(c=>!inCat(c).length).map(c=>`<span class="nwchip"><button type="button" data-action="nw-cat" data-v="${c.k}" aria-label="Edit ${esc(c.n)}">${catTile(c)}<span>${esc(c.n)}</span></button><button type="button" data-action="nw-add" data-v="${c.k}" aria-label="Add to ${esc(c.n)}">${icon('plus')}</button></span>`).join('');
-  $('#view-networth').innerHTML=`<div class="walletbar">${jointState(who)==='in'?grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint'):''}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
+  $('#view-networth').innerHTML=`<div class="walletbar">${jointState(who)==='in'&&pool()?grp(pill('nw-who','',!joint,'me')+pill('nw-who','1',joint,'joint'),'Me or joint'):''}${grp(['AUD','MYR','USD'].map(c=>pill('nw-grand',c,c===g,c)).join(''),'Total in',g)}</div>`
   +hero+(alloc||fire||free?`<div class="nwtop${alloc&&(fire||free)?'':' one'}">${alloc}${fire||free?`<div class="nwtiles">${fire}${free}</div>`:''}</div>`:'')
   +(cards?`<div class="nwgrid">${cards}</div>`:'')+(empty?`<div class="nwadd">${empty}</div>`:'')
   +`<div class="nwfoot">${joint?iconBtn('nw-pull','copy','pull from mine'):''}${iconBtn('nw-cats','sparkle','sections')}${iconBtn('nw-refresh','undo','refresh prices')}</div>`;
@@ -3164,9 +3209,9 @@ function nwSubmit(form){
   const e=form.elements,val=n=>e[n]?e[n].value.trim():'',num=n=>Math.abs(Number(val(n))||0);
   if(form.id==='nwForm'){const d=form.dataset,x={id:d.id||uid('n'),cat:d.cat,name:val('name'),cur:val('cur')||'USD',amount:num('amount'),qty:num('qty'),sym:val('sym'),price:num('price'),rate:num('rate'),due:val('due'),fire:e.fire.checked,color:nwColour(form),pay:num('pay'),extra:num('extra'),orig:num('orig'),at:todayStr()};
     if((x.cat==='stock'||x.cat==='coin')&&!(x.sym&&x.qty))return formError(form,'Enter a code and a quantity.');
-    nwSave('Save item',()=>{const o=d.src==='joint'?state.nwj:state.nw,i=o.items.findIndex(t=>t.id===x.id);if(i<0)o.items.push(x);else o.items[i]=x;});}
+    nwSave('Save item',()=>{const o=d.src==='joint'?state.nwj:state.nw,i=o.items.findIndex(t=>t.id===x.id);if(d.src==='joint'){const g=i<0?jointPot():o.items[i].group;if(g)x.group=g;}if(i<0)o.items.push(x);else o.items[i]=x;});}
   else if(form.id==='nwPullForm'){const on=[...form.querySelectorAll('[name=on]:checked')].map(c=>({id:c.value,pct:clamp(Number(e['pct_'+c.value].value)||100,1,100)}));
-    nwSave('Pull into joint',()=>{state.nwj.pulls=state.nwj.pulls.filter(p=>!p.id.startsWith(who+'|')).concat(on);});}
+    nwSave('Pull into joint',()=>{state.nwj.pulls=state.nwj.pulls.filter(p=>!p.id.startsWith(who+'|')||(p.group||'')!==jointPot()).concat(on.map(p=>jointPot()?{...p,group:jointPot()}:p));});}
   else if(form.id==='nwCatForm'||form.id==='nwCatsForm'){const all=nwCats(nwJoint());
     nwSave('Edit sections',()=>{const o=nwJoint()?state.nwj:state.nw,keep=c=>o.cats[c.k]||(o.cats[c.k]={n:c.n,c:c.c,o:c.o,off:!!c.off,ex:!!c.ex});
       if(form.id==='nwCatForm'){const id=form.dataset.id,pos=num('pos')-1;const c=all.find(c=>c.k===id);
@@ -5028,7 +5073,33 @@ function partner() { return isExtra(who) ? {} : state.w || {}; }
    turning it off just stops that, so both keep the last shared version. */
 const SHARE_PAGES = {planner:['years', 'results', 'goals', 'yearly'], habits:['habits', 'habitLog', 'routines', 'routineLog'], vision:['vision'], todo:[], money:[]};
 function normalizeShares(raw) { return (Array.isArray(raw) ? raw : []).filter(x => x && x.id && SHARE_PAGES[x.page] && ['pending', 'on', 'off'].includes(x.status)).map(x => ({id:String(x.id), page:x.page, from:String(x.from), to:String(x.to), status:x.status, ...(x.ask ? {ask:String(x.ask), snap:Array.isArray(x.snap) ? x.snap : []} : {})})); }
-function shareOf(page, id) { return (state.shares || []).find(x => x.page === page && x.status !== 'off' && (x.from === id || x.to === id) && [x.from, x.to].every(p => state.profiles[p] && !state.profiles[p].gone)); }
+/* every shareable page works the same way: anyone can start a group, newcomers need everyone's yes */
+const GROUPS = Object.assign({}, SHARE_PAGES, {joint:[]});
+function viewOf(page) { return page === 'joint' ? 'networth' : page; }
+function pageName(page) { return page === 'joint' ? 'joint money' : (NAV.find(n => n.view === page) || {}).label || page; }
+function entryOf(page, id, st) {
+  const p = st.profiles[id];
+  if (!p || p.gone) return {v:'out'};
+  if (p.g && p.g[page]) return p.g[page];
+  if (page === 'joint') {
+    if (p.joint) return {v:p.joint, oks:p.oks, pot:p.pot};
+    const w = st.profiles.w || {}, n = st.nwj || {};
+    return {v:(id === 'j' || id === 'w') && !w.gone && (w.name || w.pin || (n.items || []).length || (n.pulls || []).length) ? 'in' : 'out', pot:p.pot};
+  }
+  const r = (st.shares || []).find(x => x.page === page && x.status !== 'off' && (x.from === id || x.to === id));
+  return !r ? {v:'out'} : r.status === 'pending' && r.to === id ? {v:'ask', oks:[r.from]} : {v:'in'};
+}
+function groupState(page, id, st) { return entryOf(page, id, st || state).v; }
+function idsOf(st) { return Object.keys(st.profiles).filter(i => !st.profiles[i].gone); }
+function members(page, st) { return idsOf(st || state).filter(i => groupState(page, i, st) === 'in'); }
+function mates(page, id, st) { return groupState(page, id, st) === 'in' ? members(page, st).filter(i => i !== id) : []; }
+function setG(page, id, patch) {
+  const p = state.profiles[id], e = entryOf(page, id, state);
+  p.g = Object.assign({}, p.g, {[page]:Object.assign({v:e.v, oks:e.oks || [], pot:e.pot || ''}, patch)});
+}
+function jointState(id) { return groupState('joint', id); }
+function pool() { return members('joint').length > 1; }
+function jointPot() { return entryOf('joint', who, state).pot || ''; }
 function sliceAt(id) {   // where a profile's own data sits in the copy on screen
   if (id === who) return state;
   if (id === 'w') return state.w;
@@ -5038,11 +5109,10 @@ function sliceAt(id) {   // where a profile's own data sits in the copy on scree
   return state.more[k] || (state.more[k] = blankSlice(state.year));
 }
 function mirrorShares(before) {
-  Object.keys(SHARE_PAGES).forEach(page => {
-    const sh = shareOf(page, who); if (!sh || sh.status !== 'on') return;
-    const other = sliceAt(sh.from === who ? sh.to : sh.from);
+  Object.keys(SHARE_PAGES).forEach(page => mates(page, who).forEach(id => {
+    const other = sliceAt(id);
     SHARE_PAGES[page].forEach(k => { if (!jsonEq(before[k], state[k])) other[k] = mergeValue(k, before[k], state[k], other[k], true, true); });
-  });
+  }));
 }
 /* first join: union of both, the owner's value winning a real clash, look-alikes folded into one */
 function joinVals(a, b, map) {
@@ -5070,69 +5140,102 @@ function remapIds(v, m) {
   if (!isPlainObj(v)) return v;
   const o = {}; Object.keys(v).forEach(k => { o[m[k] || k] = remapIds(v[k], m); }); return o;
 }
-function joinShare(sh) {
-  const a = sliceAt(sh.from), b = sliceAt(sh.to), keys = SHARE_PAGES[sh.page], pick = x => { const o = {}; keys.forEach(k => { if (x[k] !== undefined) o[k] = x[k]; }); return o; };
-  const map = {}; joinVals(pick(a), pick(b), map);   // first pass finds the look-alikes
-  const out = joinVals(pick(a), remapIds(pick(b), map), {});
-  keys.forEach(k => { if (out[k] !== undefined) { a[k] = deepCopy(out[k]); b[k] = deepCopy(out[k]); } });
-  (state.entries || []).forEach(e => { if (map[e.goalId]) e.goalId = map[e.goalId]; });
-}
 function copyFor(t, id) { const c = Object.assign(deepCopy(t), {id:t.id + '~' + id, by:id}); delete c.to; delete c.both; return c; }
-function foldTwins(x) {   // the same spend logged by both is shared by both
-  const sig = t => JSON.stringify([t.date, t.kind, t.amount, t.cat, t.note]), mine = state.txns.filter(t => (t.by || 'j') === x.from && !t.both);
-  state.txns = state.txns.filter(t => { if ((t.by || 'j') !== x.to || t.both) return true; const i = mine.findIndex(m => sig(m) === sig(t)); if (i < 0) return true; mine.splice(i, 1)[0].both = [x.from, x.to]; return false; });
+function onJoin(page, id, m) {   // merge the newcomer in; runs with every entry on the list
+  const keys = SHARE_PAGES[page] || [];
+  if (page === 'vision' && JSON.stringify(state).length + JSON.stringify(sliceAt(id).vision || {}).length * m.length > 4e6) throw new Error('Not enough room to share these boards. Remove some pictures first.');
+  if (keys.length) {
+    const a = sliceAt(m[0]), b = sliceAt(id), pick = x => { const o = {}; keys.forEach(k => { if (x[k] !== undefined) o[k] = x[k]; }); return o; };
+    const map = {}; joinVals(pick(a), pick(b), map);
+    const out = joinVals(pick(a), remapIds(pick(b), map), {});
+    [...m, id].forEach(i => { const to = sliceAt(i); keys.forEach(k => { if (out[k] !== undefined) to[k] = deepCopy(out[k]); }); });
+    (state.entries || []).forEach(e => { if (map[e.goalId]) e.goalId = map[e.goalId]; });
+  }
+  if (page === 'money') {   // the same spend logged by both is shared
+    const sig = t => JSON.stringify([t.date, t.kind, t.amount, t.cat, t.note]), theirs = state.txns.filter(t => m.includes(t.by || 'j'));
+    const used = new Set();
+    state.txns = state.txns.filter(t => { if ((t.by || 'j') !== id || t.both) return true; const x = theirs.find(y => !used.has(y) && sig(y) === sig(t)); if (!x) return true; used.add(x); x.both = [...new Set([...(x.both || [x.by || 'j']), id])]; return false; });
+  }
 }
-function unshareMoney(x, keepAll) {
-  const other = x.from === who ? x.to : x.from;
-  const mine = state.txns.filter(t => !t.both && (t.by || 'j') === who), theirs = state.txns.filter(t => !t.both && (t.by || 'j') === other), extra = [];
-  state.txns.forEach(t => { if (t.both) { extra.push(copyFor(t, t.both.find(i => i !== (t.by || 'j')))); delete t.both; } });
+function groupSettle(page) {
+  idsOf(state).forEach(i => { const m = members(page), e = entryOf(page, i, state);
+    if (e.v === 'req' && m.length && m.every(x => (e.oks || []).includes(x))) { onJoin(page, i, m); setG(page, i, {v:'in', oks:[], pot:entryOf(page, m[0], state).pot || ''}); } });
+  const m = members(page), waiting = idsOf(state).filter(i => ['ask', 'req'].includes(groupState(page, i)));
+  if (!m.length) waiting.forEach(i => setG(page, i, {v:'out', oks:[]}));
+  else if (m.length === 1 && !waiting.length) setG(page, m[0], {v:'out', oks:[]});
+}
+function waitingOn(page) { return groupState(page, who) === 'in' ? idsOf(state).filter(i => ['ask', 'req'].includes(groupState(page, i)) && !(entryOf(page, i, state).oks || []).includes(who)) : []; }
+function leaveWallet(keepAll) {
+  const m = mates('money', who), own = t => (t.by || 'j'), extra = [];
+  const mine = state.txns.filter(t => !t.both && own(t) === who), theirs = state.txns.filter(t => !t.both && m.includes(own(t)));
+  state.txns.forEach(t => { if (!t.both || !t.both.includes(who)) return; const rest = t.both.filter(i => i !== who); extra.push(copyFor(t, own(t) === who ? rest[0] : who)); if (rest.length > 1) t.both = rest; else delete t.both; });
   if (keepAll) theirs.forEach(t => extra.push(copyFor(t, who)));
   state.txns = state.txns.concat(extra);
-  x.ask = other; x.snap = deepCopy(mine);
+  if (mine.length) m.forEach(i => { state.profiles[i].keep = (state.profiles[i].keep || []).concat(deepCopy(mine)); });
+  setG('money', who, {v:'out', oks:[]});
 }
-function jointRow() {
-  const btn = (id, label, on, tip) => `<button type="button" class="btn btn-sm${on ? ' on' : ''}" data-joint="${id}" aria-pressed="${on}" title="${tip}" aria-label="${tip}">${label}</button>`;
-  const mine = jointState(who);
-  const body = who === 'j' ? liveIds().filter(i => i !== 'j').map(i => { const v = jointState(i), n = esc(profName(i)); return btn(i, n + (v === 'ask' ? ' …' : ''), v !== 'out', v === 'out' ? 'Invite ' + n : v === 'ask' ? 'Cancel invite to ' + n : 'Remove ' + n); }).join('')
-    : mine === 'out' ? '<small>Not added</small>' : btn(who, mine === 'ask' ? 'Join' : 'Leave', mine === 'ask', mine === 'ask' ? 'Join joint money' : 'Leave joint money');
-  return `<div class="merow"><span class="mewho">${icon((NAV.find(n => n.view === 'networth') || {}).icon)}joint money</span><div class="button-row mejoint">${body}</div></div>`;
+function pageRow(page) {
+  const mine = groupState(page, who), wrap = inner => `<div class="merow"><span class="mewho">${icon((NAV.find(n => n.view === viewOf(page)) || {}).icon)}${pageName(page)}</span><div class="button-row mejoint">${inner}</div></div>`;
+  const button = (act, label) => wrap(`<button type="button" class="btn btn-sm" data-page="${page}" data-share="${act}">${label}</button>`);
+  const waiting = idsOf(state).some(i => ['ask', 'req'].includes(groupState(page, i)));
+  if (page === 'money' && (prof().keep || []).length) return button('keep', 'Keep their spending?');
+  if (mine === 'ask') return button('accept', 'Accept invite');
+  if (mine === 'req') return button('cancel', 'Waiting for approval');
+  if (mine !== 'in') return members(page).length > 1 || waiting ? button('request', 'Request to join') : button('start', 'Share');
+  if (members(page).length < 2) return waiting ? button('cancel', 'Waiting for approval') : button('start', 'Share');
+  const icons = idsOf(state).filter(i => i !== who && groupState(page, i) !== 'out').map(i => {
+    const v = groupState(page, i), tip = esc(v === 'in' ? 'Shared with ' + profName(i) : profName(i) + ' is waiting for approval');
+    return `<button type="button" class="jb ${v}" data-page="${page}" data-share="${i}" title="${tip}" aria-label="${tip}">${avaHTML(i)}</button>`;
+  }).join('');
+  return wrap(`<small>Shared with</small>${icons}<button type="button" class="jb none" data-page="${page}" data-share="leave" title="Private" aria-label="Make ${pageName(page)} private">${icon('ban')}</button>`);
 }
-document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-joint]'); if (!b) return;
-  const id = b.dataset.joint, v = jointState(id);
-  if (who !== 'j' && id !== who) return;
-  const next = who === 'j' ? (v === 'out' ? 'ask' : 'out') : v === 'ask' ? 'in' : 'out';
-  if (commit('Joint money', () => { state.profiles[id].joint = next; })) refreshMeModal();
-});
 function sharingHTML() {
-  return `<section><div class="mecard">${Object.keys(SHARE_PAGES).map(page => {
-    const ask = page === 'money' && (state.shares || []).find(x => x.page === page && x.ask === who);
-    const sh = shareOf(page, who) || ask, o = sh && esc(profName(sh.from === who ? sh.to : sh.from)), name = (NAV.find(n => n.view === page) || {}).label || page;
-    const b = (act, label) => `<button type="button" class="btn btn-sm" data-share="${act}" data-id="${sh.id}">${label}</button>`;
-    const body = ask ? `<small>Keep ${o}'s spending?</small>${b('keep', 'Yes')}${b('drop', 'Only mine')}`
-      : !sh ? `<select class="input" data-sharewith="${page}" aria-label="share ${name}"><option value="">Private</option>${liveIds().filter(i => i !== who && !shareOf(page, i) && !state.profiles[i].off.includes(page)).map(i => `<option value="${i}">Ask ${esc(profName(i))} to share</option>`).join('')}</select>`
-      : sh.status === 'on' ? `<small>Shared with ${o}</small>${page === 'money' ? b('all', 'Private, keep all') + b('off', 'Keep mine') : b('off', 'Make private')}`
-      : sh.from === who ? `<small>Waiting for ${o}</small>${b('off', 'Cancel')}` : `<small>${o} wants to share</small>${b('on', 'Accept')}${b('off', 'Decline')}`;
-    return `<div class="merow"><span class="mewho">${icon((NAV.find(n => n.view === page) || {}).icon)}${name}</span><div class="button-row">${body}</div></div>`;
-  }).join('')}${jointRow()}</div><p class="menote">Sharing needs you both to agree.</p></section>`;
+  const ask = Object.keys(GROUPS).some(p => waitingOn(p).length);
+  return `<section><div class="mecard">${Object.keys(GROUPS).map(pageRow).join('')}</div><p class="menote">${ask ? 'Tap a dashed avatar to answer.' : 'Sharing needs everyone involved to agree.'}</p></section>`;
 }
-document.addEventListener('change', ev => {
-  const page = ev.target.dataset && ev.target.dataset.sharewith, to = ev.target.value;
-  if (!page || !to || shareOf(page, who)) return;
-  if (commit('Share', () => { state.shares = (state.shares || []).concat({id:uid('s'), page, from:who, to, status:'pending'}); })) refreshMeModal();
-});
+function meConfirm(title, text, yes, no, pick, labels) {
+  const d = document.createElement('dialog'); d.className = 'meconfirm';
+  d.innerHTML = '<form method="dialog"><h3></h3><p></p><div><button class="btn" value="no">Go back</button><button class="btn meyes" value="yes">Yes, confirm</button></div></form>';
+  d.querySelector('h3').textContent = title; d.querySelector('p').textContent = text;
+  if (no) { const x = document.createElement('button'); x.className = 'btn btn-danger'; x.value = 'decline'; x.textContent = 'Decline'; d.querySelector('.meyes').before(x); }
+  if (labels) { d.querySelector('.meyes').textContent = labels[0]; d.querySelector('[value="decline"]').textContent = labels[1]; }
+  if (pick) {
+    const list = document.createElement('div'); list.className = 'mepicks';
+    list.innerHTML = pick.map(i => `<label><input type="checkbox" value="${i}">${avaHTML(i)}<span>${esc(profName(i))}</span></label>`).join('');
+    d.querySelector('p').after(list);
+    const ok = d.querySelector('.meyes'); ok.disabled = true;
+    list.addEventListener('change', () => { ok.disabled = !list.querySelector('input:checked'); });
+  }
+  d.addEventListener('close', () => { const picked = [...d.querySelectorAll('.mepicks input:checked')].map(x => x.value); d.remove(); if (d.returnValue === 'yes') yes(picked); else if (d.returnValue === 'decline' && no) no(); });
+  document.body.appendChild(d); d.showModal();
+}
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-share]'); if (!b) return;
-  const sh = (state.shares || []).find(x => x.id === b.dataset.id), act = b.dataset.share, on = act === 'on';
-  if (!sh || (sh.from !== who && sh.to !== who) || (on && (sh.to !== who || sh.status !== 'pending'))) return;
-  if (on && sh.page === 'vision' && JSON.stringify(canon(state)).length + JSON.stringify([sliceAt(sh.from).vision, sliceAt(sh.to).vision]).length > 4e6) { toast('Not enough room to share these boards. Remove some pictures first.', {error:true}); return; }
-  if (commit('Share', () => {
-    const x = state.shares.find(y => y.id === sh.id);
-    if (act === 'keep' || act === 'drop') { if (x.ask !== who) return; if (act === 'keep') state.txns = state.txns.concat(x.snap.map(t => copyFor(t, who))); delete x.ask; delete x.snap; }
-    else { if (x.page === 'money' && x.status === 'on') unshareMoney(x, act === 'all'); x.status = on ? 'on' : 'off'; if (on) joinShare(x); }
-    Object.assign(state, asView(canon(state)));
-    if (on && x.page === 'money') foldTwins(x);
-  })) refreshMeModal();
+  const page = b.dataset.page, act = b.dataset.share, me = who, name = pageName(page);
+  const run = fn => () => { commit('Sharing', () => { Object.assign(state, unhide(state)); state.held = {}; fn(); groupSettle(page); Object.assign(state, hideOthers(state)); }); refreshMeModal(); };
+  const put = ids => run(() => { ids.forEach(i => setG(page, i, {v:'out', oks:[]})); });
+  const waiting = () => idsOf(state).filter(i => ['ask', 'req'].includes(groupState(page, i)));
+  const effect = {todo:"Everyone in it sees each other's to-dos.", money:'Spending is combined and marked with who logged it.', joint:'Everyone in it sees what each other adds to joint.'}[page] || 'Everything is merged and everyone in it can edit.';
+  const shared = () => { const n = [...members(page), ...idsOf(state).filter(i => i !== me && groupState(page, i) === 'ask')].map(profName); return `${name[0].toUpperCase() + name.slice(1)} is shared between ${n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]}. Everyone in it has to approve before sharing happens.`; };
+  if (act === 'start') {
+    const others = idsOf(state).filter(i => i !== me && !(state.profiles[i].off || []).includes(viewOf(page)));
+    if (!others.length) { toast('No other profile can use this page yet.'); return; }
+    meConfirm(`Share ${name}`, `Choose who to share with. Each of them has to accept. ${effect}`, picked => run(() => {
+      const group = [me, ...picked].sort(), key = group.join('+'), pot = key === 'j+w' ? '' : key;
+      idsOf(state).forEach(i => setG(page, i, {v:'out', oks:[]}));
+      setG(page, me, {v:'in', pot});
+      picked.forEach(i => setG(page, i, {v:'ask', oks:group.filter(x => x !== i), pot}));
+    })(), null, others);
+  }
+  else if (act === 'request') meConfirm(`Request to join ${name}?`, shared(), run(() => setG(page, me, {v:'req', oks:[]})));
+  else if (act === 'accept') meConfirm(`Accept the invite to ${name}?`, shared() + ' ' + effect, run(() => setG(page, me, {v:'req'})), put([me]));
+  else if (act === 'cancel') meConfirm('Cancel your request?', 'Nothing else changes.', put(groupState(page, me) === 'in' ? [me, ...waiting()] : [me]));
+  else if (act === 'keep') meConfirm('Keep their spending?', 'Add a copy of what they logged to your wallet, as your own entries?', run(() => { state.txns = state.txns.concat(prof().keep.map(t => copyFor(t, me))); delete prof().keep; }), run(() => { delete prof().keep; }), null, ['Keep a copy', 'Only mine']);
+  else if (act === 'leave' && page === 'money') meConfirm('Make your wallet private?', 'Keep a copy of everything in it, or only what you logged?', run(() => leaveWallet(true)), run(() => leaveWallet(false)), null, ['Keep all', 'Keep mine']);
+  else if (act === 'leave') meConfirm(`Make your ${name} private?`, {todo:'You will keep only the to-dos you made.', joint:'What you added from your own money drops out of the joint totals. Nothing is deleted.'}[page] || 'You keep a copy as it is now. Later changes stay separate.', put([me]));
+  else if (['ask', 'req'].includes(groupState(page, act)) && !(entryOf(page, act, state).oks || []).includes(me)) meConfirm(`Let ${profName(act)} into ${name}?`, effect, run(() => setG(page, act, {oks:(entryOf(page, act, state).oks || []).concat(me)})), put([act]));
+  else if (me === 'j') meConfirm(`Remove ${profName(act)} from ${name}?`, 'They stop seeing changes from now on.', put([act]));
+  else toast(groupState(page, act) === 'in' ? `${profName(act)} is in ${name}.` : `Waiting for others to approve ${profName(act)}.`);
 });
 function keepMore(t, s) {
   if (t && !t.shares && s && s.shares) t.shares = deepCopy(s.shares);   // an older page saves without extra profiles: keep them
@@ -5155,16 +5258,12 @@ function swapProfile(st) {
   return out;
 }
 /* to-dos and wallet belong to whoever logged them: others' are set aside on screen, never dropped */
-function partnerIn(st, page, id) {
-  const x = (st.shares || []).find(y => y.page === page && y.status === 'on' && (y.from === id || y.to === id));
-  const o = x && (x.from === id ? x.to : x.from);
-  return o && st.profiles[o] && !st.profiles[o].gone ? o : null;
-}
+function partnerIn(st, page, id) { return mates(page, id, st)[0] || null; }
 function hideOthers(st) {
   if (!st) return st;
   const out = Object.assign({}, st, {held:{}});
   [['entries', 'todo', x => x.type === 'task'], ['txns', 'money', () => true]].forEach(([k, page, test]) => {
-    const p = partnerIn(st, page, who), mine = x => !test(x) || (x.both || []).includes(who) || (x.by || 'j') === who || (x.by || 'j') === p;
+    const group = mates(page, who, st), mine = x => !test(x) || (x.both || []).includes(who) || (x.by || 'j') === who || group.includes(x.by || 'j');
     out.held[k] = (st[k] || []).filter(x => !mine(x)); out[k] = (st[k] || []).filter(mine);
   });
   return out;
@@ -5186,7 +5285,11 @@ function normalizeProfiles(raw) {
     out[id] = {
       pic: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.pic || '') && r.pic.length < 60000 ? r.pic : '',
       gone: r.gone === true,
-      ...(['ask', 'in', 'out'].includes(r.joint) ? {joint:r.joint} : {}),
+      ...(['ask', 'req', 'in', 'out'].includes(r.joint) ? {joint:r.joint} : {}),
+      ...(Array.isArray(r.oks) ? {oks:r.oks.map(String)} : {}),
+      ...(typeof r.pot === 'string' ? {pot:r.pot} : {}),
+      ...(r.g && typeof r.g === 'object' ? {g:deepCopy(r.g)} : {}),
+      ...(Array.isArray(r.keep) ? {keep:r.keep.filter(x => x && x.id)} : {}),
       title: String(r.title || '').slice(0, 30),
       name: String(r.name || '').trim().slice(0, 24),
       pin: /^[0-9a-f]{32}:[0-9a-f]{64}$/.test(r.pin || '') ? r.pin : '',
@@ -11686,6 +11789,41 @@ async function sealWithLock(obj) {
   return seal(obj, info.salt, info.iter, key);
 }
 
+/* ---------- proof: once the copy is encrypted the Worker answers only devices that hold the passphrase key.
+   The proof is a fixed text locked with that key; it opens nothing. Earlier salts are sent too, so a
+   new passphrase can take over from the old one. ---------- */
+const LOCK_PREV = 'cal_lock_prev';
+function prevSalts() {
+  try { const v = JSON.parse(localStorage.getItem(LOCK_PREV) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; }
+  catch (e) { return []; }
+}
+const proofMade = new WeakMap();   // CryptoKey -> its proof, so a save on leaving the page is not held up
+async function lockProof(salt, key) {
+  if (proofMade.has(key)) return proofMade.get(key);
+  const text = new TextEncoder().encode('cal-proof-v1');
+  const out = await crypto.subtle.encrypt({name:'AES-GCM', iv:text, additionalData:text}, key, text);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', out));
+  const proof = salt + ':' + Array.from(hash, b => b.toString(16).padStart(2, '0')).join('');
+  proofMade.set(key, proof);
+  return proof;
+}
+async function lockProofs() {
+  const info = lockInfo(), out = [];
+  if (!info) return '';
+  for (const salt of [info.salt, ...prevSalts().filter(x => x !== info.salt)]) {
+    const key = await findKey(salt);
+    if (key) out.push(await lockProof(salt, key));
+  }
+  return out.join(',');
+}
+// Opens the cloud copy's lock from the passphrase: against the copy itself, or by asking the Worker.
+async function tryPass(header, pass) {
+  const key = await deriveKey(pass, header.salt, header.iter);
+  if (header.sample) return {key, opened:await unseal(header.sample, key)};
+  await syncApi('/drift/sync?head=1', {proof:await lockProof(header.salt, key)});
+  return {key};
+}
+
 /* ---------- passphrase sheet ---------- */
 function openLockSheet(mode, run, then) {
   lockAsk = {mode, run, then};
@@ -11693,10 +11831,16 @@ function openLockSheet(mode, run, then) {
   const field = (id, name, label, auto) => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" name="${name}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false"></div>`;
   openModal(modalShell({title:mode === 'change' ? 'New passphrase' : set ? 'Set passphrase' : 'Unlock', body:`<form id="lockForm" novalidate><div class="modal-body">
     <input type="text" name="username" autocomplete="username" value="cal household" hidden>
-    ${field('lockPass', 'pass', 'Passphrase', set ? 'new-password' : 'current-password')}
+    ${mode === 'change' ? field('lockOld', 'old', 'Current passphrase', 'current-password') : ''}
+    ${field('lockPass', 'pass', mode === 'change' ? 'New passphrase' : 'Passphrase', set ? 'new-password' : 'current-password')}
     ${set ? field('lockAgain', 'again', 'Again', 'new-password') + `<p class="small muted">${LOCK_MIN} characters or more. If it is forgotten, the cloud copy cannot be recovered.</p>` : ''}
     <div class="form-error" id="lockError" role="alert"></div>
   </div><div class="modal-foot"><button type="submit" class="btn btn-primary">Save</button></div></form>`}));
+}
+async function isCurrentPass(pass) {
+  const info = lockInfo();
+  if (!info || !pass) return false;
+  try { return (await unseal(info.check, await deriveKey(pass, info.salt, info.iter))) === 'ok'; } catch (e) { return false; }
 }
 async function submitLock(form) {
   const ask = lockAsk;
@@ -11709,7 +11853,7 @@ async function submitLock(form) {
   } else if (!pass) return;
   ask.busy = true;
   let msg = '';
-  try { msg = await ask.run(pass) || ''; } catch (e) { msg = (e && e.message) || 'That did not work.'; }
+  try { msg = ask.mode === 'change' && !(await isCurrentPass(form.elements.old.value.trim())) ? 'The current passphrase is wrong.' : await ask.run(pass) || ''; } catch (e) { msg = (e && e.message) || 'That did not work.'; }
   ask.busy = false;
   if (msg) return fail(msg);
   lockAsk = null;
@@ -11720,17 +11864,30 @@ function startSetLock(change, then) {
     // Another device may have locked the cloud copy already: use its passphrase rather than making a second one.
     if (!change && syncMeta && syncMeta.key) {
       if (!navigator.onLine) return 'Go online first.';
-      const res = await syncApi('/drift/sync');
-      const data = await parseJsonSafe(res);
-      if (!res.ok) return syncErrorFor(res.status, data.error);
-      if (data.exists && isSealed(data.payload)) {
-        const h = lockHeader(data.payload), key = await deriveKey(pass, h.salt, h.iter);
-        try { await unseal(data.payload, key); } catch (e) { return 'The cloud copy is already locked with a different passphrase.'; }
-        await setLock(h.salt, h.iter, key);
+      let h = null;
+      try {
+        const res = await syncApi('/drift/sync');
+        const data = await parseJsonSafe(res);
+        if (!res.ok) return syncErrorFor(res.status, data.error);
+        if (data.exists && isSealed(data.payload)) h = lockHeader(data.payload);
+      } catch (e) {
+        if (!(e instanceof LockedError)) throw e;
+        h = e.lock;
+      }
+      if (h) {
+        let found;
+        try { found = await tryPass(h, pass); }
+        catch (e) {
+          if (e instanceof LockedError || e.name === 'OperationError') return 'The cloud copy is already locked with a different passphrase.';
+          throw e;
+        }
+        await setLock(h.salt, h.iter, found.key);
         return '';
       }
     }
     const salt = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+    const old = lockInfo();
+    if (old) localStorage.setItem(LOCK_PREV, JSON.stringify([old.salt, ...prevSalts()].slice(0, 5)));
     await setLock(salt, LOCK_ITER, await deriveKey(pass, salt, LOCK_ITER));
     return '';
   }, () => {
@@ -11743,9 +11900,15 @@ function startSetLock(change, then) {
 function askToOpen(header, keep, then) {
   let opened;
   openLockSheet('unlock', async pass => {
-    const key = await deriveKey(pass, header.salt, header.iter);
-    try { opened = await unseal(header.sample, key); } catch (e) { return 'Wrong passphrase.'; }
-    if (keep) await setLock(header.salt, header.iter, key);
+    if (!header.sample && !navigator.onLine) return 'Go online first.';
+    let found;
+    try { found = await tryPass(header, pass); }
+    catch (e) {
+      if (e instanceof LockedError || e.name === 'OperationError') return 'Wrong passphrase.';
+      throw e;
+    }
+    opened = found.opened;
+    if (keep) await setLock(header.salt, header.iter, found.key);
     return '';
   }, () => then(opened));
 }
@@ -12084,7 +12247,14 @@ async function syncApi(path, opts) {
   const headers = Object.assign({}, o.headers || {});
   if (syncMeta && syncMeta.key) headers.Authorization = 'Bearer ' + keyForDisplay(syncMeta.key);
   if (o.body !== undefined) headers['Content-Type'] = 'application/json';
-  return fetchWithTimeout(SYNC_BASE + path, { method:o.method || 'GET', headers, body:o.body !== undefined ? JSON.stringify(o.body) : undefined, cache:'no-store', keepalive:!!o.keepalive }, o.timeout || 18000);
+  const proof = o.proof || await lockProofs();
+  if (proof) headers['X-Cal-Proof'] = proof;
+  const res = await fetchWithTimeout(SYNC_BASE + path, { method:o.method || 'GET', headers, body:o.body !== undefined ? JSON.stringify(o.body) : undefined, cache:'no-store', keepalive:!!o.keepalive }, o.timeout || 18000);
+  if (res.status === 403) {
+    const data = await parseJsonSafe(res.clone());
+    if (data.needPass) throw new LockedError({salt:data.salt, iter:data.iter, sample:null});
+  }
+  return res;
 }
 const BASE_DB = 'cal_syncbase';
 function baseStore(mode, run) {
@@ -12939,7 +13109,7 @@ function syncModalBodyHtml() {
         <div class="keyhead"><b>Subscribe to a calendar link</b><button type="button" class="btn btn-sm btn-icon" data-action="cal-add" aria-label="Add calendar">${icon('plus')}</button></div>
       </section>
       <section class="backup-box" id="feedSection">${feedSectionHtml()}</section>
-      <section class="backup-box">
+      <section class="backup-box" id="syncBox">
         <div class="keyhead"><b>Sync &amp; Encryption</b><button type="button" class="btn btn-sm btn-icon" id="keyCopy" data-action="sync-copy-key" aria-label="Copy sync key"${keyed ? '' : ' hidden'}>${icon('copy')}</button></div>
           <div class="srow" id="quickSection"${keyed ? '' : ' hidden'}><h3>Quick log</h3><div class="button-row">${iconBtn('quick-link', 'link', 'Make quick log link')}</div></div>
           <div class="srow" id="widgetSection"${keyed ? '' : ' hidden'}><h3>Widgets</h3><div class="button-row">${iconBtn('widget-link', 'link', 'Make widget link')}${iconBtn('widget-off', 'close', 'Turn widgets off')}</div></div>
@@ -13867,11 +14037,11 @@ function meTabsHTML(id) {
 }
 function meBodyHTML() {
   const p = prof(), home = homeView(), master = who === 'j';
-  const invites = (state.shares || []).some(x => x.status === 'pending' && x.to === who);
+  const invites = Object.keys(GROUPS).some(p => groupState(p, who) === 'ask' || waitingOn(p).length > 0);
   const card = (title, inner) => `<section>${title ? `<h4 class="mehead">${title}</h4>` : ''}<div class="mecard">${inner}</div></section>`;
   let pane;
-  if (meTab === 'people') pane = sharingHTML() + (master ? card('', `<div class="merow"><span class="mewho">${avaHTML(who)}My tabs</span></div>${meTabsHTML(who)}`
-    + liveIds().filter(id => id !== 'j').map(id => `<div class="merow"><span class="mewho">${avaHTML(id)}${esc(profName(id))}</span><div class="button-row">${state.profiles[id].pin ? `<input class="input delpin" data-id="${id}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="their PIN" aria-label="PIN of ${esc(profName(id))}">` : ''}<button type="button" class="btn btn-sm btn-danger" data-action="me-del" data-id="${id}" aria-label="Delete ${esc(profName(id))}" title="Delete ${esc(profName(id))}">${icon('trash')}</button></div></div>${meTabsHTML(id)}`).join('')) : '');
+  if (meTab === 'people') pane = sharingHTML() + (master ? card('', `<div class="merow"><span class="mewho">${avaHTML(who)}Me:</span></div>${meTabsHTML(who)}`
+    + liveIds().filter(id => id !== 'j').map(id => `<div class="merow"><span class="mewho">${avaHTML(id)}${esc(profName(id))}:</span><div class="button-row">${state.profiles[id].pin ? `<input class="input delpin" data-id="${id}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="their PIN" aria-label="PIN of ${esc(profName(id))}">` : ''}<button type="button" class="btn btn-sm btn-danger" data-action="me-del" data-id="${id}" aria-label="Delete ${esc(profName(id))}" title="Delete ${esc(profName(id))}">${icon('trash')}</button></div></div>${meTabsHTML(id)}`).join('')) : '');
   else pane = card('', `<div class="merow"><span>Name</span><input class="input" id="meName" maxlength="24" placeholder="Guest" aria-label="profile name" value="${esc(p.name || '')}"></div><div class="merow stack"><span>Shown as</span><div class="button-row">${['', '🍣', '🍙', '★', '🌸'].map(m => `<button type="button" class="btn btn-sm${!p.icon && (p.mark || '') === m ? ' on' : ''}" data-mark="${m}">${m || GUEST}</button>`).join('')}${p.icon ? `<button type="button" class="btn btn-sm on" aria-label="your icon"><img src="${p.icon}" alt=""></button>` : ''}<button type="button" class="btn btn-sm btn-icon" data-action="me-icon" aria-label="upload your own icon" data-tt="upload your own icon">${icon('upload')}</button><input type="file" id="iconFile" accept="image/*" hidden><input class="input" id="meMark" maxlength="32" placeholder="emoji" aria-label="your own symbol or emoji" style="width:76px" value="${esc(p.mark || '')}"></div></div><div class="merow stack"><span>Colour</span><div class="button-row">${profileColourHTML(p.color)}</div></div><div class="merow"><span>Picture</span><div class="button-row"><button type="button" class="btn btn-sm btn-icon" data-action="me-pic" aria-label="choose picture">${icon('image')}</button>${p.pic ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pic-del" aria-label="remove picture">${icon('trash')}</button>` : ''}</div></div><div class="merow"><span>Planner title</span><input class="input" id="meTitle" maxlength="30" placeholder="JUJUWUWU" aria-label="planner title" value="${esc(p.title || '')}"></div><div class="merow"><span>Opens to</span><select class="input" id="meHome" aria-label="default page on this device">${NAV.filter(n => sectionOn(n.view)).map(n => `<option value="${n.view}"${n.view === home ? ' selected' : ''}>${n.label}</option>`).join('')}</select></div><div class="merow"><span>PIN</span><div class="button-row"><input class="input" id="mePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="new PIN, 4 to 8 digits" placeholder="4–8 digits"><button type="button" class="btn btn-sm btn-icon" data-action="me-pin-save" aria-label="save PIN">${icon('check')}</button>${p.pin ? `<button type="button" class="btn btn-sm btn-icon" data-action="me-pin-del" aria-label="remove PIN">${icon('trash')}</button>` : ''}</div></div>`);
   const tabs = [['me', 'Me'], ['people', 'People' + (invites ? ' •' : '')]];
   return `<div class="modal-body mebody">

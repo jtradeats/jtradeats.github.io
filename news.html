@@ -760,6 +760,85 @@ html[data-theme="dark"] #acwrap{--ach:#f9e3d3}
 .relc p{margin:7px 0}
 @media (prefers-reduced-motion:reduce){.gl>.glider{transition:none}#ptr.on i{animation:none}}
 </style>
+<style id="polish">
+/* Visual upgrade only (1 Jan 2027). Delete this block to go back. */
+/* light: secondary text to 4.5:1 or better; cards lift off the page instead of sitting darker than it */
+html:not([data-theme="dark"]){--t2:#4C4A45;--t3:#5F5D56;--pbsel:#7B5383}
+html:not([data-theme="dark"]) .wnote.warn{color:#8A5C12}
+html:not([data-theme="dark"]) .card{background:var(--surface);box-shadow:0 1px 2px rgba(40,38,30,.04),0 8px 18px -14px rgba(40,38,30,.22)}
+/* card names read as headings; figures keep their columns */
+.plbl{color:var(--t2);font-weight:600}
+.card{font-variant-numeric:tabular-nums}
+@media (hover:hover){.card table tbody tr:hover>td{box-shadow:inset 0 0 0 100px var(--s2)}}
+/* controls answer a press */
+.tab:active,.pbtn:active,.topicon:active,.cnb:active,.csb:active{scale:.96}
+/* touch: bigger hit areas, same look */
+@media (pointer:coarse){
+  .tab{padding-top:9px;padding-bottom:9px}
+  .cnb,.csb,.pbtn,.topicon,.eall{position:relative}
+  .cnb::after,.csb::after,.pbtn::after,.topicon::after,.eall::after{content:"";position:absolute;inset:-8px -2px}
+}
+/* phones: the news header fits, so TradingView is not cut off */
+html.mobile .ch{gap:6px;padding-left:10px;padding-right:8px}
+html.mobile .ch .pbtn{padding-left:6px;padding-right:6px}
+html.mobile .ch .acts{gap:6px}
+@media (max-width:389px){html.mobile .ch{gap:4px}html.mobile .ch .pbtn{font-size:11px;padding-left:4px;padding-right:4px}html.mobile .ch .acts{gap:0}html.mobile .ch .plbl{letter-spacing:.02em}}
+@media (prefers-reduced-motion:reduce){.tab:active,.pbtn:active,.topicon:active,.cnb:active,.csb:active{scale:none;opacity:.7}}
+</style>
+<style id="fail">
+.fail{box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 16px;text-align:center;white-space:normal;line-height:1.45}
+.fail b{font-size:14px;color:var(--t)}.fail span{color:var(--t2)}.fail small{font-size:11px;color:var(--t3);overflow-wrap:anywhere}
+.fail button{margin-top:10px;min-height:36px;padding:7px 20px;border-radius:999px;border:.5px solid var(--bdm);background:var(--s2);color:var(--t);font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+.fail button:active{scale:.96}.fail button:disabled{opacity:.6;cursor:default}
+</style>
+<style id="glass">
+/* cal's header, glass and motion (1 Jan 2027). Delete this block and #glass-js to go back. */
+html{overflow-x:clip}
+body{padding-bottom:92px}
+/* header: fades out with no edge; icons sit bare on it */
+.topbar{position:sticky;top:0;z-index:2147480500;margin:calc(-1 * 16px) 0 10px;padding:calc(env(safe-area-inset-top,0px) + 9px) 0}
+.topbar::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);width:100vw;
+  background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));
+  -webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.topbaracts{gap:6px}
+html .topbaracts .topicon{width:32px;height:32px;min-width:32px;background:none;border:0;box-shadow:none;border-radius:50%}
+.topbar h1{font:700 22px/1.05 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.3px}
+/* card names one step larger, header height even */
+.plbl{font-size:12px;letter-spacing:.07em}
+.card>.ch{min-height:43px}
+/* floating glass tab bar */
+html .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:400px;margin:0 auto;z-index:2147480000;gap:0;padding:5px;border:0;border-radius:999px;touch-action:pan-y;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(150,150,170,.14) 45%,rgba(150,150,170,.18) 65%,rgba(255,255,255,.5));-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);
+  box-shadow:inset 1.5px 1.5px 1px -.5px #fff,inset -1.5px -1.5px 1px -.5px #fff,inset 0 -7px 12px -6px rgba(40,40,55,.2),0 0 0 1px rgba(40,40,55,.18),0 14px 32px rgba(40,40,55,.22);transition:scale .45s cubic-bezier(.3,1.35,.5,1),translate .45s cubic-bezier(.3,1.35,.5,1)}
+html[data-theme="dark"] .tabs{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(30,30,36,.22) 45%,rgba(30,30,36,.22) 65%,rgba(255,255,255,.05));box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.5),inset -1px -1px 1px -.5px rgba(255,255,255,.3),0 0 0 .5px rgba(0,0,0,.6),0 14px 30px -12px rgba(0,0,0,.75)}
+html.mobile .tabs{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+html.mobile.tuck .tabs{scale:.84;translate:0 5px}
+.tabs .tabsep{display:none}
+html .tabs .tab{flex:1;min-height:44px;padding:0 10px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px}
+html:not(.mobile) .tabs .tab.on{flex:1.7}
+.tabs .tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .tab span{display:none}
+html:not(.mobile) .tabs .tab.on span{display:inline}
+.tabs>.glider{border-radius:999px!important;box-shadow:inset 1px 1px 1px -.3px rgba(255,255,255,.75),inset -1px -1px 1px -.3px rgba(255,255,255,.5),0 4px 12px -5px rgba(0,0,0,.45)}
+#toasts{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
+/* motion: the highlight springs between choices, pages move the way you went */
+.gl>.glider:not(.snap){transition:transform .46s cubic-bezier(.3,1.35,.5,1),width .46s cubic-bezier(.3,1.35,.5,1),height .3s,background-color .3s,border-color .3s,opacity .12s}
+.tabs.dragging>.glider{transition:width .16s!important}
+.tab,.pbtn,.topicon,.cnb,.csb{transition:scale .12s cubic-bezier(.23,1,.32,1),color .2s}
+.tab:active,.pbtn:active,.topicon:active,.cnb:active,.csb:active{scale:.96}
+.fwd{animation:fwd .26s cubic-bezier(.23,1,.32,1)}.back{animation:back .26s cubic-bezier(.23,1,.32,1)}
+@keyframes fwd{from{opacity:0;translate:16px 0}}@keyframes back{from{opacity:0;translate:-16px 0}}
+/* popups and messages */
+#rel{background:rgba(10,10,16,.4);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+#rel>*{animation:rise .26s cubic-bezier(.23,1,.32,1)}@keyframes rise{from{opacity:0;translate:0 10px;scale:.97}}
+#toasts .toast{border-radius:16px;-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -12px rgba(0,0,0,.5)}
+#tt{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#nstrip{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .topbar::before,#nstrip{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+  html .tabs,html[data-theme="dark"] .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){html .tabs,.gl>.glider:not(.snap){transition:none}.fwd,.back,#rel>*{animation:none}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1191,7 +1270,7 @@ function paintCached(){
 function marketEmpty(){
   if(haveData)return;
   tapeSig='';
-  $('#tape').innerHTML='<p class="note">Market data unavailable: the Worker could not be reached and this browser has no saved copy. Open the Worker\u2019s /health URL to check it.</p>';
+  $('#tape').retry=()=>loadMarket(true);$('#tape').innerHTML=failBox('Can’t reach market data','','Nothing saved on this device yet. The Worker’s /health address shows whether it is up.')
   $('#fbody').innerHTML='<p class="note">\u2014</p>';
 }
 const fj=async(u,ms)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(k)}}; /* the timer covers the body read too: a request that hangs now fails after ms instead of freezing the tape */
@@ -1219,6 +1298,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMarket
 let sym=LS.g(KEY+'sym',DEFAULTS.ticker);
 const once={};
 const load=(src,id,sid)=>once[id]||(once[id]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;if(sid)s.id=sid;s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
+/* one failure message for every card: plain words, the technical reason only when it says something, and a retry for that card */
+function failBox(title,why,sub){const w=why&&!/failed to fetch|networkerror|load failed/i.test(why)?esc(String(why).slice(0,160)):'';
+  return '<div class="fail" role="status"><b>'+title+'</b><span>'+(sub||'Nothing saved on this device yet.')+'</span>'+(w?'<small>'+w+'</small>':'')+'<button type="button">Try again</button></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.fail>button');if(!b)return;e.preventDefault();e.stopPropagation();
+  let n=b;while(n&&!n.retry)n=n.parentElement;b.disabled=true;b.textContent='Trying…';
+  Promise.resolve().then(()=>n?n.retry():refreshAll()).catch(()=>{}).then(()=>setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Try again'}},700))},true);
 const note=(el,h)=>{el.innerHTML='<p class="note">'+h+'</p>'};
 const frame=(el,src,title)=>{el.innerHTML='';const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';el.appendChild(f)};
 /* TradingView text size (1 = TradingView's own size; smaller = smaller text). One number per widget: change them here. */
@@ -1571,7 +1656,7 @@ const hmFoot=(p)=>'<span>1-day</span><span class="hmsp"> \u00B7 </span><span>'+n
 function hmPaint(lite){
   const root=hmRoot();if(!root)return;
   const map=HM.map,stock=hmStock(map),b=HM.base[map],p=HM.perf[map],st=$('.hms',root),cv=$('canvas',root),P=hmPal(),z=HM.z;
-  if(!b||!p){st.textContent=HM.err?'Map not loaded ('+HM.err+')':'loading\u2026';return}
+  if(!b||!p){if(HM.err){st.retry=()=>hmLoad(true);st.innerHTML=failBox('Can’t load the map',HM.err)}else st.textContent='loading\u2026';return}
   const m=HM.merged&&HM.merged.key===map+p.at?HM.merged.v:(HM.merged={key:map+p.at,v:hmMerge(b,p.d,!stock)}).v;
   if(!m.ok){st.textContent='The map layout and the colours do not match ('+m.hit+' of '+m.leaves+' tickers). Try another source.';return}
   let node=m.root;for(const nm of HM.path){const c=node.kids&&node.kids.find(k=>k.name===nm);if(!c||!c.kids){HM.path=[];node=m.root;break}node=c}
@@ -1865,7 +1950,8 @@ function wirePaint(w){
   box.textContent='';
   for(const [id,at] of w.fresh)if(Date.now()-at>=WIRE_NEW_MS)w.fresh.delete(id);
   const last=d&&(d.health&&d.health.okAt||w.at),bad=(txt)=>{const n=mk('div','wnote bad',txt);if(w.err)n.title=w.err;box.appendChild(n)};
-  if(!d)box.appendChild(mk('div','wnote'+(w.err?' bad':''),w.err?'Feed unavailable: '+w.err:'loading…'));
+  if(!d&&w.err){const x=mk('div');x.innerHTML=failBox('Can’t reach the news feed',w.err);box.retry=()=>feedLoad(true);box.appendChild(x)}
+  else if(!d)box.appendChild(mk('div','wnote','loading…'));
   else{
     /* failure only (D81): a healthy or quiet feed shows no status at all */
     if(w.err)bad('Feed unavailable · last update '+ago(now-last));
@@ -1918,7 +2004,7 @@ function fvPaint(){
   const d=FV.d,now=NOW(),mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
   const oldTop=box.scrollTop;
   box.textContent='';
-  if(!d){box.appendChild(mk('div','wnote'+(FV.err?' bad':''),FV.err?'News unavailable: '+FV.err:'loading\u2026'));return}
+  if(!d){const x=mk('div','wnote','loading\u2026');if(FV.err){x.className='';x.innerHTML=failBox('Can’t reach Finviz news',FV.err);box.retry=()=>fvLoad(true)}box.appendChild(x);return}
   if(FV.err||d.stale){const up=Date.parse(d.updated),n=mk('div','wnote warn','News delayed \u00b7 last update '+(up?ago(now-up):'unknown'));if(FV.err||d.error)n.title=FV.err||d.error;box.appendChild(n)}
   if(!d.items.length)box.appendChild(mk('div','wnote','No headlines yet.'));
   for(const it of d.items.slice(0,FV_MAX)){
@@ -2197,7 +2283,8 @@ const cal=el=>{
   const open=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&shown[+tr.dataset.i])showRelease(shown[+tr.dataset.i])};
   box.onclick=open;
   box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('tr[data-i]')){e.preventDefault();open(e)}}};
-  calGet().then(paint).catch(()=>{box.innerHTML='<p class="note">The schedule could not be loaded (Worker /calendar and worker/config/schedule.json both failed). Try the refresh button.</p>'});
+  box.retry=()=>calGet(true).then(paint);
+  calGet().then(paint).catch(()=>{box.innerHTML=failBox('Can’t load the calendar','','Neither the Worker nor the saved schedule answered.')});
 };
 setInterval(()=>{if(!document.hidden)calRepaint()},60000); /* keeps past/next styling and ages current between data refreshes */
 
@@ -2212,7 +2299,7 @@ const nxtWin=(e,all)=>{const nx=all.find(x=>x.t>e.t),g=nx?(nx.t-e.t)/60000:Infin
 function nxtPaint(){
   const b=$('#nbody');if(!b)return;
   if(!calData){
-    nxtMsg(b,'m'+calFail+calErr,'<p class="note">'+(calFail?'schedule unavailable<br>Neither the Worker /calendar nor worker/config/schedule.json could be read ('+esc(calErr.slice(0,60))+').':'loading…')+'</p>');
+    nxtMsg(b,'m'+calFail+calErr,(b.retry=()=>nxtLoad(true),calFail?'':'<p class="note">')+(calFail?failBox('Can’t load the schedule',calErr,'The countdown needs it.')+''+esc(calErr.slice(0,60))+').':'loading…')+'</p>');
     stripPaint();return;
   }
   const now=NOW(),all=calData.events.filter(x=>x.imp===3&&x.src!=='feed'),e=all.find(x=>x.t>now||now-x.t<nxtWin(x,all)),hi=e?all.filter(x=>x.t>=e.t):[]; /* official schedule only: the feed never drives the countdown. A release stays on the card for nxtWin() after its time, then the next one takes over */
@@ -2606,9 +2693,9 @@ function erSec(x){
 function erFade(){const el=$('#eln');if(el&&el.parentNode){el.parentNode.classList.toggle('more',el.scrollHeight-el.scrollTop-el.clientHeight>6);$('#ern').classList.toggle('down',el.scrollTop>6)}}
 function erPaint(){
   const el=$('#eln'),inf=$('#einfo'),dl=$('#edel');if(!el)return;
-  const secs=ER.secs;
+  el.retry=()=>erRefresh(true);const secs=ER.secs;
   if(!secs||!secs.length){
-    el.innerHTML='<p class="note">'+(ER.err?'earnings unavailable<br>'+esc(String(ER.err).slice(0,80)):ER.loaded?'no reports above '+ER_FS+' in the coming trading days':'loading\u2026')+'</p>';
+    el.innerHTML=ER.err?failBox('Can’t load earnings',ER.err):'<p class="note">'+(ER.loaded?'no reports above '+ER_FS+' in the coming trading days':'loading\u2026')+'</p>';
     if(inf)inf.textContent='';if(dl)dl.hidden=true;ER.sig='';erFade();return;
   }
   const sig=JSON.stringify(secs.map(x=>[x.day,x.k,x.L.big,x.L.top.map(r=>r.s+'|'+(r.a||'')+'|'+(r.e||'')+'|'+(r.ra||'')+'|'+(r.ch||''))]))+'|'+ER.hid+'|'+ER.delay;
@@ -2645,7 +2732,7 @@ function liveCard(id,url,paint){
     const c=C[id],b=c&&c.el&&$('.body',c.el);if(!b)return;
     try{
       if(s.d&&s.d.items.some(i=>i.p!=null))paint(b,s.d,s.bad);
-      else note(b,s.bad?'No data: the Worker did not answer.':'Loading\u2026');
+      else if(s.bad){b.retry=()=>load(true);b.innerHTML=failBox('Can’t load this card','')}else note(b,'Loading\u2026');
     }catch(e){note(b,'This card failed to draw.')}
   };
   async function load(fresh){
@@ -2861,7 +2948,7 @@ function cvPaint(b,d){
 function cvShow(){
   const c=C.curve,b=c&&c.el&&$('.body',c.el);if(!b)return;
   try{
-    if(CV.d)cvPaint(b,CV.d);else note(b,CV.bad?'No data: the Worker did not answer.':'Loading…');
+    if(CV.d)cvPaint(b,CV.d);else if(CV.bad){b.retry=()=>cvLoad(true);b.innerHTML=failBox('Can’t load the yield curve','')}else note(b,'Loading…');
   }catch(e){note(b,'This card failed to draw.')}
   if(!CV.ro&&window.ResizeObserver){ /* the chart is drawn at the card's pixel width, so it is redrawn when the card is resized (expand, collapse, rotate) */
     CV.ro=new ResizeObserver(()=>{clearTimeout(CV.rt);CV.rt=setTimeout(()=>{const bb=C.curve.el&&$('.body',C.curve.el);if(CV.d&&bb&&Math.abs(bb.clientWidth-CV.w)>3&&bb.clientWidth>0)cvShow()},150)});
@@ -3280,7 +3367,7 @@ function gxcShow(){
   const e=GXC.cache[t];
   try{
     if(e&&e.d)gxcPaint(b,t,e.d,!!GXC.err[t]);
-    else{gxcStop();note(b,GXC.err[t]?'No data for '+esc(t)+' ('+esc(GXC.err[t])+'). The card tries again every 5 minutes, or press the refresh button at the top right.':'Loading\u2026')}
+    else{gxcStop();(b.retry=()=>gxcLoad(true),GXC.err[t])?b.innerHTML=failBox('Can’t load '+esc(t)+' levels',GXC.err[t],'It also tries again every 5 minutes.'):note(b,'Loading\u2026')}
   }catch(x){gxcStop();note(b,'This card failed to draw.')}
 }
 async function gxcLoad(fresh){
@@ -4031,6 +4118,36 @@ paintTheme();applyLayout();paintCached();showPage(tab);requestAnimationFrame(gli
 <script>
 /* top row (29 Nov): in desktop mode on a narrow window, sessions / countdown / earnings follow their own width: data-lay 3 = three across, 2 = two across with earnings under them, 1 = stacked (CSS: html:not(.mobile) .mk3[data-lay]). The mobile layout stacks it by itself. */
 (function(){var g=document.querySelector('.mk3');if(!g)return;var set=function(){var w=g.clientWidth;if(w)g.setAttribute('data-lay',w>=900?'3':w>=600?'2':'1')};set();if(window.ResizeObserver)new ResizeObserver(set).observe(g);else addEventListener('resize',set)})();
+</script>
+<script id="glass-js">
+(()=>{const h=document.documentElement,bar=document.querySelector('.topbar'),strip=document.getElementById('nstrip'),tabs=document.querySelector('.tabs');let last=0;
+const I={news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2ZM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/>',tech:'<path d="M6 4v3M6 15v5M4 7h4v8H4ZM17 3v5M17 16v4M15 8h4v8h-4Z"/>',earn:'<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>',heat:'<path d="M4 4h10v9H4ZM14 4h6v6h-6ZM14 10h6v10h-6ZM4 13h10v7H4Z"/>'};
+tabs.querySelectorAll('.tab').forEach(t=>{const n=t.textContent.trim();t.setAttribute('aria-label',n);t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[t.dataset.p]||'')+'</svg><span>'+n+'</span>'});
+const place=()=>{h.classList.toggle('tuck',scrollY>last&&scrollY>90);last=scrollY;if(strip)strip.style.top=Math.max(0,Math.round(bar.getBoundingClientRect().bottom))+'px'};
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);place();
+const order=t=>[...tabs.querySelectorAll('.tab')].indexOf(t);let from=null;
+tabs.addEventListener('click',e=>{from=tabs.querySelector('.tab.on')},true);
+tabs.addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;
+  const g=[...document.querySelectorAll('#app .grid')].filter(x=>x.offsetHeight);
+  if(from===t){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  const cls=order(t)>order(from)?'fwd':'back';g.forEach(x=>{x.classList.remove('fwd','back');void x.offsetWidth;x.classList.add(cls)});
+  const y=g[0]?g[0].getBoundingClientRect().top+scrollY-bar.offsetHeight-8:0;if(scrollY>y)scrollTo(0,y);
+  requestAnimationFrame(()=>{dispatchEvent(new Event('resize'))})});
+/* press and slide along the bar, like cal */
+let d=null,ate=0;
+tabs.addEventListener('pointerdown',e=>{d={x:e.clientX,on:false,hot:null,id:e.pointerId}});
+tabs.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const g=tabs.querySelector(':scope>.glider');if(!g)return;
+  if(!d.on){if(Math.abs(e.clientX-d.x)<8)return;d.on=true;tabs.classList.add('dragging');try{tabs.setPointerCapture(d.id)}catch(_){}}
+  const L=[...tabs.querySelectorAll('.tab')],x=e.clientX-tabs.getBoundingClientRect().left;
+  d.hot=L.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-x)<Math.abs(a.offsetLeft+a.offsetWidth/2-x)?b:a);
+  const w=d.hot.offsetWidth,min=L[0].offsetLeft,max=L[L.length-1].offsetLeft+L[L.length-1].offsetWidth-w;
+  g.style.width=w+'px';g.style.transform='translate('+Math.min(max,Math.max(min,x-w/2))+'px,'+d.hot.offsetTop+'px)'});
+const end=()=>{if(d&&d.on){tabs.classList.remove('dragging');ate=0;d.hot.click();ate=performance.now()}d=null};
+tabs.addEventListener('pointerup',end);tabs.addEventListener('pointercancel',end);
+addEventListener('click',e=>{if(e.isTrusted&&performance.now()-ate<350&&tabs.contains(e.target)){e.stopPropagation();e.preventDefault();ate=0}},true);
+setTimeout(()=>dispatchEvent(new Event('resize')),300);
+/* the highlight follows whenever a tab changes size: layout button, rotation, font load */
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!tabs.classList.contains('dragging'))requestAnimationFrame(()=>glide(tabs))});tabs.querySelectorAll('.tab').forEach(t=>ro.observe(t))}})();
 </script>
 </body>
 </html>
