@@ -1303,7 +1303,8 @@ function failBox(title,why,sub){const w=why&&!/failed to fetch|networkerror|load
   return '<div class="fail" role="status"><b>'+title+'</b><span>'+(sub||'Nothing saved on this device yet.')+'</span>'+(w?'<small>'+w+'</small>':'')+'<button type="button">Try again</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.fail>button');if(!b)return;e.preventDefault();e.stopPropagation();
   let n=b;while(n&&!n.retry)n=n.parentElement;b.disabled=true;b.textContent='Trying…';
-  Promise.resolve().then(()=>n?n.retry():refreshAll()).catch(()=>{}).then(()=>setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Try again'}},700))},true);
+  Promise.resolve().then(()=>n?n.retry():refreshAll()).catch(()=>{})
+    .then(()=>setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Try again'}},700))},true);
 const note=(el,h)=>{el.innerHTML='<p class="note">'+h+'</p>'};
 const frame=(el,src,title)=>{el.innerHTML='';const f=document.createElement('iframe');f.src=src;f.title=title;f.loading='lazy';el.appendChild(f)};
 /* TradingView text size (1 = TradingView's own size; smaller = smaller text). One number per widget: change them here. */
@@ -1950,7 +1951,7 @@ function wirePaint(w){
   box.textContent='';
   for(const [id,at] of w.fresh)if(Date.now()-at>=WIRE_NEW_MS)w.fresh.delete(id);
   const last=d&&(d.health&&d.health.okAt||w.at),bad=(txt)=>{const n=mk('div','wnote bad',txt);if(w.err)n.title=w.err;box.appendChild(n)};
-  if(!d&&w.err){const x=mk('div');x.innerHTML=failBox('Can’t reach the news feed',w.err);box.retry=()=>feedLoad(true);box.appendChild(x)}
+  if(!d&&w.err){const x=mk('div');x.innerHTML=failBox('Can’t reach the news feed',w.err);box.retry=()=>feedLoad();box.appendChild(x)}
   else if(!d)box.appendChild(mk('div','wnote','loading…'));
   else{
     /* failure only (D81): a healthy or quiet feed shows no status at all */
@@ -2283,7 +2284,7 @@ const cal=el=>{
   const open=e=>{const tr=e.target.closest('tr[data-i]');if(tr&&shown[+tr.dataset.i])showRelease(shown[+tr.dataset.i])};
   box.onclick=open;
   box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('tr[data-i]')){e.preventDefault();open(e)}}};
-  box.retry=()=>calGet(true).then(paint);
+  box.retry=()=>calGet().then(paint);
   calGet().then(paint).catch(()=>{box.innerHTML=failBox('Can’t load the calendar','','Neither the Worker nor the saved schedule answered.')});
 };
 setInterval(()=>{if(!document.hidden)calRepaint()},60000); /* keeps past/next styling and ages current between data refreshes */
@@ -2299,7 +2300,7 @@ const nxtWin=(e,all)=>{const nx=all.find(x=>x.t>e.t),g=nx?(nx.t-e.t)/60000:Infin
 function nxtPaint(){
   const b=$('#nbody');if(!b)return;
   if(!calData){
-    nxtMsg(b,'m'+calFail+calErr,(b.retry=()=>nxtLoad(true),calFail?'':'<p class="note">')+(calFail?failBox('Can’t load the schedule',calErr,'The countdown needs it.')+''+esc(calErr.slice(0,60))+').':'loading…')+'</p>');
+    nxtMsg(b,'m'+calFail+calErr,(b.retry=()=>nxtLoad(),calFail?'':'<p class="note">')+(calFail?failBox('Can’t load the schedule',calErr,'The countdown needs it.')+''+esc(calErr.slice(0,60))+').':'loading…')+'</p>');
     stripPaint();return;
   }
   const now=NOW(),all=calData.events.filter(x=>x.imp===3&&x.src!=='feed'),e=all.find(x=>x.t>now||now-x.t<nxtWin(x,all)),hi=e?all.filter(x=>x.t>=e.t):[]; /* official schedule only: the feed never drives the countdown. A release stays on the card for nxtWin() after its time, then the next one takes over */
