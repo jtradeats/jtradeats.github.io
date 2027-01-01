@@ -38,7 +38,7 @@
 
 **Update, Fri 1 Jan 2027 (cron merge).** The three nightly sync triggers became one trigger string, `20,30,40 9 * * *`, and `index.js` picks the job from the run's scheduled minute (UTC): :20 `bls` pages, :30 `treasury`, :40 `provider` and `agency`. The Worker now uses three of the five free cron slots (`20,30,40 9 * * *`, `* * * * *`, `*/2 * * * *`). Local suite: 461 pass, 0 fail. **Not yet verified live:** the first three-run morning is 2 Jan 09:20–09:40 UTC; `/sync` must show all four sources fresh. If Cloudflare does not fire all three runs from the one string, restore the three old trigger strings.
 
-**Update, Fri 1 Jan 2027 (news pill class).** The 1 Jan source-pill fix put `class="pt"` on the new pill label span. That class already belonged to the calendar's preliminary marker `.pt` (Georgia serif, `cursor:help`), so the FinancialJuice/TradingView toggle labels changed font and showed a `?` cursor on hover. The new span is now `.ptx`; the calendar marker is unchanged. Live page not viewed here.
+**Update, Fri 1 Jan 2027 (news pill class).** The 1 Jan source-pill fix put `class="pt"` on the new pill label span. That class already belonged to the calendar's preliminary marker `.pt` (Georgia serif, `cursor:help`), so the FinancialJuice/TradingView toggle labels changed font and showed a `?` cursor on hover. The new span is now `.ptx`; the calendar marker is unchanged. The card title `.plbl` moved down 1 px so the space above and below the word (NEWS, and the other card names) reads the same. Live page not viewed here.
 
 **Route to L.** §4.3: the P8 gate (10 Dec target) and the four-sitting audit (11–23 Dec) come first → the later tracks (§8). Nothing from §8 starts before **24 Dec** (D205).
 

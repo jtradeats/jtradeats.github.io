@@ -806,8 +806,8 @@ body{padding-bottom:92px}
 .topbaracts{gap:6px}
 html .topbaracts .topicon{width:32px;height:32px;min-width:32px;background:none;border:0;box-shadow:none;border-radius:50%}
 .topbar h1{font:700 22px/1.05 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.3px}
-/* card names one step larger, header height even */
-.plbl{font-size:12px;letter-spacing:.07em}
+/* card names one step larger, header height even; top:1px balances the caps so the space above and below the title matches */
+.plbl{font-size:12px;letter-spacing:.07em;position:relative;top:1px}
 .card>.ch{min-height:43px}
 /* floating glass tab bar */
 html .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:400px;margin:0 auto;z-index:2147480000;gap:0;padding:5px;border:0;border-radius:999px;touch-action:pan-y;
