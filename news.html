@@ -100,6 +100,7 @@ h1{font-size:var(--fh1);font-weight:600;letter-spacing:-.5px}
 .stamp{font-size:var(--fxs);color:var(--t3);white-space:nowrap}
 .seg{display:flex;gap:4px;overflow-x:auto}
 .pbtn{padding:3px 9px;border-radius:calc(var(--rad) - 1px);font-size:var(--fsm);font-weight:300;font-family:var(--sans);cursor:pointer;border:.5px solid transparent;color:var(--t2);background:transparent;transition:all .15s;white-space:nowrap}
+.pbtn .ptx{display:inline-block;position:relative}.pbtn .ptx::after{content:attr(data-l);display:block;font-weight:600;height:0;overflow:hidden;visibility:hidden;pointer-events:none} /* every pill keeps its bold width, so switching never moves the group */
 .pbtn.on{background:var(--pbselbg);color:var(--pbsel);border-color:var(--pbselbd);font-weight:600}
 .pbtn:hover:not(.on){color:var(--t)}
 .acts{display:flex;align-items:center;gap:10px}
@@ -113,6 +114,8 @@ h1{font-size:var(--fh1);font-weight:600;letter-spacing:-.5px}
 .body{flex:1;min-height:0;position:relative;overflow:auto}
 .wc{position:absolute;inset:0}
 .wc>*{display:block;width:100%;height:100%}
+/* TradingView draws its own 48 px "News" heading; the card header already names it, so shift the widget up and keep its bottom edge in place */
+#news .wc>tv-news-feed{position:relative;top:-48px;height:calc(100% + 48px)}
 .body iframe,.card iframe{width:100%;height:100%;border:0;display:block;color-scheme:normal}
 .body .tradingview-widget-container,.body .tradingview-widget-container__widget{height:100%;width:100%}
 /* TradingView draws its own text at fixed sizes. Each widget sits in a box laid out 1/z larger and scaled down by z (--z, set from TVZ in the script), which shrinks every font in it by the same factor. */
@@ -803,8 +806,8 @@ body{padding-bottom:92px}
 .topbaracts{gap:6px}
 html .topbaracts .topicon{width:32px;height:32px;min-width:32px;background:none;border:0;box-shadow:none;border-radius:50%}
 .topbar h1{font:700 22px/1.05 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.3px}
-/* card names one step larger, header height even */
-.plbl{font-size:12px;letter-spacing:.07em}
+/* card names one step larger, header height even; top:1px balances the caps so the space above and below the title matches */
+.plbl{font-size:12px;letter-spacing:.07em;position:relative;top:1px}
 .card>.ch{min-height:43px}
 /* floating glass tab bar */
 html .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:400px;margin:0 auto;z-index:2147480000;gap:0;padding:5px;border:0;border-radius:999px;touch-action:pan-y;
@@ -3465,7 +3468,7 @@ for(const k in C){
   s.className='card'+(c.fit?' fit':'')+(c.stretch?' stretch':'')+(c.cls?' '+c.cls:'');s.id=k;if(c.ifh)s.style.setProperty('--ifh',c.ifh+'px');if(c.ifhm)s.style.setProperty('--ifhm',c.ifhm+'px');s.style.setProperty('--sp',c.sp);s.style.setProperty('--h',c.h+'px');s.style.setProperty('--hm',c.hm+'px');s.style.setProperty('--full',c.full+'px');s.style.setProperty('--fullm',c.fullm+'px');
   const keys=Object.keys(c.src);
   s.innerHTML='<div class="ch"><span class="plbl">'+c.t+'</span>'+(c.lead||'')
-    +(keys.length>1?'<div class="seg">'+keys.map(i=>'<button class="pbtn" data-s="'+i+'">'+c.src[i].l+'</button>').join('')+'</div>':'')
+    +(keys.length>1?'<div class="seg">'+keys.map(i=>'<button class="pbtn" data-s="'+i+'"><span class="ptx" data-l="'+c.src[i].l+'">'+c.src[i].l+'</span></button>').join('')+'</div>':'')
     +'<div class="acts">'
     +(c.alert?'<button class="topicon al" data-a="al" aria-label="alerts" aria-pressed="false">'+I.belloff+'</button>':'')
     +(c.noexp?'':'<button class="topicon" data-a="f" aria-label="expand" data-tt="expand to full height">'+I.expand+'</button>')+'<button class="topicon" data-a="c" aria-label="collapse" data-tt="collapse (or double-click the header)">'+I.fold+'</button></div></div>'

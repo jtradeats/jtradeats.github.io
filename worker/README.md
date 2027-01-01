@@ -43,8 +43,8 @@ Set in the Cloudflare dashboard: Settings, Variables and Secrets. Secrets are ne
 `FMP_KEY` is not used: Financial Modeling Prep is not available on the free plan.
 
 ## Triggers
-Five crons (the free plan's limit, all used), in `wrangler.toml` and matched by `SYNC_CRONS`, `POLL_FEEDS` and `POLL_CAL` in `src/index.js`:
-- `20 9 * * *`, `30 9 * * *`, `40 9 * * *` (UTC): the nightly schedule sync, one source per run (BLS pages, Treasury, calendar-feed look-ahead).
+Three crons (of the free plan's five; two are free since the 1 Jan 2027 cron merge), in `wrangler.toml` and matched by `SYNC_CRON`/`SYNC_JOBS`, `POLL_FEEDS` and `POLL_CAL` in `src/index.js`:
+- `20,30,40 9 * * *` (UTC): the nightly schedule sync, one trigger string that Cloudflare fires at 09:20, 09:30 and 09:40. The code picks the job from the run's scheduled minute: :20 reads BLS pages; :30 reads Treasury; :40 runs the calendar-feed look-ahead and the agency source (Fed FOMC, NAR, Census, BEA, ADP pages plus rolling rule lines) in the same invocation. Each run is its own invocation with its own 10 ms CPU budget; `/sync` lists the trigger and its jobs under `crons`.
 - `* * * * *`: reads the wire every minute and stores new posts in D1; then sends phone alerts.
 - `*/2 * * * *`: builds the calendar (every 2 minutes from 3 minutes before a release until 90 minutes after, every 10 minutes otherwise).
 
@@ -66,8 +66,8 @@ Cloudflare dashboard, Workers & Pages, `market-dashboard`, Settings, Build: conn
 - Source ladder for a number: FRED and EIA (official, `src/official.js`) > the wire (FinancialJuice, `src/wire.js`, tagged `FJ`) > Forex Factory / Fair Economy (`src/feedpoll.js`) > Finviz (`src/fvcal.js`) > typed `results.json`; `src/ledger.js` and `src/keep.js` hold what a released row showed so it survives a provider dropping it.
 - `src/official.js`: actuals from FRED series for claims, payrolls, unemployment, earnings, CPI, PPI, retail sales, core PCE, GDP, JOLTS, ADP, home sales and the Philadelphia Fed index (`SPEC` lists the rows), plus EIA crude. ISM, S&P Global, Chicago PMI, Conference Board, durable goods, Treasury auctions and the Fed decision stay typed or come from the wire or Finviz.
 - When FRED later returns a number the wire filled, it confirms it (tag `FRED`) or corrects it (flag `!`, a CORRECTED alert).
-- Nightly schedule sync (`src/schedule_sync.js`): the result lives in KV (`schedule:synced`) and is merged over `schedule.json` on every load; nothing is written back to the file. `/sync` shows its state.
-- Tests: `node --test test/calendar.test.mjs test/schedule_sync.test.mjs test/wire.test.mjs`.
+- Nightly schedule sync (`src/schedule_sync.js`): the result lives in KV (`schedule:synced`) and is merged over `schedule.json` on every load; nothing is written back to the file. Sources: `bls` (CPI, PPI, jobs, JOLTS pages), `treasury` (announced and tentative auctions), `provider` (calendar-feed look-ahead) and `agency` (Fed FOMC decisions/minutes, NAR existing-home sales, Census retail/durable goods/new home sales, BEA GDP/PCE, ADP; plus tier-`rule` lines for EIA, claims, ISM, S&P Global, Chicago, Philly and Conference Board on a rolling 200-day horizon). `/sync` shows each source's state; a failed page keeps the last good lines and reports a warning.
+- Tests: `node --test test/calendar.test.mjs test/schedule_sync.test.mjs test/schedule_agency.test.mjs test/wire.test.mjs`.
 
 ## TradingView pushes
 Two Pine alerts post JSON to `/ingest` (`tv_push.pine`: futures, yields, DXY, MOVE, USDJPY, bond ETFs and week opens; `tv_push2.pine`, `"id":2`: QQQ, SPY, DIA, GLD, VXN, VIX, VIXEQ). A pushed price is used as live only while its own bar is recent, so a shut market falls back to Yahoo or Treasury by itself. `/tv` shows which symbols arrived, which were `late`, `delayed` or `rejected`. An alert keeps the script version it was created with: after editing a Pine script, delete the alert and create it again.
