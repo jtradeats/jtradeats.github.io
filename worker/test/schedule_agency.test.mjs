@@ -179,7 +179,7 @@ test('runAgency: a broken page keeps the last good lines, reports the failure, a
 });
 
 // ================= cron integration =================
-test('the 09:40 UTC trigger runs the provider and agency sources in the same invocation', async () => {
+test('the merged nightly trigger picks its job from the scheduled minute (:20 bls, :30 treasury, :40 provider and agency)', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'worker-agency-'));
   cpSync(new URL('../src', import.meta.url), join(tmp, 'src'), { recursive: true });
   cpSync(new URL('../config', import.meta.url), join(tmp, 'config'), { recursive: true });
@@ -195,14 +195,28 @@ test('the 09:40 UTC trigger runs the provider and agency sources in the same inv
   try {
     const { default: w } = await import(pathToFileURL(ix).href);
     const pending = [];
-    await w.scheduled({ cron: '40 9 * * *' }, {}, { waitUntil: p => pending.push(p) });
-    await Promise.all(pending);
-    const r = await w.fetch(new Request('https://x.workers.dev/sync'), {}, { waitUntil() {} });
-    const j = await r.json();
+    const CRON = '20,30,40 9 * * *', at = hh => Date.parse(`2027-01-01T09:${hh}:00Z`);
+    const state = async () => (await (await w.fetch(new Request('https://x.workers.dev/sync'), {}, { waitUntil() {} })).json());
+    const run = async hh => { await w.scheduled({ cron: CRON, scheduledTime: at(hh) }, {}, { waitUntil: p => pending.push(p) }); await Promise.all(pending); pending.length = 0; };
+    await run('40');
+    let j = await state();
+    assert.equal(j.crons.trigger, CRON, '/sync reports the merged trigger');
+    assert.deepEqual(j.crons.jobs['40'], ['provider', 'agency']);
     assert.ok(j.sources.provider, 'provider source ran');
     assert.ok(j.sources.agency, 'agency source ran');
     assert.equal(j.sources.agency.ok, true);
     assert.equal(j.sources.agency.kinds.eia.n > 0, true);
     assert.equal(j.sources.agency.kinds.ehs.ok, true);
+    assert.equal(j.sources.bls, undefined, 'the :40 run does not run the bls source');
+    assert.equal(j.sources.treasury, undefined, 'the :40 run does not run the treasury source');
+    await run('20');
+    await run('30');
+    j = await state();
+    assert.ok(j.sources.bls, 'the :20 run ran the bls source');
+    assert.ok(j.sources.treasury, 'the :30 run ran the treasury source');
+    const before = JSON.stringify(j.sources.agency);
+    await run('25');
+    j = await state();
+    assert.equal(JSON.stringify(j.sources.agency), before, 'a minute outside 20, 30 and 40 runs no sync source');
   } finally { globalThis.fetch = realFetch; }
 });

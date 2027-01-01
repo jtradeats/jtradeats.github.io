@@ -20,14 +20,15 @@ binding = "DB"
 database_name = "market-dashboard"
 database_id = "f60910f8-e46a-4122-a999-b120ba358c6e"
 
-# Cron Triggers (five is the free plan's limit for the whole account; all five are now used by this Worker).
-# Nightly schedule sync (plan P2 and P3): three daily triggers, one per source, so each run gets its own 10 ms CPU budget.
-# UTC: 09:20 BLS pages, 09:30 Treasury, 09:40 calendar-feed look-ahead (about 04:20 to 04:40 in New York in winter).
+# Cron Triggers (five is the free plan's limit for the whole account; this Worker uses three, so two slots are free since the 1 Jan 2027 cron merge).
+# Nightly schedule sync (plan P2 and P3, D102): one trigger string at 09:20, 09:30 and 09:40 UTC. Cloudflare fires it three times; each run is its own invocation
+# with its own 10 ms CPU budget. The code picks the job from the run's scheduled minute: :20 BLS pages, :30 Treasury, :40 calendar-feed look-ahead and agency source
+# (about 04:20 to 04:40 in New York in winter).
 # Background pollers (plan P8.32), so nothing depends on a page being open: "* * * * *" reads both Telegram wires every minute and stores new posts in D1;
 # "*/2 * * * *" builds the calendar like a page would (every 2 minutes from 3 minutes before a release until 90 minutes after it, every 10 minutes otherwise).
-# The strings must match SYNC_CRONS, POLL_FEEDS and POLL_CAL in src/index.js. The D1 tables tg_posts and poll_meta are created by the Worker itself on first use.
+# The strings must match SYNC_CRON, POLL_FEEDS and POLL_CAL in src/index.js. The D1 tables tg_posts and poll_meta are created by the Worker itself on first use.
 [triggers]
-crons = ["20 9 * * *", "30 9 * * *", "40 9 * * *", "* * * * *", "*/2 * * * *"]
+crons = ["20,30,40 9 * * *", "* * * * *", "*/2 * * * *"]
 
 # Secrets (never stored in this file; Cloudflare dashboard > Settings > Variables and Secrets > Secret). The README lists what each one switches on:
 #   TV_SECRET, FRED_KEY, BLS_CONTACT, EIA_KEY, PUSH_KEY. CENSUS_KEY is not read by any route. FMP_KEY is not used (Financial Modeling Prep is not available on the free plan).

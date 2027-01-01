@@ -540,16 +540,22 @@ const KINDS_PUBLIC = Object.fromEntries(Object.entries(INDICATORS.kinds).map(([k
 }));
 // ---- schedule sync (plan P2 and P3, D76 to D96) ----
 // schedule.json is the baseline. What the nightly sync found is kept in KV ("schedule:synced") and merged over it on every load (schedule_sync.js, mergeSchedule),
-// so a failed run changes nothing. Three daily Cron Triggers (the strings must match wrangler.toml):
-//   bls = the BLS release pages (CPI, jobs report, PPI, JOLTS), treasury = TreasuryDirect plus Treasury's tentative auction schedule,
-//   provider = the calendar feeds' look-ahead, agency = Fed/NAR/Census/BEA/ADP pages plus rule lines for EIA, claims and the private surveys (shares the provider trigger).
+// so a failed run changes nothing. One nightly Cron Trigger string, "20,30,40 9 * * *" (must match wrangler.toml): Cloudflare fires it at 09:20, 09:30 and 09:40 UTC,
+// each run its own invocation with its own 10 ms CPU budget. The job comes from the run's scheduled minute: 20 = bls (the BLS release pages: CPI, jobs report, PPI, JOLTS),
+// 30 = treasury (TreasuryDirect plus Treasury's tentative auction schedule), 40 = provider (the calendar feeds' look-ahead) and agency (Fed/NAR/Census/BEA/ADP pages plus rule lines for EIA, claims and the private surveys).
 // Lazy safety net (D77): a source that is overdue (never run, or not refreshed for 36 h) is started in the background by the next /calendar request, one source at a time.
 // GET /sync shows the state (read only; no way to start a run from outside).
 async function pollerHealth(env) {
   const [b, p, wk] = await Promise.all([beats(env), postsSummary(env), wakeRead(env)]), now = Date.now(), age = k => (b && b[k] ? Math.round((now - b[k]) / 1000) : null);
   return { d1: !!(env && env.DB), feeds_run_age_s: age('feeds_run'), feeds_ok_age_s: age('feeds_ok'), calendar_age_s: age('cal'), calendar_near_age_s: age('cal_near'), policy_ok_age_s: age('policy_ok'), official_ok_age_s: age('off_ok'), feed_429_age_s: age('ff_429'), feed_err_age_s: age('ff_err'), posts: p, wake_ahead_s: wk && wk.until > now ? Math.round((wk.until - now) / 1000) : null, error: postsError() };   // wake_ahead_s: how long quiet */2 ticks may return early (the trim, plan P8.47); null when they do their normal work
 }
-const SYNC_CRONS = { '20 9 * * *': ['bls'], '30 9 * * *': ['treasury'], '40 9 * * *': ['provider', 'agency'] };
+const SYNC_CRON = '20,30,40 9 * * *';
+const SYNC_JOBS = { 20: ['bls'], 30: ['treasury'], 40: ['provider', 'agency'] };
+function syncJob(ev) {   // the sources a run of SYNC_CRON should start, from its scheduled minute in UTC; null for any other cron string or minute
+  if (!ev || ev.cron !== SYNC_CRON) return null;
+  const t = ev.scheduledTime || Date.now();
+  return SYNC_JOBS[new Date(t).getUTCMinutes()] || null;
+}
 // The background pollers (plan P8.32): nothing may depend on a page being open. Two more triggers, each its own invocation and so its own 10 ms CPU budget.
 //   every minute:    both Telegram wires are read, new posts are stored in D1, a hole left by a long pause is closed (feed.js); once an hour old rows are pruned
 //   every 2 minutes: the calendar is built as a page would build it (calendar feeds, FRED, the wire's numbers, the ledger), every 2 minutes from 3 minutes before
@@ -1455,7 +1461,7 @@ export default {
     if (pathname === '/sync') {   // read only: the state of the schedule sync (add ?debug=1 for the samples kept when a source could not be read)
       await loadSync(env, true);
       const now = Date.now(), rec = syncState.rec, m = schedule(now).merged;
-      const body = { now, crons: SYNC_CRONS, running: syncState.running, lastRun: syncState.last, ...syncSummary(rec), tiers: m.tiers, stats: m.stats,
+      const body = { now, crons: { trigger: SYNC_CRON, jobs: SYNC_JOBS }, running: syncState.running, lastRun: syncState.last, ...syncSummary(rec), tiers: m.tiers, stats: m.stats,
         issues: syncIssues(rec, now, INDICATORS, false).concat(m.issues) };
       if (new URL(req.url).searchParams.has('debug') && rec) body.debug = Object.fromEntries(Object.entries(rec.src || {}).filter(([, s]) => s.debug).map(([n, s]) => [n, s.debug]));
       return new Response(JSON.stringify(body), { headers: { ...json, 'Cache-Control': 'no-store' } });
@@ -1498,8 +1504,8 @@ export default {
     return new Response('{"error":"not found"}', { status: 404, headers: json });
   },
   async scheduled(event, env, ctx) {   // Cron Triggers (wrangler.toml): the nightly schedule sync, one or more sources per trigger
-    const names = SYNC_CRONS[event.cron], at = event.scheduledTime || Date.now();
-    if (names) ctx.waitUntil((async () => { for (const name of [].concat(names)) await runSyncSource(name, env).catch(() => {}); })());
+    const names = syncJob(event), at = event.scheduledTime || Date.now();
+    if (names) ctx.waitUntil((async () => { for (const name of names) await runSyncSource(name, env).catch(() => {}); })());
     else if (event.cron === POLL_FEEDS) ctx.waitUntil(pollFeeds(env, ctx, at).catch(e => console.log('poll feeds: ' + String(e && e.message))));
     else if (event.cron === POLL_CAL) ctx.waitUntil(pollCalendar(env, ctx, at).catch(e => console.log('poll calendar: ' + String(e && e.message))));
   },

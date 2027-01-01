@@ -43,8 +43,8 @@ Set in the Cloudflare dashboard: Settings, Variables and Secrets. Secrets are ne
 `FMP_KEY` is not used: Financial Modeling Prep is not available on the free plan.
 
 ## Triggers
-Five crons (the free plan's limit, all used), in `wrangler.toml` and matched by `SYNC_CRONS`, `POLL_FEEDS` and `POLL_CAL` in `src/index.js`:
-- `20 9 * * *`, `30 9 * * *`, `40 9 * * *` (UTC): the nightly schedule sync. The 20:20 trigger reads BLS pages; 30:30 reads Treasury; 40:40 runs the calendar-feed look-ahead and the agency source (Fed FOMC, NAR, Census, BEA, ADP pages plus rolling rule lines) in the same invocation.
+Three crons (of the free plan's five; two are free since the 1 Jan 2027 cron merge), in `wrangler.toml` and matched by `SYNC_CRON`/`SYNC_JOBS`, `POLL_FEEDS` and `POLL_CAL` in `src/index.js`:
+- `20,30,40 9 * * *` (UTC): the nightly schedule sync, one trigger string that Cloudflare fires at 09:20, 09:30 and 09:40. The code picks the job from the run's scheduled minute: :20 reads BLS pages; :30 reads Treasury; :40 runs the calendar-feed look-ahead and the agency source (Fed FOMC, NAR, Census, BEA, ADP pages plus rolling rule lines) in the same invocation. Each run is its own invocation with its own 10 ms CPU budget; `/sync` lists the trigger and its jobs under `crons`.
 - `* * * * *`: reads the wire every minute and stores new posts in D1; then sends phone alerts.
 - `*/2 * * * *`: builds the calendar (every 2 minutes from 3 minutes before a release until 90 minutes after, every 10 minutes otherwise).
 

@@ -23,7 +23,7 @@ test('a TreasuryDirect timeout is recorded with the time waited, not a read-only
   try {
     const { default: w } = await import(pathToFileURL(ix).href);
     const pending = [];
-    await w.scheduled({ cron: '30 9 * * *' }, {}, { waitUntil: p => pending.push(p) });
+    await w.scheduled({ cron: '20,30,40 9 * * *', scheduledTime: Date.parse('2027-01-01T09:30:00Z') }, {}, { waitUntil: p => pending.push(p) });
     await Promise.all(pending);
     const r = await w.fetch(new Request('https://x.workers.dev/sync'), {}, { waitUntil() {} });
     const j = await r.json();
