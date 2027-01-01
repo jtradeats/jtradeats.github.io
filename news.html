@@ -589,13 +589,14 @@ html.mobile #ern{height:340px}
 .nbar{width:100%;max-width:260px;height:3px;border-radius:2px;background:var(--bd);overflow:hidden}
 .nbar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .nbody[data-st=live] .nbar{display:none}
-/* countdown tape (3 Dec, 4 Dec): a slim bar fixed to the top of the page that holds the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show the bar is hidden.
-   The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). #nsgap reserves the bar's height at the top of the page so it never covers the page header. */
-#nsgap{height:0;overflow-anchor:none}
-#nstrip{--ac:var(--pc2);--ac2:var(--pc3);position:fixed;top:0;left:0;right:0;z-index:2147481000;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--bg);transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility 0s linear .2s}
+/* countdown tape (3 Dec, 4 Dec; 1 Jan 2027: now part of the sticky header): slides open under the header while an alert condition holds, holding the next high-impact event (from 1 h before its release until 15 min after: STRIP_BEFORE / STRIP_AFTER) and the market-warning pills; with nothing to show it stays closed.
+   The event pill appears once the reader has scrolled past 75 % of the event countdown card (STRIP_AT); the warning pills show whenever their condition holds (5 Dec). */
+#nstrip{--ac:var(--pc2);--ac2:var(--pc3);display:grid;grid-template-rows:0fr;overflow:hidden;visibility:hidden;background:transparent;transition:grid-template-rows .26s cubic-bezier(.23,1,.32,1),visibility 0s linear .26s}
 #nstrip[data-st=hot]{--ac:var(--pc3);--ac2:var(--pc3)}
 #nstrip[data-st=live]{--ac:var(--a3);--ac2:var(--a6)}
-#nstrip.on{transform:none;visibility:visible;transition:transform .2s ease,visibility 0s}
+#nstrip.on{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .26s cubic-bezier(.23,1,.32,1),visibility 0s}
+#nstrip>.nsi{min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+#nstrip.on>.nsi{padding-top:2px;padding-bottom:0}
 @media (prefers-reduced-motion:reduce){#nstrip,#nstrip.on{transition:none}}
 #nstrip .nspill{position:relative;overflow:hidden;flex:0 1 auto;min-width:0;max-width:min(100%,680px);display:flex;align-items:center;gap:8px;padding:4px 13px;border-radius:999px;border:.5px solid var(--bdm);background:var(--s2);font-size:var(--fsm)}
 @supports (background:color-mix(in srgb,red 10%,transparent)){#nstrip .nspill{border-color:color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 14%,var(--bg))}}
@@ -798,9 +799,10 @@ html.mobile .ch .acts{gap:6px}
 /* cal's header, glass and motion (1 Jan 2027). Delete this block and #glass-js to go back. */
 html{overflow-x:clip}
 body{padding-bottom:92px}
-/* header: fades out with no edge; icons sit bare on it */
-.topbar{position:sticky;top:0;z-index:2147480500;margin:calc(-1 * 16px) 0 10px;padding:calc(env(safe-area-inset-top,0px) + 9px) 0}
-.topbar::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);width:100vw;
+/* header (with the alert strip inside it): fades out with no edge; icons sit bare on it */
+.hdr{position:sticky;top:0;z-index:2147480500;margin:calc(-1 * 16px) 0 13px;padding:calc(env(safe-area-inset-top,0px) + 9px) 0 6px}
+.hdr>.topbar{position:static;z-index:auto;margin:0;padding:0 0 3px}
+.hdr::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);width:100vw;
   background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));
   -webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 .topbaracts{gap:6px}
@@ -823,6 +825,25 @@ html:not(.mobile) .tabs .tab.on{flex:1.7}
 .tabs .tab span{display:none}
 html:not(.mobile) .tabs .tab.on span{display:inline}
 .tabs>.glider{border-radius:999px!important;box-shadow:inset 1px 1px 1px -.3px rgba(255,255,255,.75),inset -1px -1px 1px -.3px rgba(255,255,255,.5),0 4px 12px -5px rgba(0,0,0,.45)}
+/* selected pills inside cards carry the same glass drop as the tab bar (FinancialJuice / TradingView, QQQ / NQ, D | W | M, chart ranges); flex centring keeps the word exactly in the middle of the pill */
+.seg>.pbtn{display:inline-flex;align-items:center;justify-content:center;padding-top:5px;padding-bottom:5px}
+.gl>.glider.pb,.gl>.glider.yb{-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);
+  box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.8),inset 0 -5px 8px -6px rgba(40,40,55,.16),0 1px 2px rgba(40,40,55,.10),0 6px 14px -8px rgba(40,40,55,.28)}
+.gl>.glider.pb{background-color:var(--pbselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--pbselbd)}
+.gl>.glider.yb{background-color:var(--yselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--yselbd)}
+html[data-theme="dark"] .gl>.glider.pb,html[data-theme="dark"] .gl>.glider.yb{box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.3),0 0 0 .5px rgba(0,0,0,.35),0 6px 14px -8px rgba(0,0,0,.6)}
+html[data-theme="dark"] .gl>.glider.pb{background-color:var(--pbselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.10))}
+html[data-theme="dark"] .gl>.glider.yb{background-color:var(--yselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.10))}
+/* the trio keeps the same 10px gap below it as the market gauges keep above it */
+.mk3,html.mobile .mk3{margin-bottom:10px}
+/* NQ gamma card: the ZeroGEX embed draws its own 14px rounded border inside a 16px/18px padding; a frame painted in the card's surface over that padding hides the embed's corners and border, so the widget reads as part of the card edge to edge */
+#gex{--zgxbg:#fff;background:var(--zgxbg);border-color:rgba(0,32,46,.14)}
+#gex>.ch{border-bottom-color:rgba(0,32,46,.14)}
+#gex .body,#gex .emb{background:transparent}
+#gex iframe{background:var(--zgxbg)}
+#gex .body::after{content:"";position:absolute;inset:0;pointer-events:none;padding:16px 18px;background:var(--zgxbg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html[data-theme="dark"] #gex{--zgxbg:linear-gradient(135deg,#00202E 0%,#042D3F 100%);background:var(--zgxbg);border-color:rgba(255,133,49,.22)}
+html[data-theme="dark"] #gex>.ch{border-bottom-color:rgba(255,133,49,.22)}
 #toasts{bottom:calc(env(safe-area-inset-bottom,0px) + 80px)}
 /* motion: the highlight springs between choices, pages move the way you went */
 .gl>.glider:not(.snap){transition:transform .46s cubic-bezier(.3,1.35,.5,1),width .46s cubic-bezier(.3,1.35,.5,1),height .3s,background-color .3s,border-color .3s,opacity .12s}
@@ -836,16 +857,17 @@ html:not(.mobile) .tabs .tab.on span{display:inline}
 #rel>*{animation:rise .26s cubic-bezier(.23,1,.32,1)}@keyframes rise{from{opacity:0;translate:0 10px;scale:.97}}
 #toasts .toast{border-radius:16px;-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -12px rgba(0,0,0,.5)}
 #tt{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#nstrip{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  .topbar::before,#nstrip{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
-  html .tabs,html[data-theme="dark"] .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+  .hdr::before{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+  html .tabs,html[data-theme="dark"] .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .gl>.glider.pb,.gl>.glider.yb{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background-image:none}
+  .gl>.glider.pb{background-color:var(--pbselbg)}.gl>.glider.yb{background-color:var(--yselbg)}}
 @media (prefers-reduced-motion:reduce){html .tabs,.gl>.glider:not(.snap){transition:none}.fwd,.back,#rel>*{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="nsgap" aria-hidden="true"></div>
+  <div class="hdr">
   <div class="topbar">
     <div><p class="brand">J.</p><h1>dashboard</h1></div>
     <div class="topbaracts">
@@ -854,6 +876,8 @@ html:not(.mobile) .tabs .tab.on span{display:inline}
       <button class="topicon" id="layout" onclick="toggleLayout()"></button>
       <button class="topicon themetoggle" id="theme" onclick="toggleTheme()"></button>
     </div>
+  </div>
+  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div class="nsi"><div id="nsvp"><div id="nstk"><div class="nsrow" id="nsrow"><div class="nspill nsep" id="nsep"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div><div class="nsmw" id="nsmw"></div></div></div></div></div></div>
   </div>
   <div class="tabs">
     <button class="tab t-news" data-p="news">news</button><span class="tabsep">|</span>
@@ -887,7 +911,6 @@ html:not(.mobile) .tabs .tab.on span{display:inline}
       <div class="ebody"><div class="eln" id="eln"><p class="note">loading…</p></div></div>
     </section>
   </div>
-  <div id="nstrip" role="region" aria-label="market warnings" aria-hidden="true"><div id="nsvp"><div id="nstk"><div class="nsrow" id="nsrow"><div class="nspill nsep" id="nsep"><span class="nsd" aria-hidden="true"></span><div class="nsev" id="nsev" role="button" tabindex="0" title="what is this release?"></div><span class="nsa" id="nsa"></span><span class="nsc"><span class="nsw" id="nsw"></span><b class="nsn" id="nsn"></b></span><div class="nsb"><i></i></div></div><div class="nsmw" id="nsmw"></div></div></div></div></div>
   <div class="grid" id="p-news"></div>
   <div class="grid" id="p-tech" hidden></div>
   <div class="grid" id="p-earn" hidden></div>
@@ -2330,16 +2353,7 @@ const ssFmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+p2(s%60
 function stripPastNow(){ /* (4 Dec) true once 75 % of the event countdown card (#nxt, in the top trio on every tab) has scrolled above the top of the screen. Measured on that card, not the calendar, so the tape never doubles the countdown on screen and never sits over the page header */
   try{const c=$('#nxt');if(!c||c.offsetParent===null)return false;const r=c.getBoundingClientRect();return r.top+r.height*STRIP_AT<=0}catch(_){return false}
 }
-/* (4 Dec) the tape takes room instead of lying over the page: a spacer at the top of the page grows to the tape's height while it shows. The content on screen is held still
-   (browsers with scroll anchoring do this themselves, the others get a scrollBy), so the page does not jump when the tape comes and goes */
-function stripGap(on){
-  const g=$('#nsgap'),s=$('#nstrip');if(!g||!s)return;
-  const h=on?Math.round(s.getBoundingClientRect().height):0;if((+g.dataset.h||0)===h)return;
-  const a=$('#nxt'),y0=a?a.getBoundingClientRect().top:0;
-  g.dataset.h=h;g.style.height=h+'px';
-  if(scrollY>0&&a){const dy=a.getBoundingClientRect().top-y0;if(Math.abs(dy)>.5)scrollBy(0,dy)}
-}
-try{new ResizeObserver(()=>{if(stripPast)stripGap(true)}).observe($('#nstrip'))}catch(_){} /* the pills wrap to two lines on a phone */
+/* (1 Jan 2027) the strip lives inside the sticky header (.hdr) and opens in flow, so it needs no spacer and never lies over the page. */
 /* ---- market warnings (4 Dec): pills in the top bar while a condition holds. Levels are the MW_LV table (id, rule, label, threshold, severity 1 amber / 2 red, direction 1 above / -1 below / 0 either way, short words);
    each has a switch in the Alerts panel (this browser). Data: the tape (VIX, VXN), fear & greed, and the Worker's /weekly (% from the week open, NQ ES DOW RTY). Stale, unverified, rolled or too-old data never warns. A pill clears a little past its level (MW_HY) so it does not flicker. ---- */
 const MW_LS=KEY+'mw_off',MW_HY={VIX:.5,VXN:.5,FG:1,WK:.2};
@@ -2394,8 +2408,8 @@ function stripPaint0(){
   const due=!!(e&&(e.t>now?e.t-now<=STRIP_BEFORE:now-e.t<=STRIP_AFTER)),ev=due&&stripPastNow(),on=ev||chips.length>0;
   stripPast=on;
   el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true');
-  if(!on){stripGap(false);return}
-  $('#nsep').hidden=!ev;paintMW(chips);stripGap(true);
+  if(!on)return
+  $('#nsep').hidden=!ev;paintMW(chips);
   if(!ev){delete el.dataset.st;return} /* warning pills alone: the bar takes no event colour */
   const rel=e.t<=now,ms=Math.abs(e.t-now),st=rel?'live':ms<3e5?'hot':'soon',same=nxtSame.length?nxtSame:[e];
   el.dataset.st=st;
@@ -3498,7 +3512,8 @@ function glide(gr){
   const cls='glider'+(gr.classList.contains('tabs')?([...gr.querySelectorAll('.tab')].indexOf(b)%2?' tb':' ta'):gr.classList.contains('gq-grp')||gr.classList.contains('away')?' yb':' pb'); /* .away: a range group that is off now is yellow */
   const first=g.style.opacity!=='1';
   g.className=cls+(first?' snap':'');
-  g.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';g.style.width=b.offsetWidth+'px';g.style.height=b.offsetHeight+'px';g.style.opacity='1';
+  const br=b.getBoundingClientRect(),pr=gr.getBoundingClientRect(); /* exact fractions, so a .5px border or Safari subpixel height never leaves the glass 1px off */
+  g.style.transform='translate('+(br.left-pr.left)+'px,'+(br.top-pr.top)+'px)';g.style.width=br.width+'px';g.style.height=br.height+'px';g.style.opacity='1';
   if(first)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(g.parentNode===gr)g.classList.remove('snap')}));
 }
 function glideAll(){document.querySelectorAll('.tabs,.seg,.gq-grp,.cseg').forEach(glide)}
@@ -4124,10 +4139,10 @@ paintTheme();applyLayout();paintCached();showPage(tab);requestAnimationFrame(gli
 (function(){var g=document.querySelector('.mk3');if(!g)return;var set=function(){var w=g.clientWidth;if(w)g.setAttribute('data-lay',w>=900?'3':w>=600?'2':'1')};set();if(window.ResizeObserver)new ResizeObserver(set).observe(g);else addEventListener('resize',set)})();
 </script>
 <script id="glass-js">
-(()=>{const h=document.documentElement,bar=document.querySelector('.topbar'),strip=document.getElementById('nstrip'),tabs=document.querySelector('.tabs');let last=0;
+(()=>{const h=document.documentElement,bar=document.querySelector('.topbar'),tabs=document.querySelector('.tabs');let last=0;
 const I={news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2ZM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/>',tech:'<path d="M6 4v3M6 15v5M4 7h4v8H4ZM17 3v5M17 16v4M15 8h4v8h-4Z"/>',earn:'<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>',heat:'<path d="M4 4h10v9H4ZM14 4h6v6h-6ZM14 10h6v10h-6ZM4 13h10v7H4Z"/>'};
 tabs.querySelectorAll('.tab').forEach(t=>{const n=t.textContent.trim();t.setAttribute('aria-label',n);t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(I[t.dataset.p]||'')+'</svg><span>'+n+'</span>'});
-const place=()=>{h.classList.toggle('tuck',scrollY>last&&scrollY>90);last=scrollY;if(strip)strip.style.top=Math.max(0,Math.round(bar.getBoundingClientRect().bottom))+'px'};
+const place=()=>{h.classList.toggle('tuck',scrollY>last&&scrollY>90);last=scrollY};
 addEventListener('scroll',place,{passive:true});addEventListener('resize',place);place();
 const order=t=>[...tabs.querySelectorAll('.tab')].indexOf(t);let from=null;
 tabs.addEventListener('click',e=>{from=tabs.querySelector('.tab.on')},true);
