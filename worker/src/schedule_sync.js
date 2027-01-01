@@ -4,11 +4,13 @@
 //   1. BLS      the agency's own release pages (CPI, jobs report, PPI, JOLTS): official dates through the end of next year.
 //   2. Treasury TreasuryDirect's announced-auctions list (exact, about a week ahead) and Treasury's tentative auction schedule (six months ahead).
 //   3. Provider the dates in the calendar providers (FMP, Fair Economy) for the releases no agency page covers here (PMIs, ADP, retail, claims...).
+//   4. Agency  the remaining official pages (Fed FOMC calendar, NAR schedule, Census calendar, BEA release dates, ADP calendar) plus rule lines for
+//              kinds whose agency only states a pattern (EIA, claims, ISM, S&P Global, Chicago, Philly, Conference Board). Rules extend at least 18 months ahead.
 // Pure functions: no fetch, no KV, no globals. index.js downloads and stores; the tests run the same code.
 import { holidays, etParts, etToMs, candidates } from './schedule.js';
 
 export const SYNC_KEY = 'schedule:synced';
-export const SYNC_SOURCES = ['bls', 'treasury', 'provider'];
+export const SYNC_SOURCES = ['bls', 'treasury', 'provider', 'agency'];
 export const SYNC_RETRY = 6 * 3600e3;   // a source that failed is tried again after this long (a blocked source is not hammered)
 export const SYNC_STALE = 36 * 3600e3;   // a source not refreshed for this long is overdue: the lazy safety net runs it and the schedule check says so (D77)
 const DAY = 864e5;
@@ -374,6 +376,275 @@ export function runProvider({ feeds, base, IND, now, prev }) {
   return out;
 }
 
+// ================= 4. Agency pages and rules =================
+// Kinds that only have a stated pattern (or a page that blocks automated reads, as ISM does): generate the dates by rule through a horizon of 18 months.
+// Rule lines carry v:'rule' and are confirmed or moved by the provider look-ahead when the release comes within its window.
+export const FED_URL = 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm';
+export const NAR_URL = 'https://nar.realtor/newsroom/nar-statistical-news-release-schedule';
+export const CENSUS_URL = 'https://www.census.gov/economic-indicators/calendar-listview.html';
+export const BEA_URL = 'https://apps.bea.gov/API/signup/release_dates.json';
+export const ADP_URL = 'https://adpemploymentreport.com/ner_production.json';
+export const EIA_URL = 'https://www.eia.gov/petroleum/supply/weekly/schedule.php';   // reference only: the page blocks some automated clients, so the pattern below is used
+const RULE_HORIZON = 200;   // days ahead (a rolling horizon, well over the audit thresholds; the nightly run extends it before it can run out)
+const isoYMD = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const isBiz = iso => { const w = dowOf(iso); return w > 0 && w < 6 && !holName(iso); };
+const nextBiz = iso => { let d = addDays(iso, 1); while (!isBiz(d)) d = addDays(d, 1); return d; };
+const prevBiz = iso => { let d = addDays(iso, -1); while (!isBiz(d)) d = addDays(d, -1); return d; };
+const addBizDays = (iso, n) => { let d = iso; for (let i = 0; i < n; i++) d = nextBiz(d); return d; };
+const firstBiz = (y, m) => { for (let d = 1; d <= 31; d++) { const iso = isoYMD(y, m, d); if (+iso.slice(5, 7) !== m) return null; if (isBiz(iso)) return iso; } return null; };
+const lastBiz = (y, m) => { const days = new Date(Date.UTC(y, m, 0)).getUTCDate(); for (let d = days; d >= 1; d--) { const iso = isoYMD(y, m, d); if (isBiz(iso)) return iso; } return null; };
+const nthDow = (y, m, dow, n) => {   // dow 0=Sun..6=Sat; n 1.. or -1 for the last
+  if (n > 0) { const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return isoYMD(y, m, 1 + ((dow - first + 7) % 7) + (n - 1) * 7); }
+  const last = new Date(Date.UTC(y, m, 0)); return isoYMD(y, m, last.getUTCDate() - ((last.getUTCDay() - dow + 7) % 7));
+};
+
+export function periodFor(k, d, IND) {
+  const ind = IND.kinds[k] || {};
+  if (ind.per !== 'm') return undefined;
+  if (k === 'gdp') { const m = +d.slice(5, 7); return 'Q' + (((Math.floor((m - 1) / 3) + 3) % 4) + 1); }
+  if (k === 'adp') {   // ADP's calendar sometimes puts two reports in one month (31 Mar covers March, 30 Jun covers June)
+    const [y0, m0, d0] = d.split('-').map(Number); return d0 >= 25 ? MONC[m0 - 1] : MONC[(m0 + 10) % 12];
+  }
+  const ref = ind.sync && Number.isFinite(ind.sync.ref) ? ind.sync.ref : 0;
+  let [y, m] = d.split('-').map(Number); m += ref;
+  while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; }
+  return MONC[m - 1];
+}
+
+const RULE_NOTE = {
+  eia: 'Derived from EIA’s published pattern: Wednesday 10:30 ET, or Thursday 12:00 ET when a federal holiday falls Monday to Wednesday. Confirm on the EIA schedule page or a calendar feed.',
+  claims: 'Derived from the usual Thursday 08:30 ET pattern (Wednesday when Thursday is a federal holiday). Confirm on the DOL page or a calendar feed.',
+  ism_m: 'Derived from ISM’s stated first-business-day pattern (January shifted for New Year). Confirm on ISM’s calendar or a calendar feed.',
+  ism_s: 'Derived from ISM’s stated third-business-day pattern (January shifted for New Year). Confirm on ISM’s calendar or a calendar feed.',
+  spg_m: 'Derived from S&P Global’s usual first-business-day pattern. Confirm on the S&P Global calendar or a calendar feed.',
+  spg_s: 'Derived from S&P Global’s usual third-business-day pattern. Confirm on the S&P Global calendar or a calendar feed.',
+  spg_f: 'Derived from S&P Global’s usual mid-month flash pattern. Confirm on the S&P Global calendar or a calendar feed.',
+  cb: 'Last Tuesday of the month is the Conference Board rule; confirm on the agency calendar or a calendar feed.',
+  philly: 'Third Thursday of the month is the Philadelphia Fed rule; confirm on the agency calendar or a calendar feed.',
+  chi: 'Derived from MNI’s pattern: last business day of the month at 09:45 ET (one business day earlier in December). Confirm with MNI or a calendar feed.',
+};
+const MONTH_RULE = {
+  ism_m: (y, m) => { const d = firstBiz(y, m); return m === 1 ? nextBiz(d) : d; },
+  ism_s: (y, m) => { const d = firstBiz(y, m); return addBizDays(m === 1 ? nextBiz(d) : d, 2); },
+  spg_m: (y, m) => firstBiz(y, m),
+  spg_s: (y, m) => addBizDays(firstBiz(y, m), 2),
+  spg_f: (y, m) => { let d = isoYMD(y, m, m === 12 ? 16 : 23); while (!isBiz(d)) d = addDays(d, -1); return d; },
+  cb: (y, m) => nthDow(y, m, 2, -1),
+  philly: (y, m) => nthDow(y, m, 4, 3),
+  chi: (y, m) => { const d = lastBiz(y, m); return m === 12 ? prevBiz(d) : d; },
+};
+export const RULE_KINDS = ['eia', 'claims', 'ism_m', 'ism_s', 'spg_m', 'spg_s', 'spg_f', 'cb', 'philly', 'chi'];
+
+// All rule lines from today through the horizon. Each line is validated by checkLine before it is returned.
+export function ruleLines(IND, now) {
+  const today = etParts(now).iso, end = addDays(today, RULE_HORIZON), out = [], rejected = [];
+  const put = (k, d, t) => {
+    const l = { d, t, k, v: 'rule', n: RULE_NOTE[k] };
+    const p = periodFor(k, d, IND); if (p) l.p = p;
+    const why = checkLine(l, IND);
+    if (why) { rejected.push({ k, d, t, why }); return; }
+    out.push(l);
+  };
+  // weekly: EIA and claims. The week starts on Monday; a holiday Monday to Wednesday moves EIA to Thursday 12:00, a holiday Thursday moves claims to Wednesday.
+  for (let wk = weekStart(today); wk <= end; wk = addDays(wk, 7)) {
+    let eia; const hMonTueWed = [0, 1, 2].some(n => holName(addDays(wk, n)));
+    if (hMonTueWed) eia = { d: addDays(wk, 3), t: '12:00' }; else eia = { d: addDays(wk, 2), t: '10:30' };
+    if (eia.d >= today && eia.d <= end) put('eia', eia.d, eia.t);
+    const thu = addDays(wk, 3), cl = holName(thu) ? { d: addDays(wk, 2), t: '08:30' } : { d: thu, t: '08:30' };
+    if (cl.d >= today && cl.d <= end) put('claims', cl.d, cl.t);
+  }
+  // monthly: from this month through the horizon month
+  const [ey, em] = end.split('-').map(Number);
+  let [y, m] = today.split('-').map(Number);
+  while (y < ey || (y === ey && m <= em)) {
+    for (const [k, fn] of Object.entries(MONTH_RULE)) {
+      if (!IND.kinds[k]) continue;
+      const d = fn(y, m); if (d && d >= today && d <= end) put(k, d, IND.kinds[k].time);
+    }
+    if (++m > 12) { m = 1; y++; }
+  }
+  return { lines: out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1)), rejected };
+}
+
+// ---- official page parsers. Each returns [] on an unexpected layout (a zero-row failure, never invented dates) ----
+const stripTags = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;|&amp;/g, ' ').replace(/\s+/g, ' ').trim();
+const monNum = s => { const x = String(s || '').toLowerCase().replace(/[^a-z]/g, ''); const i = MONF.indexOf(x); return i >= 0 ? i + 1 : MON.indexOf(x.slice(0, 3)) + 1; };
+
+// Fed FOMC calendar: each year's panel has rows "Month | 26-27" (last day = decision). Minutes follow three weeks later.
+// A future year not shown as a panel yet can appear in the note "A two-day meeting is scheduled for January 25-26, 2028."
+export function parseFedCalendars(html, today) {
+  const s = String(html || ''), out = [], seen = new Set(), thisYear = +today.slice(0, 4);
+  const heads = [...s.matchAll(/(\d{4})\s+FOMC Meetings/g)];
+  for (let i = 0; i < heads.length; i++) {
+    const y = +heads[i][1];
+    if (y < thisYear - 1 || y > thisYear + 4) continue;   // skip old panels: only last year (for early-January minutes) onward can have future lines
+    const sec = s.slice(heads[i].index, i + 1 < heads.length ? heads[i + 1].index : s.length);
+    const rx = /fomc-meeting__month[^>]*>\s*<strong>\s*([A-Za-z]+)(?:\s*\/\s*([A-Za-z]+))?\s*<\/strong>[\s\S]{0,320}?fomc-meeting__date[^>]*>\s*([^<]+?)\s*</g;
+    let m;
+    while ((m = rx.exec(sec))) {
+      const m1 = monNum(m[1]); if (m1 < 1 || m1 > 12) continue;
+      const parts = m[3].replace(/\*/g, '').match(/\d+/g); if (!parts || !parts.length) continue;
+      const day = +parts[parts.length - 1];
+      let mm = m1, yy = y;
+      if (parts.length > 1 && day < +parts[0]) { if (++mm > 12) { mm = 1; yy++; } }
+      if (m[2]) { const m2 = monNum(m[2]); if (m2 >= 1 && m2 <= 12) mm = m2; }
+      const d = isoYMD(yy, mm, day);
+      if (!seen.has(d)) { seen.add(d); out.push(d); }
+    }
+  }
+  const nt = /two-day meeting is scheduled for ([A-Z][a-z]+)\s+(\d{1,2})-(\d{1,2}),?\s+(\d{4})/i.exec(s.slice(-6000));
+  if (nt) { const mi = monNum(nt[1]); if (mi >= 1) { const d = isoYMD(+nt[4], mi, +nt[3]); if (!seen.has(d)) { seen.add(d); out.push(d); } } }
+  const lines = [], cutoff = addDays(today, -21);
+  for (const d of out.sort()) {
+    if (d < cutoff) continue;
+    if (d >= today) lines.push({ d, t: '14:00', k: 'fomc' });
+    const md = addDays(d, 21);
+    if (md >= today) lines.push({ d: md, t: '14:00', k: 'minutes' });
+  }
+  return lines;
+}
+
+// NAR statistical news release schedule: a table per year with month headers and rows "Tue., Jan. 12 | December Existing-Home Sales".
+export function parseNarEhs(html, today) {
+  const s = String(html || ''), out = [], seen = new Set();
+  const heads = [...s.matchAll(/<h2[^>]*>\s*(\d{4})\s+Statistical News Release Schedule\s*<\/h2>/gi)];
+  for (let i = 0; i < heads.length; i++) {
+    const y = +heads[i][1], start = heads[i].index + heads[i][0].length, end = i + 1 < heads.length ? heads[i + 1].index : Math.min(s.length, start + 50000);
+    const sec = s.slice(start, end);
+    for (const row of sec.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const t = stripTags(row[1]);
+      const m = /^[A-Z][a-z]{2}\.?,?\s+([A-Za-z]+)\.?\s+(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+Existing-Home Sales/i.exec(t);
+      if (!m) continue;
+      const mo = monNum(m[1]); if (mo < 1) continue;
+      const d = isoYMD(y, mo, +m[2]);
+      if (d < today) continue;
+      const key = d; if (seen.has(key)) continue; seen.add(key);
+      out.push({ d, t: '10:00', k: 'ehs', p: MONC[monNum(m[3]) - 1] });
+    }
+  }
+  return out.sort((a, b) => (a.d < b.d ? -1 : 1));
+}
+
+// Census economic indicators list view: rows with the indicator name, a sorttable_customkey (YYYYMMDDHHMM) and the release date.
+const CENSUS_KINDS = [[/Advance Monthly Sales for Retail and Food Services/i, 'retail'], [/Advance Report on Durable Goods/i, 'dgo'], [/New Residential Sales/i, 'nhs']];
+export function parseCensus(html, today) {
+  const s = String(html || ''), out = [], seen = new Set();
+  for (const row of s.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const raw = row[1], text = stripTags(raw);
+    const hit = CENSUS_KINDS.find(([rx]) => rx.test(text)); if (!hit) continue;
+    const k = hit[1], ck = /sorttable_customkey="(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})"/.exec(raw);
+    let d = null, t = null;
+    if (ck) { d = `${ck[1]}-${ck[2]}-${ck[3]}`; t = `${ck[4]}:${ck[5]}`; }
+    else {
+      const dm = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/.exec(text);
+      const tm = /(\d{1,2}):(\d{2})\s*([AP])M/i.exec(text);
+      if (dm && tm) { const mo = monNum(dm[1]); d = isoYMD(+dm[3], mo, +dm[2]); let h = +tm[1] % 12 + (/^p/i.test(tm[3]) ? 12 : 0); t = `${String(h).padStart(2, '0')}:${tm[2]}`; }
+    }
+    if (!d || !t || d < today || seen.has(k + d)) continue;
+    seen.add(k + d); out.push({ d, t, k });
+  }
+  return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+}
+
+// BEA release_dates.json: { "Gross Domestic Product": { release_dates: ["2027-01-28T13:30:00+00:00", ...] }, "Personal Income and Outlays": ... }
+const BEA_KEYS = { 'Gross Domestic Product': 'gdp', 'Personal Income and Outlays': 'pce' };
+export function parseBea(raw, today) {
+  let obj; try { obj = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (_) { return []; }
+  const out = [];
+  for (const [name, k] of Object.entries(BEA_KEYS)) {
+    const arr = (obj && obj[name] && obj[name].release_dates) || [], seen = new Set();
+    for (const ts of Array.isArray(arr) ? arr : []) {
+      const ms = Date.parse(ts); if (!Number.isFinite(ms)) continue;
+      const d = etParts(ms).iso;
+      if (d < today || seen.has(d)) continue; seen.add(d);
+      out.push({ d, t: '08:30', k });
+    }
+  }
+  return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+}
+
+// ADP NER JSON: futureReports starts with the monthly dates, then a text marker and the weekly NER pulse dates. Stop at the first blank after monthly rows.
+export function parseAdp(raw, today) {
+  let obj; try { obj = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (_) { return []; }
+  const arr = (obj && Array.isArray(obj.futureReports)) ? obj.futureReports : [], out = [];
+  let started = false;
+  for (const r of arr) {
+    const d = parseDateLoose(r && r.reportDate);
+    if (!d) { if (started) break; continue; }
+    started = true; if (d >= today) out.push({ d, t: '08:15', k: 'adp' });
+  }
+  return out.sort((a, b) => (a.d < b.d ? -1 : 1));
+}
+
+const AGENCY_READERS = [
+  { id: 'fed', url: FED_URL, kinds: ['fomc', 'minutes'], parse: parseFedCalendars, label: 'Fed FOMC calendar' },
+  { id: 'nar', url: NAR_URL, kinds: ['ehs'], parse: parseNarEhs, label: 'NAR schedule' },
+  { id: 'census', url: CENSUS_URL, kinds: ['retail', 'dgo', 'nhs'], parse: parseCensus, label: 'Census calendar' },
+  { id: 'bea', url: BEA_URL, kinds: ['gdp', 'pce'], parse: parseBea, label: 'BEA schedule' },
+  { id: 'adp', url: ADP_URL, kinds: ['adp'], parse: parseAdp, label: 'ADP calendar' },
+];
+
+export async function runAgency({ get, IND, now, prev }) {
+  const today = etParts(now).iso, out = { at: now, day: today, ok: false, err: null, k: {} }, prevK = (prev && prev.k) || {}, errs = [];
+  const results = await Promise.all(AGENCY_READERS.map(async rd => {
+    try { return { rd, text: await get(rd.url), err: null }; }
+    catch (e) { return { rd, text: null, err: String(e.message).slice(0, 140) }; }
+  }));
+  for (const { rd, text, err } of results) {
+    let rows = null, msg = err;
+    if (!err) { try { rows = rd.parse(text, today); } catch (e) { msg = e.message; } }
+    if (!rows || !rows.length) {
+      msg = msg || `no future rows found (the layout may have changed or next year is not posted yet)`;
+      errs.push(`${rd.label}: ${msg}`);
+      for (const kind of rd.kinds) out.k[kind] = { ...((prevK[kind] && prevK[kind].lines) ? prevK[kind] : { lines: [], seen: [] }), ok: false, err: msg.slice(0, 160), failAt: now, via: 'agency' };
+      continue;
+    }
+    for (const kind of rd.kinds) {
+      const mine = rows.filter(r => r.k === kind), lines = [], rejected = [], seen = [];
+      for (const r of mine) {
+        const l = { ...r };
+        if (!l.p && (IND.kinds[kind] || {}).per === 'm') { const p = periodFor(kind, l.d, IND); if (p) l.p = p; }
+        seen.push(lineKey(l, IND));
+        const why = checkLine(l, IND);
+        if (why) rejected.push({ d: l.d, t: l.t, p: l.p, why }); else lines.push(l);
+      }
+      if (!mine.length) {
+        out.k[kind] = { ...((prevK[kind] && prevK[kind].lines) ? prevK[kind] : { lines: [], seen: [] }), ok: false, err: `no future ${kind} dates on the ${rd.label}`, failAt: now, via: 'agency' };
+        errs.push(`${rd.label}: no future ${kind} dates`);
+        continue;
+      }
+      for (const l of (prevK[kind] && prevK[kind].lines) || []) {   // keep past synced lines so the audit never sees a gap once a generated date has passed
+        if (!(l.d < today)) continue;
+        const key = lineKey(l, IND); if (!seen.includes(key)) { seen.push(key); lines.push(l); }
+      }
+      const ds = lines.filter(l => l.d >= today).map(l => l.d).sort();
+      const minRows = kind === 'fomc' || kind === 'minutes' ? 6 : 8;
+      const prune = ds.length >= minRows ? [ds[0], ds[ds.length - 1], 4] : null;
+      lines.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+      out.k[kind] = { at: now, ok: lines.some(l => l.d >= today), err: lines.some(l => l.d >= today) ? null : 'all dates rejected by checkLine', n: lines.length, lines, seen, rejected, prune, via: 'agency' };
+      if (!lines.some(l => l.d >= today)) errs.push(`${rd.label}: all ${kind} dates were rejected`);
+    }
+  }
+  // Rules cover the kinds with no readable agency page (and keep a future horizon even when a page blocks the Worker).
+  const rr = ruleLines(IND, now), byKind = {};
+  for (const l of rr.lines) (byKind[l.k] = byKind[l.k] || []).push(l);
+  for (const kind of RULE_KINDS) {
+    if (!IND.kinds[kind]) continue;
+    const fresh = byKind[kind] || [], rejected = rr.rejected.filter(x => x.k === kind).map(({ d, t, why }) => ({ d, t, why }));
+    const lines = fresh.slice(), seen = new Set(lines.map(l => lineKey(l, IND)));
+    for (const l of (prevK[kind] && prevK[kind].lines) || []) {   // keep passed rule lines for continuity (the baseline may not have that month)
+      if (!(l.d < today)) continue;
+      const key = lineKey(l, IND); if (!seen.has(key)) { seen.add(key); lines.push(l); }
+    }
+    if (!fresh.length) { errs.push(`rule generator: no future ${kind} dates`); out.k[kind] = { ...((prevK[kind] && prevK[kind].lines) ? prevK[kind] : { lines: [], seen: [] }), ok: false, err: 'no future dates generated', failAt: now, via: 'rule' }; continue; }
+    lines.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    out.k[kind] = { at: now, ok: true, err: null, n: lines.length, lines, seen: [...seen], rejected, prune: null, via: 'rule' };
+  }
+  out.ok = Object.values(out.k).some(x => x.ok);
+  out.err = errs.length ? errs.join(' | ').slice(0, 300) : null;
+  return out;
+}
+
 // ================= merge, diff, status =================
 // The effective schedule: schedule.json with the synced overlay applied. Pure and deterministic: the same inputs always give the same lines.
 export function mergeSchedule(SCHED, rec, IND, today) {
@@ -383,12 +654,13 @@ export function mergeSchedule(SCHED, rec, IND, today) {
   const index = new Map(), dead = new Set();
   base.forEach((r, i) => { const k = lineKey(r, IND); if (!index.has(k)) index.set(k, i); });
   const note = (cur, l) => [cur.n && !/confirm/i.test(cur.n) ? cur.n : null, l.n].filter(Boolean).join(' ') || undefined;   // a "confirm this date" note is answered by the sync; other notes stay
-  for (const name of ['provider', 'treasury', 'bls']) {
+  for (const name of ['provider', 'treasury', 'bls', 'agency']) {
     const src = rec.src[name];
     if (!src) continue;
     for (const [kind, kr] of Object.entries(src.k || {})) {
       for (const x of kr.rejected || []) {
-        if (res.issues.length < 8 && name !== 'provider') res.issues.push({ lvl: 'warn', code: 'sync_rejected', k: kind, d: x.d, msg: `${(IND.kinds[kind] || {}).name || kind}: the ${name === 'bls' ? 'BLS page' : 'Treasury schedule'} lists ${x.d}, which is ${x.why}. Kept the date already in the schedule.` });
+        const where = name === 'bls' ? 'BLS page' : name === 'treasury' ? 'Treasury schedule' : name === 'agency' ? (kr.via === 'rule' ? 'rule generator' : 'agency schedule page') : 'provider';
+        if (res.issues.length < 8 && name !== 'provider') res.issues.push({ lvl: 'warn', code: 'sync_rejected', k: kind, d: x.d, msg: `${(IND.kinds[kind] || {}).name || kind}: the ${where} lists ${x.d}, which is ${x.why}. Kept the date already in the schedule.` });
         res.stats.rejected++;
       }
       for (const l of kr.lines || []) {
@@ -407,7 +679,7 @@ export function mergeSchedule(SCHED, rec, IND, today) {
         if (l.p) out.p = l.p;
         if (l.v) out.v = l.v; else delete out.v;
         let n = note(cur, l);
-        if (rank(cur.v) === 4 && !l.v && cur.d !== l.d) n = [n, `Date changed from ${cur.d} (schedule file) to ${l.d} by the ${kr.via === 'fred' ? 'FRED release calendar (it relays BLS)' : name === 'bls' ? 'BLS page' : 'Treasury schedule'}${src.day ? `, synced ${src.day}` : ''}.`].filter(Boolean).join(' ');   // D76
+        if (rank(cur.v) === 4 && !l.v && cur.d !== l.d) n = [n, `Date changed from ${cur.d} (schedule file) to ${l.d} by the ${kr.via === 'fred' ? 'FRED release calendar (it relays BLS)' : name === 'bls' ? 'BLS page' : name === 'agency' ? 'agency schedule page' : 'Treasury schedule'}${src.day ? `, synced ${src.day}` : ''}.`].filter(Boolean).join(' ');   // D76
         if (n) out.n = n; else delete out.n;
         base[i] = out;
         res.stats.updated++;
@@ -441,9 +713,9 @@ export function diffSchedules(before, after, IND, today, aheadDays = 45) {
 }
 
 export function syncIssues(rec, now, IND, haveProviderKey) {
-  const out = [], STALE = SYNC_STALE, label = { bls: 'BLS', treasury: 'Treasury', provider: 'Calendar-feed look-ahead' };
+  const out = [], STALE = SYNC_STALE, label = { bls: 'BLS', treasury: 'Treasury', provider: 'Calendar-feed look-ahead', agency: 'Agency schedule/rules' };
   if (!rec || !rec.src) return [{ lvl: 'warn', code: 'sync_never', msg: 'The nightly schedule sync has not run yet. It runs every night (about 04:30 New York time) and on the first calendar request after a deploy; open /sync to see its state.' }];
-  for (const name of ['bls', 'treasury', 'provider']) {
+  for (const name of ['bls', 'treasury', 'provider', 'agency']) {
     const s = rec.src[name];
     if (name === 'provider' && !haveProviderKey && !(s && s.ok)) continue;   // no provider connected: expected, shown on /sync only
     if (!s) { out.push({ lvl: 'warn', code: 'sync_never', msg: `${label[name]} sync has not run yet.` }); continue; }

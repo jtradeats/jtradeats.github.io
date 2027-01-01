@@ -294,12 +294,12 @@ test('precedence: agency beats provider beats the derived lines; the input file 
 test('the status the page shows: never run, overdue, and a summary with no lines in it', async () => {
   assert.equal(syncIssues(null, NOW, IND, false)[0].code, 'sync_never');
   const b = await runBls({ get: blsGet(), IND, now: NOW, prev: null });
-  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 3600e3, false), ['treasury']);
-  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 40 * 3600e3, true).slice(2), ['bls'], 'never-run sources first, then the oldest');
-  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 40 * 3600e3, false).sort(), ['bls', 'treasury']);
+  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 3600e3, false), ['treasury', 'agency']);
+  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 40 * 3600e3, true), ['treasury', 'provider', 'agency', 'bls'], 'never-run sources first, then the oldest');
+  assert.deepEqual(dueSources(rec({ bls: b }), NOW + 40 * 3600e3, false), ['treasury', 'agency', 'bls']);
   const failed = { ...b, ok: false, err: 'HTTP 403' };
-  assert.deepEqual(dueSources(rec({ bls: failed, treasury: b, provider: b }), NOW + 5 * 3600e3, true), [], 'a failure is not retried at once');
-  assert.deepEqual(dueSources(rec({ bls: failed, treasury: b, provider: b }), NOW + 7 * 3600e3, true), ['bls']);
+  assert.deepEqual(dueSources(rec({ bls: failed, treasury: b, provider: b, agency: b }), NOW + 5 * 3600e3, true), [], 'a failure is not retried at once');
+  assert.deepEqual(dueSources(rec({ bls: failed, treasury: b, provider: b, agency: b }), NOW + 7 * 3600e3, true), ['bls']);
   assert.ok(syncIssues(rec({ bls: b }), NOW + 40 * 3600e3, IND, false).some(i => i.code === 'sync_stale'));
   const s = syncSummary(rec({ bls: b }));
   assert.equal(s.sources.bls.kinds.cpi.n > 5, true); assert.ok(!JSON.stringify(s).includes('"lines"'));

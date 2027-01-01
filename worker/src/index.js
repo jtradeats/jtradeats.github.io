@@ -19,7 +19,7 @@ import { checkKey, getVapid, validEndpoint, saveSub, dropSub, loadSubs, loadTest
 import { loadSettings, saveSettings, applySettings, remindWanted, wantedMins, listDevices, epOf, deviceId, REMIND_MINS } from './pushctl.js';   // push control center: master switch, reminder choices, device list (25 Nov)
 import { POLICY_KV, SERIES_U, SERIES_L, decisionList, computeFacts, parseVotes, parseGuidance, parseMinutes, statementUrl, minutesUrl, policyBackdrop, policyIssues } from './policy.js';   // the policy backdrop built from FRED, the FOMC schedule and the Fed's own statement and minutes (plan P8.9)
 import { SPEC as OFF_SPEC, SERIES as OFF_SERIES, parseFredCsv, parseFredJson, fredApiUrl, eiaApiUrl, parseEiaJson, applyOfficial, markPending, VINTAGE_SERIES, fredVintageUrl, parseFredVintage, fredAsOfUrl, histNumbers, HIST_MIN_AGE } from './official.js';
-import { SYNC_KEY, runBls, runFred, runTreasury, runProvider, mergeSchedule, diffSchedules, syncIssues, syncSummary, dueSources } from './schedule_sync.js';   // nightly schedule sync (plan P2, P3)
+import { SYNC_KEY, runBls, runFred, runTreasury, runProvider, runAgency, mergeSchedule, diffSchedules, syncIssues, syncSummary, dueSources } from './schedule_sync.js';   // nightly schedule sync (plan P2, P3, D219)
 import { getFeed, getFeeds, pollFeedsBg, feedHealth, feedWindow, CHANNELS } from './feed.js';   // the FinancialJuice wire via the Telegram mirror (plan 1.5; Walter Bloomberg was retired on 24 Nov)
 import { wireSig, pushDue, remHorizonMs, policyIdleUntil, wakeUntil, wakeValid } from './trim.js';   // the CPU trim of the two cron ticks (plan P8.47, 29 Nov): when pushNew and the schedule scan can be skipped
 import { WIRE_KV, WIRE_KEYS, applyWire, newMemo, recordConfirms, wireSummary, unmatchedUsNames } from './wire.js';   // FinancialJuice actuals (plan P8.19 stage 2)
@@ -540,15 +540,16 @@ const KINDS_PUBLIC = Object.fromEntries(Object.entries(INDICATORS.kinds).map(([k
 }));
 // ---- schedule sync (plan P2 and P3, D76 to D96) ----
 // schedule.json is the baseline. What the nightly sync found is kept in KV ("schedule:synced") and merged over it on every load (schedule_sync.js, mergeSchedule),
-// so a failed run changes nothing. Three daily Cron Triggers, one per source, so each run has its own 10 ms CPU budget (the strings must match wrangler.toml):
-//   bls = the BLS release pages (CPI, jobs report, PPI, JOLTS), treasury = TreasuryDirect plus Treasury's tentative auction schedule, provider = the calendar feeds' look-ahead.
+// so a failed run changes nothing. Three daily Cron Triggers (the strings must match wrangler.toml):
+//   bls = the BLS release pages (CPI, jobs report, PPI, JOLTS), treasury = TreasuryDirect plus Treasury's tentative auction schedule,
+//   provider = the calendar feeds' look-ahead, agency = Fed/NAR/Census/BEA/ADP pages plus rule lines for EIA, claims and the private surveys (shares the provider trigger).
 // Lazy safety net (D77): a source that is overdue (never run, or not refreshed for 36 h) is started in the background by the next /calendar request, one source at a time.
 // GET /sync shows the state (read only; no way to start a run from outside).
 async function pollerHealth(env) {
   const [b, p, wk] = await Promise.all([beats(env), postsSummary(env), wakeRead(env)]), now = Date.now(), age = k => (b && b[k] ? Math.round((now - b[k]) / 1000) : null);
   return { d1: !!(env && env.DB), feeds_run_age_s: age('feeds_run'), feeds_ok_age_s: age('feeds_ok'), calendar_age_s: age('cal'), calendar_near_age_s: age('cal_near'), policy_ok_age_s: age('policy_ok'), official_ok_age_s: age('off_ok'), feed_429_age_s: age('ff_429'), feed_err_age_s: age('ff_err'), posts: p, wake_ahead_s: wk && wk.until > now ? Math.round((wk.until - now) / 1000) : null, error: postsError() };   // wake_ahead_s: how long quiet */2 ticks may return early (the trim, plan P8.47); null when they do their normal work
 }
-const SYNC_CRONS = { '20 9 * * *': 'bls', '30 9 * * *': 'treasury', '40 9 * * *': 'provider' };
+const SYNC_CRONS = { '20 9 * * *': ['bls'], '30 9 * * *': ['treasury'], '40 9 * * *': ['provider', 'agency'] };
 // The background pollers (plan P8.32): nothing may depend on a page being open. Two more triggers, each its own invocation and so its own 10 ms CPU budget.
 //   every minute:    both Telegram wires are read, new posts are stored in D1, a hole left by a long pause is closed (feed.js); once an hour old rows are pruned
 //   every 2 minutes: the calendar is built as a page would build it (calendar feeds, FRED, the wire's numbers, the ledger), every 2 minutes from 3 minutes before
@@ -720,6 +721,7 @@ async function runSyncSource(name, env) {
       catch (e) { if (td) throw new Error(`${e && e.message} (gave up after ${Date.now() - t0} ms)`); throw e; }   // a hang and a quick refusal need different fixes: /sync now says which it was. A NEW error: the runtime's timeout error has a read-only message, and assigning to it hid the real error (18 Nov /sync)
     } });
     else if (name === 'provider') out = runProvider({ feeds: await gatherProvider(env), base: SCHEDULE.releases, IND: INDICATORS, now, prev });
+    else if (name === 'agency') out = await runAgency({ get: u => get(u, { Accept: 'text/html,application/json,application/xml, */*', 'Accept-Language': 'en-US,en;q=0.9' }, SYNC_TIMEOUT), IND: INDICATORS, now, prev });
     else return null;
   } catch (e) {
     out = { ...(prev || { k: {} }), at: now, ok: false, err: String(e.message).slice(0, 200) };   // keep the last good lines
@@ -1495,9 +1497,9 @@ export default {
     }
     return new Response('{"error":"not found"}', { status: 404, headers: json });
   },
-  async scheduled(event, env, ctx) {   // Cron Triggers (wrangler.toml): the nightly schedule sync, one source per trigger
-    const name = SYNC_CRONS[event.cron], at = event.scheduledTime || Date.now();
-    if (name) ctx.waitUntil(runSyncSource(name, env).catch(() => {}));
+  async scheduled(event, env, ctx) {   // Cron Triggers (wrangler.toml): the nightly schedule sync, one or more sources per trigger
+    const names = SYNC_CRONS[event.cron], at = event.scheduledTime || Date.now();
+    if (names) ctx.waitUntil((async () => { for (const name of [].concat(names)) await runSyncSource(name, env).catch(() => {}); })());
     else if (event.cron === POLL_FEEDS) ctx.waitUntil(pollFeeds(env, ctx, at).catch(e => console.log('poll feeds: ' + String(e && e.message))));
     else if (event.cron === POLL_CAL) ctx.waitUntil(pollCalendar(env, ctx, at).catch(e => console.log('poll calendar: ' + String(e && e.message))));
   },
