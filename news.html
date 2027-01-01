@@ -1270,7 +1270,7 @@ function paintCached(){
 function marketEmpty(){
   if(haveData)return;
   tapeSig='';
-  $('#tape').retry=()=>loadMarket(true);$('#tape').innerHTML=failBox('Can’t reach market data','','Nothing saved on this device yet. The Worker’s /health address shows whether it is up.')
+  $('#tape').retry=()=>loadMarket();$('#tape').innerHTML=failBox('Can’t reach market data','','Nothing saved on this device yet. The Worker’s /health address shows whether it is up.')
   $('#fbody').innerHTML='<p class="note">\u2014</p>';
 }
 const fj=async(u,ms)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(k)}}; /* the timer covers the body read too: a request that hangs now fails after ms instead of freezing the tape */
