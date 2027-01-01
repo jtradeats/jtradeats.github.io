@@ -1,7 +1,7 @@
 // J. planner widgets for Scriptable. View only.
 // Widget "Parameter": lists (tabs: to-do, reminders, grocery) | money (tabs: AUD, MYR, USD, bills) | cal | todo | reminders | grocery | spend aud | spend myr | spend usd (outflow aud etc. adds paid bills)
 // Tap the month title on a calendar widget to fetch the latest and redraw it (Scriptable 1.8 or later).
-// cal: medium = this week, large and extra large = the month ahead (4 weeks on large, 5 on extra large). The tall extra large also shows open to-dos, reminders, bills, income and goal actions, marked ○. cal month (or month): large sizes show this calendar month. Reads only the planner's widget link.
+// cal: medium = this week, large and extra large = the month ahead (4 weeks). The tall extra large also shows open to-dos, reminders, bills, income and goal actions, marked ○. cal month (or month): large sizes show this calendar month. Reads only the planner's widget link.
 const LINK = '';  // cal > Sync and calendar > Widgets > Make link. Paste it here and run the script once.
 // The link is remembered on the phone, so a widget running another copy, or a newer file, still finds it
 if (LINK) Keychain.set('cal-feed', LINK.trim());
@@ -322,7 +322,7 @@ const PAD = 10, CPAD = 8, CPX = 4;
 const WEEK_LINES = 2;
 // Space between the date numbers (and today's circle) and the first event
 const GAP = 3;
-// Large calendar: weeks in the month-ahead view (4 on large, 5 on extra large), and the height of one event line
+// Large and extra large: weeks in the month-ahead view, and the height of one event line
 const WEEKS = 4, LINE = 10;
 // Height of one line of an event title, used to size the colour bar beside it
 const LH = 9;
@@ -843,7 +843,7 @@ function build(data, view, family, currency, outflow, whole) {
       week(w, data.events, 0, Math.floor((SMALL - 2 * CPAD - 30 - 13 - GAP) / 12) * 12, WEEK_LINES, 12);
       return w;
     }
-    let weeks = huge ? 5 : WEEKS, start = 0, month = '';
+    let weeks = WEEKS, start = 0, month = '';
     if (whole) {
       const lead = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
       weeks = Math.ceil((lead + new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()) / 7);
