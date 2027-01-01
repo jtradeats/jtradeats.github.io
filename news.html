@@ -100,7 +100,7 @@ h1{font-size:var(--fh1);font-weight:600;letter-spacing:-.5px}
 .stamp{font-size:var(--fxs);color:var(--t3);white-space:nowrap}
 .seg{display:flex;gap:4px;overflow-x:auto}
 .pbtn{padding:3px 9px;border-radius:calc(var(--rad) - 1px);font-size:var(--fsm);font-weight:300;font-family:var(--sans);cursor:pointer;border:.5px solid transparent;color:var(--t2);background:transparent;transition:all .15s;white-space:nowrap}
-.pbtn .pt{display:inline-block;position:relative}.pbtn .pt::after{content:attr(data-l);display:block;font-weight:600;height:0;overflow:hidden;visibility:hidden;pointer-events:none} /* every pill keeps its bold width, so switching never moves the group */
+.pbtn .ptx{display:inline-block;position:relative}.pbtn .ptx::after{content:attr(data-l);display:block;font-weight:600;height:0;overflow:hidden;visibility:hidden;pointer-events:none} /* every pill keeps its bold width, so switching never moves the group */
 .pbtn.on{background:var(--pbselbg);color:var(--pbsel);border-color:var(--pbselbd);font-weight:600}
 .pbtn:hover:not(.on){color:var(--t)}
 .acts{display:flex;align-items:center;gap:10px}
@@ -3468,7 +3468,7 @@ for(const k in C){
   s.className='card'+(c.fit?' fit':'')+(c.stretch?' stretch':'')+(c.cls?' '+c.cls:'');s.id=k;if(c.ifh)s.style.setProperty('--ifh',c.ifh+'px');if(c.ifhm)s.style.setProperty('--ifhm',c.ifhm+'px');s.style.setProperty('--sp',c.sp);s.style.setProperty('--h',c.h+'px');s.style.setProperty('--hm',c.hm+'px');s.style.setProperty('--full',c.full+'px');s.style.setProperty('--fullm',c.fullm+'px');
   const keys=Object.keys(c.src);
   s.innerHTML='<div class="ch"><span class="plbl">'+c.t+'</span>'+(c.lead||'')
-    +(keys.length>1?'<div class="seg">'+keys.map(i=>'<button class="pbtn" data-s="'+i+'"><span class="pt" data-l="'+c.src[i].l+'">'+c.src[i].l+'</span></button>').join('')+'</div>':'')
+    +(keys.length>1?'<div class="seg">'+keys.map(i=>'<button class="pbtn" data-s="'+i+'"><span class="ptx" data-l="'+c.src[i].l+'">'+c.src[i].l+'</span></button>').join('')+'</div>':'')
     +'<div class="acts">'
     +(c.alert?'<button class="topicon al" data-a="al" aria-label="alerts" aria-pressed="false">'+I.belloff+'</button>':'')
     +(c.noexp?'':'<button class="topicon" data-a="f" aria-label="expand" data-tt="expand to full height">'+I.expand+'</button>')+'<button class="topicon" data-a="c" aria-label="collapse" data-tt="collapse (or double-click the header)">'+I.fold+'</button></div></div>'
