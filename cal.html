@@ -8046,11 +8046,23 @@ const bar = (pct, pace, over) => `<div class="gbar${over ? ' over' : ''}"><i sty
 const FEED_KEY = 'cal_trades_v1';
 const FEED = {folder:'13qD2vsLl6oHKFlcAu0qfOn3CKlWeQJ7X', name:'journal-mirror.json', key:'AIzaSyCp3Hy2C8dvMkSlaLC_8Czw0QbnL1AMey8'};
 let feedBusy = false, feedErr = false, feedTried = 0;
+let feedLock = null;   // the journal file's lock header while this device has no key for it
 function feedCache() { try { const c = JSON.parse(localStorage.getItem(FEED_KEY)); return c && Array.isArray(c.trades) ? c : null; } catch (e) { return null; } }
 const tradeRows = list => (Array.isArray(list) ? list : []).map(t => ({d:String(t && t.date || ''), r:parseFloat(t && t.result), a:String(t && t.account || '')})).filter(t => isDateStr(t.d) && Number.isFinite(t.r));
 function feedText(c, year) {
   const list = c.trades.filter(t => t.d.startsWith(year + '-')), latest = list.reduce((a, t) => t.d > a ? t.d : a, '');
   return `journal ${stampText(c.at)} · ${list.length} trade${list.length === 1 ? '' : 's'} in ${year}${latest ? ' · latest ' + fmtShortDate(latest) : ''}`;
+}
+// The journal has its own passphrase, saved by the device under its own name, apart from the planner's.
+function unlockFeed() {
+  const h = feedLock;
+  openLockSheet('unlock', async pass => {
+    const key = await deriveKey(pass, h.salt, h.iter);
+    try { await unseal(h.sample, key); }
+    catch (e) { if (e.name === 'OperationError') return 'Wrong passphrase.'; throw e; }
+    await keepKey(h.salt, key);
+    return '';
+  }, () => { closeModal(); feedLock = null; loadTrades(true); }, {title:'Unlock journal', user:'trade journal'});
 }
 const feedAccounts = () => Array.from(new Set(((feedCache() || {}).trades || []).map(t => t.a).filter(Boolean))).sort();
 async function loadTrades(force) {
@@ -8062,8 +8074,14 @@ async function loadTrades(force) {
     const list = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&key=${FEED.key}`)).json();
     const res = await fetch(`https://www.googleapis.com/drive/v3/files/${list.files[0].id}?alt=media&key=${FEED.key}`);
     if (!res.ok) throw new Error('journal');
-    const data = await res.json();
-    localStorage.setItem(FEED_KEY, JSON.stringify({at:Date.now(), trades:tradeRows(data.trades)}));
+    let data = await res.json();
+    feedLock = null;
+    if (isSealed(data.locked)) {
+      const h = lockHeader(data.locked), key = await findKey(h.salt);
+      if (key) data = await unseal(data.locked, key);
+      else { feedLock = h; data = null; }
+    }
+    if (data) localStorage.setItem(FEED_KEY, JSON.stringify({at:Date.now(), trades:tradeRows(data.trades)}));
     feedErr = false;
   } catch (e) { feedErr = true; }
   feedBusy = false;
@@ -8981,7 +8999,7 @@ function daysCardHTML(g) {
   let feed = '';
   if (journalTrades(g)) {
     const c = feedCache();
-    feed = `<div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : (c ? esc(feedText(c, y)) : 'journal')}</span>${gIcon('refresh', 'repeat', 'Refresh')}</div>`;
+    feed = `<div class="gfeed"><span class="${feedErr ? 'err' : ''}">${feedErr ? 'journal not reached' : feedLock ? 'journal locked' : (c ? esc(feedText(c, y)) : 'journal')}</span>${feedLock ? gIcon('refresh', 'lock', 'Unlock journal') : gIcon('refresh', 'repeat', 'Refresh')}</div>`;
   }
   return gHead('days', 'g-days', `${MONTH_NAMES[m].toLowerCase()} · ${word} days`, total ? `${total} this year` : '', add)
     + `<div class="cb">${months}<div class="gcal">${cells}</div>${feed}${watch}</div></section>`;
@@ -9273,7 +9291,7 @@ document.addEventListener('click', ev => {
     const run = () => { commit('Suggest targets', () => { const x = state.goals.find(o => o.id === g.id); Object.assign(x, {ramp:suggestTargets({goal:{targetMode:'monthly', target:end, start:g.start}}, currentPlan().busyWeeks, g.year), target:end, period:'month'}); }); renderPlanner(); };
     if (g.ramp.some(Boolean)) confirmDel(run, `Replace the monthly targets with a new ramp to ${goalNum(g, end)}?`, 'Replace'); else run();
   }
-  else if (a === 'refresh') loadTrades(true);
+  else if (a === 'refresh') { if (feedLock) unlockFeed(); else loadTrades(true); }
   else if (a === 'watch-refresh') loadWorkouts(true);
   else if (a === 'watch-link') openWorkoutLink(false);
   else if (a === 'watch-reset') { confirmDel(() => openWorkoutLink(true), 'Reset the workout link? Every Shortcut will need the new one.', 'Reset'); }
@@ -11825,12 +11843,12 @@ async function tryPass(header, pass) {
 }
 
 /* ---------- passphrase sheet ---------- */
-function openLockSheet(mode, run, then) {
+function openLockSheet(mode, run, then, {title, user = 'cal household'} = {}) {
   lockAsk = {mode, run, then};
   const set = mode === 'set' || mode === 'change';
   const field = (id, name, label, auto) => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" name="${name}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false"></div>`;
-  openModal(modalShell({title:mode === 'change' ? 'New passphrase' : set ? 'Set passphrase' : 'Unlock', body:`<form id="lockForm" novalidate><div class="modal-body">
-    <input type="text" name="username" autocomplete="username" value="cal household" hidden>
+  openModal(modalShell({title:title || (mode === 'change' ? 'New passphrase' : set ? 'Set passphrase' : 'Unlock'), body:`<form id="lockForm" novalidate><div class="modal-body">
+    <input type="text" name="username" autocomplete="username" value="${user}" hidden>
     ${mode === 'change' ? field('lockOld', 'old', 'Current passphrase', 'current-password') : ''}
     ${field('lockPass', 'pass', mode === 'change' ? 'New passphrase' : 'Passphrase', set ? 'new-password' : 'current-password')}
     ${set ? field('lockAgain', 'again', 'Again', 'new-password') + `<p class="small muted">${LOCK_MIN} characters or more. If it is forgotten, the cloud copy cannot be recovered.</p>` : ''}

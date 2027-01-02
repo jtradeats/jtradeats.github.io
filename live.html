@@ -744,6 +744,141 @@ let driveSyncError="";
 let driveSyncErrorSeverity="";
 let driveAppDataFileId=null;
 let driveMirrorFileId=null;
+
+/* ---------- Journal lock ----------
+   The shared Drive file is encrypted (AES-256-GCM, key from the journal passphrase by PBKDF2) before it leaves the owner's device.
+   The passphrase is never stored or sent; each device keeps a key that cannot be read back out, in IndexedDB. */
+const JL_DB="wss_lock_v1",JL_TAG="CALE1.";
+function jlB64(b){let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s);}
+function jlBytes(s){const r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function jlParse(text){
+  const p=String(text).split("."),iter=Number(p[1]);
+  if(p.length!==5||p[0]+"."!==JL_TAG||!(iter>=100000&&iter<=5000000))throw new Error("The locked journal is damaged.");
+  return{iter,salt:p[2],iv:p[3],data:p[4]};
+}
+async function jlStore(mode,run){
+  const db=await new Promise((res,rej)=>{const r=indexedDB.open(JL_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("keys");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+  try{return await new Promise((res,rej)=>{const tx=db.transaction("keys",mode),r=run(tx.objectStore("keys"));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error);});}
+  finally{db.close();}
+}
+const jlMemory=new Map(); // salt -> key, for this visit
+async function jlKeep(salt,key){jlMemory.set(salt,key);try{await jlStore("readwrite",s=>s.put(key,salt));}catch(e){}}
+async function jlFind(salt){
+  if(jlMemory.has(salt))return jlMemory.get(salt);
+  try{const key=await jlStore("readonly",s=>s.get(salt));if(key)jlMemory.set(salt,key);return key||null;}catch(e){return null;}
+}
+async function jlDerive(pass,salt,iter){
+  const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:jlBytes(salt),iterations:iter},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+const jlPipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function jlOpen(text,key){
+  const h=jlParse(text);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:jlBytes(h.iv),additionalData:new TextEncoder().encode(JL_TAG+h.iter+"."+h.salt)},key,jlBytes(h.data)));
+  let body=plain.subarray(1);
+  if(plain[0]===1){
+    if(typeof DecompressionStream==="undefined")throw new Error("This browser cannot unpack the journal. Update it and try again.");
+    body=await jlPipe(body,new DecompressionStream("gzip"));
+  }
+  return JSON.parse(new TextDecoder().decode(body));
+}
+// A hidden fixed user name lets the iPhone, iPad or Mac save the passphrase and fill it with Face ID or Touch ID.
+const JL_USER=`<input type="text" name="username" autocomplete="username" value="trade journal" readonly tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">`;
+const jlField=(name,label,auto)=>`<div class="field" style="margin-bottom:10px;text-align:left"><label for="jl-${name}">${label}</label><input id="jl-${name}" name="${name}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false" style="font-size:16px"></div>`;
+const JL_ERR=`<p id="jl-error" role="alert" style="color:var(--r);font-size:var(--fsm);margin-bottom:8px"></p>`;
+const JL_STORE="wss_lock_v1",JL_ITER=600000,JL_MIN=12;
+async function jlSeal(json,salt,iter,key){
+  let body=new TextEncoder().encode(json),zip=0;
+  if(typeof CompressionStream!=="undefined"){body=await jlPipe(body,new CompressionStream("gzip"));zip=1;}
+  const plain=new Uint8Array(body.length+1);plain[0]=zip;plain.set(body,1);
+  const iv=crypto.getRandomValues(new Uint8Array(12)),head=JL_TAG+iter+"."+salt;
+  const out=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode(head)},key,plain);
+  return head+"."+jlB64(iv)+"."+jlB64(new Uint8Array(out));
+}
+let jlNeeded=false;  // true while this device cannot write the shared file, so the viewer is not updating
+let jlAsked=false;   // the passphrase sheet opens by itself once per visit
+function jlInfo(){try{const v=JSON.parse(localStorage.getItem(JL_STORE)||"null");return v&&v.salt&&v.iter?v:null;}catch(e){return null;}}
+const jlHead=v=>JL_TAG+v.iter+"."+v.salt;
+const jlFileUrl=()=>`https://www.googleapis.com/drive/v3/files/${driveMirrorFileId}`;
+// The file's description names the passphrase in use (salt only, not secret), so a device holding an older one does not write over a newer one.
+async function jlDescribe(head){
+  await driveApiFetch(jlFileUrl()+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:head})});
+}
+// The ONLY writer of the shared file. It sends locked text or nothing.
+async function jlWriteMirror(payload){
+  const info=jlInfo(),key=info?await jlFind(info.salt):null;
+  if(!key){jlNeeded=true;return false;}
+  const head=jlHead(info);
+  let described="";
+  if(driveMirrorFileId){
+    described=(await (await driveApiFetch(jlFileUrl()+"?fields=description")).json()).description||"";
+    if(described.startsWith(JL_TAG)&&described!==head){jlNeeded=true;return false;} // changed on another device
+  }
+  const body=JSON.stringify({locked:await jlSeal(payload,info.salt,info.iter,key)});
+  if(driveMirrorFileId){
+    if(described!==head)await jlDescribe(head);
+    await driveUpdateFile(driveMirrorFileId,body);
+  }else{
+    const created=await driveCreateFile(DRIVE_MIRROR_NAME,body,false,driveMirrorFolderId);
+    driveMirrorFileId=created.id;
+    await jlDescribe(head);
+    await driveSetPublicReadable(driveMirrorFileId);
+  }
+  jlNeeded=false;
+  return true;
+}
+function jlClose(){document.getElementById("mroot").innerHTML="";}
+// change=true: choose a new passphrase. Otherwise: enter the one the shared file is locked with, or choose the first one.
+async function jlPrompt(change){
+  if(!driveConnected)return;
+  let locked="";
+  if(!change&&driveMirrorFileId){
+    try{const d=JSON.parse(await driveDownloadFile(driveMirrorFileId));if(d&&typeof d.locked==="string")locked=d.locked;}
+    catch(e){driveSyncError="couldn't read the shared file - retry";driveSyncErrorSeverity="warn";renderDriveStatus();return;}
+  }
+  jlSheet(locked);
+}
+function jlSheet(locked){
+  const enter=!!locked;
+  document.getElementById("mroot").innerHTML=`<div class="mover" style="cursor:default"><div class="fcard" style="max-width:360px;width:100%;cursor:auto;margin:0;background:var(--surface)">
+    <form id="jl-form" novalidate>
+      <strong style="display:block;margin-bottom:12px">${enter?"Journal passphrase":"Set journal passphrase"}</strong>${JL_USER}
+      ${jlField("pass","Passphrase",enter?"current-password":"new-password")}
+      ${enter?"":jlField("again","Again","new-password")+`<p style="font-size:var(--fxs);color:var(--t3);margin-bottom:10px">${JL_MIN} characters or more. Not the planner's. Your viewers need it.</p>`}
+      ${JL_ERR}
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        ${enter?`<button type="button" class="btn" id="jl-new" style="margin-right:auto">set a new one</button>`:""}
+        <button type="button" class="btn" onclick="jlClose()">later</button>
+        <button type="submit" class="btn btng">${enter?"unlock":"save"}</button>
+      </div>
+    </form></div></div>`;
+  const form=document.getElementById("jl-form");
+  if(enter)document.getElementById("jl-new").onclick=()=>jlSheet("");
+  let busy=false;
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    if(busy)return;
+    const fail=m=>{busy=false;form.querySelector("#jl-error").textContent=m;};
+    const pass=form.elements.pass.value.trim();
+    if(enter){if(!pass)return;}
+    else{
+      if(pass.length<JL_MIN)return fail(`Use ${JL_MIN} characters or more.`);
+      if(pass!==form.elements.again.value.trim())return fail("The two do not match.");
+    }
+    busy=true;
+    try{
+      const head=enter?jlParse(locked):{salt:jlB64(crypto.getRandomValues(new Uint8Array(16))),iter:JL_ITER};
+      const key=await jlDerive(pass,head.salt,head.iter);
+      if(enter){try{await jlOpen(locked,key);}catch(e){if(e.name==="OperationError")return fail("Wrong passphrase.");throw e;}}
+      await jlKeep(head.salt,key);
+      localStorage.setItem(JL_STORE,JSON.stringify({salt:head.salt,iter:head.iter}));
+      if(driveMirrorFileId)await jlDescribe(jlHead(head)); // this device's passphrase is now the one in use
+      if(!await jlWriteMirror(driveSyncPayload()))return fail("Couldn't lock the shared file. Try again.");
+      setMirrorDirty(false);
+      jlClose();renderDriveStatus();
+    }catch(e){fail((e&&e.message)||"That did not work.");}
+  };
+}
 let driveKnownModifiedTime=null;  // Drive's own modifiedTime for the appData file, cached after every successful load/save — used to detect another device having saved since
 let drivePendingSync=false;       // true when a save couldn't reach Drive (offline) and is waiting to retry
 let driveStaleConflict=false;     // true when a save was blocked because Drive has newer changes than what we last loaded
@@ -1045,6 +1180,10 @@ function driveStatusHtml(){
     <button class="topicon err" onclick="toggleDriveMenu(event)" aria-label="${escAttr(driveSyncError)}" data-tt="${escAttr(driveSyncError)}">${DRIVE_ERR_SVG}</button>
     ${driveMenuOpen?driveMenuHtml():""}
   </span>`;
+  if(driveConnected&&jlNeeded)return`<span class="drivemenu-wrap">
+    <button class="topicon warn" onclick="toggleDriveMenu(event)" aria-label="viewer not updating — journal passphrase needed" data-tt="viewer not updating - passphrase needed">${ICON_WARN}</button>
+    ${driveMenuOpen?driveMenuHtml():""}
+  </span>`;
   if(driveConnected)return`<span class="drivemenu-wrap">
     <button class="topicon ok" onclick="toggleDriveMenu(event)" aria-label="connected to Google Drive — click for account options" data-tt="connected">${ICON_CHECK}</button>
     ${driveMenuOpen?driveMenuHtml():""}
@@ -1070,6 +1209,7 @@ function driveMenuHtml(){
     <div class="drivemenu-email">${driveUserEmail?esc(driveUserEmail):"…"}</div>
     ${busy?"":`<button class="drivemenu-row" onclick="driveRetry()">${DRIVE_SPIN_SVG} retry</button>
     <button class="drivemenu-row" onclick="switchDriveAccount()">switch account</button>`}
+    ${busy||!driveConnected?"":`<button class="drivemenu-row" onclick="closeDriveMenu();jlPrompt(${jlNeeded||!jlInfo()?"false":"true"})">${jlNeeded?"enter passphrase":jlInfo()?"change passphrase":"set passphrase"}</button>`}
     <button class="drivemenu-row" onclick="disconnectDrive()">disconnect</button>
     <button class="drivemenu-row" style="color:var(--r)" onclick="driveForceQuit()">${ICON_X} force quit</button>
     <div class="drivemenu-synced">last synced: ${fmtSyncTime(driveKnownModifiedTime)}</div>
@@ -1384,6 +1524,7 @@ function driveFullTeardown(){
     try{google.accounts.oauth2.revoke(driveAccessToken,()=>{});}catch(e){}
   }
   driveAccessToken=null;driveConnected=false;driveConnecting=false;driveSyncing=false;
+  jlNeeded=false;jlAsked=false;
   driveAppDataFileId=null;driveMirrorFileId=null;driveClearSyncError();
   driveKnownModifiedTime=null;drivePendingSync=false;driveStaleConflict=false;
   driveMenuOpen=false;driveUserEmail=null;                    // item 6
@@ -1555,18 +1696,12 @@ async function driveConnectFlow(){
     }
     driveMirrorFolderId=await driveFindOrCreateMirrorFolder();
     const foundMirror=await driveFindFile(DRIVE_MIRROR_NAME,false);
-    if(foundMirror){
-      driveMirrorFileId=foundMirror.id;
-      await driveUpdateFile(driveMirrorFileId,driveSyncPayload());
-      // migrate a pre-fix mirror (created with no parent, sitting in root) into the public folder
-      if(!foundMirror.parents||!foundMirror.parents.includes(driveMirrorFolderId)){
-        try{await driveMoveFileToFolder(driveMirrorFileId,driveMirrorFolderId);}
-        catch(e){console.log("[drive] couldn't migrate existing mirror into public folder:",e.message||e);}
-      }
-    }else{
-      const createdMirror=await driveCreateFile(DRIVE_MIRROR_NAME,driveSyncPayload(),false,driveMirrorFolderId);
-      driveMirrorFileId=createdMirror.id;
-      await driveSetPublicReadable(driveMirrorFileId);
+    driveMirrorFileId=foundMirror?foundMirror.id:null;
+    await jlWriteMirror(driveSyncPayload()); // locked, or not at all
+    // migrate a pre-fix mirror (created with no parent, sitting in root) into the public folder
+    if(foundMirror&&(!foundMirror.parents||!foundMirror.parents.includes(driveMirrorFolderId))){
+      try{await driveMoveFileToFolder(driveMirrorFileId,driveMirrorFolderId);}
+      catch(e){console.log("[drive] couldn't migrate existing mirror into public folder:",e.message||e);}
     }
     driveConnected=true;driveConnecting=false;
     console.log("[drive] appData file id:",driveAppDataFileId);
@@ -1581,6 +1716,7 @@ async function driveConnectFlow(){
     }
     persistLocal();
     render();
+    if(jlNeeded&&!jlAsked){jlAsked=true;jlPrompt();}
   }catch(e){
     if(driveForceQuitted){driveForceQuitted=false;return;} // manual stop — driveForceQuit() already reset everything and rendered
     driveConnecting=false;
@@ -1730,7 +1866,7 @@ async function driveRetryTick(){
 async function retryMirrorWrite(){
   if(!driveMirrorFileId||!driveConnected||!driveAccessToken)return;
   try{
-    await driveUpdateFile(driveMirrorFileId,driveSyncPayload());
+    if(!await jlWriteMirror(driveSyncPayload())){clearDriveRetry();driveClearSyncError();renderDriveStatus();return;} // waits for the passphrase
     setMirrorDirty(false);
     driveRegisterRetrySuccess();
     driveClearSyncError();
@@ -1789,8 +1925,7 @@ async function driveSaveAll(){
       // and let the retry loop catch it up standalone instead.
       let mirrorFailed=false,mirrorMsg="";
       try{
-        await driveUpdateFile(driveMirrorFileId,payload);
-        if(driveMirrorDirty)setMirrorDirty(false);
+        if(await jlWriteMirror(payload)&&driveMirrorDirty)setMirrorDirty(false);
       }catch(mirrorErr){
         setMirrorDirty(true);
         mirrorFailed=true;mirrorMsg=(mirrorErr&&mirrorErr.message)||String(mirrorErr);

@@ -564,7 +564,91 @@ const KEY="wss_j3";
 const DRIVE_MIRROR_FOLDER_ID="13qD2vsLl6oHKFlcAu0qfOn3CKlWeQJ7X";
 const DRIVE_MIRROR_NAME="journal-mirror.json";
 const DRIVE_API_KEY="AIzaSyCp3Hy2C8dvMkSlaLC_8Czw0QbnL1AMey8";
-const DRIVE_CACHE_KEY="wss_drive_cache"; // last successful {fileId,data,modifiedTime,cachedAt}
+const DRIVE_CACHE_KEY="wss_drive_cache"; // last successful {fileId,data,modifiedTime,cachedAt}; data stays locked here
+
+/* ---------- Journal lock ----------
+   The shared Drive file is encrypted (AES-256-GCM, key from the journal passphrase by PBKDF2) before it leaves the owner's device.
+   The passphrase is never stored or sent; each device keeps a key that cannot be read back out, in IndexedDB. */
+const JL_DB="wss_view_lock_v1",JL_TAG="CALE1.";
+function jlB64(b){let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s);}
+function jlBytes(s){const r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function jlParse(text){
+  const p=String(text).split("."),iter=Number(p[1]);
+  if(p.length!==5||p[0]+"."!==JL_TAG||!(iter>=100000&&iter<=5000000))throw new Error("The locked journal is damaged.");
+  return{iter,salt:p[2],iv:p[3],data:p[4]};
+}
+async function jlStore(mode,run){
+  const db=await new Promise((res,rej)=>{const r=indexedDB.open(JL_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("keys");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+  try{return await new Promise((res,rej)=>{const tx=db.transaction("keys",mode),r=run(tx.objectStore("keys"));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error);});}
+  finally{db.close();}
+}
+const jlMemory=new Map(); // salt -> key, for this visit
+async function jlKeep(salt,key){jlMemory.set(salt,key);try{await jlStore("readwrite",s=>s.put(key,salt));}catch(e){}}
+async function jlFind(salt){
+  if(jlMemory.has(salt))return jlMemory.get(salt);
+  try{const key=await jlStore("readonly",s=>s.get(salt));if(key)jlMemory.set(salt,key);return key||null;}catch(e){return null;}
+}
+async function jlDerive(pass,salt,iter){
+  const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:jlBytes(salt),iterations:iter},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+const jlPipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function jlOpen(text,key){
+  const h=jlParse(text);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:jlBytes(h.iv),additionalData:new TextEncoder().encode(JL_TAG+h.iter+"."+h.salt)},key,jlBytes(h.data)));
+  let body=plain.subarray(1);
+  if(plain[0]===1){
+    if(typeof DecompressionStream==="undefined")throw new Error("This browser cannot unpack the journal. Update it and try again.");
+    body=await jlPipe(body,new DecompressionStream("gzip"));
+  }
+  return JSON.parse(new TextDecoder().decode(body));
+}
+// A hidden fixed user name lets the iPhone, iPad or Mac save the passphrase and fill it with Face ID or Touch ID.
+const JL_USER=`<input type="text" name="username" autocomplete="username" value="trade journal" readonly tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">`;
+const jlField=(name,label,auto)=>`<div class="field" style="margin-bottom:10px;text-align:left"><label for="jl-${name}">${label}</label><input id="jl-${name}" name="${name}" type="password" autocomplete="${auto}" autocapitalize="off" spellcheck="false" style="font-size:16px"></div>`;
+const JL_ERR=`<p id="jl-error" role="alert" style="color:var(--r);font-size:var(--fsm);margin-bottom:8px"></p>`;
+let jlWaiting=false,jlSalt=""; // jlWaiting: the passphrase screen is up
+// Opens the locked journal, asking for the passphrase if this device does not hold the key yet.
+async function jlViewOpen(locked){
+  const h=jlParse(locked);
+  jlSalt=h.salt;
+  const kept=await jlFind(h.salt);
+  if(kept){try{return await jlOpen(locked,kept);}catch(e){if(e.name!=="OperationError")throw e;}}
+  jlWaiting=true;
+  return new Promise(resolve=>{
+    document.getElementById("app").innerHTML=`<form id="jl-form" novalidate style="max-width:320px;margin:3rem auto;text-align:center">
+      <p class="brand">J.</p><h1 style="font-size:22px;margin-bottom:16px">viewer</h1>${JL_USER}
+      ${jlField("pass","Passphrase","current-password")}
+      ${JL_ERR}
+      <button type="submit" class="btn btng" style="width:100%">unlock</button>
+    </form>`;
+    const form=document.getElementById("jl-form");
+    let busy=false;
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      const pass=form.elements.pass.value.trim();
+      if(busy||!pass)return;
+      busy=true;
+      try{
+        const key=await jlDerive(pass,h.salt,h.iter);
+        const data=await jlOpen(locked,key);
+        await jlKeep(h.salt,key);
+        jlWaiting=false;
+        resolve(data);
+      }catch(e){
+        busy=false;
+        form.querySelector("#jl-error").textContent=e.name==="OperationError"?"Wrong passphrase.":(e.message||"That did not work.");
+      }
+    };
+  });
+}
+// Forgets the key and the cached copy on this device, so the passphrase is asked for again.
+async function jlViewLock(){
+  try{await jlStore("readwrite",s=>s.delete(jlSalt));}catch(e){}
+  try{localStorage.removeItem(DRIVE_CACHE_KEY);}catch(e){}
+  location.reload();
+}
+const ICON_LOCK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 
 // Futures contract specs — $/point drives leveraged risk/reward math.
 const TICKERS=[
@@ -3232,6 +3316,7 @@ function indexMoreH(){
 }
 // ── Main render ───────────────────────────────────────────────────────────────
 function render(){
+  if(jlWaiting)return;
   const mob=isMobile();
   document.documentElement.classList.toggle("mobile",mob);
   // iOS auto-zooms a focused field whose text is under 16px; maximum-scale=1 stops that without enlarging the fonts (mobile layout only)
@@ -3259,6 +3344,7 @@ function render(){
     </div>
     ${mob?indexMoreH():`<button class="topicon" onclick="openExportOptions()" aria-label="share summary (.html)" data-tt="share summary (.html)">${ICON_DOWN}</button>`}
     ${layoutToggleH()}
+    ${jlSalt?`<button class="topicon" onclick="jlViewLock()" aria-label="lock this device" data-tt="lock this device">${ICON_LOCK}</button>`:""}
     <button class="themetoggle" onclick="toggleTheme()" aria-label="${isDark?"switch to light mode":"switch to dark mode"}" data-tt="${isDark?"switch to light mode":"switch to dark mode"}">${isDark?ICON_SUN:ICON_MOON}</button>
   </div>
 </div>
@@ -4052,6 +4138,7 @@ function loadDriveCache(){
 }
 function saveDriveCache(fileId,data,modifiedTime){
   try{
+    localStorage.removeItem(DRIVE_CACHE_KEY); // never leave an older, unlocked copy behind
     localStorage.setItem(DRIVE_CACHE_KEY,JSON.stringify({fileId,data,modifiedTime,cachedAt:new Date().toISOString()}));
   }catch(e){} // best-effort — a full/blocked localStorage just means no fallback next time, nothing fatal now
 }
@@ -4123,12 +4210,19 @@ async function loadFromDrive(){
     return;
   }
 
+  if(!usedFallback&&resolvedId)saveDriveCache(resolvedId,data,modifiedTime); // only refresh the cache on a genuinely fresh load
+  if(data.locked){
+    try{data=await jlViewOpen(data.locked);}
+    catch(e){
+      document.getElementById("app").innerHTML=`<div style="padding:3rem;text-align:center;color:var(--r)">${esc((e&&e.message)||"Couldn't open the journal.")}</div>`;
+      return;
+    }
+  }
+
   if(Array.isArray(data.trades))trades=data.trades.map(migrateTrade);
   if(data.dq&&data.dq.length)dq=data.dq;
   if(Array.isArray(data.reflections))reflections=data.reflections.map(migrateReflection);
   driveModifiedTime=modifiedTime;
-
-  if(!usedFallback&&resolvedId)saveDriveCache(resolvedId,data,modifiedTime); // only refresh the cache on a genuinely fresh load
 
   document.body.classList.add("readonly-mode");
   render();
