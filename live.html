@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta id="vp" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>trading journal</title>
+<title>journal</title>
 <!-- Favicon: hand-drawn play button. One link, two transparent PNGs, picked in JS from the
      BROWSER/OS colour scheme (that is what colours the tab bar), not the in-app theme toggle.
      Mauve (#A15B78) on light, powder pink (#E0AFC2) on dark. Don't go back to <link media="(prefers-color-scheme)">:
@@ -515,6 +515,15 @@ html.mobile .formsave{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .enter,.unfold{animation:unfold .25s ease backwards}@keyframes unfold{from{opacity:0;translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.pop,.enter,.unfold{animation:none}}
 .filterdd,.drivemenu,.fsheet,.mover .fcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* liquid glass selected buttons, the same drop as the dashboard tab bar */
+.pbtn{display:inline-flex;align-items:center;justify-content:center;padding-top:5px;padding-bottom:5px}
+.pbtn.on,.glider{-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.8),inset 0 -5px 8px -6px rgba(40,40,55,.16),0 1px 2px rgba(40,40,55,.1),0 6px 14px -8px rgba(40,40,55,.28)}
+.glider.g-dashboard{background-color:var(--tabdashbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--tabdashbd)}
+.glider.g-log,.glider.g-reflection{background-color:var(--tablrbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--tablrbd)}
+.glider.g-pb,.pbtn.on{background-color:var(--pbselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--pbselbd)}
+:root[data-theme="dark"] .pbtn.on,:root[data-theme="dark"] .glider{box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.3),0 0 0 .5px rgba(0,0,0,.35),0 6px 14px -8px rgba(0,0,0,.6)}
+:root[data-theme="dark"] .glider.g-dashboard,:root[data-theme="dark"] .glider.g-log,:root[data-theme="dark"] .glider.g-reflection,:root[data-theme="dark"] .glider.g-pb,:root[data-theme="dark"] .pbtn.on{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.1))}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.pbtn.on,.glider{box-shadow:none!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style>
 </head>
 <body>
@@ -4111,7 +4120,7 @@ function expSummaryHTML(includeStats){
   const eqPointsJSON=JSON.stringify(equityPoints(en));
   const eqTradeCount=en.length;
 
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Trading Journal Summary — ${periodLabel}</title>
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>journal — ${periodLabel}</title>
 <${""}script>(function(){try{var t=localStorage.getItem("wss_theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();<\/script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -4310,14 +4319,15 @@ body{font-variant-numeric:tabular-nums}html{overflow-x:clip}:focus-visible{outli
 .expmeta{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px 16px;margin-top:0!important;padding-bottom:12px;border-bottom:.5px solid var(--bd);color:var(--t)}
 .expmeta strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.xhead{position:sticky;top:0;z-index:40;padding-top:8px}.xhead::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}.xhead h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}.xhead .sub{margin-bottom:10px}
+.xhead{position:sticky;top:0;z-index:40;padding-top:8px}.xhead::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}.xhead h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}.xhead .brand{font-size:var(--fxs);color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}.xhead .sub{margin-bottom:10px}
 @media print{.xhead{position:static}.xhead::before{display:none}:root,:root[data-theme="dark"]{--t:#1c1c1a;--t2:#4a4945;--t3:#6b6a64;--bd:#ddd;--surface:#fff}*{box-shadow:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.xhead::before,.filterdd{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style></head>
 <body><div class="wrap">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px" class="xhead">
   <div>
-    <h1>J. — Trading Journal Summary</h1>
+    <p class="brand">J.</p>
+    <h1>journal</h1>
     <p class="sub">${periodLabel} · generated ${genDate}</p>
   </div>
   <button class="themetoggle" id="exp-theme-btn" onclick="expToggleTheme()" title="toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
@@ -5322,7 +5332,7 @@ function render(){
 <div class="ghead"><div class="topbar">
   <div>
     <p class="brand">J.</p>
-    <h1 class="h1row">trading journal${storageQuotaLevel!=="ok"?`<span class="quotadot quotadot-${storageQuotaLevel}" title="${storageQuotaLevel==="red"?"Local storage nearly full — oldest cached screenshots are being freed up automatically (still on Drive)":"Local storage getting full"}"></span>`:""}</h1>
+    <h1 class="h1row">journal${storageQuotaLevel!=="ok"?`<span class="quotadot quotadot-${storageQuotaLevel}" title="${storageQuotaLevel==="red"?"Local storage nearly full — oldest cached screenshots are being freed up automatically (still on Drive)":"Local storage getting full"}"></span>`:""}</h1>
   </div>
   <div class="topbaracts">
     <div class="topicons">${mobileTopIcons(isDark)}
