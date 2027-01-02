@@ -132,9 +132,8 @@ body.tt-blurred [data-tt]::after{opacity:0!important}
 .pbnav{display:flex;align-items:center;gap:5px;margin-left:9px;font-size:var(--fxs);font-weight:300;color:var(--t3)}
 .pbarrow{color:var(--t3);cursor:pointer;transition:color .15s;line-height:1;padding:0 2px;margin-right:2px}
 .pbarrow:hover{color:var(--t)}
-.pblabel{font-size:var(--fxs);font-weight:300;color:var(--t3);margin-right:2px}
-.pbtoday{font-size:var(--fxs);font-weight:300;color:var(--p);cursor:pointer;background:none;border:none;padding:0}
-.pbtoday:hover{opacity:.8}
+.pblabel{font-size:var(--fxs);font-weight:300;color:var(--t3);margin-right:2px;font-family:var(--sans);background:none;border:none;padding:6px 4px;cursor:pointer}
+.pblabel:hover{color:var(--t)}
 .pbcustom{display:flex;align-items:center;gap:6px;margin-left:9px}
 .pbcustom input{padding:5px 8px;font-size:var(--fxs);font-family:var(--sans);border:.5px solid var(--bdm);border-radius:var(--rad);background:var(--surface);color:var(--t)}
 .tabs{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:.85rem}
@@ -426,7 +425,6 @@ html.mobile .setupcard.streakcard{flex:1 1 100%;margin-top:36px}
 html.mobile .calmobile .calcell.total{justify-content:center;align-items:center}
 html.mobile .calmobile .calcell.total .calpnl{font-size:14px}
 .tapx{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tapx:hover{box-shadow:0 0 0 .5px var(--bdm)}
 /* ── Mobile mode (html.mobile is toggled by JS: width <= 900px, or the manual layout override) ── */
 html.mobile{-webkit-text-size-adjust:100%}
 html.mobile #app{padding:1rem max(.85rem,env(safe-area-inset-right)) 3rem max(.85rem,env(safe-area-inset-left));overflow-x:clip}
@@ -509,7 +507,6 @@ html.mobile .formsave{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.ghead::before,.ghead .tabs,.filterdd,.drivemenu,.fsheet,.mover .fcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .pbmodes{position:relative}.gl-host>.tab,.gl-host>.pbtn{position:relative;z-index:1}.ghead .tabs{touch-action:none}
 .gl-host>.tab.on,.gl-host>.pbtn.on{background:none!important;border-color:transparent!important;box-shadow:none!important}
-.glider{position:absolute;pointer-events:none;border-radius:99px;border:.5px solid;transition:left .42s cubic-bezier(.3,1.3,.5,1),width .42s cubic-bezier(.3,1.3,.5,1),background-color .3s,border-color .3s}
 .g-dashboard{background:var(--tabdashbg);border-color:var(--tabdashbd)}.g-log,.g-reflection{background:var(--tablrbg);border-color:var(--tablrbd)}.g-pb{background:var(--pbselbg);border-color:var(--pbselbd)}
 .pop{transform-origin:50% 0;animation:pop .24s cubic-bezier(.3,1.3,.5,1) backwards}@keyframes pop{from{opacity:0;scale:.9}}
 .enter,.unfold{animation:unfold .25s ease backwards}@keyframes unfold{from{opacity:0;translate:0 -6px}}
@@ -517,13 +514,36 @@ html.mobile .formsave{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .filterdd,.drivemenu,.fsheet,.mover .fcard{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* liquid glass selected buttons, the same drop as the dashboard tab bar */
 .pbtn{display:inline-flex;align-items:center;justify-content:center;padding-top:5px;padding-bottom:5px}
-.pbtn.on,.glider{-webkit-backdrop-filter:blur(6px) saturate(220%) brightness(.98);backdrop-filter:blur(6px) saturate(220%) brightness(.98);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.8),inset 0 -5px 8px -6px rgba(40,40,55,.16),0 1px 2px rgba(40,40,55,.1),0 6px 14px -8px rgba(40,40,55,.28)}
-.glider.g-dashboard{background-color:var(--tabdashbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--tabdashbd)}
-.glider.g-log,.glider.g-reflection{background-color:var(--tablrbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--tablrbd)}
-.glider.g-pb,.pbtn.on{background-color:var(--pbselbg);background-image:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.12) 45%,rgba(255,255,255,.08) 65%,rgba(255,255,255,.42));border-color:var(--pbselbd)}
-:root[data-theme="dark"] .pbtn.on,:root[data-theme="dark"] .glider{box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.3),0 0 0 .5px rgba(0,0,0,.35),0 6px 14px -8px rgba(0,0,0,.6)}
-:root[data-theme="dark"] .glider.g-dashboard,:root[data-theme="dark"] .glider.g-log,:root[data-theme="dark"] .glider.g-reflection,:root[data-theme="dark"] .glider.g-pb,:root[data-theme="dark"] .pbtn.on{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.1))}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.pbtn.on,.glider{box-shadow:none!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+:root{--bhi:.55;--blo:.25;--brim:.9}:root[data-theme="dark"]{--bhi:.1;--blo:.04;--brim:.22}
+.scrim{position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.fcard.sheet{position:fixed;z-index:95;left:50%;top:50%;translate:-50% -50%;width:calc(100vw - 24px);max-width:920px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;margin:0;padding:0;border-color:var(--bdm)}
+html .fcard.sheet{padding:0}.sheet-head,.sheet-foot{position:sticky;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);z-index:3}
+.sheet-head{top:0;border-bottom:.5px solid var(--bd);font-size:var(--fmd);font-weight:700}.sheet-head>div,.sheet-head{column-gap:8px}.sheet-head>div{display:flex;align-items:center}.sheet-head .topicon{min-width:32px;height:32px}
+.sheet-body{padding:14px 16px}.sheet-foot{bottom:0;justify-content:flex-end;border-top:.5px solid var(--bd)}html.mobile .sheet-foot .btn{width:100%;padding:12px}
+.mover{align-items:center!important}.mover .fcard{padding:16px!important;max-height:calc(100dvh - 24px)!important;overflow:auto}
+.mover .fcard>:first-child{position:sticky;top:-16px;margin:-16px -16px 12px!important;padding:13px 16px;border-bottom:.5px solid var(--bd);background:color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);z-index:3}
+.mover .fcard>:last-child:not(:first-child){position:sticky;bottom:-16px;margin:12px -16px -16px!important;padding:12px 16px;border-top:.5px solid var(--bd);background:color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);z-index:3}
+html:has(.sheet,.mover) body{overflow:hidden}html:has(.sheet,.mover) .ghead .tabs{opacity:0;pointer-events:none}
+/* pill: values read from cal.html */
+:root:not([data-theme="dark"]){--seg-bg:#EBD6DE;--seg-bd:#A34F68;--seg-tx:#6E2A3F;--spring:linear(0,.024,.087,.175,.277,.385,.492,.593,.686,.768,.838,.897,.945,.982,1.01,1.03,1.043,1.051,1.054,1.054,1.051,1.047,1.042,1.036,1.03,1.024,1.019,1.014,1.01,1.007,1.004,1.002,1);--glass-hi:rgba(255,255,255,.95);--glass-lo:rgba(255,255,255,.45);--glass-edge:rgba(50,40,60,.14);--rad:8px;}
+:root:not([data-theme="dark"]) body .ghead .tabs{background-color:rgba(0, 0, 0, 0);background-image:linear-gradient(rgba(255, 255, 255, 0.55), rgba(160,144,172, 0.16) 45%, rgba(160,144,172, 0.2) 65%, rgba(255, 255, 255, 0.5));box-shadow:rgb(255, 255, 255) 1.5px 1.5px 1px -0.5px inset, rgb(255, 255, 255) -1.5px -1.5px 1px -0.5px inset, rgba(56,44,70, 0.22) 0px -7px 12px -6px inset, rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset, rgba(56,44,70, 0.2) 0px 0px 0px 1px, rgba(50,40,60, 0.12) 0px 2px 4px 0px, rgba(50,40,60, 0.24) 0px 14px 32px 0px;backdrop-filter:blur(6px) saturate(2.2) brightness(0.98);-webkit-backdrop-filter:blur(6px) saturate(2.2) brightness(0.98)}
+:root:not([data-theme="dark"]) body .tabs.lg-host>.glider{background-color:rgba(79, 166, 140, 0.14);background-image:linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2) 55%, rgba(255, 255, 255, 0.45)), none;box-shadow:rgb(255, 255, 255) 1px 1px 1px -0.3px inset, rgb(255, 255, 255) -1px -1px 1px -0.3px inset, rgba(255, 255, 255, 0.6) 0px 0px 8px 0px inset, rgba(45,35,55, 0.22) 0px 0px 0px 0.5px, rgba(35,28,40, 0.4) 0px 4px 12px -5px}
+:root[data-theme="dark"]{--seg-bg:#5C3647;--seg-bd:#E5A2B3;--seg-tx:#FBE3EA;--spring:linear(0,.024,.087,.175,.277,.385,.492,.593,.686,.768,.838,.897,.945,.982,1.01,1.03,1.043,1.051,1.054,1.054,1.051,1.047,1.042,1.036,1.03,1.024,1.019,1.014,1.01,1.007,1.004,1.002,1);--glass-hi:rgba(255,255,255,.26);--glass-lo:rgba(255,255,255,.08);--glass-edge:rgba(255,255,255,.13);--rad:8px;}
+:root[data-theme="dark"] body .ghead .tabs{background-color:rgba(0, 0, 0, 0);background-image:linear-gradient(rgba(255, 255, 255, 0.09), rgba(28,24,34, 0.12) 45%, rgba(28,24,34, 0.12) 65%, rgba(255, 255, 255, 0.05));box-shadow:rgba(255, 255, 255, 0.55) 1px 1px 1px -0.5px inset, rgba(255, 255, 255, 0.35) -1px -1px 1px -0.5px inset, rgba(255, 255, 255, 0.08) 0px 0px 14px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.7) 0px 14px 30px -12px;backdrop-filter:blur(18px) saturate(2) brightness(1.04);-webkit-backdrop-filter:blur(18px) saturate(2) brightness(1.04)}
+:root[data-theme="dark"] body .tabs.lg-host>.glider{background-color:rgba(255, 255, 255, 0.15);background-image:none;box-shadow:rgba(255, 255, 255, 0.6) 1px 1px 1px -0.3px inset, rgba(255, 255, 255, 0.4) -1px -1px 1px -0.3px inset, rgba(0, 0, 0, 0.6) 0px 4px 12px -5px}
+button{-webkit-tap-highlight-color:transparent}.pbmodes,.rfseg,.rbtns,.dqbtns{position:relative}
+.glider{position:absolute;top:0;left:0;pointer-events:none;z-index:0;box-sizing:border-box;border-radius:calc(var(--rad) - 1px);border:.5px solid var(--seg-bd);background:var(--seg-bg);box-shadow:inset 0 1px 0 var(--glass-hi),0 2px 8px -5px rgba(0,0,0,.45);transition:translate .46s var(--spring),width .46s var(--spring),height .3s,scale .3s var(--spring),background-color .3s,border-color .3s}
+.glider.snap{transition:none!important}.tabs>.glider{border-radius:999px;border:0}
+.rbtns>.glider,.dqbtns>.glider{background:color-mix(in srgb,var(--tint) 20%,transparent);border-color:color-mix(in srgb,var(--tint) 65%,transparent)}
+.lg-host>button{position:relative;z-index:1;background:none!important;box-shadow:none!important;transition:color .25s,scale .3s var(--spring)}.lg-host>.tab,.lg-host>.pbtn{border-color:transparent!important}.lg-host>.pbtn.on{color:var(--seg-tx)}
+.lg-host.scrubbing{overflow:visible}.ritem:has(.scrubbing),.dqitem:has(.scrubbing){overflow:visible}
+html body .lg-host.scrubbing>.glider{scale:1.14 1.22;background:linear-gradient(165deg,var(--glass-hi),transparent 45%,transparent 65%,var(--glass-lo)),color-mix(in srgb,var(--tint,var(--pbsel)) 16%,transparent)!important;border-color:var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),0 10px 22px -10px rgba(0,0,0,.55)!important}
+.lg-host.lit:not(.tabs){background-image:radial-gradient(70px circle at var(--lx) var(--ly),var(--glass-hi),transparent 72%)}
+html body .lg-host.scrubbing>button{color:var(--t)!important}.lg-host.scrubbing>button.hot{scale:1.16}
+.ghead .tabs{touch-action:none}.pbmodes,.rfseg,.rbtns,.dqbtns{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+body .ghead .tabs>.tab.tab-dashboard.on{color:var(--tabdash)!important}
+body .ghead .tabs>.tab.tab-log.on,body .ghead .tabs>.tab.tab-reflection.on{color:var(--tablr)!important}
+body .ghead .tabs.lg-host:not(.scrubbing)>.glider{background-color:color-mix(in srgb,var(--tint) 22%,transparent)!important}
 </style>
 </head>
 <body>
@@ -1006,7 +1026,7 @@ let form=blank();
 
 function blank(){
   const ra={};RULES.forEach(r=>ra[r.id]=null);
-  const dqa={};dq.forEach(d=>dqa[d.id]=false);
+  const dqa={};dq.forEach(d=>dqa[d.id]=null);
   resultManual=false;
   feesManual=false;
   fillSeq=2;
@@ -2627,7 +2647,7 @@ function tvBuildOn(journal,text,zone,account,fileName,reservedIds){
       out.links.push({trade:best.t,group:g,deltaMin:best.d,quality:best.ad<=180?"match":"shifted",notes,built});return;}
     if(g.doubt){hold();return;}
     let id=g.execs[0].utc;while(idsTaken.has(String(id)))id+=1;idsTaken.add(String(id));
-    const ra={};RULES.forEach(r=>ra[r.id]=null);const dqa={};dq.forEach(d=>dqa[d.id]=false);
+    const ra={};RULES.forEach(r=>ra[r.id]=null);const dqa={};dq.forEach(d=>dqa[d.id]=null);
     const rec=Object.assign({id,ticker:g.root,setup,direction,platform:TV_PLATFORM,lossCat:"",comments:"",screenshots:[],ra,dqa},built.fields,{
       source:"tradingview",account,importedAt:now,updatedAt:now,setupSource:"default",tvZone:zone,
       execs:g.execs.map(e=>tvExecRecord(e,zone)),tv:{slFirst:g.execs[0].sl!=null?g.execs[0].sl:g.execs[0].slFirst,tpFirst:g.execs[0].tp!=null?g.execs[0].tp:g.execs[0].tpFirst,slAtFill:g.execs[0].sl,tpAtFill:g.execs[0].tp,slLast:g.execs[g.execs.length-1].slNow,tpLast:g.execs[g.execs.length-1].tpNow}});
@@ -2752,7 +2772,7 @@ function renderTvImport(){
   }else{
     const tzNote=`${esc(s.zone)} (${tvZoneLabel(s.zone,p&&p.exportUtc!=null?p.exportUtc:Date.now())}${p&&p.exportUtc!=null?" on the export date":" now"})`;
     body=`<div class="fgrid" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
-      <div class="field"><label>CSV time zone <span style="text-transform:none;color:var(--t3)">— your computer's zone when you exported</span></label><input id="tv-zone" list="tv-zones" value="${escAttr(s.zone)}" onchange="setTimeout(tvRecompute,0)"/><datalist id="tv-zones">${zones}</datalist></div>
+      <div class="field"><label>CSV time zone</label><input id="tv-zone" list="tv-zones" value="${escAttr(s.zone)}" onchange="setTimeout(tvRecompute,0)"/><datalist id="tv-zones">${zones}</datalist></div>
       <div class="field"><label>account label</label><input id="tv-acct" list="tv-accts" value="${escAttr(s.account)}" onchange="setTimeout(tvRecompute,0)"/><datalist id="tv-accts">${accts}</datalist></div>
     </div>
     <div style="font-size:var(--fxs);color:var(--t3);margin:-4px 0 12px">times in the file are read as ${tzNote}${s.zone===s.deviceZone?" — detected from this device":` — this device is set to ${esc(s.deviceZone)}`} and converted to New York time. Daylight saving is applied by each trade's own date. TradingView stamps every row in the zone your computer was set to <em>when you exported</em> (not where you traded), so if you exported while travelling, pick that zone.</div>
@@ -3082,7 +3102,7 @@ function calcStats(list){
   const violGrossWin=violW.reduce((a,t)=>a+parseFloat(t.result),0),violGrossLoss=violL.reduce((a,t)=>a+parseFloat(t.result),0);
   const cleanGrossWin=cleanW.reduce((a,t)=>a+parseFloat(t.result),0),cleanGrossLoss=cleanL.reduce((a,t)=>a+parseFloat(t.result),0);
   const dqStats=dq.map(d=>{
-    const a=list.filter(t=>t.dqa&&t.dqa[d.id]!==undefined);
+    const a=list.filter(t=>t.dqa&&t.dqa[d.id]!=null);
     const v=a.filter(t=>t.dqa[d.id]===true);
     return{...d,violCount:v.length,total:a.length};
   });
@@ -3830,13 +3850,13 @@ ${form.screenshots.length>0
 }
 
 function sr(id,val){form.ra[id]=form.ra[id]===val?null:val;refreshRules();}
-function sdq(id,val){form.dqa[id]=val;refreshDq();}
+function sdq(id,val){form.dqa[id]=form.dqa[id]===val?null:val;refreshDq();}
 function toggleDqEdit(){editingDq=!editingDq;refreshDq();}
 function addDq(){
   dq.forEach(d=>{const el=document.getElementById(`dqe-${d.id}`);if(el)d.text=el.value.trim()||d.text;});
   const newId="dq"+Date.now();
   dq.push({id:newId,text:""});
-  form.dqa[newId]=false;
+  form.dqa[newId]=null;
   refreshDq();
   setTimeout(()=>{const el=document.getElementById(`dqe-${newId}`);if(el)el.focus();},0);
 }
@@ -4457,6 +4477,7 @@ body{font-variant-numeric:tabular-nums}html{overflow-x:clip}:focus-visible{outli
 .xhead{position:sticky;top:0;z-index:40;padding-top:8px}.xhead::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:-14px;left:calc(50% - 50vw);right:calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,transparent),color-mix(in srgb,var(--bg) 66%,transparent) 45%,color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}.xhead h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}.xhead .brand{font-size:var(--fxs);color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}.xhead .sub{margin-bottom:10px}
 @media print{.xhead{position:static}.xhead::before{display:none}:root,:root[data-theme="dark"]{--t:#1c1c1a;--t2:#4a4945;--t3:#6b6a64;--bd:#ddd;--surface:#fff}*{box-shadow:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.xhead::before,.filterdd{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.filterbtn.on{-webkit-backdrop-filter:blur(6px) saturate(220%);backdrop-filter:blur(6px) saturate(220%);background-image:linear-gradient(180deg,rgba(255,255,255,.3),transparent 45%,rgba(255,255,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 8px -5px rgba(0,0,0,.45)}
 </style></head>
 <body><div class="wrap">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px" class="xhead">
@@ -5250,7 +5271,7 @@ ${dq.map(d=>{
   return`<div class="dqitem${v?" viol":""}">
     <div class="dqlabel">${d.text}</div>
     <div class="dqbtns">
-      <button class="dqbtn${!v?" aclean":""}" onclick="sdq('${d.id}',false)">clean</button>
+      <button class="dqbtn${v===false?" aclean":""}" onclick="sdq('${d.id}',false)">clean</button>
       <button class="dqbtn${v?" aviol":""}" onclick="sdq('${d.id}',true)">violated</button>
     </div>
   </div>`;
@@ -5258,7 +5279,7 @@ ${dq.map(d=>{
 </div>
 ${violCount>0
   ?`<div class="qwarn">⚠ ${violCount} disqualifier${violCount!==1?"s":""} violated — per your own rules, this trade should not have been taken.</div>`
-  :`<div class="dqok">no disqualifiers violated</div>`}`;
+  :dq.some(d=>dqa[d.id]==null)?`<div class="dqok">tap clean / violated for each</div>`:`<div class="dqok">no disqualifiers violated</div>`}`;
 }
 
 // ── Period bar ────────────────────────────────────────────────────────────────
@@ -5280,9 +5301,8 @@ function periodBarH(filteredCount,totalCount){
       ${(periodMode==="week"||periodMode==="month")?`
       <div class="pbnav">
         <span class="pbarrow" onclick="shiftPeriod(-1)">‹</span>
-        <span class="pblabel">${r?pbShortLabel(r.label):""}</span>
+        <button type="button" class="pblabel" onclick="jumpToday()" aria-label="${r?pbShortLabel(r.label):""}, go to current ${periodMode}">${r?pbShortLabel(r.label):""}</button>
         <span class="pbarrow" onclick="shiftPeriod(1)">›</span>
-        ${!isCurrentPeriod()?`<button class="pbtoday" onclick="jumpToday()">${periodMode==="week"?"this week":"this month"}</button>`:""}
       </div>`:""}
       ${periodMode==="custom"?`
       <div class="pbcustom">
@@ -5486,7 +5506,7 @@ ${drivePendingSync?`<div class="banner">
   <span class="tabsep">|</span>
   <button class="tab tab-dashboard${tab==="dashboard"?" on":""}" onclick="setTab('dashboard')" aria-label="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg><span class="pl">dashboard</span></button>
   <span class="tabsep">|</span>
-  <button class="tab tab-reflection${tab==="reflection"?" on":""}" onclick="setTab('reflection')" aria-label="reflection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1-1-7.9 5 5 0 0 1 9.3-2.2A4.5 4.5 0 0 1 18 13a4 4 0 0 1-5 2 4 4 0 0 1-6 0zM5.5 19.3a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0M3 22h.01"/></svg><span class="pl">reflection</span></button>
+  <button class="tab tab-reflection${tab==="reflection"?" on":""}" onclick="setTab('reflection')" aria-label="reflection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 15.5a3.6 3.6 0 0 1-3-6 3.8 3.8 0 0 1 4-5.5 4.3 4.3 0 0 1 7-.5 3.8 3.8 0 0 1 5.5 4.5 3.6 3.6 0 0 1-2.5 6 4 4 0 0 1-5.5 1.5 4 4 0 0 1-5.5 0z"/><circle cx="4.5" cy="20.3" r="1.8"/></svg><span class="pl">reflection</span></button>
 </div></div>
 ${periodBarH(filtered.length,trades.length)}
 ${tab==="log"?logH(en):tab==="dashboard"?dashH(s,en,ec,bc,em):reflectionH()}
@@ -5920,17 +5940,17 @@ function logH(en){
 ${mob?mBar:dBar}
 
 ${showForm?`
-<div class="fcard">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+<div class="scrim"></div><div class="fcard sheet">
+  <div class="sheet-head">
     <span style="font-size:var(--fmd);font-weight:700">${editingId!==null?"edit trade":"new trade entry"}</span>
     <div style="display:flex;align-items:center;gap:6px">
       <select id="fi-platform" class="platformdd" onchange="markPlatformChanged()" aria-label="fee platform" data-tt="fee platform (affects auto-calculated fees)">
         ${PLATFORMS.map(p=>`<option value="${p.id}"${form.platform===p.id?" selected":""}>${p.label}</option>`).join("")}
       </select>
-      <button class="topicon" onclick="addTrade()" aria-label="${editingId!==null?"save changes":"log trade"}" data-tt="${editingId!==null?"save changes":"log trade"}">${ICON_SAVE}</button>
+      <button class="topicon" onclick="addTrade()" aria-label="${editingId!==null?"save changes":"log trade"}" data-tt="${editingId!==null?"save changes":"log trade"}">${ICON_SAVE}</button><button class="topicon" onclick="tog()" aria-label="close">${ICON_X}</button>
     </div>
   </div>
-  <div class="fsec" style="margin-top:0;padding-top:0;border-top:none">trade details</div>
+  <div class="sheet-body"><div class="fsec" style="margin-top:0;padding-top:0;border-top:none">trade details</div>
   <div class="fgrid">
     <div class="field"><label>date</label><input id="fi-date" type="date" value="${form.date}"/></div>
     <div class="field"><label>entry time</label><input id="fi-entrytime" type="time" value="${form.entryTime||""}"/></div>
@@ -5998,7 +6018,7 @@ ${showForm?`
   <div id="ss-section" style="margin-top:1.1rem;padding-top:1rem;border-top:.5px solid var(--bd)"></div>
   <div class="fsec">comments <span style="font-weight:400;color:var(--t3)"> — anything else worth remembering about this trade</span></div>
   <textarea id="fi-comments" rows="3" placeholder="e.g. news catalyst, how it felt, what you'd do differently...">${form.comments}</textarea>
-  <div class="formsave" style="margin-top:2px">
+  </div><div class="sheet-foot">
     <button class="btn btng" onclick="addTrade()">${editingId!==null?"save changes":"log trade"}</button>
   </div>
 </div>`:""}
@@ -6106,7 +6126,7 @@ ${calendarH(en,{collapsible:true,collapsed:calendarCollapsed,label:"calendar"})}
       <div class="qcell qgl tapx" onclick="showTradeList('quad','gl')"><div class="qn">${s.gl}</div><div class="ql">Good Trade + Loss<br/>correct process, normal loss</div></div>
       <div class="qcell qbl tapx" onclick="showTradeList('quad','bl')"><div class="qn">${s.bl}</div><div class="ql">Bad Trade + Loss<br/>poor process, negative outcome</div></div>
     </div>
-    ${s.bw>0?`<div class="qwarn">⚠ ${s.bw} trade${s.bw!==1?"s":""} won despite poor process — the most dangerous quadrant, since it reinforces bad habits.</div>`:""}
+    ${s.bw>0?`<div class="qwarn">⚠ ${s.bw} trade${s.bw!==1?"s":""} won despite poor process.</div>`:""}
   </div>
   <div class="bpanel" style="margin-bottom:0;display:flex;flex-direction:column">
     <div class="plbl" style="margin-bottom:10px">loss categories</div>
@@ -6214,9 +6234,9 @@ function reflectionH(){
 </div>
 
 ${showRefForm?`
-<div class="fcard">
-  <div style="font-size:var(--fmd);font-weight:700;margin-bottom:1rem">${editingRefId!==null?"edit reflection":"new reflection entry"}</div>
-  <div style="display:flex;gap:6px;margin-bottom:14px">
+<div class="scrim"></div><div class="fcard sheet" style="max-width:620px">
+  <div class="sheet-head"><span>${editingRefId!==null?"edit reflection":"new reflection entry"}</span><div><button class="topicon" onclick="saveReflection()" aria-label="save reflection">${ICON_SAVE}</button><button class="topicon" onclick="toggleRefForm()" aria-label="close">${ICON_X}</button></div></div><div class="sheet-body">
+  <div class="rfseg" style="display:flex;gap:6px;margin-bottom:14px;width:max-content">
     <button class="pbtn${refForm.periodType==="week"?" on":""}" onclick="setRefPeriodType('week')">weekly</button>
     <button class="pbtn${refForm.periodType==="month"?" on":""}" onclick="setRefPeriodType('month')">monthly</button>
   </div>
@@ -6229,14 +6249,14 @@ ${showRefForm?`
   <div style="font-size:var(--fxs);color:var(--refhead);font-weight:700;letter-spacing:.05em;margin-bottom:16px">${refHeaderLabel(refForm)}</div>
   ${refForm.sections.map((s,i)=>`
   <div style="margin-bottom:12px">
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
-      <input id="rf-sq-${i}" value="${escAttr(s.q)}" placeholder="question / section title" style="flex:1;height:34px;padding:8px 10px;font-family:var(--sans);font-size:var(--fbase);font-weight:600;border:.5px solid var(--bdm);border-radius:var(--rad);background:var(--surface);color:var(--t);outline:none"/>
-      <button class="delbtn" onclick="removeRefSection(${i})" title="remove section">×</button>
+    <div style="position:relative;margin-bottom:6px">
+      <input id="rf-sq-${i}" value="${escAttr(s.q)}" placeholder="question / section title" style="display:block;width:100%;height:34px;padding:8px 36px 8px 10px;font-family:var(--sans);font-size:var(--fbase);font-weight:600;border:.5px solid var(--bdm);border-radius:var(--rad);background:var(--surface);color:var(--t);outline:none"/>
+      <button class="delbtn" style="position:absolute;right:6px;top:50%;translate:0 -50%" onclick="removeRefSection(${i})" title="remove section">×</button>
     </div>
     <textarea id="rf-sa-${i}" rows="2" placeholder="write your thoughts here...">${esc(s.a)}</textarea>
   </div>`).join("")}
   <button class="btn" style="margin-bottom:14px" onclick="addRefSection()">+ add section</button>
-  <div>
+  </div><div class="sheet-foot">
     <button class="btn btng" onclick="saveReflection()">${editingRefId!==null?"save changes":"save reflection"}</button>
   </div>
 </div>`:""}
@@ -6285,24 +6305,31 @@ let ly=0;addEventListener("scroll",()=>{if(Math.abs(scrollY-ly)<6)return;documen
 new ResizeObserver(()=>{const h=document.querySelector(".ghead");if(h)document.documentElement.style.setProperty("--headh",h.offsetHeight+"px");}).observe(document.getElementById("app"));
 </script>
 <script>
-(()=>{const POP=".filterdd,.drivemenu,.fsheet",last={};let lastTab=tab,lastOpen=new Set(expandedIds),drag=null;
-const $=s=>document.querySelector(s);
-function glide(host,key){const on=host&&host.querySelector(":scope>.on");if(!on)return;host.classList.add("gl-host");
-let g=host.querySelector(":scope>.glider");if(!g){g=document.createElement("span");g.className="glider";host.prepend(g);}
-const k=[...on.classList].find(c=>c.startsWith("tab-")),now={l:on.offsetLeft,w:on.offsetWidth,t:on.offsetTop,h:on.offsetHeight,c:k?"g-"+k.slice(4):"g-pb"},p=last[key]||now;
-const set=r=>{g.className="glider "+r.c;Object.assign(g.style,{left:r.l+"px",width:r.w+"px",top:r.t+"px",height:r.h+"px"});};
-g.style.transition="none";set(p);g.offsetWidth;g.style.transition="";set(now);last[key]=now;}
-function after(had){glide($(".ghead .tabs"),"tabs");glide($(".pbmodes"),"pb");
-if(!had)document.querySelectorAll(POP).forEach(e=>e.classList.add("pop"));
-if(tab!==lastTab){$("#app>div>div:last-child")?.classList.add("enter");lastTab=tab;}
-expandedIds.forEach(id=>{if(lastOpen.has(id))return;const r=document.getElementById("traderow-"+id);(r&&(r.querySelector(".mdetail")||r.nextElementSibling?.querySelector(".exppanel")))?.classList.add("unfold");});lastOpen=new Set(expandedIds);}
-const base=render;render=function(){const had=!!$(POP);base();after(had);};
+(()=>{const POP=".filterdd,.drivemenu,.fsheet,.sheet",G=".ghead .tabs,.pbmodes,.rfseg,.rbtns,.dqbtns",ON=":scope>.on,:scope>.ayes,:scope>.ano,:scope>.aclean,:scope>.aviol";
+const last={};let lastTab=tab,drag=null,lifted=null;const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+const key=h=>{const c=G.split(",").find(q=>h.matches(q));return c+all(c).indexOf(h);};
+const kf=p=>({transform:`translate(${p.x}px,${p.y}px)`,width:p.w+"px",height:p.h+"px"});
+function put(h,b){let g=h.querySelector(":scope>.glider");if(!b||!b.offsetWidth){g?.remove();h.classList.remove("lg-host");return;}
+const k=key(h),from=g?g._p:last[k];if(!g){g=document.createElement("span");g.className="glider";h.append(g);}h.classList.add("lg-host");
+const p={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight};
+g.style.setProperty("--tint",b.matches(".ayes,.aclean")?"var(--g)":b.matches(".ano,.aviol")?"var(--r)":b.matches(".tab-dashboard")?"var(--tabdash)":b.matches(".tab")?"var(--tablr)":"var(--pbsel)");
+const set=q=>Object.assign(g.style,{translate:q.x+"px "+q.y+"px",width:q.w+"px",height:q.h+"px"});
+if(from&&g._p===undefined){g.classList.add("snap");set(from);if(lifted===k)h.classList.add("scrubbing");g.offsetWidth;g.classList.remove("snap");h.classList.remove("scrubbing");lifted=null;}
+set(p);
+g._p=last[k]=p;}
+const sync=()=>all(G).forEach(h=>put(h,h.querySelector(ON)));
+for(const n of["render","refreshRules","refreshDq"]){const f=window[n];if(!f)continue;window[n]=function(...a){const had=!!$(POP),y=$(".sheet")?.scrollTop;const out=f.apply(this,a);const m=$(".sheet");if(m&&y)m.scrollTop=y;sync();if(!had)all(POP).forEach(e=>e.classList.add("pop"));if(tab!==lastTab){$("#app>div>div:last-child")?.classList.add("enter");lastTab=tab;}return out;};}
 if(typeof renderDriveStatus==="function"){const d=renderDriveStatus;renderDriveStatus=function(){const had=!!$(".drivemenu");d();if(!had)$(".drivemenu")?.classList.add("pop");};}
-addEventListener("resize",()=>after(true));document.fonts.ready.then(()=>after(true));after(true);
-addEventListener("pointerdown",e=>{const h=e.target.closest(".ghead .tabs");if(h)drag={h,x:e.clientX};});
-addEventListener("pointermove",e=>{if(!drag||(!drag.moved&&Math.abs(e.clientX-drag.x)<8))return;drag.moved=true;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".ghead .tab"),g=drag.h.querySelector(".glider");if(t&&g){drag.t=t;g.style.left=t.offsetLeft+"px";g.style.width=t.offsetWidth+"px";}});
-addEventListener("pointerup",()=>{if(drag?.moved&&drag.t){const g=drag.h.querySelector(".glider");Object.assign(last.tabs,{l:g.offsetLeft,w:g.offsetWidth});drag.t.click();}drag=null;});
-addEventListener("pointercancel",()=>drag=null);})();
+const hot=b=>drag.h.querySelectorAll(":scope>button").forEach(x=>x.classList.toggle("hot",x===b));
+const light=(h,e)=>{const r=h.getBoundingClientRect();h.style.setProperty("--lx",e.clientX-r.left+"px");h.style.setProperty("--ly",e.clientY-r.top+"px");};
+addEventListener("pointerdown",e=>{const b=e.target.closest("button"),h=b?.parentElement;if(!h?.matches(G))return;drag={h,t:b,x:e.clientX,y:e.clientY};light(h,e);h.classList.add("lit");});
+addEventListener("pointermove",e=>{if(!drag)return;light(drag.h,e);if(!drag.moved){const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);if(dy>8&&dy>dx){done();return;}if(dx<8)return;drag.moved=true;drag.h.classList.add("scrubbing");}
+const t=document.elementFromPoint(e.clientX,e.clientY)?.closest("button");if(t&&t.parentElement===drag.h){drag.t=t;put(drag.h,t);hot(t);}});
+const done=()=>{const d=drag;if(!d)return;hot(null);drag=null;d.h.classList.remove("scrubbing","lit");return d;};
+addEventListener("pointerup",()=>{if(!drag)return;const k=key(drag.h),d=done();if(d.moved){lifted=k;d.t.click();}setTimeout(()=>{lifted=null;sync();},60);});
+addEventListener("pointercancel",()=>{done();sync();});
+addEventListener("resize",sync);document.fonts.ready.then(sync);sync();})();
 </script>
 </body>
 </html>
