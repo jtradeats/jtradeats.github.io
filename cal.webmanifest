@@ -1,6 +1,6 @@
 {
-  "name": "JUJUWUWU planner",
-  "short_name": "JUJUWUWU",
+  "name": "planner",
+  "short_name": "planner",
   "start_url": "./cal.html",
   "scope": "./cal.html",
   "display": "standalone",

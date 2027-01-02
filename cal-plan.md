@@ -714,6 +714,34 @@ Discussed 19 Dec 2026. The IndexedDB cache was done first because the rest build
 - Round 12: `state.currencies` keeps every added or used currency (built-in five included) so a wallet does not vanish on switch. Removing a currency from the wallet list is still not built (it only hides when it is not active, not added and has no data). The trading goal side stays USD.
 - Maximum-scale viewport tag on the phone layout: built (not tested on a device).
 
+### 9.3 Parked: Google Drive backup for each person (discussed 2 Jan 2027; **do not build until the owner asks**)
+
+**Purpose.** People without the owner's sync key keep their planner only in their browser. This would give them a copy in their own Google Drive. There is no Google Drive backup or sync in `cal.html` today.
+
+**Design**
+- A **Back up to Google Drive** button beside the existing export. Backup only, never a second sync.
+- Browser to Drive directly. No Worker change; `CAL_SYNC_ID` does not affect it. The iCloud Shortcut (which reads the Cloudflare cloud copy) is unchanged.
+- Dated files in the format the existing import reads. Permission: `drive.file` only (files the page itself made).
+- No silent daily run: Google's browser access is short-lived and renewing it needs a tap. Show "last backed up N days ago".
+
+**Encryption**
+- Encrypt on the device before upload, as `live.html` does for its journal mirror. Never upload a readable copy.
+- Each person chooses a passphrase; ask for one if they have none (no sync key). A forgotten passphrase cannot be recovered.
+- A profile PIN only locks the screen. It does not protect the file.
+
+**Restore and profiles**
+- Before restoring, warn and save a copy of the current data: on a synced device the restored (older) data could spread to the other devices.
+- The file should hold only what the signed-in profile can see, not the other profile's private data.
+
+**Setup**
+- Other people need no API keys, folders or sharing settings: sign in, approve, choose a passphrase.
+- Owner, once: `live.html` already has a Google OAuth client ID that asks for `drive.file`, so `cal.html` on the same site can likely reuse it.
+- In Google Cloud > Google Auth Platform > Audience: in **Testing**, only listed test users (up to 100) can sign in. Publishing opens it to any Google account; Google may require verification (app name and logo, or sensitive permissions).
+
+**To test first:** Google sign-in pop-up from an iPhone Home Screen app.
+
+**Open question:** offer it only to people without a sync key, or to the owner too as a second backup?
+
 ## 10. Naming rule
 
 Existing files keep their names (`cal.html`, `cal.js`, `drift.js`, `drift.test.mjs`, `cal-standalone.js`, `wrangler.cal.toml`, `README-cal.md`). Nothing is renamed. **Every Worker file for the planner must have `cal` in its name** (confirmed 19 Dec 2026), for example `cal-alert.js` or `cal-overrides.js`, so the planner and the news Worker never pull each other's files. Use `cal-` with the hyphen: the news Worker already has `fvcal.js` and a `POLL_CAL` job, and `cal-` cannot be mistaken for those. New files in round 7 follow it (`cal-alert.js`, `cal-push.js`, `cal-build-standalone.mjs`, `cal-vapid-keys.mjs`, `cal-alert.test.mjs`). The one existing planner Worker file without it is `src/drift.js` (imported only by `cal.js`; the news Worker's `index.js` does not import it). Renaming it to `cal-drift.js` would also mean changing the import in `cal.js`, the test import, `README-cal.md` and regenerating `cal-standalone.js`; not done unless asked. Every file that belongs to the planner is listed in section 8; add new ones there.

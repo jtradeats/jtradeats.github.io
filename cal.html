@@ -2465,6 +2465,30 @@ html body .ds-foot,html body .ds-bar{border-top:0;box-shadow:none;-webkit-backdr
 #syncBox .srow .copy-row select{flex:1 1 0;width:100%;min-width:0;max-width:220px}
 .mcalg .h{text-align:center;padding-left:0;padding-right:0}
 .mcalg .d .n{align-self:center}
+
+/* done: strike the task only, fade the people */
+.ai.done .tl1,.dev.done .tl1{text-decoration:none}
+.ai.done .tl1>span:first-child,.dev.done .tl1>span:first-child{text-decoration:line-through}
+.done .who,.done .ava{opacity:.4;filter:saturate(.3)}
+.doneby{font-style:normal;font-weight:400;font-size:var(--fxs);color:var(--t3);white-space:nowrap}
+.doneby img{width:13px;height:13px;vertical-align:middle}
+.ai .aitime:empty{display:none}
+.ai .tl1>.who{align-self:center}
+.nwgrid .card{display:flow-root;break-inside:avoid}
+#view-networth .nwgrid .card{display:flow-root}
+#pinAsk{border:0;padding:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;display:grid;place-items:center;color:var(--t);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:pinIn .2s;transition:opacity .2s}
+#pinAsk::backdrop{background:transparent}
+#pinAsk.out{opacity:0}
+#pinAsk form{display:flex;flex-direction:column;align-items:center;gap:22px}
+#pinAsk form>div{display:flex;gap:8px}
+#pinAsk .input{width:180px;text-align:center}
+@keyframes pinIn{from{opacity:0}}
+.mebody .metabs{position:relative}
+.metabs::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 4px);border-radius:999px;background:var(--t);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.metabs[data-on="people"]::before{transform:translateX(calc(100% + 2px))}
+.mebody .metabs button{position:relative;transition:color .28s}
+.mebody .metabs button[aria-selected="true"]{background:none}
+@media (prefers-reduced-motion:reduce){.metabs::before{transition:none}}
 </style>
 </head>
 <body>
@@ -4775,8 +4799,10 @@ function setOccDone(e, occDate, done) {
     e.doneOn = e.doneOn.filter(d => d !== occDate);
     if (done) e.doneOn.push(occDate);
     e.doneOn.sort();
+    const by = Object.assign({}, e.doneByOn); if (done) by[occDate] = who; else delete by[occDate]; e.doneByOn = by;
   } else {
     e.done = !!done;
+    if (done) e.doneBy = who; else delete e.doneBy;
   }
 }
 
@@ -4920,6 +4946,8 @@ function normalizeEntry(raw, baseCur) {
     amount: round2(Math.abs(clamp(finiteOr(raw.amount, 0), 0, 1e9))),
     done: !!raw.done,
     doneOn,
+    ...(raw.done && typeof raw.doneBy === 'string' ? {doneBy:raw.doneBy.slice(0, 24)} : {}),
+    ...(raw.doneByOn && typeof raw.doneByOn === 'object' ? {doneByOn:Object.fromEntries(Object.entries(raw.doneByOn).filter(([d, v]) => isDateStr(d) && typeof v === 'string').slice(-1500))} : {}),
     recurrence: count ? {freq, interval, until, count} : {freq, interval, until},
     source,
     subId,
@@ -5331,7 +5359,7 @@ const markHTML = id => { const p = state.profiles[id] || {}; return p.icon ? `<i
 function paintProfiles() {
   const w = $('.wordmark'), t = (state.profiles[who] || {}).title;
   if (w) w.textContent = t || 'JUJUWUWU';
-  document.title = t || 'planner';
+  document.title = 'planner';
   let css = $('#pcss'); if (!css) { css = document.head.appendChild(document.createElement('style')); css.id = 'pcss'; }
   css.textContent = allIds().filter(isExtra).map(i => `.ava.${i},.who.${i}{background:var(--p${i},var(--s3));color:var(--p${i}t,var(--t))}`).join('');
   allIds().forEach(id => {
@@ -5345,6 +5373,11 @@ function paintProfiles() {
     }
     st.setProperty('--p' + id, bg); st.setProperty('--p' + id + 't', fg);
   });
+}
+function doneByMark(o) {
+  const e = o.entry, b = isRepeating(e) ? (e.doneByOn || {})[occKeyDate(e, o.date)] : e.doneBy;
+  if (!isOccDone(o) || !e.to || !b || b === e.to || !state.profiles[b]) return '';
+  return `<em class="doneby">(done ${state.profiles[b].name ? esc(profName(b)) : isEm(b) ? markHTML(b) : esc(profName(b))})</em>`;
 }
 function asMark(item) {
   if (isSubEntry(item)) return '';
@@ -6165,7 +6198,7 @@ function agendaItemHTML(o, opts) {
     ${completable ? '' : '<i class="listbar" aria-hidden="true"></i>'}
     ${completable ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${o.date}">
-      <span class="tl1"><span>${esc(e.title)}</span>${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${doneByMark(o)}${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -6188,7 +6221,7 @@ function dayEventRow(o, week) {
     ${comp ? '' : '<i class="devbar" aria-hidden="true"></i>'}
     ${comp ? `<span class="chk">${ckBtn(o)}</span>` : ''}
     <button type="button" class="main" data-action="edit-entry" data-id="${esc(e.id)}" data-occ-date="${esc(o.date)}">
-      <span class="tl1"><span>${esc(e.title)}</span>${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
+      <span class="tl1"><span>${esc(e.title)}</span>${doneByMark(o)}${asMark(e)}${e.allDay !== true && e.startTime && amtText(e, true) ? `<span class="amt">${esc(amtText(e, true))}</span>` : ''}</span>
       ${meta.length ? `<span class="tl2">${esc(meta.join(' · '))}</span>` : ''}
     </button>
     ${(e.allDay === true || !e.startTime) && amtText(e, true) ? `<span class="amtside">${esc(amtText(e, true))}</span>` : ''}
@@ -11188,7 +11221,7 @@ function handleActionClick(ev) {
     case 'backup': openBackupModal(); break;
     case 'sync': openSyncModal(); break;
     case 'me': openMeModal(); break;
-    case 'me-switch': switchProfile(el.dataset.who); break;
+    case 'me-switch': meSwitch(el.dataset.who); break;
     case 'me-pic': { const f = $('#picFile'); if (f) { f.value = ''; f.click(); } } break;
     case 'me-icon': { const f = $('#iconFile'); if (f) { f.value = ''; f.click(); } } break;
     case 'me-pic-del': setProfile({pic:''}); break;
@@ -14064,13 +14097,33 @@ function meBodyHTML() {
   const tabs = [['me', 'Me'], ['people', 'People' + (invites ? ' •' : '')]];
   return `<div class="modal-body mebody">
     ${pickHTML('data-action="me-switch" data-who', who)}
-    <div class="metabs" role="tablist">${tabs.map(t => `<button type="button" role="tab" data-metab="${t[0]}" aria-selected="${meTab === t[0]}">${t[1]}</button>`).join('')}</div>
+    <div class="metabs" role="tablist" data-on="${meTab}">${tabs.map(t => `<button type="button" role="tab" data-metab="${t[0]}" aria-selected="${meTab === t[0]}">${t[1]}</button>`).join('')}</div>
     ${pane}
   </div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-metab]'); if (b) { meTab = b.dataset.metab; refreshMeModal(); } });
 function openMeModal() { openModal(modalShell({title:'Profile', body:meBodyHTML()})); }
-function refreshMeModal() { const d = $('#modal'); if (d && d.open && d.querySelector('.mebody')) openMeModal(); }
+function growModal(d, from) {
+  const to = d.offsetHeight;
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  d.style.overflow = 'hidden';
+  d.animate([{height:from + 'px'}, {height:to + 'px'}], {duration:280, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => { d.style.overflow = ''; };
+}
+function refreshMeModal() {
+  const d = $('#modal'), body = d && d.open && d.querySelector('.mebody');
+  if (!body) return;
+  const from = d.offsetHeight, tabs = body.querySelector('.metabs'), box = document.createElement('div');
+  box.innerHTML = meBodyHTML();
+  const next = box.firstElementChild, nt = next.querySelector('.metabs'), moved = tabs.dataset.on !== nt.dataset.on;
+  body.querySelectorAll('#mePinAsk').forEach(x => x.remove());
+  body.querySelector('.mepick').replaceWith(next.querySelector('.mepick'));
+  tabs.dataset.on = nt.dataset.on; tabs.innerHTML = nt.innerHTML;
+  while (tabs.nextSibling) tabs.nextSibling.remove();
+  while (nt.nextSibling) body.appendChild(nt.nextSibling);
+  paintType();
+  growModal(d, from);
+  if (moved) for (let n = tabs.nextElementSibling; n; n = n.nextElementSibling) n.animate([{opacity:0}, {opacity:1}], {duration:280});
+}
 function setProfile(fields) {
   if (commit('Profile', () => { Object.assign(state.profiles[who], fields); })) refreshMeModal();
 }
@@ -14182,16 +14235,44 @@ function openGate(askPin) {
   const i = $('#gatePin'); if (i) i.focus();
 }
 /* switching (or choosing for the first time): swap the personal data over, then lock if that profile has a PIN */
-function switchProfile(id) {
+function meSwitch(id) {
+  const p = state.profiles[id];
+  if (!p || p.gone || id === who) return;
+  if (p.pin) pinScreen(id, p.pin); else switchProfile(id, '', true);
+}
+// Locked profile: its own screen over the sheet. Nothing switches until the PIN is right.
+function pinScreen(id, want) {
+  const d = document.createElement('dialog'), name = esc(profName(id));
+  d.id = 'pinAsk';
+  d.innerHTML = `<form novalidate autocomplete="off">${avaHTML(id, true)}<div><input class="input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN for ${name}"><button type="submit" class="btn btn-primary btn-icon" aria-label="unlock">${icon('check')}</button></div></form>`;
+  document.body.appendChild(d);
+  d.showModal();
+  const f = d.querySelector('form'), i = d.querySelector('input');
+  let leaving = false;
+  const fade = () => { if (leaving) return; leaving = true; d.classList.add('out'); setTimeout(() => { d.close(); d.remove(); }, 200); };
+  d.addEventListener('cancel', ev => { ev.preventDefault(); fade(); });
+  d.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fade(); } });
+  d.addEventListener('click', ev => { ev.stopPropagation(); if (!ev.target.closest('input,button,.ava')) fade(); });
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (!i.value || leaving) return;
+    if (await hashPin(i.value, want.split(':')[0]) !== want) { i.value = ''; i.placeholder = 'Wrong PIN'; return; }
+    if (leaving) return;
+    switchProfile(id, want, true);
+    fade();
+  });
+  i.focus();
+}
+function switchProfile(id, unlock, stay) {
   if (!state.profiles[id] || state.profiles[id].gone) return;
   const first = !readLocal(WHO_KEY);
   if (id === who && !first) { if (locked()) openGate(true); else closeModal(); return; }
-  closeModal();
+  if (!stay) closeModal();
   const old = who;
   if (id !== who) { const c = canon(state); who = id; state = asView(c); }
   writeLocal(WHO_KEY, id);
   if (first) setTimeout(() => { if (!locked() && !prof().mark && !prof().icon) openMeModal(); }, 500);
-  writeLocal(UNLOCK_KEY, '');   // coming back to a locked profile asks again
+  writeLocal(UNLOCK_KEY, unlock || '');   // coming back to a locked profile asks again
   undoStack = [];
   updateUndoButton();
   Object.assign(ui, {selectedDate:null, prioAdd:null, visionSelected:null, visionCrop:false, visionZoom:1, pulseYM:null, filterType:'all', filterColor:'all', goalMode:false});
@@ -14203,6 +14284,7 @@ function switchProfile(id) {
   gateCheck();
   openOnToday();
   if (old !== id) movePush(old);
+  if (stay) { meTab = 'me'; refreshMeModal(); }
 }
 function bindProfileEvents() {
   const g = $('#gate');
