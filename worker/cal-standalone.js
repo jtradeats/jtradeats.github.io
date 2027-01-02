@@ -1164,6 +1164,10 @@ const AUTH_TABLE = 'CREATE TABLE IF NOT EXISTS drift_auth (id TEXT PRIMARY KEY, 
 // Routes that carry their own link token or secret, so no sync key is involved.
 const OPEN = /^\/drift\/(calendar\/|ics$|quote$|workout\/|backup\/[a-f0-9]{32}\.json$|quick\/[a-f0-9]{32}$|widget\/[a-f0-9]{32}$|push\/(key|tick)$)/;
 
+// Optional owner lock: with CAL_SYNC_ID set (the id column of drift_sync, or several separated by commas), only those
+// sync keys are accepted, so nobody else can start a copy on this Worker. Unset, any key works.
+const ownerOnly = env => String(env.CAL_SYNC_ID || '').trim().toLowerCase();
+
 const sha = async text => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))).map(b => b.toString(16).padStart(2, '0')).join('');
 const proofPairs = req => String(req.headers.get('X-Cal-Proof') || '').split(',').slice(0, 6)
   .map(x => /^\s*([A-Za-z0-9+/=]{16,64}):([a-f0-9]{64})\s*$/.exec(x)).filter(Boolean).map(m => ({ salt: m[1], proof: m[2] }));
@@ -1195,6 +1199,8 @@ async function gate(req, env, url, next) {
   const path = url.pathname;
   const key = bearerKey(req);
   if (req.method === 'OPTIONS' || OPEN.test(path) || !key || !dbOf(env)) return next();
+  const only = ownerOnly(env);   // a value that matches nothing refuses everyone, so a typo shows at once
+  if (only && !only.split(/[\s,"']+/).includes(await syncIdOf(key))) return jsonReply({ error: 'This planner server does not accept that sync key.' }, 403);
   let id, pairs, put = null;
   try {
     await ensureSchema(env);
